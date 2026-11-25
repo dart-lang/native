@@ -16,6 +16,7 @@ extension JIteratorToAdapter<E extends JObject?> on JIterator<E> {
 final class JIteratorAdapter<E extends JObject?> implements Iterator<E> {
   final JIterator<E?> _itr;
   E? _current;
+  bool _exhausted = false;
 
   JIteratorAdapter(this._itr);
 
@@ -25,7 +26,12 @@ final class JIteratorAdapter<E extends JObject?> implements Iterator<E> {
   @override
   @pragma('vm:prefer-inline')
   bool moveNext() {
+    if (_exhausted) {
+      return false;
+    }
     if (!_itr.hasNext()) {
+      _exhausted = true;
+      _itr.release();
       return false;
     }
     _current = _itr.next() as E;

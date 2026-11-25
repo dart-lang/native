@@ -31,7 +31,7 @@ final class _JListAdapter<E extends JObject?> with ListBase<E> {
       add(null as E);
     }
     while (newLength < length) {
-      removeAt(length - 1);
+      removeAt(length - 1)?.release();
     }
   }
 
@@ -39,6 +39,73 @@ final class _JListAdapter<E extends JObject?> with ListBase<E> {
   E removeAt(int index) {
     RangeError.checkValidIndex(index, this);
     return _jlist.remove(index) as E;
+  }
+
+  @override
+  bool remove(Object? element) =>
+      element is E ? _jlist.remove$1(element) : false;
+
+  @override
+  void clear() => _jlist.clear();
+
+  @override
+  bool contains(Object? element) =>
+      element is E ? _jlist.contains(element) : false;
+
+  @override
+  int indexOf(Object? element, [int start = 0]) {
+    if (element is! E) return -1;
+    if (start <= 0) return _jlist.indexOf(element);
+    final len = length;
+    if (start >= len) return -1;
+    return _jlist.subList(start, len)!.use((sub) {
+      final index = sub.indexOf(element);
+      return index == -1 ? -1 : index + start;
+    });
+  }
+
+  @override
+  int lastIndexOf(Object? element, [int? start]) {
+    if (element is! E) return -1;
+    final len = length;
+    if (start == null || start >= len) return _jlist.lastIndexOf(element);
+    if (start < 0) return -1;
+    return _jlist.subList(0, start + 1)!.use((sub) => sub.lastIndexOf(element));
+  }
+
+  @override
+  void insert(int index, E element) {
+    RangeError.checkValueInInterval(index, 0, length, 'index');
+    _jlist.add$1(index, element);
+  }
+
+  @override
+  void insertAll(int index, Iterable<E> iterable) {
+    RangeError.checkValueInInterval(index, 0, length, 'index');
+    if (iterable is _JListAdapter<E>) {
+      _jlist.addAll(index, iterable._jlist);
+      return;
+    }
+    var i = index;
+    for (final element in iterable) {
+      _jlist.add$1(i++, element);
+    }
+  }
+
+  @override
+  void addAll(Iterable<E> iterable) {
+    if (iterable is _JListAdapter<E>) {
+      _jlist.addAll$1(iterable._jlist);
+      return;
+    }
+    super.addAll(iterable);
+  }
+
+  @override
+  void removeRange(int start, int end) {
+    RangeError.checkValidRange(start, end, length);
+    if (start == end) return;
+    _jlist.subList(start, end)!.use((sub) => sub.clear());
   }
 
   @override
@@ -53,7 +120,7 @@ final class _JListAdapter<E extends JObject?> with ListBase<E> {
   @override
   void operator []=(int index, E value) {
     RangeError.checkValidIndex(index, this);
-    _jlist.set(index, value);
+    _jlist.set(index, value)?.release();
   }
 
   @override

@@ -26,7 +26,15 @@ final class _JSetAdapter<E extends JObject?> with SetBase<E> {
 
   @override
   bool contains(Object? element) =>
-      element is JObject? ? _jset.contains(element) : false;
+      element is E ? _jset.contains(element) : false;
+
+  @override
+  bool containsAll(Iterable<Object?> other) {
+    if (other is _JSetAdapter) {
+      return _jset.containsAll(other._jset);
+    }
+    return super.containsAll(other);
+  }
 
   @override
   E? lookup(Object? element) => throw UnsupportedError(
@@ -42,7 +50,45 @@ final class _JSetAdapter<E extends JObject?> with SetBase<E> {
   bool add(E value) => _jset.add(value);
 
   @override
-  bool remove(Object? value) => value is JObject? ? _jset.remove(value) : false;
+  void addAll(Iterable<E> elements) {
+    if (elements is _JSetAdapter<E>) {
+      _jset.addAll(elements._jset);
+      return;
+    }
+    super.addAll(elements);
+  }
+
+  @override
+  bool remove(Object? value) => value is E ? _jset.remove(value) : false;
+
+  @override
+  void removeAll(Iterable<Object?> elements) {
+    if (elements is _JSetAdapter) {
+      _jset.removeAll(elements._jset);
+      return;
+    }
+    super.removeAll(elements);
+  }
+
+  @override
+  void retainAll(Iterable<Object?> elements) {
+    if (elements is _JSetAdapter) {
+      _jset.retainAll(elements._jset);
+      return;
+    }
+    final toRemove = <E>[];
+    for (final element in this) {
+      if (!elements.contains(element)) {
+        toRemove.add(element);
+      } else {
+        element?.release();
+      }
+    }
+    for (final element in toRemove) {
+      _jset.remove(element);
+      element?.release();
+    }
+  }
 
   @override
   void clear() => _jset.clear();
