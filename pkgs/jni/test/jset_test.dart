@@ -221,4 +221,105 @@ void run({required TestRunnerCallback testRunner}) {
       expect(set, isNot(setCopy));
     });
   });
+
+  group('global reference leaks', () {
+    testRunner('iterator releases underlying JIterator when exhausted', () {
+      using((arena) {
+        final collectionsClass = JClass.forName('java/util/Collections')
+          ..releasedBy(arena);
+        final singletonSet = collectionsClass.staticMethodId(
+          'singleton',
+          '(Ljava/lang/Object;)Ljava/util/Set;',
+        );
+
+        final elem = 'singleton-set-element'.toJString();
+        final elemWeakRef = makeWeakRef(elem, arena);
+        // Collections.singleton(e).iterator() directly captures `e`, so
+        // leaking the JIterator keeps `elem` alive even after `jset.release()`.
+        final jset = singletonSet(collectionsClass, JSet.type, [elem]);
+        elem.release();
+
+        final it = jset.asDart().iterator;
+        expect(it.moveNext(), isTrue);
+        final current = it.current as JString;
+        expect(
+          current.toDartString(releaseOriginal: true),
+          'singleton-set-element',
+        );
+        expect(it.moveNext(), isFalse);
+
+        expect(isJavaObjectCollected(elemWeakRef), isFalse);
+        jset.release();
+
+        expect(
+          isJavaObjectCollected(elemWeakRef),
+          isTrue,
+          reason: 'JIteratorAdapter leaked underlying JIterator global '
+              'reference',
+        );
+      });
+    });
+
+    testRunner('add and remove do not leak elements', () {
+      using((arena) {
+        final jset = <JString>{}.toJSet()..releasedBy(arena);
+        final elem = 'add-remove-set-element'.toJString();
+        final elemWeakRef = makeWeakRef(elem, arena);
+
+        final set = jset.asDart();
+        expect(set.add(elem), isTrue);
+        elem.release();
+
+        expect(isJavaObjectCollected(elemWeakRef), isFalse);
+
+        final target = 'add-remove-set-element'.toJString()..releasedBy(arena);
+        expect(set.remove(target), isTrue);
+
+        expect(
+          isJavaObjectCollected(elemWeakRef),
+          isTrue,
+          reason: '_JSetAdapter.add or remove leaked element global reference',
+        );
+      });
+    });
+
+    testRunner('contains does not leak elements', () {
+      using((arena) {
+        final elem = 'contains-set-element'.toJString();
+        final elemWeakRef = makeWeakRef(elem, arena);
+        final jset = {elem}.toJSet()..releasedBy(arena);
+        elem.release();
+
+        final target = 'contains-set-element'.toJString()..releasedBy(arena);
+        expect(jset.asDart().contains(target), isTrue);
+        expect(isJavaObjectCollected(elemWeakRef), isFalse);
+
+        jset.clear();
+        expect(
+          isJavaObjectCollected(elemWeakRef),
+          isTrue,
+          reason: '_JSetAdapter.contains leaked element global reference',
+        );
+      });
+    });
+
+    testRunner('clear does not leak elements', () {
+      using((arena) {
+        final elem = 'clear-set-element'.toJString();
+        final elemWeakRef = makeWeakRef(elem, arena);
+        final jset = {elem}.toJSet()..releasedBy(arena);
+        elem.release();
+
+        expect(isJavaObjectCollected(elemWeakRef), isFalse);
+
+        jset.asDart().clear();
+
+        expect(
+          isJavaObjectCollected(elemWeakRef),
+          isTrue,
+          reason: '_JSetAdapter.clear leaked element global reference',
+        );
+      });
+    });
+  });
 }

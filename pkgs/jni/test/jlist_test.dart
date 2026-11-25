@@ -282,4 +282,224 @@ void run({required TestRunnerCallback testRunner}) {
       expect(set.length, 3);
     });
   });
+
+  group('global reference leaks', () {
+    testRunner('operator []= does not leak replaced element', () {
+      using((arena) {
+        final oldElem = 'old-list-element'.toJString();
+        final oldElemWeakRef = makeWeakRef(oldElem, arena);
+        final newElem = 'new-list-element'.toJString();
+        final jlist = [oldElem].toJList()..releasedBy(arena);
+        oldElem.release();
+
+        expect(isJavaObjectCollected(oldElemWeakRef), isFalse);
+
+        final list = jlist.asDart();
+        list[0] = newElem;
+        newElem.release();
+
+        expect(
+          isJavaObjectCollected(oldElemWeakRef),
+          isTrue,
+          reason: '_JListAdapter.operator []= leaked the replaced element '
+              'global reference',
+        );
+      });
+    });
+
+    testRunner('length= shrinking does not leak removed elements', () {
+      using((arena) {
+        final elem1 = 'shrink-elem-1'.toJString();
+        final elem2 = 'shrink-elem-2'.toJString();
+        final elem2WeakRef = makeWeakRef(elem2, arena);
+        final jlist = [elem1, elem2].toJList()..releasedBy(arena);
+        elem1.release();
+        elem2.release();
+
+        expect(isJavaObjectCollected(elem2WeakRef), isFalse);
+
+        jlist.asDart().length = 1;
+
+        expect(
+          isJavaObjectCollected(elem2WeakRef),
+          isTrue,
+          reason: '_JListAdapter.length= leaked removed element global '
+              'reference',
+        );
+      });
+    });
+
+    testRunner('clear does not leak removed elements', () {
+      using((arena) {
+        final elem = 'clear-list-element'.toJString();
+        final elemWeakRef = makeWeakRef(elem, arena);
+        final jlist = [elem].toJList()..releasedBy(arena);
+        elem.release();
+
+        expect(isJavaObjectCollected(elemWeakRef), isFalse);
+
+        jlist.asDart().clear();
+
+        expect(
+          isJavaObjectCollected(elemWeakRef),
+          isTrue,
+          reason: '_JListAdapter.clear leaked removed element global reference',
+        );
+      });
+    });
+
+    testRunner('remove does not leak elements', () {
+      using((arena) {
+        final elem1 = 'remove-elem-1'.toJString();
+        final elem1WeakRef = makeWeakRef(elem1, arena);
+        final elem2 = 'remove-elem-2'.toJString();
+        final elem2WeakRef = makeWeakRef(elem2, arena);
+        final jlist = [elem1, elem2].toJList()..releasedBy(arena);
+        elem1.release();
+        elem2.release();
+
+        expect(isJavaObjectCollected(elem1WeakRef), isFalse);
+        expect(isJavaObjectCollected(elem2WeakRef), isFalse);
+
+        final target = 'remove-elem-2'.toJString()..releasedBy(arena);
+        expect(jlist.asDart().remove(target), isTrue);
+
+        expect(
+          isJavaObjectCollected(elem2WeakRef),
+          isTrue,
+          reason: '_JListAdapter.remove leaked removed element global '
+              'reference',
+        );
+
+        jlist.clear();
+        expect(
+          isJavaObjectCollected(elem1WeakRef),
+          isTrue,
+          reason: '_JListAdapter.remove leaked scanned element global '
+              'reference',
+        );
+      });
+    });
+
+    testRunner('iterator releases underlying JIterator when exhausted', () {
+      using((arena) {
+        final elem = 'iter-list-element'.toJString();
+        final elemWeakRef = makeWeakRef(elem, arena);
+        final jlist = [elem].toJList();
+        elem.release();
+        final listWeakRef = makeWeakRef(jlist, arena);
+
+        final list = jlist.asDart();
+        final it = list.iterator;
+        expect(it.moveNext(), isTrue);
+        final current = it.current;
+        expect(
+            current.toDartString(releaseOriginal: true), 'iter-list-element');
+        expect(it.moveNext(), isFalse);
+
+        expect(isJavaObjectCollected(listWeakRef), isFalse);
+        expect(isJavaObjectCollected(elemWeakRef), isFalse);
+
+        jlist.clear();
+        jlist.release();
+
+        expect(
+          isJavaObjectCollected(elemWeakRef),
+          isTrue,
+          reason: 'JIteratorAdapter retained an extra reference to element',
+        );
+        expect(
+          isJavaObjectCollected(listWeakRef),
+          isTrue,
+          reason: 'JIteratorAdapter leaked underlying JIterator global '
+              'reference',
+        );
+      });
+    });
+
+    testRunner('operator [] does not retain extra reference after release', () {
+      using((arena) {
+        final elem = 'get-list-element'.toJString();
+        final elemWeakRef = makeWeakRef(elem, arena);
+        final jlist = [elem].toJList()..releasedBy(arena);
+        elem.release();
+
+        final fetched = jlist.asDart()[0];
+        expect(isJavaObjectCollected(elemWeakRef), isFalse);
+
+        jlist.clear();
+        expect(isJavaObjectCollected(elemWeakRef), isFalse);
+
+        fetched.release();
+        expect(
+          isJavaObjectCollected(elemWeakRef),
+          isTrue,
+          reason: '_JListAdapter.operator [] retained an extra global '
+              'reference',
+        );
+      });
+    });
+
+    testRunner('removeAt does not retain extra reference after release', () {
+      using((arena) {
+        final elem = 'removeAt-list-element'.toJString();
+        final elemWeakRef = makeWeakRef(elem, arena);
+        final jlist = [elem].toJList()..releasedBy(arena);
+        elem.release();
+
+        final removed = jlist.asDart().removeAt(0);
+        expect(isJavaObjectCollected(elemWeakRef), isFalse);
+
+        removed.release();
+        expect(
+          isJavaObjectCollected(elemWeakRef),
+          isTrue,
+          reason: '_JListAdapter.removeAt retained an extra global reference',
+        );
+      });
+    });
+
+    testRunner('add does not leak elements', () {
+      using((arena) {
+        final jlist = <JString>[].toJList()..releasedBy(arena);
+        final elem = 'add-list-element'.toJString();
+        final elemWeakRef = makeWeakRef(elem, arena);
+
+        jlist.asDart().add(elem);
+        elem.release();
+
+        expect(isJavaObjectCollected(elemWeakRef), isFalse);
+
+        jlist.clear();
+        expect(
+          isJavaObjectCollected(elemWeakRef),
+          isTrue,
+          reason: '_JListAdapter.add leaked an element global reference',
+        );
+      });
+    });
+
+    testRunner('insert does not leak shifted elements', () {
+      using((arena) {
+        final elem1 = 'insert-existing-elem'.toJString();
+        final elem1WeakRef = makeWeakRef(elem1, arena);
+        final elem2 = 'insert-new-elem'.toJString();
+        final jlist = [elem1].toJList()..releasedBy(arena);
+        elem1.release();
+
+        expect(isJavaObjectCollected(elem1WeakRef), isFalse);
+
+        jlist.asDart().insert(0, elem2);
+        elem2.release();
+
+        jlist.clear();
+        expect(
+          isJavaObjectCollected(elem1WeakRef),
+          isTrue,
+          reason: '_JListAdapter.insert leaked shifted element global '
+              'reference',
+        );
+      });
+    });
+  });
 }

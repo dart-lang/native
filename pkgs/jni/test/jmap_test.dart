@@ -260,4 +260,176 @@ void run({required TestRunnerCallback testRunner}) {
       expect(map.length, 2);
     });
   });
+
+  group('global reference leaks', () {
+    testRunner('operator []= does not leak replaced value', () {
+      using((arena) {
+        final key = 'map-key'.toJString()..releasedBy(arena);
+        final oldVal = 'old-map-value'.toJString();
+        final oldValWeakRef = makeWeakRef(oldVal, arena);
+        final newVal = 'new-map-value'.toJString();
+        final jmap = {key: oldVal}.toJMap()..releasedBy(arena);
+        oldVal.release();
+
+        expect(isJavaObjectCollected(oldValWeakRef), isFalse);
+
+        jmap.asDart()[key] = newVal;
+        newVal.release();
+
+        expect(
+          isJavaObjectCollected(oldValWeakRef),
+          isTrue,
+          reason: '_JMapAdapter.operator []= leaked the replaced value global '
+              'reference',
+        );
+      });
+    });
+
+    testRunner('keys iteration does not leak keySet or iterator', () {
+      using((arena) {
+        final key = 'iter-map-key'.toJString();
+        final keyWeakRef = makeWeakRef(key, arena);
+        final val = 'iter-map-val'.toJString();
+        final jmap = {key: val}.toJMap();
+        key.release();
+        val.release();
+        final mapWeakRef = makeWeakRef(jmap, arena);
+
+        final keys = <String>[];
+        for (final k in jmap.asDart().keys) {
+          keys.add(k.toDartString(releaseOriginal: true));
+        }
+        expect(keys, ['iter-map-key']);
+
+        expect(isJavaObjectCollected(mapWeakRef), isFalse);
+        expect(isJavaObjectCollected(keyWeakRef), isFalse);
+
+        jmap.clear();
+        jmap.release();
+
+        expect(
+          isJavaObjectCollected(keyWeakRef),
+          isTrue,
+          reason: '_JMapAdapter.keys retained an extra key global reference',
+        );
+        expect(
+          isJavaObjectCollected(mapWeakRef),
+          isTrue,
+          reason: '_JMapAdapter.keys leaked keySet or JIterator global '
+              'reference',
+        );
+      });
+    });
+
+    testRunner('values iteration does not leak values collection or iterator',
+        () {
+      using((arena) {
+        final key = 'iter-val-key'.toJString();
+        final val = 'iter-val-value'.toJString();
+        final valWeakRef = makeWeakRef(val, arena);
+        final jmap = {key: val}.toJMap();
+        key.release();
+        val.release();
+        final mapWeakRef = makeWeakRef(jmap, arena);
+
+        final values = <String>[];
+        for (final v in jmap.asDart().values) {
+          values.add(v.toDartString(releaseOriginal: true));
+        }
+        expect(values, ['iter-val-value']);
+
+        expect(isJavaObjectCollected(mapWeakRef), isFalse);
+        expect(isJavaObjectCollected(valWeakRef), isFalse);
+
+        jmap.clear();
+        jmap.release();
+
+        expect(
+          isJavaObjectCollected(valWeakRef),
+          isTrue,
+          reason: '_JMapAdapter.values retained an extra value global '
+              'reference',
+        );
+        expect(
+          isJavaObjectCollected(mapWeakRef),
+          isTrue,
+          reason: '_JMapAdapter.values leaked values collection or JIterator '
+              'global reference',
+        );
+      });
+    });
+
+    testRunner('operator [] does not retain extra reference after release', () {
+      using((arena) {
+        final key = 'get-map-key'.toJString()..releasedBy(arena);
+        final val = 'get-map-value'.toJString();
+        final valWeakRef = makeWeakRef(val, arena);
+        final jmap = {key: val}.toJMap()..releasedBy(arena);
+        val.release();
+
+        final fetched = jmap.asDart()[key];
+        expect(fetched, isNotNull);
+        expect(isJavaObjectCollected(valWeakRef), isFalse);
+
+        jmap.clear();
+        expect(isJavaObjectCollected(valWeakRef), isFalse);
+
+        fetched!.release();
+        expect(
+          isJavaObjectCollected(valWeakRef),
+          isTrue,
+          reason: '_JMapAdapter.operator [] retained an extra global reference',
+        );
+      });
+    });
+
+    testRunner('remove does not retain extra reference after release', () {
+      using((arena) {
+        final key = 'remove-map-key'.toJString()..releasedBy(arena);
+        final val = 'remove-map-value'.toJString();
+        final valWeakRef = makeWeakRef(val, arena);
+        final jmap = {key: val}.toJMap()..releasedBy(arena);
+        val.release();
+
+        final removed = jmap.asDart().remove(key);
+        expect(removed, isNotNull);
+        expect(isJavaObjectCollected(valWeakRef), isFalse);
+
+        removed!.release();
+        expect(
+          isJavaObjectCollected(valWeakRef),
+          isTrue,
+          reason: '_JMapAdapter.remove retained an extra global reference',
+        );
+      });
+    });
+
+    testRunner('clear does not leak keys or values', () {
+      using((arena) {
+        final key = 'clear-map-key'.toJString();
+        final keyWeakRef = makeWeakRef(key, arena);
+        final val = 'clear-map-value'.toJString();
+        final valWeakRef = makeWeakRef(val, arena);
+        final jmap = {key: val}.toJMap()..releasedBy(arena);
+        key.release();
+        val.release();
+
+        expect(isJavaObjectCollected(keyWeakRef), isFalse);
+        expect(isJavaObjectCollected(valWeakRef), isFalse);
+
+        jmap.asDart().clear();
+
+        expect(
+          isJavaObjectCollected(keyWeakRef),
+          isTrue,
+          reason: '_JMapAdapter.clear leaked key global reference',
+        );
+        expect(
+          isJavaObjectCollected(valWeakRef),
+          isTrue,
+          reason: '_JMapAdapter.clear leaked value global reference',
+        );
+      });
+    });
+  });
 }
