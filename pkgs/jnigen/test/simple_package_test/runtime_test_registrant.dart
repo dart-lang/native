@@ -552,6 +552,54 @@ void registerTests(String groupName, TestRunnerCallback test) {
         });
       });
 
+      test('nested references keep the type arguments of their declarations',
+          () {
+        using((arena) {
+          final outer = R630<JString, JBoolean>(
+            'outer'.toJString()..releasedBy(arena),
+            true.toJBoolean()..releasedBy(arena),
+          )..releasedBy(arena);
+          final R630$Last<JString?, JInteger?, JDouble?> last =
+              R630$LastChild(outer)..releasedBy(arena);
+          last.marker = 2.5.toJDouble()..releasedBy(arena);
+          outer.last = last;
+          final field = outer.last!..releasedBy(arena);
+          final returned = outer.echoLast(field)!..releasedBy(arena);
+          expect(returned.marker!.toDartDouble(releaseOriginal: true), 2.5);
+
+          final deep = R630$Last$Deep<JString?, JInteger?, JLong?>(last)
+            ..releasedBy(arena);
+          deep.value = 42.toJLong()..releasedBy(arena);
+          final fromJava = outer.echoDeep(deep)!..releasedBy(arena);
+          expect(fromJava.value!.toDartInt(releaseOriginal: true), 42);
+        });
+      });
+
+      test('static methods and constructors use their own type parameters', () {
+        using((arena) {
+          final num = 42.toJInteger()..releasedBy(arena);
+          final text = 'outer'.toJString()..releasedBy(arena);
+          final outer = R630.create<JObject?, JString, JInteger>(num, text)
+            ..releasedBy(arena);
+          final inner =
+              R630$Inner.create$1<JString, JObject?, JDouble, JInteger>(
+                  outer, num)
+                ..releasedBy(arena);
+          expect(inner.outerOnly!.toDartString(releaseOriginal: true), 'outer');
+          expect(R630.identity(num)!.toDartInt(releaseOriginal: true), 42);
+          expect(
+              R630$Inner.staticEcho(num)!.toDartInt(releaseOriginal: true), 42);
+          expect(
+              R630$ShadowIface.of(num)!.toDartInt(releaseOriginal: true), 42);
+          final iface = R630$ShadowIface<JString>.implement(
+            $R630$ShadowIface<JString>(
+                of: (_) => throw StateError('static callback'),
+                get: () => text),
+          )..releasedBy(arena);
+          expect(iface.get()!.toDartString(releaseOriginal: true), 'outer');
+        });
+      });
+
       test('nested generics', () {
         using((arena) {
           final grandParent = GrandParent<JString>(

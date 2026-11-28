@@ -21,6 +21,48 @@ public class R630<T, S> {
     return outerOnly;
   }
 
+  public <T extends Number> R630(T count, S outerOnly) {
+    this.outerOnly = outerOnly;
+  }
+
+  public static <T> T identity(T value) {
+    return value;
+  }
+
+  public interface ShadowIface<T> {
+    static <T> T of(T value) {
+      return value;
+    }
+
+    T get();
+  }
+
+  public class Last<S, U> {
+    public U marker;
+
+    public class Deep<U> {
+      public U value;
+    }
+  }
+
+  public static class LastChild extends R630<String, Boolean>.Last<Integer, Double> {
+    public LastChild(R630<String, Boolean> outer) {
+      outer.super();
+    }
+  }
+
+  public R630<String, Boolean>.Last<Integer, Double> last;
+
+  public R630<String, Boolean>.Last<Integer, Double> echoLast(
+      R630<String, Boolean>.Last<Integer, Double> value) {
+    return value;
+  }
+
+  public R630<String, Boolean>.Last<Integer, Double>.Deep<Long> echoDeep(
+      R630<String, Boolean>.Last<Integer, Double>.Deep<Long> value) {
+    return value;
+  }
+
   public class Inner<T, U> {
     public T value;
     private final U innerOnly;
@@ -32,6 +74,14 @@ public class R630<T, S> {
 
     public <S extends Number> Inner(T[] values, S index, U innerOnly) {
       this(values[index.intValue()], innerOnly);
+    }
+
+    public <U extends Number> Inner(U number) {
+      this(null, null);
+    }
+
+    public static <T> T staticEcho(T value) {
+      return value;
     }
 
     public Object getOuterValue() {

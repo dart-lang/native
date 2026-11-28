@@ -40,7 +40,7 @@ import 'dart:core' show Object, String;
 import 'package:jni/_internal.dart' as jni$_;
 import 'package:jni/jni.dart' as jni$_;
 
-const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
+const _$jniVersionCheck = jni$_.JniVersionCheck(1, 3);
 
 /// from: `com.github.dart_lang.jnigen.simple_package.Example$Nested$NestedTwice`
 extension type Example$Nested$NestedTwice._(jni$_.JObject _$this)
@@ -11307,6 +11307,73 @@ extension type R630$Inner<$S extends jni$_.JObject?, $T extends jni$_.JObject?,
             _$object.pointer)
         .object<R630$Inner<$S, $T, $U>>();
   }
+
+  static final _id_create$1 = _class.constructorId(
+    r'(Lcom/github/dart_lang/jnigen/regressions/R630;Ljava/lang/Number;)V',
+  );
+
+  static final _create$1 = jni$_.ProtectedJniExtensions.lookup<
+          jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                  jni$_.Pointer<jni$_.Void>,
+                  jni$_.JMethodIDPtr,
+                  jni$_.VarArgs<
+                      (
+                        jni$_.Pointer<jni$_.Void>,
+                        jni$_.Pointer<jni$_.Void>
+                      )>)>>('globalEnv_NewObject')
+      .asFunction<
+          jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public void <init>(com.github.dart_lang.jnigen.regressions.R630<java.lang.Object, S> $outerClass, U number)`
+  /// The returned object must be released after use, by calling the [release] method.
+  static R630$Inner<$S, $T, $U> create$1<
+      $S extends jni$_.JObject?,
+      $T extends jni$_.JObject?,
+      $U extends jni$_.JObject?,
+      $U$1 extends jni$_.JObject?>(
+    R630<jni$_.JObject?, $S?> $outerClass,
+    $U$1? number,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$$outerClass = $outerClass.reference;
+    final _$number = number?.reference ?? jni$_.jNullReference;
+    return _create$1(_$$classRef.pointer, _id_create$1.pointer,
+            _$$outerClass.pointer, _$number.pointer)
+        .object<R630$Inner<$S, $T, $U>>();
+  }
+
+  static final _id_staticEcho = _class.staticMethodId(
+    r'staticEcho',
+    r'(Ljava/lang/Object;)Ljava/lang/Object;',
+  );
+
+  static final _staticEcho = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_CallStaticObjectMethod')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `static public T staticEcho(T object)`
+  /// The returned object must be released after use, by calling the [release] method.
+  static $T? staticEcho<$T extends jni$_.JObject?>(
+    $T? object,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$object = object?.reference ?? jni$_.jNullReference;
+    return _staticEcho(
+            _$$classRef.pointer, _id_staticEcho.pointer, _$object.pointer)
+        .object<$T?>();
+  }
 }
 
 extension R630$Inner$$Methods<
@@ -11469,6 +11536,372 @@ final class $R630$Inner$Type$ extends jni$_.JType<R630$Inner> {
       r'Lcom/github/dart_lang/jnigen/regressions/R630$Inner;';
 }
 
+/// from: `com.github.dart_lang.jnigen.regressions.R630$Last$Deep`
+extension type R630$Last$Deep<
+        $T extends jni$_.JObject?,
+        $S extends jni$_.JObject?,
+        $U extends jni$_.JObject?>._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/regressions/R630$Last$Deep');
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<R630$Last$Deep> type = $R630$Last$Deep$Type$();
+  static final _id_new$ = _class.constructorId(
+    r'(Lcom/github/dart_lang/jnigen/regressions/R630$Last;)V',
+  );
+
+  static final _new$ = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_NewObject')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public void <init>(com.github.dart_lang.jnigen.regressions.R630$Last<T, S, java.lang.Object> $outerClass)`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory R630$Last$Deep(
+    R630$Last<$T?, $S?, jni$_.JObject?> $outerClass,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$$outerClass = $outerClass.reference;
+    return _new$(_$$classRef.pointer, _id_new$.pointer, _$$outerClass.pointer)
+        .object<R630$Last$Deep<$T, $S, $U>>();
+  }
+}
+
+extension R630$Last$Deep$$Methods<
+    $T extends jni$_.JObject?,
+    $S extends jni$_.JObject?,
+    $U extends jni$_.JObject?> on R630$Last$Deep<$T, $S, $U> {
+  static final _id_value = R630$Last$Deep._class.instanceFieldId(
+    r'value',
+    r'Ljava/lang/Object;',
+  );
+
+  /// from: `public U value`
+  /// The returned object must be released after use, by calling the [release] method.
+  $U? get value => _id_value.getNullable(this, jni$_.JObject.type) as $U?;
+
+  /// from: `public U value`
+  /// The returned object must be released after use, by calling the [release] method.
+  set value($U? value) => _id_value.set(this, jni$_.JObject.type, value);
+}
+
+final class $R630$Last$Deep$Type$ extends jni$_.JType<R630$Last$Deep> {
+  @jni$_.internal
+  const $R630$Last$Deep$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lcom/github/dart_lang/jnigen/regressions/R630$Last$Deep;';
+}
+
+/// from: `com.github.dart_lang.jnigen.regressions.R630$Last`
+extension type R630$Last<$T extends jni$_.JObject?, $S extends jni$_.JObject?,
+        $U extends jni$_.JObject?>._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/regressions/R630$Last');
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<R630$Last> type = $R630$Last$Type$();
+  static final _id_new$ = _class.constructorId(
+    r'(Lcom/github/dart_lang/jnigen/regressions/R630;)V',
+  );
+
+  static final _new$ = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_NewObject')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public void <init>(com.github.dart_lang.jnigen.regressions.R630<T, java.lang.Object> $outerClass)`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory R630$Last(
+    R630<$T?, jni$_.JObject?> $outerClass,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$$outerClass = $outerClass.reference;
+    return _new$(_$$classRef.pointer, _id_new$.pointer, _$$outerClass.pointer)
+        .object<R630$Last<$T, $S, $U>>();
+  }
+}
+
+extension R630$Last$$Methods<
+    $T extends jni$_.JObject?,
+    $S extends jni$_.JObject?,
+    $U extends jni$_.JObject?> on R630$Last<$T, $S, $U> {
+  static final _id_marker = R630$Last._class.instanceFieldId(
+    r'marker',
+    r'Ljava/lang/Object;',
+  );
+
+  /// from: `public U marker`
+  /// The returned object must be released after use, by calling the [release] method.
+  $U? get marker => _id_marker.getNullable(this, jni$_.JObject.type) as $U?;
+
+  /// from: `public U marker`
+  /// The returned object must be released after use, by calling the [release] method.
+  set marker($U? value) => _id_marker.set(this, jni$_.JObject.type, value);
+}
+
+final class $R630$Last$Type$ extends jni$_.JType<R630$Last> {
+  @jni$_.internal
+  const $R630$Last$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lcom/github/dart_lang/jnigen/regressions/R630$Last;';
+}
+
+/// from: `com.github.dart_lang.jnigen.regressions.R630$LastChild`
+extension type R630$LastChild._(jni$_.JObject _$this)
+    implements R630$Last<jni$_.JString?, jni$_.JInteger?, jni$_.JDouble?> {
+  static final _class = jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/regressions/R630$LastChild');
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<R630$LastChild> type = $R630$LastChild$Type$();
+  static final _id_new$ = _class.constructorId(
+    r'(Lcom/github/dart_lang/jnigen/regressions/R630;)V',
+  );
+
+  static final _new$ = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_NewObject')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public void <init>(com.github.dart_lang.jnigen.regressions.R630<java.lang.String, java.lang.Boolean> r630)`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory R630$LastChild(
+    R630<jni$_.JString?, jni$_.JBoolean?>? r630,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$r630 = r630?.reference ?? jni$_.jNullReference;
+    return _new$(_$$classRef.pointer, _id_new$.pointer, _$r630.pointer)
+        .object<R630$LastChild>();
+  }
+}
+
+final class $R630$LastChild$Type$ extends jni$_.JType<R630$LastChild> {
+  @jni$_.internal
+  const $R630$LastChild$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lcom/github/dart_lang/jnigen/regressions/R630$LastChild;';
+}
+
+/// from: `com.github.dart_lang.jnigen.regressions.R630$ShadowIface`
+extension type R630$ShadowIface<$T extends jni$_.JObject?>._(
+    jni$_.JObject _$this) implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/regressions/R630$ShadowIface');
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<R630$ShadowIface> type = $R630$ShadowIface$Type$();
+  static final _id_of = _class.staticMethodId(
+    r'of',
+    r'(Ljava/lang/Object;)Ljava/lang/Object;',
+  );
+
+  static final _of = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_CallStaticObjectMethod')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `static public T of(T object)`
+  /// The returned object must be released after use, by calling the [release] method.
+  static $T? of<$T extends jni$_.JObject?>(
+    $T? object,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$object = object?.reference ?? jni$_.jNullReference;
+    return _of(_$$classRef.pointer, _id_of.pointer, _$object.pointer)
+        .object<$T?>();
+  }
+
+  /// Maps a specific port to the implemented interface.
+  static final core$_.Map<core$_.int, $R630$ShadowIface> _$impls = {};
+  static jni$_.JObjectPtr _$invoke(
+    core$_.int port,
+    jni$_.JObjectPtr descriptor,
+    jni$_.JObjectPtr args,
+  ) {
+    return _$invokeMethod(
+      port,
+      jni$_.MethodInvocation.fromAddresses(
+        0,
+        descriptor.address,
+        args.address,
+      ),
+    );
+  }
+
+  static final jni$_.Pointer<
+          jni$_.NativeFunction<
+              jni$_.JObjectPtr Function(
+                  jni$_.Int64, jni$_.JObjectPtr, jni$_.JObjectPtr)>>
+      _$invokePointer = jni$_.Pointer.fromFunction(_$invoke);
+
+  static jni$_.Pointer<jni$_.Void> _$invokeMethod(
+    core$_.int $p,
+    jni$_.MethodInvocation $i,
+  ) {
+    try {
+      final $d = $i.methodDescriptor.toDartString(releaseOriginal: true);
+      final $a = $i.args;
+      if ($d == r'of(Ljava/lang/Object;)Ljava/lang/Object;') {
+        final $r = _$impls[$p]!.of(
+          ($a![0] as jni$_.JObject?),
+        );
+        return ($r as jni$_.JObject?)
+                ?.as(const jni$_.$JObject$Type$())
+                .reference
+                .toPointer() ??
+            jni$_.nullptr;
+      }
+      if ($d == r'get()Ljava/lang/Object;') {
+        final $r = _$impls[$p]!.get();
+        return ($r as jni$_.JObject?)
+                ?.as(const jni$_.$JObject$Type$())
+                .reference
+                .toPointer() ??
+            jni$_.nullptr;
+      }
+    } catch (e) {
+      return jni$_.ProtectedJniExtensions.newDartException(e);
+    }
+    return jni$_.nullptr;
+  }
+
+  static void implementIn<$T extends jni$_.JObject?>(
+    jni$_.JImplementer implementer,
+    $R630$ShadowIface<$T> $impl,
+  ) {
+    late final jni$_.RawReceivePort $p;
+    $p = jni$_.RawReceivePort(($m) {
+      if ($m == null) {
+        _$impls.remove($p.sendPort.nativePort);
+        $p.close();
+        return;
+      }
+      final $i = jni$_.MethodInvocation.fromMessage($m);
+      final $r = _$invokeMethod($p.sendPort.nativePort, $i);
+      $i.args?.release();
+      jni$_.ProtectedJniExtensions.returnResult($i.result, $r);
+    });
+    implementer.add(
+      r'com.github.dart_lang.jnigen.regressions.R630$ShadowIface',
+      $p,
+      _$invokePointer,
+      [],
+    );
+    final $a = $p.sendPort.nativePort;
+    _$impls[$a] = $impl;
+  }
+
+  factory R630$ShadowIface.implement(
+    $R630$ShadowIface<$T> $impl,
+  ) {
+    final $i = jni$_.JImplementer();
+    implementIn($i, $impl);
+    return $i.implement<R630$ShadowIface<$T>>();
+  }
+}
+
+extension R630$ShadowIface$$Methods<$T extends jni$_.JObject?>
+    on R630$ShadowIface<$T> {
+  static final _id_get = R630$ShadowIface._class.instanceMethodId(
+    r'get',
+    r'()Ljava/lang/Object;',
+  );
+
+  static final _get = jni$_.ProtectedJniExtensions.lookup<
+          jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )>>('globalEnv_CallObjectMethod')
+      .asFunction<
+          jni$_.JniResult Function(
+            jni$_.Pointer<jni$_.Void>,
+            jni$_.JMethodIDPtr,
+          )>();
+
+  /// from: `public abstract T get()`
+  /// The returned object must be released after use, by calling the [release] method.
+  $T? get() {
+    final _$$selfRef = reference;
+    return _get(_$$selfRef.nonNullPointer, _id_get.pointer).object<$T?>();
+  }
+}
+
+abstract base mixin class $R630$ShadowIface<$T extends jni$_.JObject?> {
+  factory $R630$ShadowIface({
+    required jni$_.JObject? Function(jni$_.JObject? object) of,
+    required $T? Function() get,
+  }) = _$R630$ShadowIface<$T>;
+
+  jni$_.JObject? of(jni$_.JObject? object);
+  $T? get();
+}
+
+final class _$R630$ShadowIface<$T extends jni$_.JObject?>
+    with $R630$ShadowIface<$T> {
+  _$R630$ShadowIface({
+    required jni$_.JObject? Function(jni$_.JObject? object) of,
+    required $T? Function() get,
+  })  : _of = of,
+        _get = get;
+
+  final jni$_.JObject? Function(jni$_.JObject? object) _of;
+  final $T? Function() _get;
+
+  jni$_.JObject? of(jni$_.JObject? object) {
+    return _of(object);
+  }
+
+  $T? get() {
+    return _get();
+  }
+}
+
+final class $R630$ShadowIface$Type$ extends jni$_.JType<R630$ShadowIface> {
+  @jni$_.internal
+  const $R630$ShadowIface$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lcom/github/dart_lang/jnigen/regressions/R630$ShadowIface;';
+}
+
 /// from: `com.github.dart_lang.jnigen.regressions.R630`
 extension type R630<$T extends jni$_.JObject?, $S extends jni$_.JObject?>._(
     jni$_.JObject _$this) implements jni$_.JObject {
@@ -11511,6 +11944,70 @@ extension type R630<$T extends jni$_.JObject?, $S extends jni$_.JObject?>._(
             _$object1.pointer)
         .object<R630<$T, $S>>();
   }
+
+  static final _id_create = _class.constructorId(
+    r'(Ljava/lang/Number;Ljava/lang/Object;)V',
+  );
+
+  static final _create = jni$_.ProtectedJniExtensions.lookup<
+          jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                  jni$_.Pointer<jni$_.Void>,
+                  jni$_.JMethodIDPtr,
+                  jni$_.VarArgs<
+                      (
+                        jni$_.Pointer<jni$_.Void>,
+                        jni$_.Pointer<jni$_.Void>
+                      )>)>>('globalEnv_NewObject')
+      .asFunction<
+          jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public void <init>(T number, S object)`
+  /// The returned object must be released after use, by calling the [release] method.
+  static R630<$T, $S> create<$T extends jni$_.JObject?,
+      $S extends jni$_.JObject?, $T$1 extends jni$_.JObject?>(
+    $T$1? number,
+    $S? object,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$number = number?.reference ?? jni$_.jNullReference;
+    final _$object = object?.reference ?? jni$_.jNullReference;
+    return _create(_$$classRef.pointer, _id_create.pointer, _$number.pointer,
+            _$object.pointer)
+        .object<R630<$T, $S>>();
+  }
+
+  static final _id_identity = _class.staticMethodId(
+    r'identity',
+    r'(Ljava/lang/Object;)Ljava/lang/Object;',
+  );
+
+  static final _identity = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_CallStaticObjectMethod')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `static public T identity(T object)`
+  /// The returned object must be released after use, by calling the [release] method.
+  static $T? identity<$T extends jni$_.JObject?>(
+    $T? object,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$object = object?.reference ?? jni$_.jNullReference;
+    return _identity(
+            _$$classRef.pointer, _id_identity.pointer, _$object.pointer)
+        .object<$T?>();
+  }
 }
 
 extension R630$$Methods<$T extends jni$_.JObject?, $S extends jni$_.JObject?>
@@ -11527,6 +12024,22 @@ extension R630$$Methods<$T extends jni$_.JObject?, $S extends jni$_.JObject?>
   /// from: `public T value`
   /// The returned object must be released after use, by calling the [release] method.
   set value($T? value) => _id_value.set(this, jni$_.JObject.type, value);
+
+  static final _id_last = R630._class.instanceFieldId(
+    r'last',
+    r'Lcom/github/dart_lang/jnigen/regressions/R630$Last;',
+  );
+
+  /// from: `public com.github.dart_lang.jnigen.regressions.R630$Last<java.lang.String, java.lang.Boolean, java.lang.Integer, java.lang.Double> last`
+  /// The returned object must be released after use, by calling the [release] method.
+  R630$Last<jni$_.JString?, jni$_.JInteger?, jni$_.JDouble?>? get last =>
+      _id_last.getNullable(this, R630$Last.type)
+          as R630$Last<jni$_.JString?, jni$_.JInteger?, jni$_.JDouble?>?;
+
+  /// from: `public com.github.dart_lang.jnigen.regressions.R630$Last<java.lang.String, java.lang.Boolean, java.lang.Integer, java.lang.Double> last`
+  /// The returned object must be released after use, by calling the [release] method.
+  set last(R630$Last<jni$_.JString?, jni$_.JInteger?, jni$_.JDouble?>? value) =>
+      _id_last.set(this, R630$Last.type, value);
 
   static final _id_echoOuter = R630._class.instanceMethodId(
     r'echoOuter',
@@ -11579,6 +12092,63 @@ extension R630$$Methods<$T extends jni$_.JObject?, $S extends jni$_.JObject?>
     final _$$selfRef = reference;
     return _get$outerOnly(_$$selfRef.nonNullPointer, _id_get$outerOnly.pointer)
         .object<$S?>();
+  }
+
+  static final _id_echoLast = R630._class.instanceMethodId(
+    r'echoLast',
+    r'(Lcom/github/dart_lang/jnigen/regressions/R630$Last;)Lcom/github/dart_lang/jnigen/regressions/R630$Last;',
+  );
+
+  static final _echoLast = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_CallObjectMethod')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public com.github.dart_lang.jnigen.regressions.R630$Last<java.lang.String, java.lang.Boolean, java.lang.Integer, java.lang.Double> echoLast(com.github.dart_lang.jnigen.regressions.R630$Last<java.lang.String, java.lang.Boolean, java.lang.Integer, java.lang.Double> last)`
+  /// The returned object must be released after use, by calling the [release] method.
+  R630$Last<jni$_.JString?, jni$_.JInteger?, jni$_.JDouble?>? echoLast(
+    R630$Last<jni$_.JString?, jni$_.JInteger?, jni$_.JDouble?>? last,
+  ) {
+    final _$$selfRef = reference;
+    final _$last = last?.reference ?? jni$_.jNullReference;
+    return _echoLast(
+            _$$selfRef.nonNullPointer, _id_echoLast.pointer, _$last.pointer)
+        .object<R630$Last<jni$_.JString?, jni$_.JInteger?, jni$_.JDouble?>?>();
+  }
+
+  static final _id_echoDeep = R630._class.instanceMethodId(
+    r'echoDeep',
+    r'(Lcom/github/dart_lang/jnigen/regressions/R630$Last$Deep;)Lcom/github/dart_lang/jnigen/regressions/R630$Last$Deep;',
+  );
+
+  static final _echoDeep = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_CallObjectMethod')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public com.github.dart_lang.jnigen.regressions.R630$Last$Deep<java.lang.String, java.lang.Boolean, java.lang.Integer, java.lang.Double, java.lang.Long> echoDeep(com.github.dart_lang.jnigen.regressions.R630$Last$Deep<java.lang.String, java.lang.Boolean, java.lang.Integer, java.lang.Double, java.lang.Long> deep)`
+  /// The returned object must be released after use, by calling the [release] method.
+  R630$Last$Deep<jni$_.JString?, jni$_.JInteger?, jni$_.JLong?>? echoDeep(
+    R630$Last$Deep<jni$_.JString?, jni$_.JInteger?, jni$_.JLong?>? deep,
+  ) {
+    final _$$selfRef = reference;
+    final _$deep = deep?.reference ?? jni$_.jNullReference;
+    return _echoDeep(
+            _$$selfRef.nonNullPointer, _id_echoDeep.pointer, _$deep.pointer)
+        .object<
+            R630$Last$Deep<jni$_.JString?, jni$_.JInteger?, jni$_.JLong?>?>();
   }
 }
 

@@ -168,6 +168,13 @@ class ClassDecl with ClassMember, Annotated implements Element<ClassDecl> {
   @JsonKey(includeFromJson: false)
   late List<TypeParam> allTypeParams;
 
+  /// Type parameters in JVM signature order, including hidden outer slots.
+  List<TypeParam> get typeParamsIncludingShadowed {
+    final outer = outerClass;
+    if (isStatic || outer == null) return allTypeParams;
+    return [...outer.typeParamsIncludingShadowed, ...typeParams];
+  }
+
   /// The path which this class is generated in.
   ///
   /// Populated by [Linker].
@@ -812,7 +819,7 @@ class Method with ClassMember, Annotated implements Element<Method> {
       kotlinProcessor:
       case GenerationStage.kotlinProcessor:
         cloned.kotlinFunction = kotlinFunction;
-        cloned.asyncReturnType = asyncReturnType;
+        cloned.asyncReturnType = asyncReturnType?.clone(until: until);
         continue excluder;
       excluder:
       case GenerationStage.excluder:
@@ -868,7 +875,7 @@ class Param with Annotated implements Element<Param> {
   Param clone({GenerationStage until = GenerationStage.userVisitors}) {
     final cloned = Param(
       name: name,
-      type: type,
+      type: type.clone(until: until),
       annotations: [...?annotations],
       javadoc: javadoc,
     );
