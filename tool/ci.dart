@@ -284,7 +284,10 @@ class PubTask extends Task {
 /// https://github.com/dart-lang/native/issues/90#issuecomment-3879193057
 const slowTestPackages = [
   'pkgs/hooks_runner',
+  'pkgs/jni_util',
   'pkgs/native_toolchain_c',
+  'pkgs/objective_c',
+  'pkgs/swift2objc',
 ];
 
 /// Runs `dart analyze` to find static analysis issues.
@@ -438,7 +441,7 @@ class TestTask extends Task {
     final reporterArgs = [
       if (Platform.environment['GITHUB_ACTIONS'] != null) '--reporter=github',
     ];
-    
+
     if (testUris.isNotEmpty) {
       await _runProcess('dart', [
         'test',
@@ -447,7 +450,7 @@ class TestTask extends Task {
         ...testUris,
       ]);
     }
-    
+
     for (final package in packagesWithHook) {
       if (!Directory.fromUri(
         repositoryRoot.resolve('$package/test/'),
