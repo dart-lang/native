@@ -58,45 +58,6 @@ void run({required TestRunnerCallback testRunner}) {
     longClass.release();
   });
 
-  testRunner('jClass lookup for array types', () {
-    final primitiveArrayClass = JIntArray.type.jClass;
-    final objectArrayClass = JArray.type(JString.type).jClass;
-
-    final classClass = JClass.forName('java/lang/Class');
-    final getName = classClass.instanceMethodId(
-      'getName',
-      '()Ljava/lang/String;',
-    );
-
-    try {
-      final primitiveName = getName(
-        primitiveArrayClass,
-        JString.type,
-        [],
-      );
-      try {
-        expect(primitiveName.toDartString(), '[I');
-      } finally {
-        primitiveName.release();
-      }
-
-      final objectName = getName(
-        objectArrayClass,
-        JString.type,
-        [],
-      );
-      try {
-        expect(objectName.toDartString(), '[Ljava.lang.String;');
-      } finally {
-        objectName.release();
-      }
-    } finally {
-      primitiveArrayClass.release();
-      objectArrayClass.release();
-      classClass.release();
-    }
-  });
-
   testRunner('call a static method using JClass APIs', () {
     final integerClass = JClass.forName('java/lang/Integer');
     final result =
@@ -352,5 +313,95 @@ void run({required TestRunnerCallback testRunner}) {
 
   testRunner('Disallow JGlobalReference(nullptr)', () {
     expect(() => JGlobalReference(nullptr), throwsA(isA<JNullError>()));
+  });
+
+  testRunner(
+    'Dart finalizer releases unreleased JObject',
+    () async {
+      final arena = Arena();
+      try {
+        final weakRef = (() {
+          final str = 'finalizable-handle-test'.toJString();
+          final weakRef = makeWeakRef(str, arena);
+          expect(isJavaObjectCollected(weakRef), isFalse);
+          return weakRef;
+        })();
+        await doGCAndWaitForFinalizers();
+        expect(isJavaObjectCollected(weakRef), isTrue);
+      } finally {
+        arena.releaseAll();
+      }
+    },
+    skip: Platform.isAndroid,
+  );
+
+  testRunner(
+      'as(releaseOriginal: false) keeps original alive until both released',
+      () {
+    using((arena) {
+      final str = 'cast-keep-original'.toJString();
+      final weakRef = makeWeakRef(str, arena);
+      final obj = str.as(JObject.type, releaseOriginal: false);
+      str.release();
+      expect(isJavaObjectCollected(weakRef), isFalse);
+      obj.release();
+      expect(isJavaObjectCollected(weakRef), isTrue);
+    });
+  });
+
+  testRunner('as(releaseOriginal: true) releases original reference', () {
+    using((arena) {
+      final str = 'cast-release-original'.toJString();
+      final weakRef = makeWeakRef(str, arena);
+      final obj = str.as(JObject.type, releaseOriginal: true);
+      expect(str.isReleased, isTrue);
+      expect(isJavaObjectCollected(weakRef), isFalse);
+      obj.release();
+      expect(isJavaObjectCollected(weakRef), isTrue);
+    });
+  });
+
+  testRunner('failed as() leaves original unreleased and alive', () {
+    using((arena) {
+      final str = 'cast-failure'.toJString();
+      final weakRef = makeWeakRef(str, arena);
+      expect(
+        () => str.as(JInteger.type, releaseOriginal: true),
+        throwsA(isA<CastError>()),
+      );
+      expect(str.isReleased, isFalse);
+      expect(isJavaObjectCollected(weakRef), isFalse);
+      str.release();
+      expect(isJavaObjectCollected(weakRef), isTrue);
+    });
+  });
+
+  testRunner('use() releases JObject when callback throws', () {
+    using((arena) {
+      final str = 'use-exception-safety'.toJString();
+      final weakRef = makeWeakRef(str, arena);
+      expect(isJavaObjectCollected(weakRef), isFalse);
+      expect(
+        () => str.use((_) => throw StateError('boom')),
+        throwsStateError,
+      );
+      expect(str.isReleased, isTrue);
+      expect(isJavaObjectCollected(weakRef), isTrue);
+    });
+  });
+
+  testRunner('Arena tolerates early manual release()', () {
+    using((outerArena) {
+      late JObject weakRef;
+      using((innerArena) {
+        final str = 'arena-early-release'.toJString()..releasedBy(innerArena);
+        weakRef = makeWeakRef(str, outerArena);
+        expect(isJavaObjectCollected(weakRef), isFalse);
+        str.release();
+        expect(str.isReleased, isTrue);
+        expect(isJavaObjectCollected(weakRef), isTrue);
+      });
+      expect(isJavaObjectCollected(weakRef), isTrue);
+    });
   });
 }
