@@ -417,8 +417,11 @@ class TestTask extends Task {
           .where((p) => !slowTestPackages.any((slow) => p.contains(slow)))
           .toList();
     }
-    // Work around https://github.com/dart-lang/sdk/issues/63713 by running all
-    // tests that have a build hook from their package directory.
+    // Run packages with build hooks separately from their own package
+    // directory, because running `dart test` from the workspace root does not
+    // run build hooks for workspace packages.
+    // TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this
+    // workaround once `dart test` runs build hooks from the workspace root.
     final packagesWithHook = [
       for (final package in packages)
         if (File.fromUri(
