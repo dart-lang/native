@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:ffi/ffi.dart';
 import 'package:jni/jni.dart';
 import 'package:jni/src/build_util/build_util.dart';
+import 'package:test/test.dart';
 
 typedef TestCaseCallback = void Function();
 typedef TestRunnerCallback = void
@@ -101,4 +102,22 @@ bool isJavaObjectCollected(JObject weakRef) {
     referent.release();
   }
   return false;
+}
+
+/// Asserts that every referent in [weakRefs] is collected by the JVM.
+void expectCollected(List<JObject> weakRefs, {String? reason}) {
+  var remaining = weakRefs;
+  for (var i = 0; i < 5 && remaining.isNotEmpty; i++) {
+    _systemGc(_systemClass, jvoid.type, []);
+    final stillAlive = <JObject>[];
+    for (final ref in remaining) {
+      final referent = _weakRefGet.callNullable(ref, JObject.type, []);
+      if (referent != null) {
+        referent.release();
+        stillAlive.add(ref);
+      }
+    }
+    remaining = stillAlive;
+  }
+  expect(remaining, isEmpty, reason: reason);
 }

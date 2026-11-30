@@ -573,14 +573,8 @@ void run({required TestRunnerCallback testRunner}) {
         expect(array.asDart().contains(target), isTrue);
 
         array.release();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JArrayListView.contains leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef],
           reason: '_JArrayListView.contains leaked element global reference',
         );
       });
@@ -604,14 +598,8 @@ void run({required TestRunnerCallback testRunner}) {
         expect((view as List<Object>).indexOf(123), -1);
 
         array.release();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JArrayListView.indexOf leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef],
           reason: '_JArrayListView.indexOf leaked element global reference',
         );
       });
@@ -635,14 +623,8 @@ void run({required TestRunnerCallback testRunner}) {
         expect((view as List<Object>).lastIndexOf(123), -1);
 
         array.release();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JArrayListView.lastIndexOf leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef],
           reason: '_JArrayListView.lastIndexOf leaked element global reference',
         );
       });
@@ -669,19 +651,8 @@ void run({required TestRunnerCallback testRunner}) {
         );
         array.release();
 
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JArrayListView.shuffle leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
-          reason: '_JArrayListView.shuffle leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem3WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef, elem3WeakRef],
           reason: '_JArrayListView.shuffle leaked element global reference',
         );
       });
@@ -704,14 +675,8 @@ void run({required TestRunnerCallback testRunner}) {
         expect(view.join(', '), 'array-sort-a, array-sort-b');
         array.release();
 
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JArrayListView.sort leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef],
           reason: '_JArrayListView.sort leaked element global reference',
         );
       });
@@ -735,8 +700,7 @@ void run({required TestRunnerCallback testRunner}) {
         );
         array.release();
 
-        expect(isJavaObjectCollected(elem1Weak), isTrue);
-        expect(isJavaObjectCollected(elem2Weak), isTrue);
+        expectCollected([elem1Weak, elem2Weak]);
       });
     });
 
@@ -788,11 +752,7 @@ void run({required TestRunnerCallback testRunner}) {
 
         array.release();
         jlist.clear();
-        expect(isJavaObjectCollected(aWeak), isTrue);
-        expect(isJavaObjectCollected(bWeak), isTrue);
-        expect(isJavaObjectCollected(cWeak), isTrue);
-        expect(isJavaObjectCollected(xWeak), isTrue);
-        expect(isJavaObjectCollected(yWeak), isTrue);
+        expectCollected([aWeak, bWeak, cWeak, xWeak, yWeak]);
       });
     });
 
@@ -809,7 +769,7 @@ void run({required TestRunnerCallback testRunner}) {
         expect(view.toString(), '[nullable-arr-elem, null]');
 
         array.release();
-        expect(isJavaObjectCollected(elemWeak), isTrue);
+        expectCollected([elemWeak]);
       });
     });
 
@@ -826,14 +786,8 @@ void run({required TestRunnerCallback testRunner}) {
         expect(array.asDart().join(', '), 'array-join-1, array-join-2');
         array.release();
 
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JArrayListView.join leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef],
           reason: '_JArrayListView.join leaked element global reference',
         );
       });
@@ -849,11 +803,139 @@ void run({required TestRunnerCallback testRunner}) {
         expect(array.asDart().toString(), '[array-toString-1]');
         array.release();
 
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef],
           reason: '_JArrayListView.toString leaked element global reference',
         );
+      });
+    });
+
+    testRunner(
+        'asDart().setRange with JSet adapter works without leaks and throws '
+        'StateError when short', () {
+      using((arena) {
+        final d1 = 'arr-nl-d1'.toJString();
+        final d2 = 'arr-nl-d2'.toJString();
+        final s1 = 'arr-nl-s1'.toJString();
+        final s2 = 'arr-nl-s2'.toJString();
+        final weaks = [
+          for (final obj in [d1, d2, s1, s2]) makeWeakRef(obj, arena),
+        ];
+        final array = JArray.of(JString.type, [d1, d2]);
+        final jset = {s1, s2}.toJSet()..releasedBy(arena);
+        d1.release();
+        d2.release();
+        s1.release();
+        s2.release();
+
+        final view = array.asDart();
+        view.setRange(0, 1, jset.asDart(), 1);
+        expect(
+          view[0].toDartString(releaseOriginal: true),
+          anyOf('arr-nl-s1', 'arr-nl-s2'),
+        );
+        expect(() => view.setRange(0, 2, jset.asDart(), 1), throwsStateError);
+
+        array.release();
+        jset.clear();
+        expectCollected(
+          weaks,
+          reason: '_JArrayListView.setRange leaked JSet adapter references',
+        );
+      });
+    });
+
+    testRunner('asDart().toSet does not leak duplicate elements', () {
+      using((arena) {
+        final elem1 = 'dup-arr-elem'.toJString();
+        final elem2 = 'dup-arr-elem'.toJString();
+        final elem1Weak = makeWeakRef(elem1, arena);
+        final elem2Weak = makeWeakRef(elem2, arena);
+        final array = JArray.of(JString.type, [elem1, elem2]);
+        elem1.release();
+        elem2.release();
+
+        final set = array.asDart().toSet();
+        expect(set.length, 1);
+        for (final e in set) {
+          e.release();
+        }
+
+        array.release();
+        expectCollected(
+          [elem1Weak, elem2Weak],
+          reason: '_JArrayListView.toSet leaked duplicate element global '
+              'reference',
+        );
+      });
+    });
+
+    testRunner('JArray.of does not leak elements from JList adapter', () {
+      using((arena) {
+        final elem1 = 'arr-of-list-1'.toJString();
+        final elem2 = 'arr-of-list-2'.toJString();
+        final elem1Weak = makeWeakRef(elem1, arena);
+        final elem2Weak = makeWeakRef(elem2, arena);
+        final jlist = [elem1, elem2].toJList()..releasedBy(arena);
+        elem1.release();
+        elem2.release();
+
+        final array = JArray.of(JString.type, jlist.asDart());
+        expect(array.asDart().join(', '), 'arr-of-list-1, arr-of-list-2');
+
+        array.release();
+        jlist.clear();
+        expectCollected(
+          [elem1Weak, elem2Weak],
+          reason: 'JArray.of leaked elements iterated from JList adapter',
+        );
+      });
+    });
+
+    testRunner(
+        'JArray.setRange with JSet adapter does not leak truncated elements '
+        'or JIterator', () {
+      using((arena) {
+        final elem1 = 'arr-sr-set-1'.toJString();
+        final elem2 = 'arr-sr-set-2'.toJString();
+        final elem1Weak = makeWeakRef(elem1, arena);
+        final elem2Weak = makeWeakRef(elem2, arena);
+        final jset = {elem1, elem2}.toJSet();
+        elem1.release();
+        elem2.release();
+        final setWeak = makeWeakRef(jset, arena);
+
+        final array = JArray.withLength(JString.type, 2);
+        array.setRange(0, 1, jset.asDart());
+        expect(
+          array[0]!.toDartString(releaseOriginal: true),
+          anyOf('arr-sr-set-1', 'arr-sr-set-2'),
+        );
+
+        array.release();
+        jset.release();
+        expectCollected(
+          [setWeak, elem1Weak, elem2Weak],
+          reason: 'JArray.setRange leaked elements or JIterator from JSet '
+              'adapter',
+        );
+      });
+    });
+
+    testRunner('JArray.setRange writes at start offset', () {
+      using((arena) {
+        final array = JArray.of(JString.type, [
+          'a'.toJString()..releasedBy(arena),
+          'b'.toJString()..releasedBy(arena),
+          'c'.toJString()..releasedBy(arena),
+        ])
+          ..releasedBy(arena);
+
+        array.setRange(1, 3, [
+          'x'.toJString()..releasedBy(arena),
+          'y'.toJString()..releasedBy(arena),
+        ]);
+        expect(array.asDart().join(', '), 'a, x, y');
       });
     });
   });

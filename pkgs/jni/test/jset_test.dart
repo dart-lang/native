@@ -90,8 +90,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('contains', () {
     using((arena) {
       final set = testDataSet(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(set.contains(1), false);
+      expect((set as Set<Object?>).contains(1), false);
       expect(set.contains('1'.toJString()..releasedBy(arena)), true);
       expect(set.contains('4'.toJString()..releasedBy(arena)), false);
     });
@@ -99,8 +98,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('nullable contains', () {
     using((arena) {
       final set = testNullableDataSet(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(set.contains(1), false);
+      expect((set as Set<Object?>).contains(1), false);
       expect(set.contains('1'.toJString()..releasedBy(arena)), true);
       expect(set.contains(null), true);
       expect(set.contains('4'.toJString()..releasedBy(arena)), false);
@@ -143,8 +141,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('remove', () {
     using((arena) {
       final set = testDataSet(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(set.remove(1), false);
+      expect((set as Set<Object?>).remove(1), false);
       expect(set.remove('4'.toJString()..releasedBy(arena)), false);
       expect(set.length, 3);
       expect(set.remove('3'.toJString()..releasedBy(arena)), true);
@@ -154,8 +151,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('nullable remove', () {
     using((arena) {
       final set = testNullableDataSet(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(set.remove(1), false);
+      expect((set as Set<Object?>).remove(1), false);
       expect(set.remove('4'.toJString()..releasedBy(arena)), false);
       expect(set.length, 3);
       expect(set.remove(null), true);
@@ -343,14 +339,8 @@ void run({required TestRunnerCallback testRunner}) {
 
         jset.clear();
         otherJSet.clear();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JSetAdapter.containsAll leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef],
           reason: '_JSetAdapter.containsAll leaked element global reference',
         );
       });
@@ -500,24 +490,12 @@ void run({required TestRunnerCallback testRunner}) {
 
         jset.clear();
         jset.release();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef, elem3WeakRef],
           reason: '_JSetAdapter.retainAll leaked element when contains threw',
         );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
-          reason: '_JSetAdapter.retainAll leaked element when contains threw',
-        );
-        expect(
-          isJavaObjectCollected(elem3WeakRef),
-          isTrue,
-          reason: '_JSetAdapter.retainAll leaked element when contains threw',
-        );
-        expect(
-          isJavaObjectCollected(setWeakRef),
-          isTrue,
+        expectCollected(
+          [setWeakRef],
           reason: '_JSetAdapter.retainAll leaked JIterator when contains threw',
         );
       });
@@ -557,14 +535,8 @@ void run({required TestRunnerCallback testRunner}) {
         backingSet.clear();
         backingSet.release();
         unmodifiableSet.release();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JSetAdapter.retainAll leaked element when remove threw',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef],
           reason: '_JSetAdapter.retainAll leaked element when remove threw',
         );
       });
@@ -827,10 +799,7 @@ void run({required TestRunnerCallback testRunner}) {
 
         jsetA.clear();
         jsetB.clear();
-        expect(isJavaObjectCollected(shared1Weak), isTrue);
-        expect(isJavaObjectCollected(shared2Weak), isTrue);
-        expect(isJavaObjectCollected(onlyAWeak), isTrue);
-        expect(isJavaObjectCollected(onlyBWeak), isTrue);
+        expectCollected([shared1Weak, shared2Weak, onlyAWeak, onlyBWeak]);
       });
     });
 
@@ -854,9 +823,7 @@ void run({required TestRunnerCallback testRunner}) {
 
         jset.clear();
         jset.release();
-        expect(isJavaObjectCollected(elem1Weak), isTrue);
-        expect(isJavaObjectCollected(elem2Weak), isTrue);
-        expect(isJavaObjectCollected(setWeak), isTrue);
+        expectCollected([elem1Weak, elem2Weak, setWeak]);
       });
     });
 
@@ -878,7 +845,7 @@ void run({required TestRunnerCallback testRunner}) {
         );
 
         jset.clear();
-        expect(isJavaObjectCollected(elemWeak), isTrue);
+        expectCollected([elemWeak]);
       });
     });
 
@@ -908,36 +875,37 @@ void run({required TestRunnerCallback testRunner}) {
         final filler = 'clear'.toJString()..releasedBy(arena);
         jarray[0] = filler;
         jarray[1] = filler;
-        expect(
-          isJavaObjectCollected(aWeak),
-          isTrue,
-          reason: '_JSetAdapter bulk methods leaked elements from JArray view',
-        );
-        expect(
-          isJavaObjectCollected(bWeak),
-          isTrue,
+        expectCollected(
+          [aWeak, bWeak],
           reason: '_JSetAdapter bulk methods leaked elements from JArray view',
         );
       });
     });
 
-    testRunner('union does not leak when iterating other throws', () {
+    testRunner('retainAll with JArray adapter does not leak', () {
       using((arena) {
-        final elem = 'union-throw-elem'.toJString();
-        final elemWeak = makeWeakRef(elem, arena);
-        final jset = {elem}.toJSet()..releasedBy(arena);
-        elem.release();
+        final a = 'jarray-retain-a'.toJString();
+        final b = 'jarray-retain-b'.toJString();
+        final aWeak = makeWeakRef(a, arena);
+        final bWeak = makeWeakRef(b, arena);
+        final jarray = JArray.of(JString.type, [a])..releasedBy(arena);
+        final jset = {a, b}.toJSet()..releasedBy(arena);
+        a.release();
+        b.release();
 
-        expect(
-          () => jset.asDart().union(_ThrowingIteratorSet<JString>()),
-          throwsStateError,
+        final set = jset.asDart();
+        set.retainAll(jarray.asDart());
+        expect(set.length, 1);
+        expectCollected(
+          [bWeak],
+          reason: '_JSetAdapter.retainAll with JArray leaked dropped element',
         );
 
         jset.clear();
-        expect(
-          isJavaObjectCollected(elemWeak),
-          isTrue,
-          reason: '_JSetAdapter.union leaked copied elements when other threw',
+        jarray[0] = 'clear'.toJString()..releasedBy(arena);
+        expectCollected(
+          [aWeak],
+          reason: '_JSetAdapter.retainAll with JArray leaked retained element',
         );
       });
     });
@@ -961,10 +929,140 @@ void run({required TestRunnerCallback testRunner}) {
         expect(callerObj.toDartString(), 'union-caller-elem');
 
         jset.clear();
-        expect(
-          isJavaObjectCollected(elemWeak),
-          isTrue,
+        expectCollected(
+          [elemWeak],
           reason: '_JSetAdapter.union leaked copied elements when other threw',
+        );
+      });
+    });
+
+    testRunner('first does not leak JIterator or elements', () {
+      using((arena) {
+        final elem1 = 'first-set-elem-1'.toJString();
+        final elem2 = 'first-set-elem-2'.toJString();
+        final elem1Weak = makeWeakRef(elem1, arena);
+        final elem2Weak = makeWeakRef(elem2, arena);
+        final jset = {elem1, elem2}.toJSet();
+        elem1.release();
+        elem2.release();
+        final setWeak = makeWeakRef(jset, arena);
+
+        final first = jset.asDart().first;
+        first.release();
+        jset.release();
+
+        expectCollected(
+          [setWeak, elem1Weak, elem2Weak],
+          reason: '_JSetAdapter.first leaked JIterator or element reference',
+        );
+      });
+    });
+
+    testRunner('last does not leak skipped elements', () {
+      using((arena) {
+        final elem1 = 'last-set-elem-1'.toJString();
+        final elem2 = 'last-set-elem-2'.toJString();
+        final elem1Weak = makeWeakRef(elem1, arena);
+        final elem2Weak = makeWeakRef(elem2, arena);
+        final jset = {elem1, elem2}.toJSet();
+        elem1.release();
+        elem2.release();
+        final setWeak = makeWeakRef(jset, arena);
+
+        final last = jset.asDart().last;
+        last.release();
+        jset.release();
+
+        expectCollected(
+          [setWeak, elem1Weak, elem2Weak],
+          reason: '_JSetAdapter.last leaked skipped element reference',
+        );
+      });
+    });
+
+    testRunner('single does not leak JIterator or elements', () {
+      using((arena) {
+        // SetMixin.single checks length > 1 before iterating, so a 1-element
+        // set leaks its unexhausted JIterator; also verify length >= 2.
+        final solo = 'single-set-solo'.toJString();
+        final soloWeak = makeWeakRef(solo, arena);
+        final soloSet = {solo}.toJSet();
+        solo.release();
+        final soloSetWeak = makeWeakRef(soloSet, arena);
+
+        final returned = soloSet.asDart().single;
+        returned.release();
+        soloSet.release();
+
+        expectCollected(
+          [soloSetWeak, soloWeak],
+          reason: '_JSetAdapter.single leaked JIterator on 1-element set',
+        );
+
+        final elem1 = 'single-set-elem-1'.toJString();
+        final elem2 = 'single-set-elem-2'.toJString();
+        final elem1Weak = makeWeakRef(elem1, arena);
+        final elem2Weak = makeWeakRef(elem2, arena);
+        final jset = {elem1, elem2}.toJSet();
+        elem1.release();
+        elem2.release();
+        final setWeak = makeWeakRef(jset, arena);
+
+        expect(() => jset.asDart().single, throwsStateError);
+        jset.release();
+
+        expectCollected(
+          [setWeak, elem1Weak, elem2Weak],
+          reason: '_JSetAdapter.single leaked element or JIterator on error',
+        );
+      });
+    });
+
+    testRunner('elementAt does not leak skipped elements or JIterator', () {
+      using((arena) {
+        final elem1 = 'elemAt-set-elem-1'.toJString();
+        final elem2 = 'elemAt-set-elem-2'.toJString();
+        final elem1Weak = makeWeakRef(elem1, arena);
+        final elem2Weak = makeWeakRef(elem2, arena);
+        final jset = {elem1, elem2}.toJSet();
+        elem1.release();
+        elem2.release();
+        final setWeak = makeWeakRef(jset, arena);
+
+        final second = jset.asDart().elementAt(1);
+        second.release();
+        jset.release();
+
+        expectCollected(
+          [setWeak, elem1Weak, elem2Weak],
+          reason: '_JSetAdapter.elementAt leaked skipped element or JIterator',
+        );
+      });
+    });
+
+    testRunner(
+        'removeWhere releases non-matching elements immediately during '
+        'iteration', () {
+      using((arena) {
+        final elem1 = 'rw-spike-1'.toJString()..releasedBy(arena);
+        final elem2 = 'rw-spike-2'.toJString()..releasedBy(arena);
+        final jset = {elem1, elem2}.toJSet()..releasedBy(arena);
+
+        JString? firstArg;
+        var secondSawFirstReleased = false;
+        jset.asDart().removeWhere((e) {
+          if (firstArg == null) {
+            firstArg = e;
+          } else {
+            secondSawFirstReleased = firstArg!.isReleased;
+          }
+          return false;
+        });
+        expect(
+          secondSawFirstReleased,
+          isTrue,
+          reason: '_JSetAdapter.removeWhere kept non-matching element alive '
+              'across iterations',
         );
       });
     });
@@ -1036,7 +1134,7 @@ final class _ThrowingContainsSet with SetBase<Object?> {
   Set<Object?> toSet() => {};
 }
 
-final class _ThrowingContainsIterable extends Iterable<Object?> {
+final class _ThrowingContainsIterable with Iterable<Object?> {
   final int throwAfterCalls;
   var _calls = 0;
 

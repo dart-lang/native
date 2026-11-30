@@ -238,8 +238,7 @@ void run({required TestRunnerCallback testRunner}) {
       expect(list.remove('3'.toJString()..releasedBy(arena)), true);
       expect(list.length, 2);
       expect(list.remove('4'.toJString()..releasedBy(arena)), false);
-      // ignore: collection_methods_unrelated_type
-      expect(list.remove(1), false);
+      expect((list as List<Object>).remove(1), false);
     });
   });
   testRunner('nullable remove', () {
@@ -249,8 +248,7 @@ void run({required TestRunnerCallback testRunner}) {
       expect(list.length, 3);
       expect(list.remove(null), true);
       expect(list.length, 2);
-      // ignore: collection_methods_unrelated_type
-      expect(list.remove(1), false);
+      expect((list as List<Object?>).remove(1), false);
     });
   });
   testRunner('removeAt', () {
@@ -518,18 +516,11 @@ void run({required TestRunnerCallback testRunner}) {
         final missing = 'contains-list-missing'.toJString()..releasedBy(arena);
         expect(list.contains(target), isTrue);
         expect(list.contains(missing), isFalse);
-        // ignore: collection_methods_unrelated_type
-        expect(list.contains(123), isFalse);
+        expect((list as List<Object>).contains(123), isFalse);
 
         jlist.clear();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JListAdapter.contains leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef],
           reason: '_JListAdapter.contains leaked element global reference',
         );
       });
@@ -560,24 +551,12 @@ void run({required TestRunnerCallback testRunner}) {
 
         jlist.clear();
         jlist.release();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef, elem3WeakRef],
           reason: '_JListAdapter.indexOf leaked element global reference',
         );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
-          reason: '_JListAdapter.indexOf leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem3WeakRef),
-          isTrue,
-          reason: '_JListAdapter.indexOf leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(listWeakRef),
-          isTrue,
+        expectCollected(
+          [listWeakRef],
           reason: '_JListAdapter.indexOf leaked subList global reference',
         );
       });
@@ -608,24 +587,12 @@ void run({required TestRunnerCallback testRunner}) {
 
         jlist.clear();
         jlist.release();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef, elem3WeakRef],
           reason: '_JListAdapter.lastIndexOf leaked element global reference',
         );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
-          reason: '_JListAdapter.lastIndexOf leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem3WeakRef),
-          isTrue,
-          reason: '_JListAdapter.lastIndexOf leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(listWeakRef),
-          isTrue,
+        expectCollected(
+          [listWeakRef],
           reason: '_JListAdapter.lastIndexOf leaked subList global reference',
         );
       });
@@ -818,10 +785,7 @@ void run({required TestRunnerCallback testRunner}) {
 
         jlist.clear();
         jset.clear();
-        expect(isJavaObjectCollected(aWeak), isTrue);
-        expect(isJavaObjectCollected(bWeak), isTrue);
-        expect(isJavaObjectCollected(cWeak), isTrue);
-        expect(isJavaObjectCollected(dWeak), isTrue);
+        expectCollected([aWeak, bWeak, cWeak, dWeak]);
       });
     });
 
@@ -846,19 +810,8 @@ void run({required TestRunnerCallback testRunner}) {
         );
         jlist.clear();
 
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JListAdapter.shuffle leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
-          reason: '_JListAdapter.shuffle leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem3WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef, elem3WeakRef],
           reason: '_JListAdapter.shuffle leaked element global reference',
         );
       });
@@ -881,14 +834,8 @@ void run({required TestRunnerCallback testRunner}) {
         expect(dartList.join(', '), 'sort-elem-a, sort-elem-b');
         jlist.clear();
 
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JListAdapter.sort leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef],
           reason: '_JListAdapter.sort leaked element global reference',
         );
       });
@@ -910,8 +857,7 @@ void run({required TestRunnerCallback testRunner}) {
         );
         jlist.clear();
 
-        expect(isJavaObjectCollected(elem1WeakRef), isTrue);
-        expect(isJavaObjectCollected(elem2WeakRef), isTrue);
+        expectCollected([elem1WeakRef, elem2WeakRef]);
       });
     });
 
@@ -935,8 +881,7 @@ void run({required TestRunnerCallback testRunner}) {
         );
         jlist.clear();
 
-        expect(isJavaObjectCollected(elem1WeakRef), isTrue);
-        expect(isJavaObjectCollected(elem2WeakRef), isTrue);
+        expectCollected([elem1WeakRef, elem2WeakRef]);
       });
     });
 
@@ -993,11 +938,7 @@ void run({required TestRunnerCallback testRunner}) {
         jset.clear();
         jarray[0] = 'clear'.toJString()..releasedBy(arena);
         jarray[1] = 'clear'.toJString()..releasedBy(arena);
-        expect(isJavaObjectCollected(aWeak), isTrue);
-        expect(isJavaObjectCollected(bWeak), isTrue);
-        expect(isJavaObjectCollected(cWeak), isTrue);
-        expect(isJavaObjectCollected(xWeak), isTrue);
-        expect(isJavaObjectCollected(yWeak), isTrue);
+        expectCollected([aWeak, bWeak, cWeak, xWeak, yWeak]);
       });
     });
 
@@ -1013,7 +954,7 @@ void run({required TestRunnerCallback testRunner}) {
         expect(list.toString(), '[nullable-list-elem, null]');
 
         jlist.clear();
-        expect(isJavaObjectCollected(elemWeakRef), isTrue);
+        expectCollected([elemWeakRef]);
       });
     });
 
@@ -1031,16 +972,14 @@ void run({required TestRunnerCallback testRunner}) {
             .asDart()
             .removeWhere((e) => e.toDartString() == 'removeWhere-elem-2');
         expect(jlist.size(), 1);
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem2WeakRef],
           reason: '_JListAdapter.removeWhere leaked removed element',
         );
 
         jlist.clear();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef],
           reason: '_JListAdapter.removeWhere leaked retained element',
         );
       });
@@ -1060,16 +999,14 @@ void run({required TestRunnerCallback testRunner}) {
             .asDart()
             .retainWhere((e) => e.toDartString() == 'retainWhere-elem-1');
         expect(jlist.size(), 1);
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem2WeakRef],
           reason: '_JListAdapter.retainWhere leaked removed element',
         );
 
         jlist.clear();
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef],
           reason: '_JListAdapter.retainWhere leaked retained element',
         );
       });
@@ -1091,14 +1028,8 @@ void run({required TestRunnerCallback testRunner}) {
         );
         jlist.clear();
 
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
-          reason: '_JListAdapter.join leaked element global reference',
-        );
-        expect(
-          isJavaObjectCollected(elem2WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef, elem2WeakRef],
           reason: '_JListAdapter.join leaked element global reference',
         );
       });
@@ -1114,9 +1045,8 @@ void run({required TestRunnerCallback testRunner}) {
         expect(jlist.asDart().toString(), '[toString-list-elem-1]');
         jlist.clear();
 
-        expect(
-          isJavaObjectCollected(elem1WeakRef),
-          isTrue,
+        expectCollected(
+          [elem1WeakRef],
           reason: '_JListAdapter.toString leaked element global reference',
         );
       });
@@ -1135,9 +1065,8 @@ void run({required TestRunnerCallback testRunner}) {
 
         jlist.clear();
         jset.clear();
-        expect(
-          isJavaObjectCollected(elemWeakRef),
-          isTrue,
+        expectCollected(
+          [elemWeakRef],
           reason: '_JListAdapter.addAll leaked elements from _JSetAdapter',
         );
       });
@@ -1156,9 +1085,8 @@ void run({required TestRunnerCallback testRunner}) {
 
         jlist.clear();
         jset.clear();
-        expect(
-          isJavaObjectCollected(elemWeakRef),
-          isTrue,
+        expectCollected(
+          [elemWeakRef],
           reason: '_JListAdapter.insertAll leaked elements from _JSetAdapter',
         );
       });
@@ -1198,20 +1126,14 @@ void run({required TestRunnerCallback testRunner}) {
           list.join(', '),
           'jarray-list-a, jarray-list-b, jarray-list-a, jarray-list-b',
         );
-        expect(isJavaObjectCollected(cWeak), isTrue);
+        expectCollected([cWeak]);
 
         jlist.clear();
         final filler = 'clear'.toJString()..releasedBy(arena);
         jarray[0] = filler;
         jarray[1] = filler;
-        expect(
-          isJavaObjectCollected(aWeak),
-          isTrue,
-          reason: '_JListAdapter bulk methods leaked elements from JArray view',
-        );
-        expect(
-          isJavaObjectCollected(bWeak),
-          isTrue,
+        expectCollected(
+          [aWeak, bWeak],
           reason: '_JListAdapter bulk methods leaked elements from JArray view',
         );
       });
@@ -1238,6 +1160,194 @@ void run({required TestRunnerCallback testRunner}) {
           throwsRangeError,
         );
         expect(list.join(', '), 'setAll-oob-a, setAll-oob-b');
+      });
+    });
+
+    testRunner(
+        'setRange with non-List JCollectionAdapter (JSet, JMap.keys, '
+        'JMap.values) works without leaks and throws StateError when short',
+        () {
+      using((arena) {
+        final d1 = 'sr-nl-d1'.toJString();
+        final d2 = 'sr-nl-d2'.toJString();
+        final d3 = 'sr-nl-d3'.toJString();
+        final s1 = 'sr-nl-s1'.toJString();
+        final s2 = 'sr-nl-s2'.toJString();
+        final k1 = 'sr-nl-k1'.toJString();
+        final k2 = 'sr-nl-k2'.toJString();
+        final v1 = 'sr-nl-v1'.toJString();
+        final v2 = 'sr-nl-v2'.toJString();
+        final weaks = [
+          for (final obj in [d1, d2, d3, s1, s2, k1, k2, v1, v2])
+            makeWeakRef(obj, arena),
+        ];
+
+        final jlist = [d1, d2, d3].toJList()..releasedBy(arena);
+        final jset = {s1, s2}.toJSet()..releasedBy(arena);
+        final jmap = {k1: v1, k2: v2}.toJMap()..releasedBy(arena);
+        for (final obj in [d1, d2, d3, s1, s2, k1, k2, v1, v2]) {
+          obj.release();
+        }
+
+        final list = jlist.asDart();
+        list.setRange(0, 1, jset.asDart(), 1);
+        final fromSet = list[0].toDartString(releaseOriginal: true);
+        expect(fromSet, anyOf('sr-nl-s1', 'sr-nl-s2'));
+
+        list.setRange(1, 3, jmap.asDart().keys);
+        expect(
+          {
+            list[1].toDartString(releaseOriginal: true),
+            list[2].toDartString(releaseOriginal: true),
+          },
+          {'sr-nl-k1', 'sr-nl-k2'},
+        );
+
+        list.setRange(0, 2, jmap.asDart().values);
+        expect(
+          {
+            list[0].toDartString(releaseOriginal: true),
+            list[1].toDartString(releaseOriginal: true),
+          },
+          {'sr-nl-v1', 'sr-nl-v2'},
+        );
+
+        expect(() => list.setRange(0, 3, jset.asDart()), throwsStateError);
+        expect(() => list.setRange(0, 1, jset.asDart(), 3), throwsStateError);
+
+        jlist.clear();
+        jset.clear();
+        jmap.clear();
+        expectCollected(
+          weaks,
+          reason: 'copyJIterableRange non-List path leaked element references',
+        );
+      });
+    });
+
+    testRunner('insertAll with lazy self-view inserts filtered elements', () {
+      using((arena) {
+        final a = 'self-ins-a'.toJString();
+        final b = 'self-ins-b'.toJString();
+        final c = 'self-ins-c'.toJString();
+        final jlist = [a, b, c].toJList()..releasedBy(arena);
+        a.release();
+        b.release();
+        c.release();
+
+        final list = jlist.asDart();
+        list.insertAll(
+          0,
+          list.where((e) {
+            e.releasedBy(arena);
+            return e.toDartString() == 'self-ins-b';
+          }),
+        );
+        expect(
+          list.join(', '),
+          'self-ins-b, self-ins-a, self-ins-b, self-ins-c',
+        );
+      });
+    });
+
+    testRunner('replaceRange with lazy self-view replaces elements cleanly',
+        () {
+      using((arena) {
+        final a = 'self-rr-a'.toJString();
+        final b = 'self-rr-b'.toJString();
+        final c = 'self-rr-c'.toJString();
+        final jlist = [a, b, c].toJList()..releasedBy(arena);
+        a.release();
+        b.release();
+        c.release();
+
+        final list = jlist.asDart();
+        list.replaceRange(
+          0,
+          1,
+          list.where((e) {
+            e.releasedBy(arena);
+            return e.toDartString() != 'self-rr-a';
+          }),
+        );
+        expect(
+          list.join(', '),
+          'self-rr-b, self-rr-c, self-rr-b, self-rr-c',
+        );
+      });
+    });
+
+    testRunner('toSet does not leak duplicate elements', () {
+      using((arena) {
+        final elem1 = 'dup-list-elem'.toJString();
+        final elem2 = 'dup-list-elem'.toJString();
+        final elem1Weak = makeWeakRef(elem1, arena);
+        final elem2Weak = makeWeakRef(elem2, arena);
+        final jlist = [elem1, elem2].toJList()..releasedBy(arena);
+        elem1.release();
+        elem2.release();
+
+        final set = jlist.asDart().toSet();
+        expect(set.length, 1);
+        for (final e in set) {
+          e.release();
+        }
+
+        jlist.clear();
+        expectCollected(
+          [elem1Weak, elem2Weak],
+          reason: '_JListAdapter.toSet leaked duplicate element global '
+              'reference',
+        );
+      });
+    });
+
+    testRunner(
+        'removeWhere throws ConcurrentModificationError on concurrent '
+        'modification', () {
+      using((arena) {
+        final a = 'cm-rw-a'.toJString()..releasedBy(arena);
+        final b = 'cm-rw-b'.toJString()..releasedBy(arena);
+        final extra = 'cm-rw-extra'.toJString()..releasedBy(arena);
+        final jlist = [a, b].toJList()..releasedBy(arena);
+
+        final list = jlist.asDart();
+        var first = true;
+        expect(
+          () => list.removeWhere((e) {
+            if (first) {
+              first = false;
+              list.add(extra);
+            }
+            return false;
+          }),
+          throwsConcurrentModificationError,
+        );
+      });
+    });
+
+    testRunner(
+        'retainWhere throws ConcurrentModificationError on concurrent '
+        'modification', () {
+      using((arena) {
+        final a = 'cm-ret-a'.toJString()..releasedBy(arena);
+        final b = 'cm-ret-b'.toJString()..releasedBy(arena);
+        final extra = 'cm-ret-extra'.toJString()..releasedBy(arena);
+        final jlist = [a, b].toJList()..releasedBy(arena);
+
+        final list = jlist.asDart();
+        var first = true;
+        expect(
+          () => list.retainWhere((e) {
+            if (first) {
+              first = false;
+              list.add(extra);
+              return false;
+            }
+            return true;
+          }),
+          throwsConcurrentModificationError,
+        );
       });
     });
   });

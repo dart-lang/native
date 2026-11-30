@@ -48,8 +48,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('[]', () {
     using((arena) {
       final map = testDataMap(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(map[1], null);
+      expect((map as Map<Object?, Object?>)[1], null);
       expect(
         map['1'.toJString()..releasedBy(arena)]
             ?.toDartString(releaseOriginal: true),
@@ -64,8 +63,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('nullable []', () {
     using((arena) {
       final map = testNullableDataMap(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(map[1], null);
+      expect((map as Map<Object?, Object?>)[1], null);
       expect(
         map['1'.toJString()..releasedBy(arena)]
             ?.toDartString(releaseOriginal: true),
@@ -176,8 +174,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('containsKey', () {
     using((arena) {
       final map = testDataMap(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(map.containsKey(1), false);
+      expect((map as Map<Object?, Object?>).containsKey(1), false);
       expect(map.containsKey('1'.toJString()..releasedBy(arena)), true);
       expect(map.containsKey('4'.toJString()..releasedBy(arena)), false);
     });
@@ -185,8 +182,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('nullable containsKey', () {
     using((arena) {
       final map = testNullableDataMap(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(map.containsKey(1), false);
+      expect((map as Map<Object?, Object?>).containsKey(1), false);
       expect(map.containsKey('1'.toJString()..releasedBy(arena)), true);
       expect(map.containsKey('4'.toJString()..releasedBy(arena)), false);
       expect(map.containsKey(null), true);
@@ -195,8 +191,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('containsValue', () {
     using((arena) {
       final map = testDataMap(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(map.containsValue(1), false);
+      expect((map as Map<Object?, Object?>).containsValue(1), false);
       expect(map.containsValue('One'.toJString()..releasedBy(arena)), true);
       expect(map.containsValue('Four'.toJString()..releasedBy(arena)), false);
     });
@@ -204,8 +199,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('nullable containsValue', () {
     using((arena) {
       final map = testNullableDataMap(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(map.containsValue(1), false);
+      expect((map as Map<Object?, Object?>).containsValue(1), false);
       expect(map.containsValue('One'.toJString()..releasedBy(arena)), true);
       expect(map.containsValue('Four'.toJString()..releasedBy(arena)), false);
       expect(map.containsValue(null), true);
@@ -226,8 +220,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('remove', () {
     using((arena) {
       final map = testDataMap(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(map.remove(1), null);
+      expect((map as Map<Object?, Object?>).remove(1), null);
       expect(map.remove('4'.toJString()..releasedBy(arena)), null);
       expect(map.length, 3);
       expect(
@@ -242,8 +235,7 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('nullable remove', () {
     using((arena) {
       final map = testNullableDataMap(arena).asDart();
-      // ignore: collection_methods_unrelated_type
-      expect(map.remove(1), null);
+      expect((map as Map<Object?, Object?>).remove(1), null);
       expect(map.remove('4'.toJString()..releasedBy(arena)), null);
       expect(map.length, 4);
       expect(
@@ -465,24 +457,12 @@ void run({required TestRunnerCallback testRunner}) {
 
         dest.clear();
         src.clear();
-        expect(
-          isJavaObjectCollected(key1WeakRef),
-          isTrue,
+        expectCollected(
+          [key1WeakRef, key2WeakRef],
           reason: '_JMapAdapter.addAll leaked key global reference',
         );
-        expect(
-          isJavaObjectCollected(newVal1WeakRef),
-          isTrue,
-          reason: '_JMapAdapter.addAll leaked value global reference',
-        );
-        expect(
-          isJavaObjectCollected(key2WeakRef),
-          isTrue,
-          reason: '_JMapAdapter.addAll leaked key global reference',
-        );
-        expect(
-          isJavaObjectCollected(val2WeakRef),
-          isTrue,
+        expectCollected(
+          [newVal1WeakRef, val2WeakRef],
           reason: '_JMapAdapter.addAll leaked value global reference',
         );
       });
@@ -503,19 +483,16 @@ void run({required TestRunnerCallback testRunner}) {
         final missing = 'keys-contains-missing'.toJString()..releasedBy(arena);
         expect(keys.contains(target), isTrue);
         expect(keys.contains(missing), isFalse);
-        // ignore: collection_methods_unrelated_type
-        expect(keys.contains(123), isFalse);
+        expect((keys as Iterable<Object?>).contains(123), isFalse);
 
         jmap.clear();
         jmap.release();
-        expect(
-          isJavaObjectCollected(keyWeakRef),
-          isTrue,
+        expectCollected(
+          [keyWeakRef],
           reason: '_JMapKeySetAdapter.contains leaked key global reference',
         );
-        expect(
-          isJavaObjectCollected(mapWeakRef),
-          isTrue,
+        expectCollected(
+          [mapWeakRef],
           reason: '_JMapKeySetAdapter.contains leaked map/iterator reference',
         );
       });
@@ -537,48 +514,53 @@ void run({required TestRunnerCallback testRunner}) {
           ..releasedBy(arena);
         expect(values.contains(target), isTrue);
         expect(values.contains(missing), isFalse);
-        // ignore: collection_methods_unrelated_type
-        expect(values.contains(123), isFalse);
+        expect((values as Iterable<Object?>).contains(123), isFalse);
 
         jmap.clear();
         jmap.release();
-        expect(
-          isJavaObjectCollected(valWeakRef),
-          isTrue,
+        expectCollected(
+          [valWeakRef],
           reason: '_JMapValueCollectionsAdapter.contains leaked value global '
               'reference',
         );
-        expect(
-          isJavaObjectCollected(mapWeakRef),
-          isTrue,
+        expectCollected(
+          [mapWeakRef],
           reason: '_JMapValueCollectionsAdapter.contains leaked map/iterator '
               'reference',
         );
       });
     });
 
-    testRunner('containsValue with K-typed non-V value returns false cleanly',
-        () {
+    testRunner('containsValue checks V nullability rather than K', () {
       using((arena) {
-        final key = 'k-typed-key'.toJString();
-        final val = 42.toJInteger();
-        final valWeakRef = makeWeakRef(val, arena);
-        final jmap = <JString, JInteger>{key: val}.toJMap()..releasedBy(arena);
+        final key = 'null-val-key'.toJString();
+        final keyWeakRef = makeWeakRef(key, arena);
+        final nullableValMap = <JString, JString?>{key: null}.toJMap()
+          ..releasedBy(arena);
         key.release();
+        expect(nullableValMap.asDart().containsValue(null), isTrue);
+
+        final val = 'nonnull-val'.toJString();
+        final valWeakRef = makeWeakRef(val, arena);
+        final nonNullValMap = <JString?, JString>{null: val}.toJMap()
+          ..releasedBy(arena);
         val.release();
-
-        final map = jmap.asDart();
-        final stringArg = 'k-typed-key'.toJString()..releasedBy(arena);
-        final intArg = 42.toJInteger()..releasedBy(arena);
-        // ignore: collection_methods_unrelated_type
-        expect(map.containsValue(stringArg), isFalse);
-        expect(map.containsValue(intArg), isTrue);
-
-        jmap.clear();
         expect(
-          isJavaObjectCollected(valWeakRef),
+          (nonNullValMap.asDart() as Map<Object?, Object?>).containsValue(null),
+          isFalse,
+        );
+        expect(
+          nonNullValMap
+              .asDart()
+              .containsValue('nonnull-val'.toJString()..releasedBy(arena)),
           isTrue,
-          reason: '_JMapAdapter.containsValue leaked value global reference',
+        );
+
+        nullableValMap.clear();
+        nonNullValMap.clear();
+        expectCollected(
+          [keyWeakRef, valWeakRef],
+          reason: '_JMapAdapter.containsValue leaked global reference',
         );
       });
     });
@@ -771,9 +753,7 @@ void run({required TestRunnerCallback testRunner}) {
 
         jmap.clear();
         jmap.release();
-        expect(isJavaObjectCollected(keyWeak), isTrue);
-        expect(isJavaObjectCollected(valWeak), isTrue);
-        expect(isJavaObjectCollected(mapWeak), isTrue);
+        expectCollected([keyWeak, valWeak, mapWeak]);
       });
     });
 
@@ -813,7 +793,7 @@ void run({required TestRunnerCallback testRunner}) {
               ?.toDartString(releaseOriginal: true),
           'updateAll-v2',
         );
-        expect(isJavaObjectCollected(val1Weak), isTrue);
+        expectCollected([val1Weak]);
 
         // Throwing update releases keys and values cleanly.
         expect(
@@ -822,10 +802,7 @@ void run({required TestRunnerCallback testRunner}) {
         );
 
         jmap.clear();
-        expect(isJavaObjectCollected(key1Weak), isTrue);
-        expect(isJavaObjectCollected(key2Weak), isTrue);
-        expect(isJavaObjectCollected(val2Weak), isTrue);
-        expect(isJavaObjectCollected(newVal1Weak), isTrue);
+        expectCollected([key1Weak, key2Weak, val2Weak, newVal1Weak]);
       });
     });
 
@@ -855,10 +832,7 @@ void run({required TestRunnerCallback testRunner}) {
         );
 
         jmap.clear();
-        expect(isJavaObjectCollected(key1Weak), isTrue);
-        expect(isJavaObjectCollected(val1Weak), isTrue);
-        expect(isJavaObjectCollected(key2Weak), isTrue);
-        expect(isJavaObjectCollected(val2Weak), isTrue);
+        expectCollected([key1Weak, val1Weak, key2Weak, val2Weak]);
       });
     });
 
@@ -879,7 +853,375 @@ void run({required TestRunnerCallback testRunner}) {
 
         jmap.clear();
         expect(map.toString(), '{}');
-        expect(isJavaObjectCollected(keyWeak), isTrue);
+        expectCollected([keyWeak]);
+      });
+    });
+
+    testRunner('keys.first does not leak JIterator or keys', () {
+      using((arena) {
+        final k1 = 'kf-k1'.toJString();
+        final k2 = 'kf-k2'.toJString();
+        final v1 = 'kf-v1'.toJString();
+        final v2 = 'kf-v2'.toJString();
+        final k1Weak = makeWeakRef(k1, arena);
+        final k2Weak = makeWeakRef(k2, arena);
+        final jmap = {k1: v1, k2: v2}.toJMap();
+        k1.release();
+        k2.release();
+        v1.release();
+        v2.release();
+        final mapWeak = makeWeakRef(jmap, arena);
+
+        final first = jmap.asDart().keys.first;
+        first.release();
+        jmap.release();
+
+        expectCollected(
+          [mapWeak, k1Weak, k2Weak],
+          reason: '_JMapKeySetAdapter.first leaked JIterator or key reference',
+        );
+      });
+    });
+
+    testRunner('keys.last does not leak skipped keys', () {
+      using((arena) {
+        final k1 = 'kl-k1'.toJString();
+        final k2 = 'kl-k2'.toJString();
+        final v1 = 'kl-v1'.toJString();
+        final v2 = 'kl-v2'.toJString();
+        final k1Weak = makeWeakRef(k1, arena);
+        final k2Weak = makeWeakRef(k2, arena);
+        final jmap = {k1: v1, k2: v2}.toJMap();
+        k1.release();
+        k2.release();
+        v1.release();
+        v2.release();
+        final mapWeak = makeWeakRef(jmap, arena);
+
+        final last = jmap.asDart().keys.last;
+        last.release();
+        jmap.release();
+
+        expectCollected(
+          [mapWeak, k1Weak, k2Weak],
+          reason: '_JMapKeySetAdapter.last leaked skipped key reference',
+        );
+      });
+    });
+
+    testRunner('keys.single with multiple entries does not leak', () {
+      using((arena) {
+        final k1 = 'ks-k1'.toJString();
+        final k2 = 'ks-k2'.toJString();
+        final v1 = 'ks-v1'.toJString();
+        final v2 = 'ks-v2'.toJString();
+        final k1Weak = makeWeakRef(k1, arena);
+        final k2Weak = makeWeakRef(k2, arena);
+        final jmap = {k1: v1, k2: v2}.toJMap();
+        k1.release();
+        k2.release();
+        v1.release();
+        v2.release();
+        final mapWeak = makeWeakRef(jmap, arena);
+
+        expect(() => jmap.asDart().keys.single, throwsStateError);
+        jmap.release();
+
+        expectCollected(
+          [mapWeak, k1Weak, k2Weak],
+          reason: '_JMapKeySetAdapter.single leaked key or JIterator on error',
+        );
+      });
+    });
+
+    testRunner('keys.elementAt does not leak skipped keys or JIterator', () {
+      using((arena) {
+        final k1 = 'ke-k1'.toJString();
+        final k2 = 'ke-k2'.toJString();
+        final v1 = 'ke-v1'.toJString();
+        final v2 = 'ke-v2'.toJString();
+        final k1Weak = makeWeakRef(k1, arena);
+        final k2Weak = makeWeakRef(k2, arena);
+        final jmap = {k1: v1, k2: v2}.toJMap();
+        k1.release();
+        k2.release();
+        v1.release();
+        v2.release();
+        final mapWeak = makeWeakRef(jmap, arena);
+
+        final second = jmap.asDart().keys.elementAt(1);
+        second.release();
+        jmap.release();
+
+        expectCollected(
+          [mapWeak, k1Weak, k2Weak],
+          reason: '_JMapKeySetAdapter.elementAt leaked skipped key or '
+              'JIterator',
+        );
+      });
+    });
+
+    testRunner('values.first does not leak JIterator or values', () {
+      using((arena) {
+        final k1 = 'vf-k1'.toJString();
+        final k2 = 'vf-k2'.toJString();
+        final v1 = 'vf-v1'.toJString();
+        final v2 = 'vf-v2'.toJString();
+        final v1Weak = makeWeakRef(v1, arena);
+        final v2Weak = makeWeakRef(v2, arena);
+        final jmap = {k1: v1, k2: v2}.toJMap();
+        k1.release();
+        k2.release();
+        v1.release();
+        v2.release();
+        final mapWeak = makeWeakRef(jmap, arena);
+
+        final first = jmap.asDart().values.first;
+        first.release();
+        jmap.release();
+
+        expectCollected(
+          [mapWeak, v1Weak, v2Weak],
+          reason: '_JMapValueCollectionsAdapter.first leaked JIterator or '
+              'value reference',
+        );
+      });
+    });
+
+    testRunner('values.last does not leak skipped values', () {
+      using((arena) {
+        final k1 = 'vl-k1'.toJString();
+        final k2 = 'vl-k2'.toJString();
+        final v1 = 'vl-v1'.toJString();
+        final v2 = 'vl-v2'.toJString();
+        final v1Weak = makeWeakRef(v1, arena);
+        final v2Weak = makeWeakRef(v2, arena);
+        final jmap = {k1: v1, k2: v2}.toJMap();
+        k1.release();
+        k2.release();
+        v1.release();
+        v2.release();
+        final mapWeak = makeWeakRef(jmap, arena);
+
+        final last = jmap.asDart().values.last;
+        last.release();
+        jmap.release();
+
+        expectCollected(
+          [mapWeak, v1Weak, v2Weak],
+          reason: '_JMapValueCollectionsAdapter.last leaked skipped value '
+              'reference',
+        );
+      });
+    });
+
+    testRunner('values.single with multiple entries does not leak', () {
+      using((arena) {
+        final k1 = 'vs-k1'.toJString();
+        final k2 = 'vs-k2'.toJString();
+        final v1 = 'vs-v1'.toJString();
+        final v2 = 'vs-v2'.toJString();
+        final v1Weak = makeWeakRef(v1, arena);
+        final v2Weak = makeWeakRef(v2, arena);
+        final jmap = {k1: v1, k2: v2}.toJMap();
+        k1.release();
+        k2.release();
+        v1.release();
+        v2.release();
+        final mapWeak = makeWeakRef(jmap, arena);
+
+        expect(() => jmap.asDart().values.single, throwsStateError);
+        jmap.release();
+
+        expectCollected(
+          [mapWeak, v1Weak, v2Weak],
+          reason: '_JMapValueCollectionsAdapter.single leaked value or '
+              'JIterator on error',
+        );
+      });
+    });
+
+    testRunner('values.elementAt does not leak skipped values or JIterator',
+        () {
+      using((arena) {
+        final k1 = 've-k1'.toJString();
+        final k2 = 've-k2'.toJString();
+        final v1 = 've-v1'.toJString();
+        final v2 = 've-v2'.toJString();
+        final v1Weak = makeWeakRef(v1, arena);
+        final v2Weak = makeWeakRef(v2, arena);
+        final jmap = {k1: v1, k2: v2}.toJMap();
+        k1.release();
+        k2.release();
+        v1.release();
+        v2.release();
+        final mapWeak = makeWeakRef(jmap, arena);
+
+        final second = jmap.asDart().values.elementAt(1);
+        second.release();
+        jmap.release();
+
+        expectCollected(
+          [mapWeak, v1Weak, v2Weak],
+          reason: '_JMapValueCollectionsAdapter.elementAt leaked skipped value '
+              'or JIterator',
+        );
+      });
+    });
+
+    testRunner('values.toSet does not leak duplicate values', () {
+      using((arena) {
+        final k1 = 'vts-k1'.toJString();
+        final k2 = 'vts-k2'.toJString();
+        final v1 = 'vts-dup'.toJString();
+        final v2 = 'vts-dup'.toJString();
+        final v1Weak = makeWeakRef(v1, arena);
+        final v2Weak = makeWeakRef(v2, arena);
+        final jmap = {k1: v1, k2: v2}.toJMap()..releasedBy(arena);
+        k1.release();
+        k2.release();
+        v1.release();
+        v2.release();
+
+        final set = jmap.asDart().values.toSet();
+        expect(set.length, 1);
+        for (final v in set) {
+          v.release();
+        }
+
+        jmap.clear();
+        expectCollected(
+          [v1Weak, v2Weak],
+          reason: '_JMapValueCollectionsAdapter.toSet leaked duplicate value '
+              'global reference',
+        );
+      });
+    });
+
+    testRunner('update does not leak old value', () {
+      using((arena) {
+        final key = 'update-key'.toJString()..releasedBy(arena);
+        final oldVal = 'update-old-val'.toJString();
+        final oldValWeak = makeWeakRef(oldVal, arena);
+        final newVal = 'update-new-val'.toJString();
+        final newValWeak = makeWeakRef(newVal, arena);
+        final jmap = {key: oldVal}.toJMap()..releasedBy(arena);
+        oldVal.release();
+
+        final returned = jmap.asDart().update(key, (old) => newVal);
+        expect(identical(returned, newVal), isTrue);
+        newVal.release();
+
+        expectCollected(
+          [oldValWeak],
+          reason: '_JMapAdapter.update leaked old value global reference',
+        );
+
+        jmap.clear();
+        expectCollected(
+          [newValWeak],
+          reason: '_JMapAdapter.update leaked new value global reference',
+        );
+      });
+    });
+
+    testRunner('update returning oldValue does not release returned reference',
+        () {
+      using((arena) {
+        final key = 'update-same-key'.toJString()..releasedBy(arena);
+        final val = 'update-same-val'.toJString();
+        final valWeak = makeWeakRef(val, arena);
+        final jmap = {key: val}.toJMap()..releasedBy(arena);
+        val.release();
+
+        final returned = jmap.asDart().update(key, (old) => old);
+        expect(returned.isReleased, isFalse);
+        expect(returned.toDartString(releaseOriginal: true), 'update-same-val');
+
+        jmap.clear();
+        expectCollected(
+          [valWeak],
+          reason: '_JMapAdapter.update leaked value when returning oldValue',
+        );
+      });
+    });
+
+    testRunner(
+        'removeWhere releases non-matching key and value immediately during '
+        'iteration', () {
+      using((arena) {
+        final k1 = 'rw-spike-k1'.toJString()..releasedBy(arena);
+        final v1 = 'rw-spike-v1'.toJString()..releasedBy(arena);
+        final k2 = 'rw-spike-k2'.toJString()..releasedBy(arena);
+        final v2 = 'rw-spike-v2'.toJString()..releasedBy(arena);
+        final jmap = {k1: v1, k2: v2}.toJMap()..releasedBy(arena);
+
+        JString? firstKey;
+        JString? firstVal;
+        var secondSawFirstReleased = false;
+        jmap.asDart().removeWhere((k, v) {
+          if (firstKey == null) {
+            firstKey = k;
+            firstVal = v;
+          } else {
+            secondSawFirstReleased =
+                firstKey!.isReleased && firstVal!.isReleased;
+          }
+          return false;
+        });
+        expect(
+          secondSawFirstReleased,
+          isTrue,
+          reason: '_JMapAdapter.removeWhere kept non-matching key/value alive '
+              'across iterations',
+        );
+      });
+    });
+
+    JMap<JString, JString> newAccessOrderedMap(Arena arena) {
+      final lhmClass = JClass.forName('java/util/LinkedHashMap')
+        ..releasedBy(arena);
+      final lhmCtor = lhmClass.constructorId('(IFZ)V');
+      final jmap = (lhmCtor(
+        lhmClass,
+        [JValueInt(16), JValueFloat(0.75), true],
+      ) as JMap<JString, JString>)
+        ..releasedBy(arena);
+      final map = jmap.asDart();
+      map['a'.toJString()..releasedBy(arena)] = '1'.toJString()
+        ..releasedBy(arena);
+      map['b'.toJString()..releasedBy(arena)] = '2'.toJString()
+        ..releasedBy(arena);
+      return jmap;
+    }
+
+    testRunner(
+        'toString works on access-ordered LinkedHashMap without '
+        'ConcurrentModificationException', () {
+      using((arena) {
+        final jmap = newAccessOrderedMap(arena);
+        expect(jmap.asDart().toString(), '{a: 1, b: 2}');
+      });
+    });
+
+    testRunner(
+        'updateAll works on access-ordered LinkedHashMap without '
+        'ConcurrentModificationException', () {
+      using((arena) {
+        final jmap = newAccessOrderedMap(arena);
+        final replacement = 'x'.toJString()..releasedBy(arena);
+        jmap.asDart().updateAll((k, v) => replacement);
+        expect(jmap.asDart().toString(), '{a: x, b: x}');
+      });
+    });
+
+    testRunner(
+        'removeWhere works on access-ordered LinkedHashMap without '
+        'ConcurrentModificationException', () {
+      using((arena) {
+        final jmap = newAccessOrderedMap(arena);
+        jmap.asDart().removeWhere((k, v) => k.toDartString() == 'a');
+        expect(jmap.size(), 1);
       });
     });
   });

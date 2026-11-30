@@ -36,4 +36,18 @@ void run({required TestRunnerCallback testRunner}) {
       jIterator.release();
     });
   });
+
+  testRunner('moveNext after exhaustion returns false without throwing', () {
+    using((arena) {
+      final list = [
+        '1'.toJString()..releasedBy(arena),
+      ].toJList()
+        ..releasedBy(arena);
+      final iterator = list.asDart().iterator;
+      expect(iterator.moveNext(), isTrue);
+      iterator.current.release();
+      expect(iterator.moveNext(), isFalse);
+      expect(iterator.moveNext(), isFalse);
+    });
+  });
 }
