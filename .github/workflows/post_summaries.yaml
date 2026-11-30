@@ -6,7 +6,6 @@ on:
   workflow_run:
     workflows:
       - Health
-      - Publish
     types:
       - completed  # zizmor: ignore[dangerous-triggers]
 
