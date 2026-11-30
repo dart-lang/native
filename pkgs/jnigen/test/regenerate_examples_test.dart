@@ -39,6 +39,7 @@ void testDartApiExample(
           [
             'diff',
             '--exit-code',
+            ignoreVersionLineFlag,
             outputPath,
           ],
           workingDirectory: examplePath,
