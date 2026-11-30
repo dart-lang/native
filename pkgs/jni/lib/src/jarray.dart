@@ -97,24 +97,7 @@ extension type JArray<E extends JObject?>._(JObject _$this) implements JObject {
   /// Copies the elements of [iterable], skipping [skipCount] elements first,
   /// into this array in the range [start] to [end].
   void setRange(int start, int end, Iterable<E> iterable, [int skipCount = 0]) {
-    if (copyJIterableRange(
-      length,
-      start,
-      end,
-      iterable,
-      skipCount,
-      (i, element) => this[i] = element,
-    )) {
-      return;
-    }
-    RangeError.checkValidRange(start, end, length);
-    final rangeLength = end - start;
-    if (rangeLength == 0) return;
-    RangeError.checkNotNegative(skipCount, 'skipCount');
-    final it = iterable.skip(skipCount).take(rangeLength);
-    for (final (index, element) in it.indexed) {
-      this[start + index] = element;
-    }
+    asDart().setRange(start, end, iterable, skipCount);
   }
 }
 
@@ -138,9 +121,14 @@ final class _JArrayListView<E extends JObject?>
     _jarray[index] = value;
   }
 
-  List<E> _readAllElements(Arena arena, int len) => [
-        for (var i = 0; i < len; i++) _jarray[i]?..releasedBy(arena),
-      ];
+  bool _elementEquals(int index, Object? element) {
+    final current = _jarray[index];
+    try {
+      return current == element;
+    } finally {
+      current?.release();
+    }
+  }
 
   @override
   bool contains(Object? element) => indexOf(element) != -1;
@@ -150,12 +138,7 @@ final class _JArrayListView<E extends JObject?>
     if (element is! E) return -1;
     final len = length;
     for (var i = start < 0 ? 0 : start; i < len; i++) {
-      final current = _jarray[i];
-      try {
-        if (current == element) return i;
-      } finally {
-        current?.release();
-      }
+      if (_elementEquals(i, element)) return i;
     }
     return -1;
   }
@@ -166,12 +149,7 @@ final class _JArrayListView<E extends JObject?>
     final len = length;
     final last = start == null || start >= len ? len - 1 : start;
     for (var i = last; i >= 0; i--) {
-      final current = _jarray[i];
-      try {
-        if (current == element) return i;
-      } finally {
-        current?.release();
-      }
+      if (_elementEquals(i, element)) return i;
     }
     return -1;
   }
@@ -206,14 +184,14 @@ final class _JArrayListView<E extends JObject?>
 
   void _permute(void Function(List<E>) f) {
     final len = length;
-    if (len <= 1) return;
-    using((arena) {
-      final elements = _readAllElements(arena, len);
-      f(elements);
-      for (var i = 0; i < len; i++) {
-        _jarray[i] = elements[i];
-      }
-    });
+    permuteJList<E>(
+      len,
+      (arena) => [
+        for (var i = 0; i < len; i++) _jarray[i]?..releasedBy(arena),
+      ],
+      (i, element) => _jarray[i] = element,
+      f,
+    );
   }
 
   @override
@@ -250,6 +228,10 @@ extension JArrayToList<E extends JObject?> on JArray<E> {
   /// Returns a [List] view into this array.
   ///
   /// Any changes to this list will reflect in the original array as well.
+  ///
+  /// Elements passed to [List.sort] callbacks are borrowed references that are
+  /// released after the operation completes. Do not retain them beyond the
+  /// callback.
   List<E> asDart() => _JArrayListView<E>(this);
 }
 

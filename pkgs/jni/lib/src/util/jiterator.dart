@@ -9,6 +9,9 @@ import '../jobject.dart';
 
 extension JIteratorToAdapter<E extends JObject?> on JIterator<E> {
   /// Wraps this [JIterator] in an adapter that implements an [Iterator].
+  ///
+  /// The caller retains ownership of this [JIterator] and is still responsible
+  /// for releasing it when done.
   Iterator<E> asDart() => JIteratorAdapter<E>(this, releaseOnExhaustion: false);
 }
 
@@ -33,6 +36,7 @@ final class JIteratorAdapter<E extends JObject?> implements Iterator<E> {
     }
     if (!_itr.hasNext()) {
       _exhausted = true;
+      _current = null;
       if (_releaseOnExhaustion) {
         _itr.release();
       }

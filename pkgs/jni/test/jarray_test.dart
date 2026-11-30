@@ -938,5 +938,24 @@ void run({required TestRunnerCallback testRunner}) {
         expect(array.asDart().join(', '), 'a, x, y');
       });
     });
+
+    testRunner('JArray.setRange throws StateError on short plain Dart Iterable',
+        () {
+      using((arena) {
+        final array = JArray.of(JString.type, [
+          'a'.toJString()..releasedBy(arena),
+          'b'.toJString()..releasedBy(arena),
+          'c'.toJString()..releasedBy(arena),
+        ])
+          ..releasedBy(arena);
+        final x = 'x'.toJString()..releasedBy(arena);
+
+        expect(() => array.setRange(0, 2, [x]), throwsStateError);
+        expect(
+          () => array.setRange(0, 2, [x].where((_) => true)),
+          throwsStateError,
+        );
+      });
+    });
   });
 }

@@ -16,6 +16,10 @@ extension JSetToAdapter<E extends JObject?> on JSet<E> {
   ///
   /// This is not a conversion, doesn't create a new set, or change the
   /// elements.
+  ///
+  /// Elements passed to callbacks such as [Set.removeWhere] and
+  /// [Set.retainWhere] are borrowed references that are released after the
+  /// callback completes. Do not retain them beyond the callback.
   Set<E> asDart() => _JSetAdapter<E>(this);
 }
 
@@ -151,18 +155,19 @@ final class _JSetAdapter<E extends JObject?>
   @override
   Set<E> union(Set<E> other) {
     final result = <E>{};
-    List<E>? owned;
+    int? ownedCount;
     try {
       _addAllFromJCollection(result, _jset);
       if (other case final JCollectionAdapter<E> adapter) {
         adapter.withJCollection((c) => _addAllFromJCollection(result, c));
       } else {
-        owned = result.toList();
+        ownedCount = result.length;
         result.addAll(other);
       }
       return result;
     } catch (_) {
-      for (final element in owned ?? result) {
+      final toRelease = ownedCount == null ? result : result.take(ownedCount);
+      for (final element in toRelease) {
         element?.release();
       }
       rethrow;
@@ -201,10 +206,6 @@ final class _JSetAdapter<E extends JObject?>
   @override
   Set<E> difference(Set<Object?> other) =>
       _filterToSet((element) => !other.contains(element));
-
-  @override
-  String join([String separator = '']) =>
-      joinJIterator(_jset.iterator()!, separator);
 
   @override
   String toString() => '{${join(', ')}}';

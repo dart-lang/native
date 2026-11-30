@@ -1224,5 +1224,97 @@ void run({required TestRunnerCallback testRunner}) {
         expect(jmap.size(), 1);
       });
     });
+
+    testRunner('updateAll returning same value does not double-release or leak',
+        () {
+      using((arena) {
+        final key1 = 'updateAll-id-k1'.toJString();
+        final val1 = 'updateAll-id-v1'.toJString();
+        final key2 = 'updateAll-id-k2'.toJString();
+        final val2 = 'updateAll-id-v2'.toJString();
+        final weaks = [
+          for (final obj in [key1, val1, key2, val2]) makeWeakRef(obj, arena),
+        ];
+        final jmap = {key1: val1, key2: val2}.toJMap()..releasedBy(arena);
+        key1.release();
+        val1.release();
+        key2.release();
+        val2.release();
+
+        final map = jmap.asDart();
+        map.updateAll((k, v) => v);
+        expect(
+          map['updateAll-id-k1'.toJString()..releasedBy(arena)]
+              ?.toDartString(releaseOriginal: true),
+          'updateAll-id-v1',
+        );
+        expect(
+          map['updateAll-id-k2'.toJString()..releasedBy(arena)]
+              ?.toDartString(releaseOriginal: true),
+          'updateAll-id-v2',
+        );
+
+        jmap.clear();
+        expectCollected(
+          weaks,
+          reason: '_JMapAdapter.updateAll leaked when returning same value',
+        );
+      });
+    });
+
+    testRunner(
+        'updateAll works on ConcurrentSkipListMap without '
+        'UnsupportedOperationException or leaks', () {
+      using((arena) {
+        final cslmClass =
+            JClass.forName('java/util/concurrent/ConcurrentSkipListMap')
+              ..releasedBy(arena);
+        final cslmCtor = cslmClass.constructorId('()V');
+        final jmap = (cslmCtor(cslmClass, []) as JMap<JString, JString>)
+          ..releasedBy(arena);
+
+        final key1 = 'cslm-k1'.toJString();
+        final val1 = 'cslm-v1'.toJString();
+        final key2 = 'cslm-k2'.toJString();
+        final val2 = 'cslm-v2'.toJString();
+        final newVal = 'cslm-new'.toJString();
+        final key1Weak = makeWeakRef(key1, arena);
+        final val1Weak = makeWeakRef(val1, arena);
+        final key2Weak = makeWeakRef(key2, arena);
+        final val2Weak = makeWeakRef(val2, arena);
+        final newValWeak = makeWeakRef(newVal, arena);
+
+        final map = jmap.asDart();
+        map[key1] = val1;
+        map[key2] = val2;
+        key1.release();
+        val1.release();
+        key2.release();
+        val2.release();
+
+        map.updateAll(
+          (k, v) => k.toDartString() == 'cslm-k1' ? newVal : v,
+        );
+        newVal.release();
+
+        expect(
+          map['cslm-k1'.toJString()..releasedBy(arena)]
+              ?.toDartString(releaseOriginal: true),
+          'cslm-new',
+        );
+        expect(
+          map['cslm-k2'.toJString()..releasedBy(arena)]
+              ?.toDartString(releaseOriginal: true),
+          'cslm-v2',
+        );
+        expectCollected([val1Weak]);
+
+        jmap.clear();
+        expectCollected(
+          [key1Weak, key2Weak, val2Weak, newValWeak],
+          reason: '_JMapAdapter.updateAll on ConcurrentSkipListMap leaked',
+        );
+      });
+    });
   });
 }

@@ -17,6 +17,11 @@ extension JListToAdapter<E extends JObject?> on JList<E> {
   ///
   /// This is not a conversion, doesn't create a new list, or change the
   /// elements.
+  ///
+  /// Elements passed to callbacks such as [List.removeWhere],
+  /// [List.retainWhere], and [List.sort] are borrowed references that are
+  /// released after the callback or operation completes. Do not retain them
+  /// beyond the callback.
   List<E> asDart() => _JListAdapter<E>(this);
 }
 
@@ -79,9 +84,9 @@ final class _JListAdapter<E extends JObject?>
   @override
   int lastIndexOf(Object? element, [int? start]) {
     if (element is! E) return -1;
+    if (start != null && start < 0) return -1;
     final len = length;
-    if (start == null || start >= len) return _jlist.lastIndexOf(element);
-    if (start < 0) return -1;
+    if (start == null || start >= len - 1) return _jlist.lastIndexOf(element);
     return _jlist.subList(0, start + 1)!.use((sub) => sub.lastIndexOf(element));
   }
 
@@ -139,20 +144,8 @@ final class _JListAdapter<E extends JObject?>
   @override
   void replaceRange(int start, int end, Iterable<E> newContents) {
     RangeError.checkValidRange(start, end, length);
-    if (newContents is JCollectionAdapter<E>) {
-      newContents.withJCollection((c) => _jlist.addAll(end, c));
-      removeRange(start, end);
-      return;
-    }
-    if (newContents is JIterableAdapter<E>) {
-      removeRange(start, end);
-      insertAll(start, newContents);
-      return;
-    }
-    final elements =
-        newContents is List<E> ? newContents : newContents.toList();
+    insertAll(end, newContents);
     removeRange(start, end);
-    insertAll(start, elements);
   }
 
   @override
@@ -183,16 +176,12 @@ final class _JListAdapter<E extends JObject?>
     super.setAll(index, iterable);
   }
 
-  void _permute(void Function(List<E>) f) {
-    if (length <= 1) return;
-    using((arena) {
-      final elements = _readAllElements(arena);
-      f(elements);
-      for (var i = 0; i < elements.length; i++) {
-        _jlist.set(i, elements[i])?.release();
-      }
-    });
-  }
+  void _permute(void Function(List<E>) f) => permuteJList<E>(
+        length,
+        _readAllElements,
+        (i, element) => _jlist.set(i, element)?.release(),
+        f,
+      );
 
   @override
   void shuffle([Random? random]) => _permute((e) => e.shuffle(random));
@@ -230,7 +219,7 @@ final class _JListAdapter<E extends JObject?>
   void retainWhere(bool Function(E element) test) => _filter(test, true);
 
   @override
-  Set<E> toSet() => toSetJList<E>(this);
+  Set<E> toSet() => toSetJIterator<E>(_jlist.iterator()!);
 
   @override
   String join([String separator = '']) =>

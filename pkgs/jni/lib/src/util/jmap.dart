@@ -16,6 +16,11 @@ extension JMapToAdapter<K extends JObject?, V extends JObject?> on JMap<K, V> {
   ///
   /// This is not a conversion, doesn't create a new map, or change the
   /// elements.
+  ///
+  /// Keys and values passed to callbacks such as [Map.removeWhere],
+  /// [Map.updateAll], and [Map.update] (when not returned from the callback)
+  /// are borrowed references that are released after the callback or operation
+  /// completes. Do not retain them beyond the callback.
   Map<K, V> asDart() => _JMapAdapter<K, V>(this);
 }
 
@@ -131,18 +136,27 @@ final class _JMapAdapter<K extends JObject?, V extends JObject?>
 
   @override
   void updateAll(V Function(K key, V value) update) {
-    _forEachEntry((entry) {
-      final key = entry.getKey() as K;
-      try {
-        final value = entry.getValue() as V;
+    using((arena) {
+      final updates = <(K, V)>[];
+      _forEachEntry((entry) {
+        final key = (entry.getKey() as K)?..releasedBy(arena);
+        final oldValue = entry.getValue() as V;
+        var keepOldValue = false;
         try {
-          final newValue = update(key, value);
-          entry.setValue(newValue)?.release();
+          final newValue = update(key, oldValue);
+          if (identical(newValue, oldValue)) {
+            oldValue?.releasedBy(arena);
+            keepOldValue = true;
+          }
+          updates.add((key, newValue));
         } finally {
-          value?.release();
+          if (!keepOldValue) {
+            oldValue?.release();
+          }
         }
-      } finally {
-        key?.release();
+      });
+      for (final (key, newValue) in updates) {
+        _jmap.put(key, newValue)?.release();
       }
     });
   }
@@ -176,72 +190,51 @@ final class _JMapAdapter<K extends JObject?, V extends JObject?>
   }
 }
 
-final class _JMapKeySetAdapter<K extends JObject?>
-    with Iterable<K>, JCollectionIterableMixin<K> {
-  final JMap<K, JObject?> _jmap;
+abstract class _JMapCollectionAdapter<K extends JObject?, V extends JObject?,
+    E extends JObject?> with Iterable<E>, JCollectionIterableMixin<E> {
+  final JMap<K, V> _jmap;
 
-  _JMapKeySetAdapter(this._jmap);
+  _JMapCollectionAdapter(this._jmap);
+
+  @override
+  int get length => _jmap.size();
+
+  @override
+  bool get isEmpty => _jmap.isEmpty();
+
+  @override
+  Iterator<E> get iterator => withJCollection(
+        (c) => JIteratorAdapter<E>(c.iterator()!, releaseOnExhaustion: true),
+      );
+
+  @override
+  String toString() => '(${join(', ')})';
+}
+
+final class _JMapKeySetAdapter<K extends JObject?>
+    extends _JMapCollectionAdapter<K, JObject?, K> {
+  _JMapKeySetAdapter(super._jmap);
 
   @override
   R withJCollection<R>(R Function(JCollection<K?> collection) action) =>
       _jmap.keySet()!.use(action);
 
   @override
-  int get length => _jmap.size();
-
-  @override
-  bool get isEmpty => _jmap.isEmpty();
-
-  @override
-  Iterator<K> get iterator => _jmap.keySet()!.use(
-        (keys) =>
-            JIteratorAdapter<K>(keys.iterator()!, releaseOnExhaustion: true),
-      );
-
-  @override
   bool contains(Object? element) =>
       element is K ? _jmap.containsKey(element) : false;
-
-  @override
-  String join([String separator = '']) =>
-      withJCollection((c) => joinJIterator(c.iterator()!, separator));
-
-  @override
-  String toString() => '(${join(', ')})';
 }
 
 final class _JMapValueCollectionsAdapter<V extends JObject?>
-    with Iterable<V>, JCollectionIterableMixin<V> {
-  final JMap<JObject?, V> _jmap;
-
-  _JMapValueCollectionsAdapter(this._jmap);
+    extends _JMapCollectionAdapter<JObject?, V, V> {
+  _JMapValueCollectionsAdapter(super._jmap);
 
   @override
   R withJCollection<R>(R Function(JCollection<V?> collection) action) =>
       _jmap.values()!.use(action);
 
   @override
-  int get length => _jmap.size();
-
-  @override
-  bool get isEmpty => _jmap.isEmpty();
-
-  @override
-  Iterator<V> get iterator => _jmap.values()!.use(
-        (values) =>
-            JIteratorAdapter<V>(values.iterator()!, releaseOnExhaustion: true),
-      );
-
-  @override
   bool contains(Object? element) =>
       element is V ? _jmap.containsValue(element) : false;
-
-  @override
-  String join([String separator = '']) =>
-      withJCollection((c) => joinJIterator(c.iterator()!, separator));
-
-  @override
-  String toString() => '(${join(', ')})';
 }
 
 extension ToJavaMap<K extends JObject?, V extends JObject?> on Map<K, V> {
