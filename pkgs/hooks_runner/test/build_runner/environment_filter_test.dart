@@ -121,7 +121,7 @@ void main() {
     );
   });
 
-  test('includeHookEnvironmentVariable allows pub variables except tokens', () {
+  test('includeHookEnvironmentVariable allows specific pub variables', () {
     expect(
       NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_CACHE'),
       isTrue,
@@ -132,6 +132,10 @@ void main() {
     );
     expect(
       NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_TOKEN'),
+      isFalse,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_ENVIRONMENT'),
       isFalse,
     );
   });
