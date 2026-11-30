@@ -4,6 +4,7 @@
 
 import 'dart:collection';
 import 'dart:ffi';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
@@ -13,6 +14,7 @@ import 'jni.dart';
 import 'jobject.dart';
 import 'jreference.dart';
 import 'types.dart';
+import 'util/jcollection_adapter.dart';
 
 part 'primitive_jarrays.dart';
 
@@ -105,7 +107,8 @@ extension type JArray<E extends JObject?>._(JObject _$this) implements JObject {
 }
 
 final class _JArrayListView<E extends JObject?>
-    with ListMixin<E>, NonGrowableListMixin<E> {
+    with ListMixin<E>, NonGrowableListMixin<E>
+    implements JIterableAdapter<E> {
   final JArray<E> _jarray;
 
   _JArrayListView(this._jarray);
@@ -122,6 +125,110 @@ final class _JArrayListView<E extends JObject?>
   void operator []=(int index, E value) {
     _jarray[index] = value;
   }
+
+  List<E> _readAllElements(Arena arena, int len) => [
+        for (var i = 0; i < len; i++) _jarray[i]?..releasedBy(arena),
+      ];
+
+  @override
+  bool contains(Object? element) => indexOf(element) != -1;
+
+  @override
+  int indexOf(Object? element, [int start = 0]) {
+    if (element is! E) return -1;
+    final len = length;
+    for (var i = start < 0 ? 0 : start; i < len; i++) {
+      final current = _jarray[i];
+      try {
+        if (current == element) return i;
+      } finally {
+        current?.release();
+      }
+    }
+    return -1;
+  }
+
+  @override
+  int lastIndexOf(Object? element, [int? start]) {
+    if (element is! E) return -1;
+    final len = length;
+    final last = start == null || start >= len ? len - 1 : start;
+    for (var i = last; i >= 0; i--) {
+      final current = _jarray[i];
+      try {
+        if (current == element) return i;
+      } finally {
+        current?.release();
+      }
+    }
+    return -1;
+  }
+
+  @override
+  void setRange(int start, int end, Iterable<E> iterable, [int skipCount = 0]) {
+    if (copyJIterableRange(
+      length,
+      start,
+      end,
+      iterable,
+      skipCount,
+      (i, element) => _jarray[i] = element,
+    )) {
+      return;
+    }
+    super.setRange(start, end, iterable, skipCount);
+  }
+
+  @override
+  void setAll(int index, Iterable<E> iterable) {
+    if (copyJIterableAll(
+      length,
+      index,
+      iterable,
+      (i, element) => _jarray[i] = element,
+    )) {
+      return;
+    }
+    super.setAll(index, iterable);
+  }
+
+  void _permute(void Function(List<E>) f) {
+    final len = length;
+    if (len <= 1) return;
+    using((arena) {
+      final elements = _readAllElements(arena, len);
+      f(elements);
+      for (var i = 0; i < len; i++) {
+        _jarray[i] = elements[i];
+      }
+    });
+  }
+
+  @override
+  void shuffle([Random? random]) => _permute((e) => e.shuffle(random));
+
+  @override
+  void sort([int Function(E a, E b)? compare]) =>
+      _permute((e) => e.sort(compare));
+
+  @override
+  String join([String separator = '']) {
+    final len = length;
+    final buffer = StringBuffer();
+    for (var i = 0; i < len; i++) {
+      if (i > 0) buffer.write(separator);
+      final element = _jarray[i];
+      try {
+        buffer.write(element);
+      } finally {
+        element?.release();
+      }
+    }
+    return buffer.toString();
+  }
+
+  @override
+  String toString() => '[${join(', ')}]';
 }
 
 extension JArrayToList<E extends JObject?> on JArray<E> {

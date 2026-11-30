@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../test/global_env_test.dart' as global_env_test;
 import '../../test/exception_test.dart' as exception_test;
+import '../../test/jiterator_test.dart' as jiterator_test;
 import '../../test/jlist_test.dart' as jlist_test;
 import '../../test/jmap_test.dart' as jmap_test;
 import '../../test/jobject_test.dart' as jobject_test;
@@ -27,6 +28,7 @@ void main() {
   final testSuites = [
     global_env_test.run,
     exception_test.run,
+    jiterator_test.run,
     jlist_test.run,
     jmap_test.run,
     jobject_test.run,

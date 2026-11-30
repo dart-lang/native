@@ -4,6 +4,7 @@
 
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:jni/jni.dart';
 import 'package:jni/src/third_party/generated_bindings.dart';
@@ -554,6 +555,306 @@ void run({required TestRunnerCallback testRunner}) {
     using((arena) {
       final arr = JArray.withLength(JIterator.type, 1)..releasedBy(arena);
       expect(arr[0], isNull);
+    });
+  });
+
+  group('global reference leaks', () {
+    testRunner('asDart().contains does not leak elements', () {
+      using((arena) {
+        final elem1 = 'array-contains-1'.toJString();
+        final elem1WeakRef = makeWeakRef(elem1, arena);
+        final elem2 = 'array-contains-2'.toJString();
+        final elem2WeakRef = makeWeakRef(elem2, arena);
+        final array = JArray.of(JString.type, [elem1, elem2]);
+        elem1.release();
+        elem2.release();
+
+        final target = 'array-contains-2'.toJString()..releasedBy(arena);
+        expect(array.asDart().contains(target), isTrue);
+
+        array.release();
+        expect(
+          isJavaObjectCollected(elem1WeakRef),
+          isTrue,
+          reason: '_JArrayListView.contains leaked element global reference',
+        );
+        expect(
+          isJavaObjectCollected(elem2WeakRef),
+          isTrue,
+          reason: '_JArrayListView.contains leaked element global reference',
+        );
+      });
+    });
+
+    testRunner('asDart().indexOf does not leak elements', () {
+      using((arena) {
+        final elem1 = 'array-indexOf-1'.toJString();
+        final elem1WeakRef = makeWeakRef(elem1, arena);
+        final elem2 = 'array-indexOf-2'.toJString();
+        final elem2WeakRef = makeWeakRef(elem2, arena);
+        final array = JArray.of(JString.type, [elem1, elem2]);
+        elem1.release();
+        elem2.release();
+
+        final view = array.asDart();
+        final target = 'array-indexOf-2'.toJString()..releasedBy(arena);
+        expect(view.indexOf(target), 1);
+        expect(view.indexOf(target, -1), 1);
+        expect(view.indexOf(target, 2), -1);
+        expect((view as List<Object>).indexOf(123), -1);
+
+        array.release();
+        expect(
+          isJavaObjectCollected(elem1WeakRef),
+          isTrue,
+          reason: '_JArrayListView.indexOf leaked element global reference',
+        );
+        expect(
+          isJavaObjectCollected(elem2WeakRef),
+          isTrue,
+          reason: '_JArrayListView.indexOf leaked element global reference',
+        );
+      });
+    });
+
+    testRunner('asDart().lastIndexOf does not leak elements', () {
+      using((arena) {
+        final elem1 = 'array-lastIndexOf-1'.toJString();
+        final elem1WeakRef = makeWeakRef(elem1, arena);
+        final elem2 = 'array-lastIndexOf-2'.toJString();
+        final elem2WeakRef = makeWeakRef(elem2, arena);
+        final array = JArray.of(JString.type, [elem1, elem2]);
+        elem1.release();
+        elem2.release();
+
+        final view = array.asDart();
+        final target = 'array-lastIndexOf-1'.toJString()..releasedBy(arena);
+        expect(view.lastIndexOf(target), 0);
+        expect(view.lastIndexOf(target, -1), -1);
+        expect(view.lastIndexOf(target, 5), 0);
+        expect((view as List<Object>).lastIndexOf(123), -1);
+
+        array.release();
+        expect(
+          isJavaObjectCollected(elem1WeakRef),
+          isTrue,
+          reason: '_JArrayListView.lastIndexOf leaked element global reference',
+        );
+        expect(
+          isJavaObjectCollected(elem2WeakRef),
+          isTrue,
+          reason: '_JArrayListView.lastIndexOf leaked element global reference',
+        );
+      });
+    });
+
+    testRunner('asDart().shuffle does not leak elements', () {
+      using((arena) {
+        final elem1 = 'array-shuffle-1'.toJString();
+        final elem1WeakRef = makeWeakRef(elem1, arena);
+        final elem2 = 'array-shuffle-2'.toJString();
+        final elem2WeakRef = makeWeakRef(elem2, arena);
+        final elem3 = 'array-shuffle-3'.toJString();
+        final elem3WeakRef = makeWeakRef(elem3, arena);
+        final array = JArray.of(JString.type, [elem1, elem2, elem3]);
+        elem1.release();
+        elem2.release();
+        elem3.release();
+
+        final view = array.asDart();
+        view.shuffle(Random(0));
+        expect(
+          view.join(',').split(',').toSet(),
+          {'array-shuffle-1', 'array-shuffle-2', 'array-shuffle-3'},
+        );
+        array.release();
+
+        expect(
+          isJavaObjectCollected(elem1WeakRef),
+          isTrue,
+          reason: '_JArrayListView.shuffle leaked element global reference',
+        );
+        expect(
+          isJavaObjectCollected(elem2WeakRef),
+          isTrue,
+          reason: '_JArrayListView.shuffle leaked element global reference',
+        );
+        expect(
+          isJavaObjectCollected(elem3WeakRef),
+          isTrue,
+          reason: '_JArrayListView.shuffle leaked element global reference',
+        );
+      });
+    });
+
+    testRunner('asDart().sort does not leak elements', () {
+      using((arena) {
+        final elem1 = 'array-sort-b'.toJString();
+        final elem1WeakRef = makeWeakRef(elem1, arena);
+        final elem2 = 'array-sort-a'.toJString();
+        final elem2WeakRef = makeWeakRef(elem2, arena);
+        final array = JArray.of(JString.type, [elem1, elem2]);
+        elem1.release();
+        elem2.release();
+
+        final view = array.asDart();
+        view.sort(
+          (a, b) => a.toDartString().compareTo(b.toDartString()),
+        );
+        expect(view.join(', '), 'array-sort-a, array-sort-b');
+        array.release();
+
+        expect(
+          isJavaObjectCollected(elem1WeakRef),
+          isTrue,
+          reason: '_JArrayListView.sort leaked element global reference',
+        );
+        expect(
+          isJavaObjectCollected(elem2WeakRef),
+          isTrue,
+          reason: '_JArrayListView.sort leaked element global reference',
+        );
+      });
+    });
+
+    testRunner('asDart().sort does not leak when compare throws', () {
+      using((arena) {
+        final elem1 = 'array-sort-throw-1'.toJString();
+        final elem1Weak = makeWeakRef(elem1, arena);
+        final elem2 = 'array-sort-throw-2'.toJString();
+        final elem2Weak = makeWeakRef(elem2, arena);
+        final array = JArray.of(JString.type, [elem1, elem2]);
+        elem1.release();
+        elem2.release();
+
+        expect(
+          () => array.asDart().sort(
+                (a, b) => throw StateError('compare fail'),
+              ),
+          throwsStateError,
+        );
+        array.release();
+
+        expect(isJavaObjectCollected(elem1Weak), isTrue);
+        expect(isJavaObjectCollected(elem2Weak), isTrue);
+      });
+    });
+
+    testRunner(
+        'asDart().setRange and setAll do not leak and handle overlapping '
+        'ranges', () {
+      using((arena) {
+        final a = 'arr-sr-a'.toJString();
+        final b = 'arr-sr-b'.toJString();
+        final c = 'arr-sr-c'.toJString();
+        final d = 'arr-sr-d'.toJString();
+        final aWeak = makeWeakRef(a, arena);
+        final bWeak = makeWeakRef(b, arena);
+        final cWeak = makeWeakRef(c, arena);
+        final dWeak = makeWeakRef(d, arena);
+        final array = JArray.of(JString.type, [a, b, c, d]);
+        a.release();
+        b.release();
+        c.release();
+        d.release();
+
+        final view = array.asDart();
+        // Overlapping right shift on self.
+        view.setRange(1, 4, view, 0);
+        expect(view.join(', '), 'arr-sr-a, arr-sr-a, arr-sr-b, arr-sr-c');
+        expect(isJavaObjectCollected(dWeak), isTrue);
+
+        // Overlapping left shift via aliased view.
+        view.setRange(0, 3, array.asDart(), 1);
+        expect(view.join(', '), 'arr-sr-a, arr-sr-b, arr-sr-c, arr-sr-c');
+
+        // Copy from JList adapter.
+        final x = 'arr-sr-x'.toJString();
+        final y = 'arr-sr-y'.toJString();
+        final xWeak = makeWeakRef(x, arena);
+        final yWeak = makeWeakRef(y, arena);
+        final jlist = [x, y].toJList()..releasedBy(arena);
+        x.release();
+        y.release();
+
+        view.setRange(0, 2, jlist.asDart());
+        expect(view.join(', '), 'arr-sr-x, arr-sr-y, arr-sr-c, arr-sr-c');
+
+        view.setAll(2, jlist.asDart());
+        expect(view.join(', '), 'arr-sr-x, arr-sr-y, arr-sr-x, arr-sr-y');
+
+        view.setAll(0, view);
+        expect(view.join(', '), 'arr-sr-x, arr-sr-y, arr-sr-x, arr-sr-y');
+
+        array.release();
+        jlist.clear();
+        expect(isJavaObjectCollected(aWeak), isTrue);
+        expect(isJavaObjectCollected(bWeak), isTrue);
+        expect(isJavaObjectCollected(cWeak), isTrue);
+        expect(isJavaObjectCollected(xWeak), isTrue);
+        expect(isJavaObjectCollected(yWeak), isTrue);
+      });
+    });
+
+    testRunner('asDart().join and toString handle null elements without leaks',
+        () {
+      using((arena) {
+        final elem = 'nullable-arr-elem'.toJString();
+        final elemWeak = makeWeakRef(elem, arena);
+        final array = JArray.of<JString?>(JString.type, [elem, null]);
+        elem.release();
+
+        final view = array.asDart();
+        expect(view.join(', '), 'nullable-arr-elem, null');
+        expect(view.toString(), '[nullable-arr-elem, null]');
+
+        array.release();
+        expect(isJavaObjectCollected(elemWeak), isTrue);
+      });
+    });
+
+    testRunner('asDart().join does not leak elements', () {
+      using((arena) {
+        final elem1 = 'array-join-1'.toJString();
+        final elem1WeakRef = makeWeakRef(elem1, arena);
+        final elem2 = 'array-join-2'.toJString();
+        final elem2WeakRef = makeWeakRef(elem2, arena);
+        final array = JArray.of(JString.type, [elem1, elem2]);
+        elem1.release();
+        elem2.release();
+
+        expect(array.asDart().join(', '), 'array-join-1, array-join-2');
+        array.release();
+
+        expect(
+          isJavaObjectCollected(elem1WeakRef),
+          isTrue,
+          reason: '_JArrayListView.join leaked element global reference',
+        );
+        expect(
+          isJavaObjectCollected(elem2WeakRef),
+          isTrue,
+          reason: '_JArrayListView.join leaked element global reference',
+        );
+      });
+    });
+
+    testRunner('asDart().toString does not leak elements', () {
+      using((arena) {
+        final elem1 = 'array-toString-1'.toJString();
+        final elem1WeakRef = makeWeakRef(elem1, arena);
+        final array = JArray.of(JString.type, [elem1]);
+        elem1.release();
+
+        expect(array.asDart().toString(), '[array-toString-1]');
+        array.release();
+
+        expect(
+          isJavaObjectCollected(elem1WeakRef),
+          isTrue,
+          reason: '_JArrayListView.toString leaked element global reference',
+        );
+      });
     });
   });
 }

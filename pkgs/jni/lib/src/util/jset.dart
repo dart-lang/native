@@ -4,8 +4,11 @@
 
 import 'dart:collection';
 
+import 'package:ffi/ffi.dart';
+
 import '../core_bindings.dart';
 import '../jobject.dart';
+import 'jcollection_adapter.dart';
 import 'jiterator.dart';
 
 extension JSetToAdapter<E extends JObject?> on JSet<E> {
@@ -16,10 +19,16 @@ extension JSetToAdapter<E extends JObject?> on JSet<E> {
   Set<E> asDart() => _JSetAdapter<E>(this);
 }
 
-final class _JSetAdapter<E extends JObject?> with SetBase<E> {
+final class _JSetAdapter<E extends JObject?>
+    with SetBase<E>
+    implements JCollectionAdapter<E> {
   final JSet<E> _jset;
 
   _JSetAdapter(this._jset);
+
+  @override
+  R withJCollection<R>(R Function(JCollection<E?> collection) action) =>
+      action(_jset);
 
   @override
   int get length => _jset.size();
@@ -30,18 +39,23 @@ final class _JSetAdapter<E extends JObject?> with SetBase<E> {
 
   @override
   bool containsAll(Iterable<Object?> other) {
-    if (other is _JSetAdapter) {
-      return _jset.containsAll(other._jset);
+    if (other is JCollectionAdapter) {
+      return other.withJCollection(_jset.containsAll);
+    }
+    if (other is JIterableAdapter) {
+      return everyJIterable(other, contains);
     }
     return super.containsAll(other);
   }
 
   @override
   E? lookup(Object? element) => throw UnsupportedError(
-      "Java's Set class has no equivalent of Dart's Set.lookup method.");
+        "Java's Set class has no equivalent of Dart's Set.lookup method.",
+      );
 
   @override
-  Iterator<E> get iterator => JIteratorAdapter<E>(_jset.iterator()!);
+  Iterator<E> get iterator =>
+      JIteratorAdapter<E>(_jset.iterator()!, releaseOnExhaustion: true);
 
   @override
   Set<E> toSet() => {...this};
@@ -51,8 +65,12 @@ final class _JSetAdapter<E extends JObject?> with SetBase<E> {
 
   @override
   void addAll(Iterable<E> elements) {
-    if (elements is _JSetAdapter<E>) {
-      _jset.addAll(elements._jset);
+    if (elements is JCollectionAdapter<E>) {
+      elements.withJCollection(_jset.addAll);
+      return;
+    }
+    if (elements is JIterableAdapter<E>) {
+      forEachJIterable(elements, _jset.add);
       return;
     }
     super.addAll(elements);
@@ -63,8 +81,12 @@ final class _JSetAdapter<E extends JObject?> with SetBase<E> {
 
   @override
   void removeAll(Iterable<Object?> elements) {
-    if (elements is _JSetAdapter) {
-      _jset.removeAll(elements._jset);
+    if (elements is JCollectionAdapter) {
+      elements.withJCollection(_jset.removeAll);
+      return;
+    }
+    if (elements is JIterableAdapter) {
+      forEachJIterable(elements, remove);
       return;
     }
     super.removeAll(elements);
@@ -72,23 +94,114 @@ final class _JSetAdapter<E extends JObject?> with SetBase<E> {
 
   @override
   void retainAll(Iterable<Object?> elements) {
-    if (elements is _JSetAdapter) {
-      _jset.retainAll(elements._jset);
+    if (elements is JCollectionAdapter) {
+      elements.withJCollection(_jset.retainAll);
       return;
     }
-    final toRemove = <E>[];
-    for (final element in this) {
-      if (!elements.contains(element)) {
-        toRemove.add(element);
+    removeWhere((element) => !elements.contains(element));
+  }
+
+  @override
+  void removeWhere(bool Function(E element) test) {
+    using((arena) {
+      final itr = _jset.iterator()!..releasedBy(arena);
+      final toRemove = <E>[];
+      while (itr.hasNext()) {
+        final element = (itr.next() as E)?..releasedBy(arena);
+        if (test(element)) {
+          toRemove.add(element);
+        }
+      }
+      for (final element in toRemove) {
+        _jset.remove(element);
+      }
+    });
+  }
+
+  @override
+  void retainWhere(bool Function(E element) test) =>
+      removeWhere((element) => !test(element));
+
+  static void _addAllFromJCollection<E extends JObject?>(
+    Set<E> target,
+    JCollection<E?> collection,
+  ) {
+    using((arena) {
+      final itr = collection.iterator()!..releasedBy(arena);
+      while (itr.hasNext()) {
+        final element = itr.next() as E;
+        var added = false;
+        try {
+          added = target.add(element);
+        } finally {
+          if (!added) {
+            element?.release();
+          }
+        }
+      }
+    });
+  }
+
+  @override
+  Set<E> union(Set<E> other) {
+    final result = <E>{};
+    List<E>? owned;
+    try {
+      _addAllFromJCollection(result, _jset);
+      if (other case final JCollectionAdapter<E> adapter) {
+        adapter.withJCollection((c) => _addAllFromJCollection(result, c));
       } else {
+        owned = result.toList();
+        result.addAll(other);
+      }
+      return result;
+    } catch (_) {
+      for (final element in owned ?? result) {
         element?.release();
       }
-    }
-    for (final element in toRemove) {
-      _jset.remove(element);
-      element?.release();
+      rethrow;
     }
   }
+
+  Set<E> _filterToSet(bool Function(E element) predicate) {
+    final result = <E>{};
+    using((arena) {
+      final itr = _jset.iterator()!..releasedBy(arena);
+      try {
+        while (itr.hasNext()) {
+          final element = itr.next() as E;
+          var kept = false;
+          try {
+            kept = predicate(element) && result.add(element);
+          } finally {
+            if (!kept) {
+              element?.release();
+            }
+          }
+        }
+      } catch (_) {
+        for (final element in result) {
+          element?.release();
+        }
+        rethrow;
+      }
+    });
+    return result;
+  }
+
+  @override
+  Set<E> intersection(Set<Object?> other) => _filterToSet(other.contains);
+
+  @override
+  Set<E> difference(Set<Object?> other) =>
+      _filterToSet((element) => !other.contains(element));
+
+  @override
+  String join([String separator = '']) =>
+      joinJIterator(_jset.iterator()!, separator);
+
+  @override
+  String toString() => '{${join(', ')}}';
 
   @override
   void clear() => _jset.clear();
