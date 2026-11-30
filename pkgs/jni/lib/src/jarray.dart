@@ -97,11 +97,23 @@ extension type JArray<E extends JObject?>._(JObject _$this) implements JObject {
   /// Copies the elements of [iterable], skipping [skipCount] elements first,
   /// into this array in the range [start] to [end].
   void setRange(int start, int end, Iterable<E> iterable, [int skipCount = 0]) {
+    if (copyJIterableRange(
+      length,
+      start,
+      end,
+      iterable,
+      skipCount,
+      (i, element) => this[i] = element,
+    )) {
+      return;
+    }
     RangeError.checkValidRange(start, end, length);
     final rangeLength = end - start;
+    if (rangeLength == 0) return;
+    RangeError.checkNotNegative(skipCount, 'skipCount');
     final it = iterable.skip(skipCount).take(rangeLength);
     for (final (index, element) in it.indexed) {
-      this[index] = element;
+      this[start + index] = element;
     }
   }
 }
@@ -210,6 +222,9 @@ final class _JArrayListView<E extends JObject?>
   @override
   void sort([int Function(E a, E b)? compare]) =>
       _permute((e) => e.sort(compare));
+
+  @override
+  Set<E> toSet() => toSetJList<E>(this);
 
   @override
   String join([String separator = '']) {

@@ -20,8 +20,7 @@ extension JSetToAdapter<E extends JObject?> on JSet<E> {
 }
 
 final class _JSetAdapter<E extends JObject?>
-    with SetBase<E>
-    implements JCollectionAdapter<E> {
+    with SetBase<E>, JCollectionIterableMixin<E> {
   final JSet<E> _jset;
 
   _JSetAdapter(this._jset);
@@ -56,9 +55,6 @@ final class _JSetAdapter<E extends JObject?>
   @override
   Iterator<E> get iterator =>
       JIteratorAdapter<E>(_jset.iterator()!, releaseOnExhaustion: true);
-
-  @override
-  Set<E> toSet() => {...this};
 
   @override
   bool add(E value) => _jset.add(value);
@@ -104,14 +100,24 @@ final class _JSetAdapter<E extends JObject?>
   @override
   void removeWhere(bool Function(E element) test) {
     using((arena) {
-      final itr = _jset.iterator()!..releasedBy(arena);
       final toRemove = <E>[];
-      while (itr.hasNext()) {
-        final element = (itr.next() as E)?..releasedBy(arena);
-        if (test(element)) {
-          toRemove.add(element);
+      _jset.iterator()!.use((itr) {
+        while (itr.hasNext()) {
+          final element = itr.next() as E;
+          var shouldRemove = false;
+          try {
+            shouldRemove = test(element);
+            if (shouldRemove) {
+              element?.releasedBy(arena);
+              toRemove.add(element);
+            }
+          } finally {
+            if (!shouldRemove) {
+              element?.release();
+            }
+          }
         }
-      }
+      });
       for (final element in toRemove) {
         _jset.remove(element);
       }

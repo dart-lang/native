@@ -182,3 +182,120 @@ bool everyJIterable<E extends JObject?>(
   }
   return true;
 }
+
+Set<E> _collectToSet<E extends JObject?>(
+  void Function(void Function(E element) add) iterate,
+) {
+  final result = <E>{};
+  try {
+    iterate((element) {
+      var added = false;
+      try {
+        added = result.add(element);
+      } finally {
+        if (!added) {
+          element?.release();
+        }
+      }
+    });
+    return result;
+  } catch (_) {
+    for (final element in result) {
+      element?.release();
+    }
+    rethrow;
+  }
+}
+
+/// Converts [list] to a Dart [Set], releasing duplicate JNI references and
+/// releasing all collected references if an exception is thrown.
+Set<E> toSetJList<E extends JObject?>(List<E> list) => _collectToSet<E>((add) {
+      for (var i = 0; i < list.length; i++) {
+        add(list[i]);
+      }
+    });
+
+/// Mixin providing leak-free, exception-safe [Iterable] queries for
+/// [JCollectionAdapter] implementations.
+mixin JCollectionIterableMixin<E extends JObject?>
+    implements JCollectionAdapter<E> {
+  @override
+  E get first => withJCollection(
+        (c) => c.iterator()!.use((itr) {
+          if (!itr.hasNext()) {
+            throw StateError('No element');
+          }
+          return itr.next() as E;
+        }),
+      );
+
+  @override
+  E get last => withJCollection(
+        (c) => c.iterator()!.use((itr) {
+          if (!itr.hasNext()) {
+            throw StateError('No element');
+          }
+          var last = itr.next() as E;
+          try {
+            while (itr.hasNext()) {
+              final next = itr.next() as E;
+              last?.release();
+              last = next;
+            }
+            return last;
+          } catch (_) {
+            last?.release();
+            rethrow;
+          }
+        }),
+      );
+
+  @override
+  E get single => withJCollection(
+        (c) => c.iterator()!.use((itr) {
+          if (!itr.hasNext()) {
+            throw StateError('No element');
+          }
+          final first = itr.next() as E;
+          try {
+            if (itr.hasNext()) {
+              throw StateError('Too many elements');
+            }
+            return first;
+          } catch (_) {
+            first?.release();
+            rethrow;
+          }
+        }),
+      );
+
+  @override
+  E elementAt(int index) {
+    RangeError.checkNotNegative(index, 'index');
+    return withJCollection(
+      (c) => c.iterator()!.use((itr) {
+        var count = 0;
+        while (itr.hasNext()) {
+          final element = itr.next() as E;
+          if (count == index) {
+            return element;
+          }
+          element?.release();
+          count++;
+        }
+        throw RangeError.index(index, this, 'index', null, count);
+      }),
+    );
+  }
+
+  @override
+  Set<E> toSet() => withJCollection(
+        (c) => c.iterator()!.use(
+              (itr) => _collectToSet<E>((add) {
+                while (itr.hasNext()) {
+                  add(itr.next() as E);
+                }
+              }),
+            ),
+      );
+}

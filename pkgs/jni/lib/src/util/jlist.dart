@@ -103,7 +103,8 @@ final class _JListAdapter<E extends JObject?>
       forEachJIterable(iterable, (element) => _jlist.add$1(i++, element));
       return;
     }
-    for (final element in iterable) {
+    final elements = iterable is List<E> ? iterable : iterable.toList();
+    for (final element in elements) {
       _jlist.add$1(i++, element);
     }
   }
@@ -203,10 +204,16 @@ final class _JListAdapter<E extends JObject?>
   void _filter(bool Function(E element) test, bool retainMatching) {
     using((arena) {
       final elements = _readAllElements(arena);
-      final retained = [
-        for (final element in elements)
-          if (test(element) == retainMatching) element,
-      ];
+      final retained = <E>[];
+      for (final element in elements) {
+        final keep = test(element) == retainMatching;
+        if (_jlist.size() != elements.length) {
+          throw ConcurrentModificationError(this);
+        }
+        if (keep) {
+          retained.add(element);
+        }
+      }
       if (retained.length != elements.length) {
         _jlist.clear();
         for (final element in retained) {
@@ -221,6 +228,9 @@ final class _JListAdapter<E extends JObject?>
 
   @override
   void retainWhere(bool Function(E element) test) => _filter(test, true);
+
+  @override
+  Set<E> toSet() => toSetJList<E>(this);
 
   @override
   String join([String separator = '']) =>

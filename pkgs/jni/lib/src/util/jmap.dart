@@ -65,19 +65,64 @@ final class _JMapAdapter<K extends JObject?, V extends JObject?>
   @override
   V? remove(Object? key) => key is K ? _jmap.remove(key) : null;
 
+  void _forEachEntry(void Function(JMap$JEntry<K?, V?> entry) action) {
+    _jmap.entrySet()!.use((entrySet) {
+      entrySet.iterator()!.use((itr) {
+        while (itr.hasNext()) {
+          itr.next()!.use(action);
+        }
+      });
+    });
+  }
+
+  @override
+  V update(K key, V Function(V value) update, {V Function()? ifAbsent}) {
+    if (containsKey(key)) {
+      final oldValue = _jmap.get(key) as V;
+      var returnOldValue = false;
+      try {
+        final newValue = update(oldValue);
+        _jmap.put(key, newValue)?.release();
+        returnOldValue = identical(newValue, oldValue);
+        return newValue;
+      } finally {
+        if (!returnOldValue) {
+          oldValue?.release();
+        }
+      }
+    }
+    if (ifAbsent != null) {
+      final newValue = ifAbsent();
+      _jmap.put(key, newValue)?.release();
+      return newValue;
+    }
+    throw ArgumentError.value(key, 'key', 'Key not in map.');
+  }
+
   @override
   void removeWhere(bool Function(K key, V value) test) {
     using((arena) {
-      final keySet = _jmap.keySet()!..releasedBy(arena);
-      final itr = keySet.iterator()!..releasedBy(arena);
       final keysToRemove = <K>[];
-      while (itr.hasNext()) {
-        final key = (itr.next() as K)?..releasedBy(arena);
-        final value = (_jmap.get(key) as V)?..releasedBy(arena);
-        if (test(key, value)) {
-          keysToRemove.add(key);
+      _forEachEntry((entry) {
+        final key = entry.getKey() as K;
+        var shouldRemove = false;
+        try {
+          final value = entry.getValue() as V;
+          try {
+            shouldRemove = test(key, value);
+          } finally {
+            value?.release();
+          }
+          if (shouldRemove) {
+            key?.releasedBy(arena);
+            keysToRemove.add(key);
+          }
+        } finally {
+          if (!shouldRemove) {
+            key?.release();
+          }
         }
-      }
+      });
       for (final key in keysToRemove) {
         _jmap.remove(key)?.release();
       }
@@ -86,62 +131,53 @@ final class _JMapAdapter<K extends JObject?, V extends JObject?>
 
   @override
   void updateAll(V Function(K key, V value) update) {
-    using((arena) {
-      final keySet = _jmap.keySet()!..releasedBy(arena);
-      final itr = keySet.iterator()!..releasedBy(arena);
-      while (itr.hasNext()) {
-        final key = itr.next() as K;
+    _forEachEntry((entry) {
+      final key = entry.getKey() as K;
+      try {
+        final value = entry.getValue() as V;
         try {
-          final value = _jmap.get(key) as V;
-          try {
-            final newValue = update(key, value);
-            _jmap.put(key, newValue)?.release();
-          } finally {
-            value?.release();
-          }
+          final newValue = update(key, value);
+          entry.setValue(newValue)?.release();
         } finally {
-          key?.release();
+          value?.release();
         }
+      } finally {
+        key?.release();
       }
     });
   }
 
   @override
   String toString() {
-    return using((arena) {
-      final buffer = StringBuffer('{');
-      final keySet = _jmap.keySet()!..releasedBy(arena);
-      final itr = keySet.iterator()!..releasedBy(arena);
-      var first = true;
-      while (itr.hasNext()) {
-        if (!first) {
-          buffer.write(', ');
-        }
-        first = false;
-        final key = itr.next() as K;
-        try {
-          final value = _jmap.get(key) as V;
-          try {
-            buffer
-              ..write(key)
-              ..write(': ')
-              ..write(value);
-          } finally {
-            value?.release();
-          }
-        } finally {
-          key?.release();
-        }
+    final buffer = StringBuffer('{');
+    var first = true;
+    _forEachEntry((entry) {
+      if (!first) {
+        buffer.write(', ');
       }
-      buffer.write('}');
-      return buffer.toString();
+      first = false;
+      final key = entry.getKey() as K;
+      try {
+        final value = entry.getValue() as V;
+        try {
+          buffer
+            ..write(key)
+            ..write(': ')
+            ..write(value);
+        } finally {
+          value?.release();
+        }
+      } finally {
+        key?.release();
+      }
     });
+    buffer.write('}');
+    return buffer.toString();
   }
 }
 
 final class _JMapKeySetAdapter<K extends JObject?>
-    with Iterable<K>
-    implements JCollectionAdapter<K> {
+    with Iterable<K>, JCollectionIterableMixin<K> {
   final JMap<K, JObject?> _jmap;
 
   _JMapKeySetAdapter(this._jmap);
@@ -175,8 +211,7 @@ final class _JMapKeySetAdapter<K extends JObject?>
 }
 
 final class _JMapValueCollectionsAdapter<V extends JObject?>
-    with Iterable<V>
-    implements JCollectionAdapter<V> {
+    with Iterable<V>, JCollectionIterableMixin<V> {
   final JMap<JObject?, V> _jmap;
 
   _JMapValueCollectionsAdapter(this._jmap);
