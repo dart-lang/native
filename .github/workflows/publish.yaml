@@ -4,14 +4,10 @@ name: Publish
 
 on:
   push:
-    # TODO: Enable autopublishing for these when Flutter SDK is supported.
     tags:
       - '[A-z0-9]+-v[0-9]+.[0-9]+.[0-9]+'
       - '[A-z0-9]+-v[0-9]+.[0-9]+.[0-9]+-[A-z0-9]+'
-      - '!ffigen-v**'
-      - '!jni-v**'
-      - '!jnigen-v**'
-      - '!objective_c-v**'
+      # Published by package_prebuilt_assets_example.yaml.
       - '!prebuilt_assets_example-v**'
 
 jobs:
@@ -22,4 +18,4 @@ jobs:
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@40657d0d0732d6fd3809f5841380e7519e355b50 # main
     with:
       working-directory: pkgs/{package}
-      use-flutter: ${{ startsWith(github.ref_name, 'jni_flutter-') }}
+      use-flutter: ${{ startsWith(github.ref_name, 'jni-') || startsWith(github.ref_name, 'jni_flutter-') }}
