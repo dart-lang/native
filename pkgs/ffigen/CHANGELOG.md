@@ -1,5 +1,9 @@
 ## 23.1.0-wip
 
+- Fix [a bug](https://github.com/dart-lang/native/issues/3733) where
+  `exposeSymbolAddress` generated invalid `Native.addressOf(self.<name>)` calls
+  for wrapped `@Native` functions and globals (targeting the Dart wrapper
+  instead of the underlying private `@Native` external declaration).
 - Add `ffigen` to `executables` in `pubspec.yaml` and support running `ffigen`
   as a standalone AOT-compiled executable (`dart install` / `dart run ffigen@`).
 - When generating typedefs for `NativeFunction<Function>`, also generate a

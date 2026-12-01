@@ -151,7 +151,11 @@ class Global extends LookUpBinding with HasLocalScope {
       }
 
       if (exposeSymbolAddress) {
-        w.symbolAddressWriter.addNativeSymbol(type: ptrType, name: name);
+        w.symbolAddressWriter.addNativeSymbol(
+          type: ptrType,
+          name: name,
+          nativeName: pointerName,
+        );
       }
     } else {
       final pointerName = context.rootScope.addPrivate('_$globalVarName');
@@ -251,8 +255,12 @@ FFIGEN_EXPORT decltype(&$originalName) $cppWrapperName() {
     if (isConst) return;
     visitor.visit(type);
     visitor.visit(ffiImport);
-    // The self import is for `Native.addressOf`, which C++ accessors don't use.
-    if (loadFromNativeAsset && exposeSymbolAddress && !hasCppLinkage) {
+    // The self import is for `Native.addressOf`, which C++ accessors and
+    // private declarations (wrapped globals) don't use.
+    if (loadFromNativeAsset &&
+        exposeSymbolAddress &&
+        !hasCppLinkage &&
+        type.sameDartAndFfiDartType) {
       visitor.visit(selfImport);
     }
   }
