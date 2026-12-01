@@ -80,8 +80,9 @@ final _weakRefCtor = _weakRefClass.constructorId('(Ljava/lang/Object;)V');
 final _weakRefGet =
     _weakRefClass.instanceMethodId('get', '()Ljava/lang/Object;');
 final _runtimeClass = JClass.forName('java/lang/Runtime');
-final _runtime = _runtimeClass.staticMethodId(
-    'getRuntime', '()Ljava/lang/Runtime;')(_runtimeClass, JObject.type, []);
+final _runtimeGetter = _runtimeClass.staticMethodId(
+    'getRuntime', '()Ljava/lang/Runtime;');
+final _runtime = _runtimeGetter(_runtimeClass, JObject.type, []);
 final _runtimeGc = _runtimeClass.instanceMethodId('gc', '()V');
 
 /// Creates a Java `WeakReference` to [target], registered for release with
