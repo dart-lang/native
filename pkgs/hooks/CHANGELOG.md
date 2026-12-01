@@ -1,9 +1,8 @@
 ## 2.3.0-wip
 
 - Add experimental support for `hook/doctor.dart` (`doctor`, `DoctorInput`,
-  `DoctorConfig`, `DoctorOutput`, `DoctorValidationResult`,
-  `DoctorValidationMessage`, `ProtocolExtension.setupDoctorInput`,
-  `ProtocolExtension.validateDoctorInput`, `testDoctorHook`).
+  `DoctorConfig`, `DoctorOutput`, `DoctorProtocolExtension`,
+  `DoctorValidationResult`, `DoctorValidationMessage`, `testDoctorHook`).
 - Track header dependencies in the C build examples so header changes trigger
   recompilation.
 

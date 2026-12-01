@@ -5,21 +5,41 @@
 import 'package:hooks/hooks.dart';
 import 'package:meta/meta.dart';
 
+/// The doctor validation results produced by a single package's
+/// `hook/doctor.dart`.
+@experimental
+final class PackageDoctorResult {
+  /// The name of the package whose `hook/doctor.dart` was run.
+  final String packageName;
+
+  /// The validation results produced by this package's doctor hook.
+  final List<DoctorValidationResult> validations;
+
+  /// The wall-clock duration of running this package's doctor hook (including
+  /// compilation, if needed).
+  final Duration duration;
+
+  /// Creates a [PackageDoctorResult].
+  PackageDoctorResult({
+    required this.packageName,
+    required this.validations,
+    required this.duration,
+  });
+}
+
 /// The result of executing the doctor hooks from packages in the dependency
 /// graph.
 @experimental
 final class DoctorResult {
-  /// The validation results produced by the doctor hooks, grouped by package
-  /// name.
-  final Map<String, List<DoctorValidationResult>> packageValidations;
+  /// The doctor results produced by each package.
+  final List<PackageDoctorResult> packageResults;
 
   /// All validation results produced by the doctor hooks.
   List<DoctorValidationResult> get validations => [
-    for (final list in packageValidations.values) ...list,
+    for (final result in packageResults) ...result.validations,
   ];
 
   /// Creates a [DoctorResult].
-  DoctorResult({
-    Map<String, List<DoctorValidationResult>>? packageValidations,
-  }) : packageValidations = packageValidations ?? const {};
+  DoctorResult({List<PackageDoctorResult>? packageResults})
+    : packageResults = packageResults ?? const [];
 }

@@ -24,6 +24,13 @@ final class ConcreteProtocolExtension extends ProtocolExtension {
   // Class body must be left empty (see doc comment).
 }
 
+/// A concrete subclass of [DoctorProtocolExtension] that intentionally
+/// implements nothing.
+// ignore: experimental_member_use
+final class ConcreteDoctorProtocolExtension extends DoctorProtocolExtension {
+  // Class body must be left empty (see doc comment above).
+}
+
 void main() {
   test(
     'ProtocolExtension can be fully subclassed without overriding methods',
@@ -73,4 +80,46 @@ void main() {
       expect(extension.outputFiles([]), isEmpty);
     },
   );
+
+  test('DoctorProtocolExtension can be fully subclassed without overriding '
+      'methods', () async {
+    final extension = ConcreteDoctorProtocolExtension();
+
+    final logger = Logger('test');
+    extension.setupLogger(logger);
+    expect(extension.logger, same(logger));
+
+    // ignore: experimental_member_use
+    final doctorInputBuilder = DoctorInputBuilder()
+      ..setupDoctor(
+        packageRoot: Uri.file('/tmp/'),
+        packageName: 'my_package',
+        outputFile: Uri.file('/tmp/doctor_output.json'),
+      );
+    extension.setupDoctorInput(doctorInputBuilder);
+    final doctorInput = doctorInputBuilder.build();
+
+    expect(await extension.validateDoctorInput(doctorInput), isEmpty);
+  });
+
+  test('DoctorProtocolExtension can be fully subclassed without overriding '
+      'methods', () async {
+    final extension = ConcreteDoctorProtocolExtension();
+
+    final logger = Logger('test');
+    extension.setupLogger(logger);
+    expect(extension.logger, same(logger));
+
+    // ignore: experimental_member_use
+    final doctorInputBuilder = DoctorInputBuilder()
+      ..setupDoctor(
+        packageRoot: Uri.file('/tmp/'),
+        packageName: 'my_package',
+        outputFile: Uri.file('/tmp/doctor_output.json'),
+      );
+    extension.setupDoctorInput(doctorInputBuilder);
+    final doctorInput = doctorInputBuilder.build();
+
+    expect(await extension.validateDoctorInput(doctorInput), isEmpty);
+  });
 }

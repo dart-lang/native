@@ -9,6 +9,7 @@
             "cc": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
             "ld": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld"
           },
+          "c_compiler_status": "provided",
           "target_architecture": "arm64",
           "target_os": "macos"
         },
@@ -22,19 +23,26 @@
                 "arguments": [
                   "amd64"
                 ],
-                "script": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\Tools\\VsDevCmd.bat"
+                "script": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Common7\\Tools\\VsDevCmd.bat"
               }
             }
           },
+          "c_compiler_status": "provided",
           "target_architecture": "x64",
           "target_os": "windows"
         },
         {
+          "c_compiler_status": "not_provided",
           "ios": {
             "target_sdk": "iphoneos"
           },
           "target_architecture": "arm64",
           "target_os": "ios"
+        },
+        {
+          "c_compiler_status": "provided_at_build",
+          "target_architecture": "x64",
+          "target_os": "linux"
         }
       ]
     }

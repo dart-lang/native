@@ -153,7 +153,7 @@ Future<void> testDoctorHook({
   required FutureOr<void> Function(List<String> arguments) mainMethod,
   required FutureOr<void> Function(DoctorInput input, DoctorOutput output)
   check,
-  List<ProtocolExtension> extensions = const [],
+  List<DoctorProtocolExtension> extensions = const [],
   PackageUserDefines? userDefines,
 }) async {
   const keepTempKey = 'KEEP_TEMPORARY_DIRECTORIES';

@@ -29,7 +29,7 @@ void main() {
       check: (input, output) {
         expect(output.validations, hasLength(1));
         final validation = output.validations.single;
-        expect(validation.title, 'Git (package:cli_tool)');
+        expect(validation.title, 'Git');
         expect(validation.type, DoctorValidationType.success);
         expect(validation.messages.single.message, startsWith('Found git at '));
       },

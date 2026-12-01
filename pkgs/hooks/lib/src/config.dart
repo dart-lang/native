@@ -1578,7 +1578,8 @@ final class DoctorConfig {
 
   /// The JSON path to this config inside the input.
   ///
-  /// This is a public member such that [ProtocolExtension]s can access it.
+  /// This is a public member such that [DoctorProtocolExtension]s can access
+  /// it.
   List<Object> get path => _syntax.path;
 
   final DoctorConfigSyntax _syntax;
@@ -1611,10 +1612,10 @@ final class DoctorInputBuilder {
   /// The configuration for this doctor input.
   DoctorConfigBuilder get config => DoctorConfigBuilder._(this);
 
-  /// Adds the protocol extension to this doctor input.
+  /// Adds the doctor protocol extension to this doctor input.
   ///
   /// This will add the extension's config to [config].
-  void addExtension(ProtocolExtension extension) =>
+  void addExtension(DoctorProtocolExtension extension) =>
       extension.setupDoctorInput(this);
 
   /// Builds the [DoctorInput].
@@ -1746,7 +1747,12 @@ final class DoctorValidationResult {
              : [for (final m in messages) m._syntax],
        );
 
-  /// The title of the category being validated.
+  /// The title of the category being validated (e.g., `'C Compiler'` or
+  /// `'SQLite3'`).
+  ///
+  /// Omit the package name from the title; the hooks runner tracks the owning
+  /// package separately so host CLIs can display package attribution
+  /// consistently.
   String get title => _syntax.title;
 
   /// The overall outcome of this validation.
@@ -1798,6 +1804,11 @@ final class DoctorValidationType {
   const DoctorValidationType._(this.name);
 
   /// The validator crashed or encountered an unexpected error.
+  ///
+  /// Produced automatically by the hooks runner when a hook fails to compile,
+  /// exits non-zero, or emits invalid output. Multi-check hooks may also emit
+  /// this when catching an unexpected exception in an individual check so that
+  /// other checks in the same hook can still report their results.
   static const crash = DoctorValidationType._('crash');
 
   /// The required tool or resource is completely missing.
@@ -1898,9 +1909,9 @@ final class DoctorValidationMessage {
   /// An optional URL with more context about this message.
   String? get contextUrl => _syntax.contextUrl;
 
-  /// The message with personally identifiable information (PII) stripped,
-  /// defaults to [message] if not explicitly provided.
-  String get piiStrippedMessage => _syntax.piiStrippedMessage ?? message;
+  /// The message with personally identifiable information (PII) stripped, or
+  /// `null` if not explicitly provided.
+  String? get piiStrippedMessage => _syntax.piiStrippedMessage;
 
   /// The JSON representation of this validation message.
   Map<String, Object?> get json => _syntax.json;

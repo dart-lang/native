@@ -47,7 +47,9 @@ void main(List<String> args) async {
 
 /// Runs C toolchain diagnostics for [hostOS] and [configs] using [context].
 ///
-/// Only toolchains for the target platforms in [configs] are validated, custom
+/// Targets with [DoctorCCompilerStatus.providedAtBuild] are skipped because the
+/// invoking SDK manages the C compiler at build time without passing it to the
+/// doctor hook. Only the remaining target platforms are validated, provided
 /// [CCompilerConfig] paths are inspected, and missing required target
 /// toolchains are reported as [DoctorValidationType.missing].
 Future<List<DoctorValidationResult>> runNativeToolchainCDoctor({
@@ -55,14 +57,31 @@ Future<List<DoctorValidationResult>> runNativeToolchainCDoctor({
   required OS hostOS,
   required List<DoctorCodeConfig> configs,
 }) async {
-  if (configs.isEmpty) {
+  // Check cCompilerStatus early before treating any config as a CodeConfigBase.
+  final checkableConfigs = [
+    for (final config in configs)
+      switch (config.cCompilerStatus) {
+        .provided || .notProvided => config,
+        .providedAtBuild => null,
+        _ => null,
+      },
+  ].nonNulls.toList();
+  if (checkableConfigs.isEmpty) {
     return const [];
   }
-  final macosConfigs = configs.where((c) => c.targetOS == .macOS).toList();
-  final iosConfigs = configs.where((c) => c.targetOS == .iOS).toList();
-  final linuxConfigs = configs.where((c) => c.targetOS == .linux).toList();
-  final windowsConfigs = configs.where((c) => c.targetOS == .windows).toList();
-  final androidConfigs = configs.where((c) => c.targetOS == .android).toList();
+  final macosConfigs = checkableConfigs
+      .where((c) => c.targetOS == .macOS)
+      .toList();
+  final iosConfigs = checkableConfigs.where((c) => c.targetOS == .iOS).toList();
+  final linuxConfigs = checkableConfigs
+      .where((c) => c.targetOS == .linux)
+      .toList();
+  final windowsConfigs = checkableConfigs
+      .where((c) => c.targetOS == .windows)
+      .toList();
+  final androidConfigs = checkableConfigs
+      .where((c) => c.targetOS == .android)
+      .toList();
 
   return [
     switch (hostOS) {

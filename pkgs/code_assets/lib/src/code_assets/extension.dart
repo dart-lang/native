@@ -136,7 +136,7 @@ final class CodeAssetExtension extends ProtocolExtension {
 
 /// The protocol extension for `hook/doctor.dart` with [DoctorCodeConfig]s.
 @experimental
-final class DoctorCodeAssetExtension extends ProtocolExtension {
+final class DoctorCodeAssetExtension extends DoctorProtocolExtension {
   /// The [DoctorCodeConfig]s for all target OS and architecture combinations
   /// that the invoking SDK (`dart` or `flutter`) can target.
   final List<DoctorCodeConfig> configs;

@@ -65,7 +65,14 @@ ValidationErrors _validateDoctorConfig(String inputName, DoctorConfig config) {
 
   final errors = <String>[];
   for (final (i, code) in config.code!.indexed) {
-    errors.addAll(_validateDoctorCodeConfig('$inputName[$i]', code));
+    if (code.cCompiler != null &&
+        code.cCompilerStatus != DoctorCCompilerStatus.provided) {
+      errors.add(
+        '$inputName[$i].cCompiler must be null when '
+        'cCompilerStatus is ${code.cCompilerStatus}.',
+      );
+    }
+    errors.addAll(_validateCodeConfigBase('$inputName[$i]', code));
   }
   return errors;
 }
@@ -77,13 +84,13 @@ ValidationErrors _validateConfig(String inputName, HookConfig config) {
   }
 
   // ignore: experimental_member_use
-  return _validateDoctorCodeConfig(inputName, config.code);
+  return _validateCodeConfigBase(inputName, config.code);
 }
 
 @experimental
-ValidationErrors _validateDoctorCodeConfig(
+ValidationErrors _validateCodeConfigBase(
   String inputName,
-  DoctorCodeConfig code,
+  CodeConfigBase code,
 ) {
   final errors = <String>[];
   final cCompiler = code.cCompiler;

@@ -12,7 +12,7 @@ void main() {
     final builder = DoctorOutputBuilder();
     builder.addValidation(
       DoctorValidationResult(
-        title: 'C toolchain (package:my_package)',
+        title: 'C toolchain',
         type: .success,
         statusInfo: 'Clang 16.0.0',
         messages: [
@@ -27,14 +27,11 @@ void main() {
     );
     builder.addValidations([
       DoctorValidationResult(
-        title: 'CMake (package:my_package)',
+        title: 'CMake',
         type: .missing,
         messages: [DoctorValidationMessage.error('CMake not found on PATH')],
       ),
-      DoctorValidationResult(
-        title: 'Visual Studio (package:my_package)',
-        type: .notAvailable,
-      ),
+      DoctorValidationResult(title: 'Visual Studio', type: .notAvailable),
     ]);
 
     final output = builder.build();
@@ -43,11 +40,11 @@ void main() {
     expect(output.validations, hasLength(3));
 
     final first = output.validations[0];
-    expect(first.title, 'C toolchain (package:my_package)');
+    expect(first.title, 'C toolchain');
     expect(first.type, DoctorValidationType.success);
     expect(first.statusInfo, 'Clang 16.0.0');
-    expect(first.json['title'], 'C toolchain (package:my_package)');
-    expect(first.toString(), contains('C toolchain (package:my_package)'));
+    expect(first.json['title'], 'C toolchain');
+    expect(first.toString(), contains('C toolchain'));
     expect(first.messages, hasLength(2));
     expect(first.messages[0].type, DoctorValidationMessageType.information);
     expect(first.messages[0].type.toString(), 'information');
@@ -58,34 +55,28 @@ void main() {
     expect(first.messages[0].toString(), 'Clang found at /usr/bin/clang');
     expect(first.messages[1].type, DoctorValidationMessageType.hint);
     expect(first.messages[1].message, 'Consider upgrading to Clang 17');
-    expect(
-      first.messages[1].piiStrippedMessage,
-      'Consider upgrading to Clang 17',
-    );
+    expect(first.messages[1].piiStrippedMessage, isNull);
 
     final second = output.validations[1];
-    expect(second.title, 'CMake (package:my_package)');
+    expect(second.title, 'CMake');
     expect(second.type, DoctorValidationType.missing);
     expect(second.statusInfo, isNull);
     expect(second.messages.single.type, DoctorValidationMessageType.error);
     expect(second.messages.single.message, 'CMake not found on PATH');
 
     final third = output.validations[2];
-    expect(third.title, 'Visual Studio (package:my_package)');
+    expect(third.title, 'Visual Studio');
     expect(third.type, DoctorValidationType.notAvailable);
     expect(third.type.toString(), 'not_available');
     expect(third.messages, isEmpty);
     expect(
       third,
-      DoctorValidationResult(
-        title: 'Visual Studio (package:my_package)',
-        type: .notAvailable,
-      ),
+      DoctorValidationResult(title: 'Visual Studio', type: .notAvailable),
     );
     expect(
       third.hashCode,
       DoctorValidationResult(
-        title: 'Visual Studio (package:my_package)',
+        title: 'Visual Studio',
         type: .notAvailable,
       ).hashCode,
     );

@@ -24,7 +24,7 @@ import '../utils/env_from_bat.dart';
 // For example use Clang or MSVC on Windows.
 class CompilerResolver {
   // ignore: experimental_member_use
-  final DoctorCodeConfig codeConfig;
+  final CodeConfigBase codeConfig;
   final Logger? logger;
   final ProcessManager processManager;
   final FileSystem fileSystem;

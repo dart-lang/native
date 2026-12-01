@@ -146,4 +146,40 @@ void main() async {
       },
     );
   }
+
+  test('doctor plan allows cyclic dependencies', () async {
+    await inTempDir((tempUri) async {
+      await copyTestProjects(targetUri: tempUri);
+      final package1Uri = tempUri.resolve('cyclic_package_1/');
+      final package2Uri = tempUri.resolve('cyclic_package_2/');
+      for (final uri in [package1Uri, package2Uri]) {
+        await File.fromUri(
+          uri.resolve('hook/doctor.dart'),
+        ).writeAsString('void main(List<String> args) {}\n');
+      }
+
+      await runPubGet(workingDirectory: package1Uri, logger: logger);
+
+      final packageLayout = (await PackageLayout.forDoctorFromWorkingDirectory(
+        const LocalFileSystem(),
+        package1Uri,
+      ))!;
+      final nativeAssetsBuildPlanner =
+          await NativeAssetsBuildPlanner.fromPackageConfigUri(
+            packageConfigUri: package1Uri.resolve(
+              '.dart_tool/package_config.json',
+            ),
+            dartExecutable: Uri.file(Platform.resolvedExecutable),
+            logger: logger,
+            packageLayout: packageLayout,
+            fileSystem: const LocalFileSystem(),
+          );
+      final doctorPlan = await nativeAssetsBuildPlanner.makeDoctorHookPlan();
+      expect(doctorPlan.isSuccess, isTrue);
+      expect(doctorPlan.success.map((p) => p.name), [
+        'cyclic_package_1',
+        'cyclic_package_2',
+      ]);
+    });
+  });
 }

@@ -465,7 +465,7 @@ class NativeAssetsBuildRunner {
   /// to caching, as diagnostics inspect the live system environment.
   @experimental
   Future<Result<DoctorResult, HooksRunnerFailure>> doctor({
-    List<ProtocolExtension> extensions = const [],
+    List<DoctorProtocolExtension> extensions = const [],
   }) async => _timeAsync('BuildRunner.doctor', () async {
     final planResult = await _makePlan(hook: .doctor);
     if (planResult.isFailure) {
@@ -488,10 +488,7 @@ class NativeAssetsBuildRunner {
       e.setupLogger(logger);
     }
 
-    // TODO(dcharkes): Consider whether doctor hooks should be executed in
-    // parallel. Currently, doctor hooks do not depend on each other's
-    // outputs, though they might in the future.
-    final packageValidations = <String, List<DoctorValidationResult>>{};
+    final preparedHooks = <(DoctorInput, Uri)>[];
     for (final package in doctorPlan) {
       final buildDirUri = packageLayout.dartToolHooksRunner.resolve(
         '${package.name}/doctor/',
@@ -525,14 +522,27 @@ class NativeAssetsBuildRunner {
         return const Failure(HooksRunnerFailure.internal);
       }
 
-      final validations = await _runDoctorHookForPackage(
-        input,
-        buildDirUri,
-      );
-      packageValidations[package.name] = validations;
+      preparedHooks.add((input, buildDirUri));
     }
 
-    return Success(DoctorResult(packageValidations: packageValidations));
+    final packageResults = await Future.wait([
+      for (final (input, buildDirUri) in preparedHooks)
+        () async {
+          final stopwatch = Stopwatch()..start();
+          final validations = await _runDoctorHookForPackage(
+            input,
+            buildDirUri,
+          );
+          stopwatch.stop();
+          return PackageDoctorResult(
+            packageName: input.packageName,
+            validations: validations,
+            duration: stopwatch.elapsed,
+          );
+        }(),
+    ]);
+
+    return Success(DoctorResult(packageResults: packageResults));
   });
 
   @experimental
@@ -556,7 +566,7 @@ class NativeAssetsBuildRunner {
         if (hookCompileResult.isFailure) {
           return [
             DoctorValidationResult(
-              title: 'package:${input.packageName}',
+              title: 'Doctor hook',
               type: DoctorValidationType.crash,
               statusInfo: 'hook/doctor.dart failed to compile',
               messages: [
@@ -622,7 +632,7 @@ class NativeAssetsBuildRunner {
             deleteOutputIfExists = true;
             return [
               DoctorValidationResult(
-                title: 'package:${input.packageName}',
+                title: 'Doctor hook',
                 type: DoctorValidationType.crash,
                 statusInfo: 'the doctor check crashed',
                 messages: [
@@ -648,7 +658,7 @@ class NativeAssetsBuildRunner {
             deleteOutputIfExists = true;
             return [
               DoctorValidationResult(
-                title: 'package:${input.packageName}',
+                title: 'Doctor hook',
                 type: DoctorValidationType.crash,
                 statusInfo: 'the doctor check produced invalid output',
                 messages: [
@@ -670,7 +680,7 @@ class NativeAssetsBuildRunner {
             deleteOutputIfExists = true;
             return [
               DoctorValidationResult(
-                title: 'package:${input.packageName}',
+                title: 'Doctor hook',
                 type: DoctorValidationType.crash,
                 statusInfo: 'the doctor check produced invalid output',
                 messages: [

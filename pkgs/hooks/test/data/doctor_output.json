@@ -15,7 +15,7 @@
         }
       ],
       "status_info": "Clang 16.0.0",
-      "title": "C toolchain (package:my_package)",
+      "title": "C toolchain",
       "type": "success"
     }
   ]

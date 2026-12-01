@@ -600,6 +600,63 @@ void main() {
           ),
         ),
       );
+
+      // c_compiler present when c_compiler_status is provided_at_build fails
+      // semantic validation.
+      final mismatchedJson = DoctorInputBuilder()
+        ..setupDoctor(
+          packageName: packageName,
+          packageRoot: tempUri,
+          outputFile: tempUri.resolve('output.json'),
+        )
+        ..addExtension(
+          DoctorCodeAssetExtension(
+            configs: [
+              DoctorCodeConfig(
+                targetOS: OS.linux,
+                targetArchitecture: Architecture.x64,
+                cCompiler: CCompilerConfig(
+                  compiler: nonExistent,
+                  linker: nonExistent,
+                  archiver: nonExistent,
+                ),
+              ),
+            ],
+          ),
+        );
+      traverseJson<Map<String, Object?>>(mismatchedJson.json, [
+        'config',
+        'extensions',
+        'code_assets',
+        0,
+      ])['c_compiler_status'] = 'provided_at_build';
+      expect(
+        await validateCodeAssetDoctorInput(DoctorInput(mismatchedJson.json)),
+        contains(
+          'DoctorInput.config.code[0].cCompiler must be null when '
+          'cCompilerStatus is provided_at_build.',
+        ),
+      );
+
+      // c_compiler missing when c_compiler_status is provided fails syntax
+      // validation.
+      traverseJson<Map<String, Object?>>(mismatchedJson.json, [
+          'config',
+          'extensions',
+          'code_assets',
+          0,
+        ])
+        ..['c_compiler_status'] = 'provided'
+        ..remove('c_compiler');
+      expect(
+        await validateCodeAssetDoctorInput(DoctorInput(mismatchedJson.json)),
+        contains(
+          contains(
+            "No value was provided for 'config.extensions.code_assets"
+            ".0.c_compiler'.",
+          ),
+        ),
+      );
     });
   });
 }

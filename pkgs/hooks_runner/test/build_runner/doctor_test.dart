@@ -59,9 +59,12 @@ void main() async {
         final result1 = (await runner.doctor()).success;
         expect(result1.validations.length, 3);
         expect(
-          result1.packageValidations.keys,
+          result1.packageResults.map((r) => r.packageName),
           unorderedEquals(['doctor_counter', 'doctor_app', 'fail_build']),
         );
+        for (final packageResult in result1.packageResults) {
+          expect(packageResult.duration, greaterThan(Duration.zero));
+        }
         final counterResult1 = result1.validations.firstWhere(
           (r) => r.title == 'Counter Tool',
         );
@@ -74,8 +77,8 @@ void main() async {
         );
         expect(appResult1.type, DoctorValidationType.partial);
 
-        final crashResult1 = result1.packageValidations['fail_build']!.single;
-        expect(crashResult1.title, 'package:fail_build');
+        final crashResult1 = _validationsFor(result1, 'fail_build').single;
+        expect(crashResult1.title, 'Doctor hook');
         expect(crashResult1.type, DoctorValidationType.crash);
         expect(
           crashResult1.messages.map((m) => m.message).join('\n'),
@@ -183,7 +186,7 @@ hooks:
         );
         final result = (await runner.doctor()).success;
         expect(
-          result.packageValidations.keys,
+          result.packageResults.map((r) => r.packageName),
           unorderedEquals([
             'native_toolchain_c',
             'doctor_counter',
@@ -191,7 +194,7 @@ hooks:
             'fail_build',
           ]),
         );
-        final appValidation = result.packageValidations['doctor_app']!.single;
+        final appValidation = _validationsFor(result, 'doctor_app').single;
         expect(
           appValidation.messages.single.message,
           'Custom hint from workspace pubspec',
@@ -226,9 +229,11 @@ hooks:
 
         // 1. Malformed JSON output -> _readDoctorOutputFromUri failure.
         final result1 = (await runner.doctor()).success;
-        final validation1 =
-            result1.packageValidations['wrong_build_output']!.single;
-        expect(validation1.title, 'package:wrong_build_output');
+        final validation1 = _validationsFor(
+          result1,
+          'wrong_build_output',
+        ).single;
+        expect(validation1.title, 'Doctor hook');
         expect(validation1.type, DoctorValidationType.crash);
         expect(
           validation1.statusInfo,
@@ -245,9 +250,11 @@ hooks:
           ),
         );
         final result2 = (await runner.doctor()).success;
-        final validation2 =
-            result2.packageValidations['wrong_build_output']!.single;
-        expect(validation2.title, 'package:wrong_build_output');
+        final validation2 = _validationsFor(
+          result2,
+          'wrong_build_output',
+        ).single;
+        expect(validation2.title, 'Doctor hook');
         expect(validation2.type, DoctorValidationType.crash);
         expect(
           validation2.statusInfo,
@@ -262,9 +269,11 @@ hooks:
         // failure.
         await hookFile.writeAsString('void main() { invalid dart syntax }');
         final result3 = (await runner.doctor()).success;
-        final validation3 =
-            result3.packageValidations['wrong_build_output']!.single;
-        expect(validation3.title, 'package:wrong_build_output');
+        final validation3 = _validationsFor(
+          result3,
+          'wrong_build_output',
+        ).single;
+        expect(validation3.title, 'Doctor hook');
         expect(validation3.type, DoctorValidationType.crash);
         expect(validation3.statusInfo, 'hook/doctor.dart failed to compile');
 
@@ -279,7 +288,7 @@ hooks:
         );
         final result4 = (await runnerEmpty.doctor()).success;
         expect(result4.validations, isEmpty);
-        expect(result4.packageValidations, isEmpty);
+        expect(result4.packageResults, isEmpty);
       });
     },
   );
@@ -325,8 +334,10 @@ hooks:
             ),
           ],
         )).success;
-        expect(result.packageValidations.keys, ['native_toolchain_c']);
-        final validations = result.packageValidations['native_toolchain_c']!;
+        expect(result.packageResults.map((r) => r.packageName), [
+          'native_toolchain_c',
+        ]);
+        final validations = _validationsFor(result, 'native_toolchain_c');
         expect(validations, hasLength(2));
         expect(validations.first.title, startsWith('C Toolchain'));
         expect(
@@ -347,11 +358,20 @@ hooks:
             ),
           ],
         )).success;
-        final hostOnlyValidations =
-            hostOnlyResult.packageValidations['native_toolchain_c']!;
+        final hostOnlyValidations = _validationsFor(
+          hostOnlyResult,
+          'native_toolchain_c',
+        );
         expect(hostOnlyValidations, hasLength(1));
         expect(hostOnlyValidations.single.title, startsWith('C Toolchain'));
       });
     },
   );
 }
+
+List<DoctorValidationResult> _validationsFor(
+  DoctorResult result,
+  String packageName,
+) => result.packageResults
+    .singleWhere((r) => r.packageName == packageName)
+    .validations;

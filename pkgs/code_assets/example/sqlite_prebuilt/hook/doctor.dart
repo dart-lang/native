@@ -14,7 +14,7 @@ void main(List<String> args) async {
     if (code == null) {
       output.addValidation(
         DoctorValidationResult(
-          title: 'SQLite3 (package:sqlite_prebuilt)',
+          title: 'SQLite3',
           type: DoctorValidationType.notAvailable,
           statusInfo: 'code assets not supported by SDK',
         ),
@@ -27,7 +27,7 @@ void main(List<String> args) async {
         case OS.windows:
           output.addValidation(
             DoctorValidationResult(
-              title: 'SQLite3 (package:sqlite_prebuilt)',
+              title: 'SQLite3',
               type: DoctorValidationType.success,
               messages: [
                 DoctorValidationMessage(
@@ -42,7 +42,7 @@ void main(List<String> args) async {
           if (dylib != null) {
             output.addValidation(
               DoctorValidationResult(
-                title: 'SQLite3 (package:sqlite_prebuilt)',
+                title: 'SQLite3',
                 type: DoctorValidationType.success,
                 messages: [
                   DoctorValidationMessage(
@@ -54,7 +54,7 @@ void main(List<String> args) async {
           } else {
             output.addValidation(
               DoctorValidationResult(
-                title: 'SQLite3 (package:sqlite_prebuilt)',
+                title: 'SQLite3',
                 type: DoctorValidationType.missing,
                 messages: [
                   DoctorValidationMessage.error(
@@ -74,7 +74,7 @@ void main(List<String> args) async {
           if (dylib != null) {
             output.addValidation(
               DoctorValidationResult(
-                title: 'SQLite3 (package:sqlite_prebuilt)',
+                title: 'SQLite3',
                 type: DoctorValidationType.success,
                 messages: [
                   DoctorValidationMessage(
@@ -89,7 +89,7 @@ void main(List<String> args) async {
           } else {
             output.addValidation(
               DoctorValidationResult(
-                title: 'SQLite3 (package:sqlite_prebuilt)',
+                title: 'SQLite3',
                 type: DoctorValidationType.missing,
                 messages: [
                   if (brew == null) ...[

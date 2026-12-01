@@ -13,7 +13,7 @@ void main(List<String> args) async {
     if (git != null) {
       output.addValidation(
         DoctorValidationResult(
-          title: 'Git (package:cli_tool)',
+          title: 'Git',
           type: DoctorValidationType.success,
           messages: [
             DoctorValidationMessage('Found git at ${git.toFilePath()}'),
@@ -23,7 +23,7 @@ void main(List<String> args) async {
     } else {
       output.addValidation(
         DoctorValidationResult(
-          title: 'Git (package:cli_tool)',
+          title: 'Git',
           type: DoctorValidationType.missing,
           messages: [
             DoctorValidationMessage.error('git not found on PATH.'),

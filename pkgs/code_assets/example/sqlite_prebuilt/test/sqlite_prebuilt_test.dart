@@ -32,10 +32,7 @@ void main() {
       ],
       check: (input, output) {
         expect(output.validations, hasLength(1));
-        expect(
-          output.validations.single.title,
-          'SQLite3 (package:sqlite_prebuilt)',
-        );
+        expect(output.validations.single.title, 'SQLite3');
       },
     );
   });

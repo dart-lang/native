@@ -67,13 +67,18 @@ void main() {
     final ext = _EmptyExtension();
     final buildInputBuilder = BuildInputBuilder();
     final linkInputBuilder = LinkInputBuilder();
-    final doctorInputBuilder = DoctorInputBuilder();
     ext.setupBuildInput(buildInputBuilder);
     ext.setupLinkInput(linkInputBuilder);
-    ext.setupDoctorInput(doctorInputBuilder);
-    expect(await ext.validateDoctorInput(doctorInputBuilder.build()), isEmpty);
     expect(await ext.validateApplicationAssets([]), isEmpty);
     expect(ext.outputFiles([]), isEmpty);
+
+    final doctorExt = _EmptyDoctorExtension();
+    final doctorInputBuilder = DoctorInputBuilder();
+    doctorExt.setupDoctorInput(doctorInputBuilder);
+    expect(
+      await doctorExt.validateDoctorInput(doctorInputBuilder.build()),
+      isEmpty,
+    );
   });
 
   test('testDoctorHook', () async {
@@ -84,7 +89,7 @@ void main() {
           final customMsg = input.userDefines['custom_msg'] as String?;
           output.addValidation(
             DoctorValidationResult(
-              title: 'Doctor check (${input.packageName})',
+              title: 'Doctor check',
               type: .success,
               statusInfo: 'OK ($targetOS)',
               messages: [DoctorValidationMessage(customMsg ?? 'All good')],
@@ -146,3 +151,5 @@ void main() {
 }
 
 final class _EmptyExtension extends ProtocolExtension {}
+
+final class _EmptyDoctorExtension extends DoctorProtocolExtension {}

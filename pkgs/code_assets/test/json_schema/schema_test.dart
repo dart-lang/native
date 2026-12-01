@@ -88,7 +88,11 @@ void _testDoctorFields({
         [..._codeConfigPath, 0, 'target_architecture'],
         expectRequiredFieldMissing,
       ),
-      ([..._codeConfigPath, 0, 'c_compiler'], expectOptionalFieldMissing),
+      ([..._codeConfigPath, 0, 'c_compiler'], expectRequiredFieldMissing),
+      (
+        [..._codeConfigPath, 0, 'c_compiler_status'],
+        expectRequiredFieldMissing,
+      ),
       ([..._codeConfigPath, 0, 'c_compiler', 'ar'], expectRequiredFieldMissing),
       ([..._codeConfigPath, 0, 'c_compiler', 'cc'], expectRequiredFieldMissing),
       ([..._codeConfigPath, 0, 'c_compiler', 'ld'], expectRequiredFieldMissing),

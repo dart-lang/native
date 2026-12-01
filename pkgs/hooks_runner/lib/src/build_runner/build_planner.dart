@@ -169,7 +169,11 @@ class NativeAssetsBuildPlanner {
         ),
       );
 
-  /// Plans in what order to run doctor hooks.
+  /// Plans which doctor hooks to run.
+  ///
+  /// Unlike build and link hooks, doctor hooks have no data flow between
+  /// packages, so cyclic dependencies are allowed (packages within a cycle are
+  /// ordered alphabetically for determinism).
   Future<Result<BuildPlan, HooksRunnerFailure>> makeDoctorHookPlan() async =>
       _timeAsync(
         'BuildPlanner.makeDoctorHookPlan',
@@ -178,6 +182,7 @@ class NativeAssetsBuildPlanner {
           cachedPlan: _doctorHookPlan,
           setCachedPlan: (plan) => _doctorHookPlan = plan,
           reverseOrder: false,
+          allowCycles: true,
         ),
       );
 
@@ -186,6 +191,7 @@ class NativeAssetsBuildPlanner {
     required BuildPlan? cachedPlan,
     required void Function(BuildPlan) setCachedPlan,
     required bool reverseOrder,
+    bool allowCycles = false,
   }) async {
     if (cachedPlan != null) return Success(cachedPlan);
 
@@ -211,11 +217,17 @@ class NativeAssetsBuildPlanner {
       ];
 
       if (stronglyConnectedComponentWithNativeAssets.length > 1) {
-        logger.severe(
-          'Cyclic dependency for ${hookType.name} hooks in the '
-          'following packages: $stronglyConnectedComponentWithNativeAssets.',
-        );
-        return const Failure(HooksRunnerFailure.projectConfig);
+        if (!allowCycles) {
+          logger.severe(
+            'Cyclic dependency for ${hookType.name} hooks in the '
+            'following packages: $stronglyConnectedComponentWithNativeAssets.',
+          );
+          return const Failure(HooksRunnerFailure.projectConfig);
+        }
+        stronglyConnectedComponentWithNativeAssets.sort();
+        for (final packageName in stronglyConnectedComponentWithNativeAssets) {
+          result.add(packageMap[packageName]!);
+        }
       } else if (stronglyConnectedComponentWithNativeAssets.length == 1) {
         result.add(
           packageMap[stronglyConnectedComponentWithNativeAssets.single]!,

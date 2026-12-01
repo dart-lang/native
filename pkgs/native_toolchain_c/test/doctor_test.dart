@@ -170,6 +170,45 @@ void main() {
       expect(androidOnlyResults, hasLength(1));
       expect(androidOnlyResults.single.title, 'Android NDK C Toolchain');
       expect(androidOnlyResults.single.type, DoctorValidationType.missing);
+
+      // Targets with cCompilerStatus.providedAtBuild are skipped without
+      // probing the host environment.
+      final allProvidedAtBuild = await doctor_hook.runNativeToolchainCDoctor(
+        context: emptyContext,
+        hostOS: OS.linux,
+        configs: [
+          DoctorCodeConfig(
+            targetOS: OS.linux,
+            targetArchitecture: Architecture.x64,
+            cCompilerStatus: DoctorCCompilerStatus.providedAtBuild,
+          ),
+          DoctorCodeConfig(
+            targetOS: OS.android,
+            targetArchitecture: Architecture.arm64,
+            cCompilerStatus: DoctorCCompilerStatus.providedAtBuild,
+          ),
+        ],
+      );
+      expect(allProvidedAtBuild, isEmpty);
+
+      // Mixed statuses: only non-providedAtBuild targets are validated.
+      final mixedResults = await doctor_hook.runNativeToolchainCDoctor(
+        context: emptyContext,
+        hostOS: OS.macOS,
+        configs: [
+          DoctorCodeConfig(
+            targetOS: OS.macOS,
+            targetArchitecture: Architecture.arm64,
+            cCompilerStatus: DoctorCCompilerStatus.providedAtBuild,
+          ),
+          DoctorCodeConfig(
+            targetOS: OS.android,
+            targetArchitecture: Architecture.arm64,
+          ),
+        ],
+      );
+      expect(mixedResults, hasLength(1));
+      expect(mixedResults.single.title, 'Android NDK C Toolchain');
     },
   );
 }
