@@ -676,6 +676,11 @@ class NativeAssetsBuildRunner {
       'PKG_CONFIG_PATH', // Needed for pkg-config.
       'PROGRAMDATA', // Needed for vswhere.exe.
       'PROCESSOR_ARCHITECTURE', // Needed for CMake Android on Windows.
+      // Note: Do not allowlist a `PUB_` prefix to avoid leaking
+      // user-configured `PUB_*` token variables or forwarding volatile
+      // variables like `PUB_ENVIRONMENT` that bust hook caches.
+      'PUB_CACHE', // Needed for pub.
+      'PUB_HOSTED_URL', // Needed for pub.
       'SDKROOT', // Needed for Xcode.
       'SYSTEMDRIVE', // Needed for CMake.
       'SYSTEMROOT', // Needed for process invocations on Windows.
