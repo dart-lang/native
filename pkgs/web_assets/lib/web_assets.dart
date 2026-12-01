@@ -52,4 +52,12 @@ export 'src/web_assets/config.dart'
         LinkOutputWebAssets,
         LinkOutputWebUriAssetsBuilder;
 export 'src/web_assets/extension.dart';
-export 'src/web_assets/web_asset.dart' show EncodedWebUriAsset, WebUriAsset;
+export 'src/web_assets/web_asset.dart'
+    show
+        EncodedWebUriAsset,
+        FetchPriority,
+        ModulePreloadHint,
+        ModulePreloadType,
+        PreloadHint,
+        PreloadHintType,
+        WebUriAsset;

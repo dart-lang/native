@@ -44,4 +44,65 @@ void main() async {
       ),
     );
   });
+
+  test('WebAsset with preload hints round-trips', () {
+    final asset = WebUriAsset(
+      package: 'my_package',
+      name: 'font.woff2',
+      file: Uri.file('not there'),
+      preload: [
+        PreloadHint(
+          type: .font,
+          mimeType: 'font/woff2',
+          mediaQuery: '(min-width: 600px)',
+          priority: .high,
+        ),
+        PreloadHint(type: .fetch),
+      ],
+    );
+    final json = asset.encode().toJson();
+    expect(json['encoding'], {
+      'file': 'not there',
+      'name': 'font.woff2',
+      'package': 'my_package',
+      'preloadHints': [
+        {
+          'as': 'font',
+          'media': '(min-width: 600px)',
+          'mimeType': 'font/woff2',
+          'priority': 'high',
+        },
+        {'as': 'fetch'},
+      ],
+    });
+    expect(WebUriAsset.fromEncoded(EncodedAsset.fromJson(json)), asset);
+  });
+
+  test('WebAsset with module preload hint round-trips', () {
+    final asset = WebUriAsset(
+      package: 'my_package',
+      name: 'worker.js',
+      file: Uri.file('not there'),
+      modulePreload: ModulePreloadHint(type: .worker, priority: .low),
+    );
+    final json = asset.encode().toJson();
+    expect(json['encoding'], {
+      'file': 'not there',
+      'modulePreloadHint': {'as': 'worker', 'priority': 'low'},
+      'name': 'worker.js',
+      'package': 'my_package',
+    });
+    final decoded = WebUriAsset.fromEncoded(EncodedAsset.fromJson(json));
+    expect(decoded, asset);
+    expect(
+      decoded,
+      isNot(
+        WebUriAsset(
+          package: 'my_package',
+          name: 'worker.js',
+          file: Uri.file('not there'),
+        ),
+      ),
+    );
+  });
 }

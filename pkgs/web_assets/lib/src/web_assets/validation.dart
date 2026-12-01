@@ -34,6 +34,7 @@ List<String> _validateHookInput(List<EncodedAsset> assets) {
         webAsset.file,
       ),
     );
+    errors.addAll(_validatePreloadHints(webAsset));
   }
   return errors;
 }
@@ -100,7 +101,14 @@ void _validateWebAsset(
   }
   final file = webUriAsset.file;
   errors.addAll(_validateFile('Web uri asset ${webUriAsset.name} file', file));
+  errors.addAll(_validatePreloadHints(webUriAsset));
 }
+
+ValidationErrors _validatePreloadHints(WebUriAsset asset) => [
+  if (asset.preload.isNotEmpty && asset.modulePreload != null)
+    'Web uri asset "${asset.id}" must not have both preload and modulePreload '
+        'hints.',
+];
 
 ValidationErrors _validateWebAssetSyntax(EncodedAsset encodedAsset) {
   if (!encodedAsset.isWebAsset) {
@@ -110,11 +118,43 @@ ValidationErrors _validateWebAssetSyntax(EncodedAsset encodedAsset) {
     encodedAsset.encoding,
     path: encodedAsset.encodingJsonPath ?? [],
   );
-  final syntaxErrors = syntaxNode.validate();
+  final syntaxErrors = [
+    ...syntaxNode.validate(),
+    ..._validatePriorities(syntaxNode),
+  ];
   if (syntaxErrors.isEmpty) {
     return [];
   }
   return [...syntaxErrors, semanticValidationSkippedMessage(syntaxNode.path)];
+}
+
+/// Validates that `priority` values are one of [FetchPriority.values].
+///
+/// The generated syntax only checks that they're strings.
+ValidationErrors _validatePriorities(WebUriAssetEncodingSyntax syntaxNode) {
+  final errors = <String>[];
+  void check(Object? priority, List<Object> path) {
+    if (priority == null) return;
+    if (!FetchPriority.values.any((p) => p.name == priority)) {
+      errors.add(
+        "Unexpected value '$priority' at ${[...path, 'priority'].join('.')}. "
+        'Expected one of: '
+        '${FetchPriority.values.map((p) => p.name).join(', ')}.',
+      );
+    }
+  }
+
+  // Malformed hint lists are already reported by validate().
+  try {
+    for (final hint in syntaxNode.preloadHints ?? <PreloadHintSyntax>[]) {
+      check(hint.priority, hint.path);
+    }
+    final moduleHint = syntaxNode.modulePreloadHint;
+    if (moduleHint != null) check(moduleHint.priority, moduleHint.path);
+  } on FormatException {
+    // Reported by validate().
+  }
+  return errors;
 }
 
 String semanticValidationSkippedMessage(List<Object> jsonPath) {

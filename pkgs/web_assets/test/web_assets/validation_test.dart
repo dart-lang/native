@@ -158,6 +158,95 @@ void main() {
     expect(errors, contains(contains('More than one')));
   });
 
+  test('preload and module preload hints are exclusive', () async {
+    final input = makeWebBuildInput();
+    final outputBuilder = BuildOutputBuilder();
+    final assetFile = File.fromUri(outDirUri.resolve('foo.js'));
+    await assetFile.writeAsString('');
+    outputBuilder.assets.webUri.add(
+      WebUriAsset(
+        package: input.packageName,
+        name: 'foo.js',
+        file: assetFile.uri,
+        preload: [PreloadHint(type: .script)],
+        modulePreload: ModulePreloadHint(type: .script),
+      ),
+    );
+    final errors = await validateWebAssetBuildOutput(
+      input,
+      outputBuilder.build(),
+    );
+    expect(
+      errors,
+      contains(contains('must not have both preload and modulePreload')),
+    );
+  });
+
+  test('either preload or module preload hints are valid', () async {
+    final input = makeWebBuildInput();
+    final outputBuilder = BuildOutputBuilder();
+    final assetFile = File.fromUri(outDirUri.resolve('foo.js'));
+    await assetFile.writeAsString('');
+    outputBuilder.assets.webUri.addAll([
+      WebUriAsset(
+        package: input.packageName,
+        name: 'a.js',
+        file: assetFile.uri,
+        preload: [PreloadHint(type: .script)],
+      ),
+      WebUriAsset(
+        package: input.packageName,
+        name: 'b.js',
+        file: assetFile.uri,
+        modulePreload: ModulePreloadHint(type: .script),
+      ),
+    ]);
+    final errors = await validateWebAssetBuildOutput(
+      input,
+      outputBuilder.build(),
+    );
+    expect(errors, isEmpty);
+  });
+
+  test('link input with both preload hint kinds', () async {
+    final assetFile = File.fromUri(outDirUri.resolve('foo.js'));
+    await assetFile.writeAsString('');
+    final input = makeWebLinkInput(
+      assets: [
+        WebUriAsset(
+          package: packageName,
+          name: 'foo.js',
+          file: assetFile.uri,
+          preload: [PreloadHint(type: .script)],
+          modulePreload: ModulePreloadHint(type: .script),
+        ).encode(),
+      ],
+    );
+    final errors = await validateWebAssetLinkInput(input);
+    expect(
+      errors,
+      contains(contains('must not have both preload and modulePreload')),
+    );
+  });
+
+  test('invalid fetch priority', () async {
+    final assetFile = File.fromUri(outDirUri.resolve('foo.js'));
+    await assetFile.writeAsString('');
+    final input = makeWebLinkInput(
+      assets: [
+        EncodedAsset('web_assets/web_uri', {
+          'file': assetFile.uri.toFilePath(),
+          'name': 'foo.js',
+          'package': packageName,
+          'modulePreloadHint': {'as': 'script', 'priority': 'urgent'},
+        }),
+      ],
+    );
+    final errors = await validateWebAssetLinkInput(input);
+    expect(errors, contains(contains("Unexpected value 'urgent'")));
+    expect(errors, contains(contains('Semantic validation skipped')));
+  });
+
   test('link input file exists', () async {
     final assetFile = File.fromUri(outDirUri.resolve('foo.txt'));
     final input = makeWebLinkInput(

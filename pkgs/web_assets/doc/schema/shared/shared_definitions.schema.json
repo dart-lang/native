@@ -47,6 +47,15 @@
         },
         "package": {
           "type": "string"
+        },
+        "preloadHints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PreloadHint"
+          }
+        },
+        "modulePreloadHint": {
+          "$ref": "#/definitions/ModulePreloadHint"
         }
       },
       "required": [
@@ -54,6 +63,61 @@
         "name",
         "package"
       ]
+    },
+    "PreloadHint": {
+      "type": "object",
+      "properties": {
+        "as": {
+          "type": "string",
+          "enum": [
+            "fetch",
+            "font",
+            "image",
+            "script",
+            "style",
+            "track"
+          ],
+          "$comment": "See https://html.spec.whatwg.org/multipage/links.html#preload-destination"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "priority": {
+          "$ref": "#/definitions/FetchPriority"
+        },
+        "media": {
+          "type": "string",
+          "$comment": "Only applies the preload when the given media query matches"
+        }
+      },
+      "required": ["as"]
+    },
+    "ModulePreloadHint": {
+      "type": "object",
+      "properties": {
+        "as": {
+          "type": "string",
+          "enum": [
+            "style",
+            "json",
+            "text",
+            "audioWorklet",
+            "paintWorklet",
+            "script",
+            "serviceWorker",
+            "sharedWorker",
+            "worker"
+          ]
+        },
+        "priority": {
+          "$ref": "#/definitions/FetchPriority"
+        }
+      },
+      "required": ["as"]
+    },
+    "FetchPriority": {
+      "type": "string",
+      "enum": ["high", "low", "auto"]
     }
   }
 }
