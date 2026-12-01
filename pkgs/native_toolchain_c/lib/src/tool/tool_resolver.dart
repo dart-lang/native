@@ -97,14 +97,20 @@ class PathToolResolver extends ToolResolver {
       final file = context.fileSystem.file(
         LineSplitter.split(process.stdout).first,
       );
-      final uri = context.fileSystem
-          .file(await file.resolveSymbolicLinks())
-          .uri;
-      if (uri.pathSegments.last case 'llvm' || 'lld') {
-        // https://github.com/dart-lang/native/issues/136
+      final resolved = context.fileSystem.file(
+        await file.resolveSymbolicLinks(),
+      );
+      // A symlink that renames the executable selects by the name it is
+      // invoked with: the multi-call `llvm` and `lld` binaries pick their
+      // tool from it (https://github.com/dart-lang/native/issues/136), and a
+      // compiler wrapper such as ccache the compiler it wraps
+      // (https://github.com/dart-lang/native/issues/3830). Only a symlink
+      // that keeps the name is resolved, so tools next to the real one are
+      // found.
+      if (resolved.basename != file.basename) {
         return file.uri;
       }
-      return uri;
+      return resolved.uri;
     }
     // The exit code for executable not being on the `PATH`.
     assert(process.exitCode == 1);
@@ -378,22 +384,20 @@ class RelativeToolResolver implements ToolResolver {
       'Looking for $toolName relative to $otherToolInstances '
       'with $relativePath.',
     );
-    final globs = [
+    var fileSystemEntities = await _listNextTo([
       for (final toolInstance in otherToolInstances)
-        Glob(
-          [
-            Glob.quote(
-              toolInstance.uri.resolve('.').toFilePath().replaceAll('\\', '/'),
-            ),
-            relativePath.path,
-          ].join(),
-          context: context.fileSystem.path,
-        ),
-    ];
-    final fileSystemEntities = [
-      for (final glob in globs)
-        ...await glob.listFileSystem(context.fileSystem).toList(),
-    ];
+        toolInstance.uri.resolve('.').toFilePath(),
+    ], context);
+    if (fileSystemEntities.isEmpty) {
+      // A tool kept behind a symlink that renames it (see
+      // [PathToolResolver.runWhich]), such as a compiler in ccache's
+      // masquerade directory, has no tools beside it: look next to the file
+      // it links to.
+      fileSystemEntities = await _listNextTo([
+        for (final toolInstance in otherToolInstances)
+          ?await _linkTargetDirectory(toolInstance.uri, context),
+      ], context);
+    }
 
     final result = [
       for (final fileSystemEntity in fileSystemEntities)
@@ -409,6 +413,36 @@ class RelativeToolResolver implements ToolResolver {
       logger?.finer('Found no $toolName relative to $otherToolInstances.');
     }
     return result;
+  }
+
+  Future<List<FileSystemEntity>> _listNextTo(
+    List<String> directories,
+    ToolResolvingContext context,
+  ) async => [
+    for (final directory in directories)
+      ...await Glob(
+        [
+          Glob.quote(directory.replaceAll('\\', '/')),
+          relativePath.path,
+        ].join(),
+        context: context.fileSystem.path,
+      ).listFileSystem(context.fileSystem).toList(),
+  ];
+
+  /// The directory of the file the symlink at [uri] resolves to, or `null`
+  /// if [uri] is not a symlink or is a broken one.
+  static Future<String?> _linkTargetDirectory(
+    Uri uri,
+    ToolResolvingContext context,
+  ) async {
+    final path = uri.toFilePath();
+    if (!await context.fileSystem.isLink(path)) return null;
+    try {
+      final target = await context.fileSystem.file(path).resolveSymbolicLinks();
+      return context.fileSystem.file(target).uri.resolve('.').toFilePath();
+    } on FileSystemException {
+      return null;
+    }
   }
 }
 
