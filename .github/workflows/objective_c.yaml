@@ -60,3 +60,24 @@ jobs:
           flutter test integration_test/objective_c_test.dart -d "$UDID"
       - name: Check for xcode for analyzer warnings
         run: xcodebuild analyze -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug GCC_TREAT_WARNINGS_AS_ERRORS=YES
+
+  test-legacy-ffigen:
+    runs-on: 'macos-latest'
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: pkgs/objective_c/legacy_test_runner
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - name: Install dependencies
+        run: dart pub get
+      - name: Analyze legacy test runner
+        run: dart analyze --fatal-infos
+      - name: Run legacy ffigen 20.0.0 integration tests
+        run: dart test
