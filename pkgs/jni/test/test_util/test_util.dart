@@ -92,36 +92,32 @@ final _runtimeGc = _runtimeClass.instanceMethodId('gc', '()V');
 JObject makeWeakRef(JObject target, Arena arena) =>
     _weakRefCtor(_weakRefClass, [target])..releasedBy(arena);
 
-/// Triggers Java GC (without triggering Dart GC) and returns whether the
-/// referent of [weakRef] has been collected.
-bool isJavaObjectCollected(JObject weakRef) {
+bool _isAlive(JObject weakRef) {
+  final referent = _weakRefGet.callNullable(weakRef, JObject.type, []);
+  if (referent == null) return false;
+  referent.release();
+  return true;
+}
+
+List<JObject> _uncollected(List<JObject> weakRefs) {
+  var remaining = weakRefs;
   // Runtime.getRuntime().gc() is only a hint to the JVM, and some collectors or
   // runtimes may require multiple cycles to clear WeakReferences.
-  for (var i = 0; i < 5; i++) {
+  for (var i = 0; i < 5 && remaining.isNotEmpty; i++) {
     _runtimeGc(_runtime, jvoid.type, []);
-    final referent = _weakRefGet.callNullable(weakRef, JObject.type, []);
-    if (referent == null) {
-      return true;
-    }
-    referent.release();
+    remaining = [
+      for (final ref in remaining)
+        if (_isAlive(ref)) ref,
+    ];
   }
-  return false;
+  return remaining;
 }
+
+/// Triggers Java GC (without triggering Dart GC) and returns whether the
+/// referent of [weakRef] has been collected.
+bool isJavaObjectCollected(JObject weakRef) => _uncollected([weakRef]).isEmpty;
 
 /// Asserts that every referent in [weakRefs] is collected by the JVM.
 void expectCollected(List<JObject> weakRefs, {String? reason}) {
-  var remaining = weakRefs;
-  for (var i = 0; i < 5 && remaining.isNotEmpty; i++) {
-    _systemGc(_systemClass, jvoid.type, []);
-    final stillAlive = <JObject>[];
-    for (final ref in remaining) {
-      final referent = _weakRefGet.callNullable(ref, JObject.type, []);
-      if (referent != null) {
-        referent.release();
-        stillAlive.add(ref);
-      }
-    }
-    remaining = stillAlive;
-  }
-  expect(remaining, isEmpty, reason: reason);
+  expect(_uncollected(weakRefs), isEmpty, reason: reason);
 }

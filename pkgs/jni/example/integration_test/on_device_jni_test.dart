@@ -21,6 +21,8 @@ import '../../test/jmap_test.dart' as jmap_test;
 import '../../test/jobject_test.dart' as jobject_test;
 import '../../test/jset_test.dart' as jset_test;
 import '../../test/jstring_test.dart' as jstring_test;
+import '../../test/legacy_bindings_version_test.dart'
+    as legacy_bindings_version_test;
 import '../../test/load_test.dart' as load_test;
 import '../../test/no_such_method_test.dart' as no_such_method_test;
 import '../../test/on_device_jni_test_list_test.dart'
@@ -52,6 +54,7 @@ void main() {
     jobject_test.run,
     jset_test.run,
     jstring_test.run,
+    legacy_bindings_version_test.run,
     load_test.run,
     no_such_method_test.run,
     on_device_jni_test_list_test.run,
