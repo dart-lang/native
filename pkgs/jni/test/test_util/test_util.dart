@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:ffi';
 import 'dart:io';
 
@@ -10,7 +11,7 @@ import 'package:jni/jni.dart';
 import 'package:jni/src/build_util/build_util.dart';
 import 'package:test/test.dart';
 
-typedef TestCaseCallback = void Function();
+typedef TestCaseCallback = FutureOr<void> Function();
 typedef TestRunnerCallback = void
     Function(String description, TestCaseCallback test, {Object? skip});
 
