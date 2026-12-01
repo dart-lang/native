@@ -6,11 +6,11 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-// 10. C Function & Global
+// C Function & Global
 extern const int32_t kLegacyMagicNumber;
 int32_t legacyAddInts(int32_t a, int32_t b);
 
-// 7. Structs & Enums
+// Structs & Enums
 typedef struct {
   int32_t x;
   int32_t y;
@@ -29,11 +29,11 @@ typedef NS_OPTIONS(uint32_t, LegacyFlags) {
   LegacyFlagExec = 1 << 2,
 };
 
-// 5. Blocks
+// Blocks
 typedef int32_t (^LegacyIntBlock)(int32_t value);
 typedef void (^LegacyVoidBlock)(NSString *message);
 
-// 4. Protocols
+// Protocols
 @protocol LegacyDelegate <NSObject>
 - (int32_t)computeWithInput:(int32_t)input;
 - (void)notifyMessage:(NSString *)message;
@@ -46,7 +46,7 @@ typedef void (^LegacyVoidBlock)(NSString *message);
 @property (nonatomic, readonly, nullable, copy) NSString *lastMessage;
 @end
 
-// 1 & 2. Classes, Lifecycle, Methods & Properties
+// Classes, Lifecycle, Methods & Properties
 @interface LegacyBase : NSObject
 - (instancetype)init;
 - (instancetype)initWithValue:(int32_t)value;
@@ -61,7 +61,7 @@ typedef void (^LegacyVoidBlock)(NSString *message);
 - (NSString * _Nullable)echoNullable:(NSString * _Nullable)input;
 + (int32_t)multiplyA:(int32_t)a byB:(int32_t)b;
 
-// 4. Protocol helpers
+// Protocol helpers
 + (int32_t)invokeComputeOnDelegate:(id<LegacyDelegate>)delegate
                          withInput:(int32_t)input;
 + (void)invokeNotifyAsyncOnDelegate:(id<LegacyDelegate>)delegate
@@ -72,7 +72,7 @@ typedef void (^LegacyVoidBlock)(NSString *message);
 + (NSString * _Nullable)invokeOptionalGreetingOnDelegate:
     (id<LegacyDelegate>)delegate;
 
-// 5. Block helpers
+// Block helpers
 + (LegacyIntBlock)makeAdderBlock:(int32_t)delta;
 + (int32_t)callIntBlock:(LegacyIntBlock)block withValue:(int32_t)value;
 + (void)callVoidBlockAsync:(LegacyVoidBlock)block
@@ -81,19 +81,19 @@ typedef void (^LegacyVoidBlock)(NSString *message);
                                        message:(NSString *)message
                                         onDone:(LegacyVoidBlock)onDone;
 
-// 6. Errors (NSError**)
+// Errors (NSError**)
 + (BOOL)validatePositive:(int32_t)value
                    error:(NSError * _Nullable * _Nullable)error;
 + (NSString * _Nullable)checkedGreeting:(BOOL)shouldFail
                                   error:(NSError * _Nullable * _Nullable)error;
 
-// 7. Struct & Enum helpers
+// Struct & Enum helpers
 + (LegacyPoint)translatePoint:(LegacyPoint)point
                            dx:(int32_t)dx
                            dy:(int32_t)dy;
 + (NSString *)describeColor:(LegacyColor)color flags:(LegacyFlags)flags;
 
-// 8. Foundation Built-ins
+// Foundation Built-ins
 + (NSArray<NSString *> *)uppercasedArray:(NSArray<NSString *> *)items;
 + (NSDictionary<NSString *, NSNumber *> *)wordLengths:
     (NSArray<NSString *> *)words;
@@ -101,7 +101,7 @@ typedef void (^LegacyVoidBlock)(NSString *message);
 + (NSData *)reverseData:(NSData *)data;
 + (NSNumber *)sumNumbers:(NSArray<NSNumber *> *)numbers;
 
-// 9. Memory Management & ARC
+// Memory Management & ARC
 + (BOOL)wasDeallocated:(int32_t)instanceId;
 @end
 
@@ -110,7 +110,7 @@ typedef void (^LegacyVoidBlock)(NSString *message);
 @property (nonatomic, readonly, copy) NSString *childTag;
 @end
 
-// 3. Categories
+// Categories
 @interface LegacyBase (LegacyExtra)
 - (int32_t)doubledValue;
 @end
