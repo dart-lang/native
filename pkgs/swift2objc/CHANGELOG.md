@@ -1,3 +1,8 @@
+## 0.3.2-wip
+
+- Add support for default parameter values. Since ObjC doesn't support them,
+  an overload is generated for each parameter that can be omitted.
+
 ## 0.3.1
 
 - Documentation updates.

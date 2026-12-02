@@ -177,15 +177,39 @@ ParsedFunctionInfo parseFunctionInfo(
         final (type, remainingTokens) = parseType(context, symbolgraph, tokens);
         tokens = remainingTokens;
 
+        var end = maybeConsume('text');
+
+        // A default value is a text token starting with '='. Usually that token
+        // also contains the whole value and the following separator, eg
+        // '= 1,' or '= max(1, 2))'. The value itself can contain ',' and ')',
+        // but the separator is always last. Literals like #file are separate
+        // keyword tokens instead: '=', '#file', ','. We don't need the value,
+        // because the wrapper calls the original function without it.
+        final hasDefaultValue = end?.startsWith('=') ?? false;
+        if (end == '=') {
+          if (maybeConsume('keyword') == null) {
+            throw malformedInitializerException;
+          }
+          end = maybeConsume('text');
+        } else if (hasDefaultValue) {
+          if (end!.endsWith(',')) {
+            end = ',';
+          } else if (end.contains(')')) {
+            end = ')';
+          } else {
+            throw malformedInitializerException;
+          }
+        }
+
         parameters.add(
           Parameter(
             name: isOperator ? (internalParam ?? '') : (externalParam ?? ''),
             internalName: isOperator ? null : internalParam,
             type: type,
+            hasDefaultValue: hasDefaultValue,
           ),
         );
 
-        final end = maybeConsume('text');
         if (end == ')') break;
         if (end != ',') {
           throw malformedInitializerException;
