@@ -283,6 +283,7 @@ class PubTask extends Task {
 ///
 /// https://github.com/dart-lang/native/issues/90#issuecomment-3879193057
 const slowTestPackages = [
+  'pkgs/ffigen',
   'pkgs/hooks_runner',
   'pkgs/jni_util',
   'pkgs/native_toolchain_c',
@@ -369,6 +370,7 @@ class GenerateTask extends Task {
       'pkgs/hooks',
       'pkgs/code_assets',
       'pkgs/data_assets',
+      'pkgs/ffigen',
       'pkgs/jni_util',
       'pkgs/web_assets',
       'pkgs/record_use',

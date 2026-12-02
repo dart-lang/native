@@ -48,7 +48,7 @@ void main() async {
   });
 
   for (final existing in [true, false]) {
-    final runPackageName = existing ? 'ffigen' : 'does_not_exist';
+    final runPackageName = existing ? 'some_dev_dep' : 'does_not_exist';
     test('runPackageName $runPackageName', () async {
       await inTempDir((tempUri) async {
         await copyTestProjects(targetUri: tempUri);
