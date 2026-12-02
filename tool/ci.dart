@@ -284,7 +284,10 @@ class PubTask extends Task {
 /// https://github.com/dart-lang/native/issues/90#issuecomment-3879193057
 const slowTestPackages = [
   'pkgs/hooks_runner',
+  'pkgs/jni_util',
   'pkgs/native_toolchain_c',
+  'pkgs/objective_c',
+  'pkgs/swift2objc',
 ];
 
 /// Runs `dart analyze` to find static analysis issues.
@@ -347,7 +350,7 @@ class GenerateTask extends Task {
     required List<String> packages,
     required ArgResults argResults,
   }) async {
-    const generators = [
+    final generators = [
       'pkgs/code_assets/example/host_name/tool/ffigen.dart',
       'pkgs/code_assets/example/mini_audio/tool/ffigen.dart',
       'pkgs/code_assets/example/sqlite/tool/ffigen.dart',
@@ -358,6 +361,7 @@ class GenerateTask extends Task {
       'pkgs/hooks/tool/generate_schemas.dart',
       'pkgs/hooks/tool/generate_syntax.dart',
       'pkgs/hooks/tool/normalize.dart',
+      if (Platform.isMacOS) 'pkgs/objective_c/tool/ffigen.dart',
       'pkgs/pub_formats/tool/generate.dart',
       'pkgs/record_use/tool/generate_syntax.dart',
     ];
@@ -369,6 +373,7 @@ class GenerateTask extends Task {
       'pkgs/web_assets',
       'pkgs/record_use',
       'pkgs/swift2objc',
+      'pkgs/objective_c',
     ];
     final fix = argResults['fix'] as bool;
     await _runMaybeParallel([
@@ -412,19 +417,62 @@ class TestTask extends Task {
           .where((p) => !slowTestPackages.any((slow) => p.contains(slow)))
           .toList();
     }
-    final testUris = getUriInPackage(packages, 'test');
-    if (coverageTask.shouldRun(argResults)) {
+    // Run packages with build hooks separately from their own package
+    // directory, because running `dart test` from the workspace root does not
+    // run build hooks for workspace packages.
+    // TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this
+    // workaround once `dart test` runs build hooks from the workspace root.
+    final packagesWithHook = [
+      for (final package in packages)
+        if (File.fromUri(
+          repositoryRoot.resolve('$package/hook/build.dart'),
+        ).existsSync())
+          package,
+    ];
+    final packagesWithoutHook = [
+      for (final package in packages)
+        if (!packagesWithHook.contains(package)) package,
+    ];
+    final testUris = getUriInPackage(packagesWithoutHook, 'test');
+    final collectCoverage = coverageTask.shouldRun(argResults);
+    if (collectCoverage) {
       final coverageDir = Directory.fromUri(repositoryRoot.resolve('coverage'));
       if (coverageDir.existsSync()) {
         coverageDir.deleteSync(recursive: true);
       }
     }
-    await _runProcess('dart', [
-      'test',
-      if (coverageTask.shouldRun(argResults)) '--coverage=./coverage',
+    final reporterArgs = [
       if (Platform.environment['GITHUB_ACTIONS'] != null) '--reporter=github',
-      ...testUris,
-    ]);
+    ];
+
+    if (testUris.isNotEmpty) {
+      await _runProcess('dart', [
+        'test',
+        if (collectCoverage) '--coverage=./coverage',
+        ...reporterArgs,
+        ...testUris,
+      ]);
+    }
+
+    for (final package in packagesWithHook) {
+      if (!Directory.fromUri(
+        repositoryRoot.resolve('$package/test/'),
+      ).existsSync()) {
+        continue;
+      }
+      final coveragePath = repositoryRoot
+          .resolve('coverage/$package')
+          .toFilePath();
+      await _runProcess(
+        workingDirectory: repositoryRoot.resolve('$package/'),
+        'dart',
+        [
+          'test',
+          if (collectCoverage) '--coverage=$coveragePath',
+          ...reporterArgs,
+        ],
+      );
+    }
   }
 }
 
@@ -492,6 +540,16 @@ class ExampleTask extends Task {
           .toFilePath(),
       [],
     );
+
+    if (Platform.isMacOS) {
+      await _runProcess(
+        workingDirectory: repositoryRoot.resolve(
+          'pkgs/objective_c/example/command_line/',
+        ),
+        'dart',
+        ['run', 'lib/main.dart'],
+      );
+    }
   }
 }
 

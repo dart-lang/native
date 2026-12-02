@@ -11,6 +11,7 @@ analyzer:
     - linux/**
     - example/flutter_app/**
     - example/path_provider_example/**
+    - legacy_test_runner/**
   language:
     strict-raw-types: true
 
