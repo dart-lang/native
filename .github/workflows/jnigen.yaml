@@ -23,7 +23,7 @@ on:
       - 'pkgs/jni_util/**'
       - 'pkgs/snippet_tool/**'
   pull_request:
-    branches: [main]
+    # No `branches:` to enable stacked PRs on GitHub.
     paths:
       - '.github/workflows/jnigen.yaml'
       - 'pkgs/jnigen/**'
