@@ -1,5 +1,8 @@
-## 2.0.1-wip
+## 2.1.0-wip
 
+- Add `NativeAssetsBuildRunner.packagesWithLinkHooks` to allow callers to query
+  transitive dependencies that define a `hook/link.dart` (including link-only
+  packages without a `hook/build.dart`).
 - Add `DEVELOPER_DIR`, `SDKROOT`, and `JAVA_HOME` to the environment variables
   allowlist.
 - Add `PUB_HOSTED_URL` and `PUB_CACHE` to the environment variables allowlist.
