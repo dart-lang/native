@@ -14,7 +14,11 @@ import com.github.dart_lang.jnigen.apisummarizer.util.StreamUtil;
 import java.io.*;
 import java.util.*;
 import javax.tools.DocumentationTool;
+import javax.tools.ForwardingJavaFileManager;
+import javax.tools.JavaFileManager;
 import javax.tools.JavaFileObject;
+import javax.tools.StandardJavaFileManager;
+import javax.tools.StandardLocation;
 import javax.tools.ToolProvider;
 import jdk.javadoc.doclet.Doclet;
 
@@ -30,12 +34,40 @@ public class Main {
 
   static SummarizerOptions options;
 
+  /**
+   * Wraps a {@link StandardJavaFileManager} to hide {@code module-info.java} files on the source
+   * path when running in unnamed-module mode ({@code !options.useModules}). Without this, a {@code
+   * module-info.java} inside any dependency's {@code -sources.jar} causes javadoc to switch into
+   * modular mode and fail when module dependencies are only on the classpath.
+   */
+  private static class IgnoreModuleInfoFileManager
+      extends ForwardingJavaFileManager<StandardJavaFileManager> {
+    IgnoreModuleInfoFileManager(StandardJavaFileManager fileManager) {
+      super(fileManager);
+    }
+
+    @Override
+    public JavaFileObject getJavaFileForInput(
+        Location location, String className, JavaFileObject.Kind kind) throws IOException {
+      if (location == StandardLocation.SOURCE_PATH
+          && kind == JavaFileObject.Kind.SOURCE
+          && className.equals("module-info")) {
+        return null;
+      }
+      return super.getJavaFileForInput(location, className, kind);
+    }
+  }
+
   public static Map<String, ClassDecl> runDocletWithClass(
       DocumentationTool javaDoc,
       Class<? extends Doclet> docletClass,
       List<JavaFileObject> fileObjects,
       SummarizerOptions options) {
-    var fileManager = javaDoc.getStandardFileManager(null, null, null);
+    var standardFileManager = javaDoc.getStandardFileManager(null, null, null);
+    JavaFileManager fileManager =
+        options.useModules
+            ? standardFileManager
+            : new IgnoreModuleInfoFileManager(standardFileManager);
     var cli = new ArrayList<String>();
     cli.add((options.useModules ? "--module-" : "--") + "source-path=" + options.sourcePath);
     if (options.classPath != null) {

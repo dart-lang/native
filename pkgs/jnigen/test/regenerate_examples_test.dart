@@ -8,11 +8,52 @@ library;
 import 'dart:io';
 
 import 'package:jni_util/jni_util.dart' as jni_util;
-import 'package:jnigen/tools.dart';
 import 'package:path/path.dart' hide equals;
 import 'package:test/test.dart';
 
 import 'test_util/test_util.dart';
+
+void _copyPathSync(String from, String to) {
+  final type = FileSystemEntity.typeSync(from);
+  if (type == FileSystemEntityType.file) {
+    File(to).parent.createSync(recursive: true);
+    File(from).copySync(to);
+  } else if (type == FileSystemEntityType.directory) {
+    Directory(to).createSync(recursive: true);
+    for (final entity in Directory(from).listSync(recursive: true)) {
+      final rel = relative(entity.path, from: from);
+      final dest = join(to, rel);
+      if (entity is Directory) {
+        Directory(dest).createSync(recursive: true);
+      } else if (entity is File) {
+        File(dest).parent.createSync(recursive: true);
+        entity.copySync(dest);
+      }
+    }
+  } else {
+    throw StateError('Expected file or directory at $from');
+  }
+}
+
+void _deletePathSync(String target) {
+  final type = FileSystemEntity.typeSync(target);
+  if (type == FileSystemEntityType.file) {
+    File(target).deleteSync();
+  } else if (type == FileSystemEntityType.directory) {
+    Directory(target).deleteSync(recursive: true);
+  }
+}
+
+final _androidBuildScriptPaths = [
+  join('android', 'build.gradle'),
+  join('android', 'build.gradle.kts'),
+  join('android', 'app', 'build.gradle'),
+  join('android', 'app', 'build.gradle.kts'),
+  join('example', 'android', 'build.gradle'),
+  join('example', 'android', 'build.gradle.kts'),
+  join('example', 'android', 'app', 'build.gradle'),
+  join('example', 'android', 'app', 'build.gradle.kts'),
+];
 
 void testDartApiExample(
     {required String exampleName,
@@ -24,36 +65,48 @@ void testDartApiExample(
     timeout: const Timeout.factor(10),
     () async {
       final examplePath = join('example', exampleName);
+      final targetPath = join(examplePath, outputPath);
+      final buildScriptsBefore = {
+        for (final relPath in _androidBuildScriptPaths)
+          if (File(join(examplePath, relPath)).existsSync())
+            relPath: File(join(examplePath, relPath)).readAsStringSync(),
+      };
+      final tempDir = getTempDir('jnigen_example_');
+      final snapshotPath = join(tempDir.path, basename(outputPath));
+      _copyPathSync(targetPath, snapshotPath);
       try {
         final generatorResult = await Process.run(
             Platform.resolvedExecutable, ['run', generatorScriptPath],
             workingDirectory: examplePath,
             environment: jni_util.javaEnvironment);
-        if ((generatorResult.stderr as String)
-            .contains('Gradle execution failed.')) {
-          stderr.writeln('Skip: $exampleName');
-          return;
+        if (generatorResult.exitCode != 0) {
+          fail(
+              'Generator script ($generatorScriptPath) failed for $exampleName '
+              'with exit code ${generatorResult.exitCode}.\n'
+              'stdout:\n${generatorResult.stdout}\n'
+              'stderr:\n${generatorResult.stderr}');
         }
-        final processResults = await Process.run(
-          'git',
-          [
-            'diff',
-            '--exit-code',
-            ignoreVersionLineFlag,
-            outputPath,
-          ],
-          workingDirectory: examplePath,
-        );
-        if (processResults.exitCode == 1) {
-          fail('The checked-in bindings of $exampleName are out of date. Run '
-              'the generator script ($generatorScriptPath) and commit the '
-              'changes.\n\n${processResults.stdout}');
-        } else if (processResults.exitCode != 0) {
-          throw Exception(
-              'Invocation of "git diff" failed:\n${processResults.stderr}');
+        comparePaths(snapshotPath, targetPath);
+        for (final MapEntry(key: relPath, value: before)
+            in buildScriptsBefore.entries) {
+          final file = File(join(examplePath, relPath));
+          expect(
+            file.existsSync(),
+            isTrue,
+            reason: 'Expected $relPath in $exampleName to exist after running '
+                '$generatorScriptPath',
+          );
+          expect(
+            file.readAsStringSync(),
+            before,
+            reason:
+                '$relPath in $exampleName was modified by $generatorScriptPath',
+          );
         }
-      } on GradleException catch (_) {
-        stderr.writeln('Skip: $exampleName');
+      } finally {
+        _deletePathSync(targetPath);
+        _copyPathSync(snapshotPath, targetPath);
+        tempDir.deleteSync(recursive: true);
       }
     },
     tags: isLargeTest ? largeTestTag : null,
