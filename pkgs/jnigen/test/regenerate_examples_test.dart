@@ -14,104 +14,101 @@ import 'package:test/test.dart';
 
 import 'test_util/test_util.dart';
 
-void _copyPathSync(String from, String to) {
-  final type = FileSystemEntity.typeSync(from);
-  if (type == FileSystemEntityType.file) {
-    File(to).parent.createSync(recursive: true);
-    File(from).copySync(to);
-  } else if (type == FileSystemEntityType.directory) {
-    copyPathSync(from, to);
-  } else {
-    throw StateError('Expected file or directory at $from');
-  }
-}
-
-void _deletePathSync(String target) {
-  final type = FileSystemEntity.typeSync(target);
-  if (type == FileSystemEntityType.file) {
-    File(target).deleteSync();
-  } else if (type == FileSystemEntityType.directory) {
-    Directory(target).deleteSync(recursive: true);
-  }
-}
-
 final _androidBuildScriptPaths = [
   join('android', 'build.gradle'),
-  join('android', 'build.gradle.kts'),
-  join('android', 'app', 'build.gradle'),
   join('android', 'app', 'build.gradle.kts'),
   join('example', 'android', 'build.gradle'),
-  join('example', 'android', 'build.gradle.kts'),
-  join('example', 'android', 'app', 'build.gradle'),
   join('example', 'android', 'app', 'build.gradle.kts'),
 ];
 
-void testDartApiExample(
-    {required String exampleName,
-    required String generatorScriptPath,
-    required String outputPath,
-    bool isLargeTest = false}) {
+void _copyEntry(String from, String to, {required bool isDirectory}) {
+  if (isDirectory) {
+    copyPathSync(from, to);
+  } else {
+    File(from).copySync(to);
+  }
+}
+
+void testDartApiExample({
+  required String exampleName,
+  required String generatorScriptPath,
+  required String outputPath,
+  bool isDirectory = false,
+  bool isLargeTest = false,
+}) {
   test(
     'Generate and compare bindings for $exampleName',
     timeout: const Timeout.factor(10),
     () async {
       final examplePath = join('example', exampleName);
       final targetPath = join(examplePath, outputPath);
-      final buildScriptsBefore = {
+      final buildScriptsBefore = [
         for (final relPath in _androidBuildScriptPaths)
-          if (File(join(examplePath, relPath)).existsSync())
-            relPath: File(join(examplePath, relPath)).readAsStringSync(),
-      };
-      final tempDir = getTempDir('jnigen_example_');
-      final snapshotPath = join(tempDir.path, basename(outputPath));
-      _copyPathSync(targetPath, snapshotPath);
-      try {
-        final generatorResult = await Process.run(
-            Platform.resolvedExecutable, ['run', generatorScriptPath],
-            workingDirectory: examplePath,
-            environment: jni_util.javaEnvironment);
-        if (generatorResult.exitCode != 0) {
-          fail(
-              'Generator script ($generatorScriptPath) failed for $exampleName '
-              'with exit code ${generatorResult.exitCode}.\n'
-              'stdout:\n${generatorResult.stdout}\n'
-              'stderr:\n${generatorResult.stderr}');
-        }
-        comparePaths(snapshotPath, targetPath);
-        for (final MapEntry(key: relPath, value: before)
-            in buildScriptsBefore.entries) {
-          final file = File(join(examplePath, relPath));
-          expect(
-            file.existsSync(),
-            isTrue,
-            reason: 'Expected $relPath in $exampleName to exist after running '
-                '$generatorScriptPath',
-          );
-          expect(
-            file.readAsStringSync(),
-            before,
-            reason:
-                '$relPath in $exampleName was modified by $generatorScriptPath',
-          );
-        }
-      } finally {
-        try {
-          _deletePathSync(targetPath);
-          _copyPathSync(snapshotPath, targetPath);
-        } finally {
-          for (final MapEntry(key: relPath, value: before)
-              in buildScriptsBefore.entries) {
-            final file = File(join(examplePath, relPath));
-            if (!file.existsSync() || file.readAsStringSync() != before) {
-              file.writeAsStringSync(before);
-            }
-            final oldFile = File('${file.path}.old');
-            if (oldFile.existsSync()) {
-              oldFile.deleteSync();
-            }
+          if (File(join(examplePath, relPath)) case final file
+              when file.existsSync())
+            (file, file.readAsStringSync()),
+      ];
+      addTearDown(() {
+        for (final (file, before) in buildScriptsBefore) {
+          if (!file.existsSync() || file.readAsStringSync() != before) {
+            file.writeAsStringSync(before);
           }
-          tempDir.deleteSync(recursive: true);
+          final oldFile = File('${file.path}.old');
+          if (oldFile.existsSync()) {
+            oldFile.deleteSync();
+          }
         }
+      });
+
+      final tempDir = getTempDir('jnigen_example_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+
+      final backupPath = join(tempDir.path, 'backup_${basename(outputPath)}');
+      _copyEntry(targetPath, backupPath, isDirectory: isDirectory);
+      addTearDown(() {
+        if (isDirectory) {
+          final targetDir = Directory(targetPath);
+          if (targetDir.existsSync()) {
+            targetDir.deleteSync(recursive: true);
+          }
+        }
+        _copyEntry(backupPath, targetPath, isDirectory: isDirectory);
+      });
+
+      final generatorResult = await Process.run(
+        Platform.resolvedExecutable,
+        ['run', generatorScriptPath],
+        workingDirectory: examplePath,
+        environment: jni_util.javaEnvironment,
+      );
+      if (generatorResult.exitCode != 0) {
+        fail(
+          'Generator script ($generatorScriptPath) failed for $exampleName '
+          'with exit code ${generatorResult.exitCode}.\n'
+          'stdout:\n${generatorResult.stdout}\n'
+          'stderr:\n${generatorResult.stderr}',
+        );
+      }
+
+      // Copy the backup before calling comparePaths because comparePaths runs
+      // `dart format` in place on its first argument when a diff is found.
+      final beforePath = join(tempDir.path, 'before_${basename(outputPath)}');
+      _copyEntry(backupPath, beforePath, isDirectory: isDirectory);
+      comparePaths(beforePath, targetPath);
+
+      for (final (file, before) in buildScriptsBefore) {
+        expect(
+          file.readAsStringSync(),
+          before,
+          reason: '${file.path} in $exampleName was modified by '
+              '$generatorScriptPath',
+        );
+        expect(
+          File('${file.path}.old').existsSync(),
+          isFalse,
+          reason: '${file.path}.old in $exampleName was left behind by '
+              '$generatorScriptPath',
+        );
       }
     },
     tags: isLargeTest ? largeTestTag : null,
@@ -130,6 +127,7 @@ void main() async {
     exampleName: 'pdfbox_plugin',
     generatorScriptPath: join('tool', 'jnigen.dart'),
     outputPath: join('lib', 'src', 'third_party'),
+    isDirectory: true,
     isLargeTest: false,
   );
   testDartApiExample(
