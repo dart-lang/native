@@ -42,7 +42,7 @@ void main() async {
               const LocalFileSystem(),
               doctorAppUri,
             ))!;
-        final runner = NativeAssetsBuildRunner.doctor(
+        final runner = DoctorHookRunner(
           logger: logger,
           dartExecutable: dartExecutable,
           fileSystem: const LocalFileSystem(),
@@ -56,7 +56,7 @@ void main() async {
         );
 
         // First run.
-        final result1 = (await runner.doctor()).success;
+        final result1 = (await runner.run()).success;
         expect(result1.validations.length, 3);
         expect(
           result1.packageResults.map((r) => r.packageName),
@@ -86,7 +86,7 @@ void main() async {
         );
 
         // Second run: doctor hooks must not be cached and should execute again.
-        final result2 = (await runner.doctor()).success;
+        final result2 = (await runner.run()).success;
         final counterResult2 = result2.validations.firstWhere(
           (r) => r.title == 'Counter Tool',
         );
@@ -167,7 +167,7 @@ hooks:
           packageConfigUri,
           includeDevDependencies: false,
         );
-        final runner = NativeAssetsBuildRunner.doctor(
+        final runner = DoctorHookRunner(
           logger: logger,
           dartExecutable: dartExecutable,
           fileSystem: const LocalFileSystem(),
@@ -184,7 +184,7 @@ hooks:
             'fail_build',
           ]),
         );
-        final result = (await runner.doctor()).success;
+        final result = (await runner.run()).success;
         expect(
           result.packageResults.map((r) => r.packageName),
           unorderedEquals([
@@ -220,7 +220,7 @@ hooks:
               const LocalFileSystem(),
               packageUri,
             ))!;
-        final runner = NativeAssetsBuildRunner.doctor(
+        final runner = DoctorHookRunner(
           logger: logger,
           dartExecutable: dartExecutable,
           fileSystem: const LocalFileSystem(),
@@ -228,7 +228,7 @@ hooks:
         );
 
         // 1. Malformed JSON output -> _readDoctorOutputFromUri failure.
-        final result1 = (await runner.doctor()).success;
+        final result1 = (await runner.run()).success;
         final validation1 = _validationsFor(
           result1,
           'wrong_build_output',
@@ -249,7 +249,7 @@ hooks:
             '{"validations": "not a list"}',
           ),
         );
-        final result2 = (await runner.doctor()).success;
+        final result2 = (await runner.run()).success;
         final validation2 = _validationsFor(
           result2,
           'wrong_build_output',
@@ -268,7 +268,7 @@ hooks:
         // 3. Compile error in hook/doctor.dart -> _compileHookForPackageCached
         // failure.
         await hookFile.writeAsString('void main() { invalid dart syntax }');
-        final result3 = (await runner.doctor()).success;
+        final result3 = (await runner.run()).success;
         final validation3 = _validationsFor(
           result3,
           'wrong_build_output',
@@ -280,13 +280,13 @@ hooks:
         // 4. Deleting hook/doctor.dart -> empty doctorPlan returns empty
         // DoctorResult.
         await hookFile.delete();
-        final runnerEmpty = NativeAssetsBuildRunner.doctor(
+        final runnerEmpty = DoctorHookRunner(
           logger: logger,
           dartExecutable: dartExecutable,
           fileSystem: const LocalFileSystem(),
           packageLayout: packageLayout,
         );
-        final result4 = (await runnerEmpty.doctor()).success;
+        final result4 = (await runnerEmpty.run()).success;
         expect(result4.validations, isEmpty);
         expect(result4.packageResults, isEmpty);
       });
@@ -309,7 +309,7 @@ hooks:
               nativeAddUri,
               includeDevDependencies: false,
             ))!;
-        final runner = NativeAssetsBuildRunner.doctor(
+        final runner = DoctorHookRunner(
           logger: logger,
           dartExecutable: dartExecutable,
           fileSystem: const LocalFileSystem(),
@@ -318,7 +318,7 @@ hooks:
 
         expect(await runner.packagesWithDoctorHooks(), ['native_toolchain_c']);
 
-        final result = (await runner.doctor(
+        final result = (await runner.run(
           extensions: [
             DoctorCodeAssetExtension(
               configs: [
@@ -346,7 +346,7 @@ hooks:
         );
         expect(validations.last.title, 'Android NDK C Toolchain');
 
-        final hostOnlyResult = (await runner.doctor(
+        final hostOnlyResult = (await runner.run(
           extensions: [
             DoctorCodeAssetExtension(
               configs: [
@@ -367,6 +367,68 @@ hooks:
       });
     },
   );
+
+  for (final includeDevDependencies in [true, false]) {
+    test(
+      'packagesWithDoctorHooks includeDevDependencies $includeDevDependencies',
+      () async {
+        await inTempDir((tempUri) async {
+          await copyTestProjects(targetUri: tempUri);
+          final packageUri = tempUri.resolve('doctor_app/');
+          await runPubGet(workingDirectory: packageUri, logger: logger);
+
+          final packageLayout =
+              (await PackageLayout.forDoctorFromWorkingDirectory(
+                const LocalFileSystem(),
+                packageUri,
+                includeDevDependencies: includeDevDependencies,
+              ))!;
+          final runner = DoctorHookRunner(
+            logger: logger,
+            dartExecutable: dartExecutable,
+            fileSystem: const LocalFileSystem(),
+            packageLayout: packageLayout,
+          );
+          expect(
+            await runner.packagesWithDoctorHooks(),
+            includeDevDependencies
+                ? ['doctor_app', 'doctor_counter', 'fail_build']
+                : ['doctor_app', 'doctor_counter'],
+          );
+        });
+      },
+    );
+  }
+
+  test('doctor runner allows cyclic dependencies', () async {
+    await inTempDir((tempUri) async {
+      await copyTestProjects(targetUri: tempUri);
+      final package1Uri = tempUri.resolve('cyclic_package_1/');
+      final package2Uri = tempUri.resolve('cyclic_package_2/');
+      for (final uri in [package1Uri, package2Uri]) {
+        await File.fromUri(
+          uri.resolve('hook/doctor.dart'),
+        ).writeAsString('void main(List<String> args) {}\n');
+      }
+
+      await runPubGet(workingDirectory: package1Uri, logger: logger);
+
+      final packageLayout = (await PackageLayout.forDoctorFromWorkingDirectory(
+        const LocalFileSystem(),
+        package1Uri,
+      ))!;
+      final runner = DoctorHookRunner(
+        logger: logger,
+        dartExecutable: dartExecutable,
+        fileSystem: const LocalFileSystem(),
+        packageLayout: packageLayout,
+      );
+      expect(await runner.packagesWithDoctorHooks(), [
+        'cyclic_package_1',
+        'cyclic_package_2',
+      ]);
+    });
+  });
 }
 
 List<DoctorValidationResult> _validationsFor(

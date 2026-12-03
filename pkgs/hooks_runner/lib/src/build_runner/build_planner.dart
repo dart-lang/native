@@ -13,6 +13,7 @@ import 'package:package_config/package_config.dart';
 
 import '../package_layout/package_layout.dart';
 import 'failure.dart';
+import 'hook_io.dart';
 import 'result.dart';
 
 /// The order in which packages' build hooks should be run.
@@ -45,25 +46,11 @@ class NativeAssetsBuildPlanner {
     required FileSystem fileSystem,
     TimelineTask? task,
   }) async {
-    final packageGraphJsonFile = fileSystem.file(
-      packageConfigUri.resolve('package_graph.json'),
+    final packageGraphFromRunPackage = await PackageGraph.loadForPackageLayout(
+      fileSystem: fileSystem,
+      packageConfigUri: packageConfigUri,
+      packageLayout: packageLayout,
     );
-    assert(await packageGraphJsonFile.exists());
-    final packageGraphJson = await packageGraphJsonFile.readAsString();
-    // TODO(https://github.com/dart-lang/native/issues/3748): Pass
-    // `runPackageName` and `includeDevDependencies` directly instead of reading
-    // them from `packageLayout`.
-    final packageGraph = PackageGraph.fromPackageGraphJsonString(
-      packageGraphJson,
-      packageLayout.runPackageName,
-      includeDevDependencies: packageLayout.includeDevDependencies,
-    );
-    final runPackageName = packageLayout.runPackageName;
-    final packageGraphFromRunPackage = runPackageName != null
-        ? packageGraph.subGraph(runPackageName)
-        : packageGraph.roots.isNotEmpty
-        ? packageGraph.subGraphFromRoots(packageGraph.roots)
-        : packageGraph;
     return NativeAssetsBuildPlanner._(
       packageGraph: packageGraphFromRunPackage,
       dartExecutable: dartExecutable,
@@ -77,51 +64,30 @@ class NativeAssetsBuildPlanner {
   /// All packages in [PackageLayout.packageConfig] with native assets.
   ///
   /// Whether a package has native assets is defined by whether it contains
-  /// a `hook/build.dart`, `hook/link.dart`, or `hook/doctor.dart`.
+  /// a `hook/build.dart` or `hook/link.dart`.
   Future<List<Package>> packagesWithHook(Hook hook) async => _timeAsync(
     'BuildPlanner.packagesWithHook',
     arguments: {'hook': hook.toString()},
     () async => switch (hook) {
       .build => _packagesWithBuildHook ??= await _runPackagesWithHook(hook),
       .link => _packagesWithLinkHook ??= await _runPackagesWithHook(hook),
-      .doctor => _packagesWithDoctorHook ??= await _runPackagesWithHook(hook),
     },
   );
 
   List<Package>? _packagesWithBuildHook;
   List<Package>? _packagesWithLinkHook;
-  List<Package>? _packagesWithDoctorHook;
 
-  Future<List<Package>> _runPackagesWithHook(Hook hook) async {
-    final packageNamesInDependencies = packageGraph.vertices.toSet();
-    final result = <Package>[];
-    final watch = Stopwatch()..start();
-    var length = 0;
-    for (final package in packageLayout.packageConfig.packages) {
-      if (!packageNamesInDependencies.contains(package.name)) {
-        continue;
-      }
-      final packageRoot = package.root;
-      if (packageRoot.scheme == 'file') {
-        length++;
-        if (await fileSystem
-            .file(packageRoot.resolve('hook/').resolve(hook.scriptName))
-            .exists()) {
-          result.add(package);
-        }
-      }
-    }
-    watch.stop();
-    logger.finest(
-      'Checking $length packages for hook/${hook.scriptName} '
-      'took ${watch.elapsedMilliseconds} ms.',
-    );
-    return result;
-  }
+  Future<List<Package>> _runPackagesWithHook(Hook hook) =>
+      findPackagesWithHookScript(
+        packageLayout: packageLayout,
+        packageGraph: packageGraph,
+        fileSystem: fileSystem,
+        logger: logger,
+        scriptName: hook.scriptName,
+      );
 
   BuildPlan? _buildHookPlan;
   BuildPlan? _linkHookPlan;
-  BuildPlan? _doctorHookPlan;
 
   /// Plans in what order to run build hooks.
   ///
@@ -169,29 +135,11 @@ class NativeAssetsBuildPlanner {
         ),
       );
 
-  /// Plans which doctor hooks to run.
-  ///
-  /// Unlike build and link hooks, doctor hooks have no data flow between
-  /// packages, so cyclic dependencies are allowed (packages within a cycle are
-  /// ordered alphabetically for determinism).
-  Future<Result<BuildPlan, HooksRunnerFailure>> makeDoctorHookPlan() async =>
-      _timeAsync(
-        'BuildPlanner.makeDoctorHookPlan',
-        () async => _makeHookPlan(
-          hookType: Hook.doctor,
-          cachedPlan: _doctorHookPlan,
-          setCachedPlan: (plan) => _doctorHookPlan = plan,
-          reverseOrder: false,
-          allowCycles: true,
-        ),
-      );
-
   Future<Result<BuildPlan, HooksRunnerFailure>> _makeHookPlan({
     required Hook hookType,
     required BuildPlan? cachedPlan,
     required void Function(BuildPlan) setCachedPlan,
     required bool reverseOrder,
-    bool allowCycles = false,
   }) async {
     if (cachedPlan != null) return Success(cachedPlan);
 
@@ -217,17 +165,11 @@ class NativeAssetsBuildPlanner {
       ];
 
       if (stronglyConnectedComponentWithNativeAssets.length > 1) {
-        if (!allowCycles) {
-          logger.severe(
-            'Cyclic dependency for ${hookType.name} hooks in the '
-            'following packages: $stronglyConnectedComponentWithNativeAssets.',
-          );
-          return const Failure(HooksRunnerFailure.projectConfig);
-        }
-        stronglyConnectedComponentWithNativeAssets.sort();
-        for (final packageName in stronglyConnectedComponentWithNativeAssets) {
-          result.add(packageMap[packageName]!);
-        }
+        logger.severe(
+          'Cyclic dependency for ${hookType.name} hooks in the '
+          'following packages: $stronglyConnectedComponentWithNativeAssets.',
+        );
+        return const Failure(HooksRunnerFailure.projectConfig);
       } else if (stronglyConnectedComponentWithNativeAssets.length == 1) {
         result.add(
           packageMap[stronglyConnectedComponentWithNativeAssets.single]!,
@@ -263,6 +205,35 @@ class PackageGraph {
   late final Map<String, List<String>> _inverseMap = _computeInverseMap(map);
 
   PackageGraph(this.map, {this.roots = const []});
+
+  /// Loads `package_graph.json` next to [packageConfigUri] and returns the
+  /// subgraph reachable from [PackageLayout.runPackageName] (or from all
+  /// workspace [roots] when `runPackageName` is `null`).
+  static Future<PackageGraph> loadForPackageLayout({
+    required FileSystem fileSystem,
+    required Uri packageConfigUri,
+    required PackageLayout packageLayout,
+  }) async {
+    final packageGraphJsonFile = fileSystem.file(
+      packageConfigUri.resolve('package_graph.json'),
+    );
+    assert(await packageGraphJsonFile.exists());
+    final packageGraphJson = await packageGraphJsonFile.readAsString();
+    // TODO(https://github.com/dart-lang/native/issues/3748): Pass
+    // `runPackageName` and `includeDevDependencies` directly instead of reading
+    // them from `packageLayout`.
+    final packageGraph = PackageGraph.fromPackageGraphJsonString(
+      packageGraphJson,
+      packageLayout.runPackageName,
+      includeDevDependencies: packageLayout.includeDevDependencies,
+    );
+    final runPackageName = packageLayout.runPackageName;
+    return runPackageName != null
+        ? packageGraph.subGraph(runPackageName)
+        : packageGraph.roots.isNotEmpty
+        ? packageGraph.subGraphFromRoots(packageGraph.roots)
+        : packageGraph;
+  }
 
   /// Instead of a map of package -> dependencies, get the map of package ->
   /// dependents.
@@ -378,16 +349,13 @@ class PackageGraph {
   // coverage:ignore-end
 }
 
-/// The types of scripts which are hooked into the compilation or diagnostics
-/// process.
+/// The two types of scripts which are hooked into the compilation process.
 ///
 /// The `build.dart` hook runs before, and the `link.dart` hook after
-/// compilation. The `doctor.dart` hook runs during diagnostics. This enum holds
-/// static information about these hooks.
+/// compilation. This enum holds static information about these hooks.
 enum Hook {
   link('link'),
-  build('build'),
-  doctor('doctor');
+  build('build');
 
   final String _scriptName;
 
