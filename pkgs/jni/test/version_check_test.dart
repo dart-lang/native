@@ -5,13 +5,16 @@
 import 'dart:io';
 
 import 'package:jni/_internal.dart';
-import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
 import 'test_util/test_util.dart';
 
 void main() {
-  test('JniVersionCheck runtime assert', () {
+  run(testRunner: test);
+}
+
+void run({required TestRunnerCallback testRunner}) {
+  testRunner('JniVersionCheck runtime assert', () {
     // We use a local constructor tear-off to prevent it being const-folded.
     // ignore: prefer_final_locals
     var check = JniVersionCheck.new;
@@ -41,23 +44,26 @@ void main() {
   });
 
   group('JniVersionCheck compile-time assert', () {
-    final testDir = path.join(Directory.current.path, 'test', 'version_check');
-
     void testAnalyze(String fileName, {required bool shouldPass}) {
-      test('dart analyze $fileName', () {
-        final result = Process.runSync(
-          'dart',
-          ['analyze', path.join(testDir, fileName)],
-        );
+      testRunner(
+        'dart analyze $fileName',
+        () {
+          final filePath = Directory.current.uri
+              .resolve('test/version_check/$fileName')
+              .toFilePath();
+          final result = Process.runSync('dart', ['analyze', filePath]);
 
-        final stdout = result.stdout.toString();
-        if (shouldPass) {
-          expect(result.exitCode, 0, reason: stdout);
-        } else {
-          expect(result.exitCode, isNot(0));
-          expect(stdout, contains('The generated bindings expect package:jni'));
-        }
-      });
+          final stdout = result.stdout.toString();
+          if (shouldPass) {
+            expect(result.exitCode, 0, reason: stdout);
+          } else {
+            expect(result.exitCode, isNot(0));
+            expect(
+                stdout, contains('The generated bindings expect package:jni'));
+          }
+        },
+        skip: Platform.isAndroid,
+      );
     }
 
     testAnalyze('pass.dart', shouldPass: true);
@@ -65,17 +71,21 @@ void main() {
     testAnalyze('fail_minor.dart', shouldPass: false);
   });
 
-  test('JniVersionCheck constants match pubspec', () {
-    final pubspecFile = File('pubspec.yaml');
-    final pubspecContent = pubspecFile.readAsStringSync();
-    final versionRegex =
-        RegExp(r'^version:\s+(\d+)\.(\d+)\.\d+', multiLine: true);
-    final match = versionRegex.firstMatch(pubspecContent);
-    expect(match, isNotNull);
-    final major = int.parse(match!.group(1)!);
-    final minor = int.parse(match.group(2)!);
+  testRunner(
+    'JniVersionCheck constants match pubspec',
+    () {
+      final pubspecFile = File('pubspec.yaml');
+      final pubspecContent = pubspecFile.readAsStringSync();
+      final versionRegex =
+          RegExp(r'^version:\s+(\d+)\.(\d+)\.\d+', multiLine: true);
+      final match = versionRegex.firstMatch(pubspecContent);
+      expect(match, isNotNull);
+      final major = int.parse(match!.group(1)!);
+      final minor = int.parse(match.group(2)!);
 
-    expect(JniVersionCheck.actualMajorVersion, major);
-    expect(JniVersionCheck.actualMinorVersion, minor);
-  });
+      expect(JniVersionCheck.actualMajorVersion, major);
+      expect(JniVersionCheck.actualMinorVersion, minor);
+    },
+    skip: Platform.isAndroid,
+  );
 }

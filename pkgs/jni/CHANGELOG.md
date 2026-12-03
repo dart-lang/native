@@ -1,6 +1,11 @@
 ## 1.2.2-wip
 
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
+- Fix JNI global reference leaks across `JList`, `JSet`, `JMap`, `JIterator`,
+  and `JArray` Dart collection adapters. Elements passed to adapter callbacks
+  (`removeWhere`, `retainWhere`, `updateAll`, `update` when not returned, and
+  `sort`) are borrowed references released after the callback or operation
+  completes.
 
 ## 1.2.1
 

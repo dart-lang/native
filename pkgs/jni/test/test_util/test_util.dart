@@ -2,14 +2,16 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:ffi';
 import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:jni/jni.dart';
 import 'package:jni/src/build_util/build_util.dart';
+import 'package:test/test.dart';
 
-typedef TestCaseCallback = void Function();
+typedef TestCaseCallback = FutureOr<void> Function();
 typedef TestRunnerCallback = void
     Function(String description, TestCaseCallback test, {Object? skip});
 
@@ -90,18 +92,32 @@ final _runtimeGc = _runtimeClass.instanceMethodId('gc', '()V');
 JObject makeWeakRef(JObject target, Arena arena) =>
     _weakRefCtor(_weakRefClass, [target])..releasedBy(arena);
 
-/// Triggers Java GC (without triggering Dart GC) and returns whether the
-/// referent of [weakRef] has been collected.
-bool isJavaObjectCollected(JObject weakRef) {
+bool _isAlive(JObject weakRef) {
+  final referent = _weakRefGet.callNullable(weakRef, JObject.type, []);
+  if (referent == null) return false;
+  referent.release();
+  return true;
+}
+
+List<JObject> _uncollected(List<JObject> weakRefs) {
+  var remaining = weakRefs;
   // Runtime.getRuntime().gc() is only a hint to the JVM, and some collectors or
   // runtimes may require multiple cycles to clear WeakReferences.
-  for (var i = 0; i < 5; i++) {
+  for (var i = 0; i < 5 && remaining.isNotEmpty; i++) {
     _runtimeGc(_runtime, jvoid.type, []);
-    final referent = _weakRefGet.callNullable(weakRef, JObject.type, []);
-    if (referent == null) {
-      return true;
-    }
-    referent.release();
+    remaining = [
+      for (final ref in remaining)
+        if (_isAlive(ref)) ref,
+    ];
   }
-  return false;
+  return remaining;
+}
+
+/// Triggers Java GC (without triggering Dart GC) and returns whether the
+/// referent of [weakRef] has been collected.
+bool isJavaObjectCollected(JObject weakRef) => _uncollected([weakRef]).isEmpty;
+
+/// Asserts that every referent in [weakRefs] is collected by the JVM.
+void expectCollected(List<JObject> weakRefs, {String? reason}) {
+  expect(_uncollected(weakRefs), isEmpty, reason: reason);
 }
