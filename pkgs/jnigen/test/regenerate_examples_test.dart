@@ -7,6 +7,7 @@ library;
 
 import 'dart:io';
 
+import 'package:io/io.dart';
 import 'package:jni_util/jni_util.dart' as jni_util;
 import 'package:path/path.dart' hide equals;
 import 'package:test/test.dart';
@@ -19,17 +20,7 @@ void _copyPathSync(String from, String to) {
     File(to).parent.createSync(recursive: true);
     File(from).copySync(to);
   } else if (type == FileSystemEntityType.directory) {
-    Directory(to).createSync(recursive: true);
-    for (final entity in Directory(from).listSync(recursive: true)) {
-      final rel = relative(entity.path, from: from);
-      final dest = join(to, rel);
-      if (entity is Directory) {
-        Directory(dest).createSync(recursive: true);
-      } else if (entity is File) {
-        File(dest).parent.createSync(recursive: true);
-        entity.copySync(dest);
-      }
-    }
+    copyPathSync(from, to);
   } else {
     throw StateError('Expected file or directory at $from');
   }
@@ -104,9 +95,23 @@ void testDartApiExample(
           );
         }
       } finally {
-        _deletePathSync(targetPath);
-        _copyPathSync(snapshotPath, targetPath);
-        tempDir.deleteSync(recursive: true);
+        try {
+          _deletePathSync(targetPath);
+          _copyPathSync(snapshotPath, targetPath);
+        } finally {
+          for (final MapEntry(key: relPath, value: before)
+              in buildScriptsBefore.entries) {
+            final file = File(join(examplePath, relPath));
+            if (!file.existsSync() || file.readAsStringSync() != before) {
+              file.writeAsStringSync(before);
+            }
+            final oldFile = File('${file.path}.old');
+            if (oldFile.existsSync()) {
+              oldFile.deleteSync();
+            }
+          }
+          tempDir.deleteSync(recursive: true);
+        }
       }
     },
     tags: isLargeTest ? largeTestTag : null,
