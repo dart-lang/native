@@ -22,6 +22,8 @@
   is logged for every such declaration.
 - Fix the C++ spelling of function pointer parameters in generated wrappers,
   which was emitted with an extra `*`.
+- Add code generator support for C++ class pointers in struct fields (generating
+  wrapper getters/setters) and global variables.
 
 ## 23.0.0
 

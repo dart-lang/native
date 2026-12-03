@@ -14,15 +14,15 @@ workspace:
   - pkgs/code_assets/example/stb_image
   - pkgs/data_assets
   - pkgs/ffi
-  # - pkgs/ffigen  # TODO
-  # - pkgs/ffigen/example/add  # TODO
-  # - pkgs/ffigen/example/c_json  # TODO
-  # - pkgs/ffigen/example/ffinative  # TODO
-  # - pkgs/ffigen/example/libclang-example  # TODO
-  # - pkgs/ffigen/example/objective_c  # TODO
-  # - pkgs/ffigen/example/shared_bindings  # TODO
-  # - pkgs/ffigen/example/simple  # TODO
-  # - pkgs/ffigen/example/swift  # TODO
+  - pkgs/ffigen
+  - pkgs/ffigen/example/add
+  - pkgs/ffigen/example/c_json
+  - pkgs/ffigen/example/ffinative
+  - pkgs/ffigen/example/libclang-example
+  - pkgs/ffigen/example/objective_c
+  - pkgs/ffigen/example/shared_bindings
+  - pkgs/ffigen/example/simple
+  - pkgs/ffigen/example/swift
   - pkgs/hooks
   - pkgs/hooks/example/build/download_asset
   - pkgs/hooks/example/build/local_asset
@@ -124,6 +124,7 @@ workspace:
   - pkgs/objective_c/example/command_line
   # - pkgs/objective_c/example/flutter_app  # Requires Flutter.
   # - pkgs/objective_c/example/path_provider_example  # Requires Flutter.
+  # - pkgs/objective_c/legacy_test_runner  # Pins legacy ffigen 20.0.0.
   - pkgs/pub_formats
   - pkgs/record_use
   - pkgs/record_use/test_data/drop_data_asset
@@ -148,6 +149,8 @@ dev_dependencies:
 # Hook user-defines are specified in the pub workspace.
 hooks:
   user_defines:
+    ffigen:
+      include_test_utils: true
     objective_c:
       include_test_utils: true
     prebuilt_assets_example:
@@ -161,7 +164,3 @@ hooks:
       some_file: pkgs/hooks_runner/test_data/user_defines/assets/data.json
     some_other_package: # package name
       user_define_key3: user_define_value3
-
-dependency_overrides:
-  ffigen:
-    path: pkgs/ffigen
