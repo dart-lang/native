@@ -1,4 +1,8 @@
-## 1.2.0-wip
+## 1.2.2-wip
+
+- Eagerly free references in conversion utils and add a `releaseOriginal` param.
+
+## 1.2.1
 
 - Add defensive null checks on method receiver objects and field targets to
   prevent native segfaults in Java.

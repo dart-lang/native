@@ -3,7 +3,7 @@
 # BSD-style license that can be found in the LICENSE file.
 
 name: ffigen
-version: 23.0.1-wip
+version: 23.1.0-wip
 description: >
   Generator for FFI bindings, using LibClang to parse C, Objective-C, and Swift
   files.
@@ -18,19 +18,23 @@ topics:
 environment:
   sdk: '>=3.10.0 <4.0.0'
 
+resolution: workspace
+
+executables:
+  ffigen: ffigen
+
 dependencies:
   args: ^2.6.0
-  cli_util: ">=0.4.2 <0.7.0"
+  cli_util: ^0.6.0
   code_assets: ^2.2.0
   collection: ^1.18.0
-  dart_style: ^3.0.0
   ffi: ^2.0.1
   file: ^7.0.0
   glob: ^2.0.0
   hooks: ^2.0.0
   logging: ^1.0.0
   meta: ^1.11.0
-  native_toolchain_c: ^0.19.0
+  native_toolchain_c: ^0.20.0-wip
   package_config: '>=2.1.0 <4.0.0'
   path: ^1.8.0
   pub_semver: ^2.1.4
@@ -46,22 +50,3 @@ dev_dependencies:
   objective_c:
     path: ../objective_c
   test: ^1.26.2
-
-dependency_overrides:
-  code_assets:
-    path: ../code_assets
-  hooks:
-    path: ../hooks
-  native_toolchain_c:
-    path: ../native_toolchain_c
-  objective_c:
-    path: ../objective_c
-  record_use:
-    path: ../record_use
-
-hooks:
-  user_defines:
-    ffigen:
-      include_test_utils: true
-    objective_c:
-      include_test_utils: true

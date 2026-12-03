@@ -89,6 +89,18 @@ void main() {
       NativeAssetsBuildRunner.includeHookEnvironmentVariable('ANDROID_HOME'),
       isTrue,
     );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('DEVELOPER_DIR'),
+      isTrue,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('SDKROOT'),
+      isTrue,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('JAVA_HOME'),
+      isTrue,
+    );
   });
 
   test('includeHookEnvironmentVariable allows NIX_ variables', () {
@@ -106,6 +118,25 @@ void main() {
     expect(
       NativeAssetsBuildRunner.includeHookEnvironmentVariable('RUSTUP_HOME'),
       isTrue,
+    );
+  });
+
+  test('includeHookEnvironmentVariable allows specific pub variables', () {
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_CACHE'),
+      isTrue,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_HOSTED_URL'),
+      isTrue,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_TOKEN'),
+      isFalse,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_ENVIRONMENT'),
+      isFalse,
     );
   });
 }

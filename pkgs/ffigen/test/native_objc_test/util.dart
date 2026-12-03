@@ -7,6 +7,7 @@ library;
 
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:ffi/ffi.dart';
 import 'package:ffigen/ffigen.dart';
@@ -15,28 +16,28 @@ import 'package:ffigen/src/header_parser.dart' show parse;
 import 'package:leak_tracker/leak_tracker.dart' as leak_tracker;
 import 'package:logging/logging.dart';
 import 'package:objective_c/objective_c.dart';
-import 'package:path/path.dart' as p;
+import 'package:yaml/yaml.dart';
 
 import '../test_utils.dart';
 
-void verifyBindings(
+Future<void> verifyBindings(
   FfiGenerator config, {
   Logger? logger,
   bool Function(String expected, String actual)? dartVerify,
   bool Function(String expected, String actual)? objCVerify,
-}) {
+}) async {
   final context = testContext(config);
   final library = parse(context);
 
   final bindingsName = context.config.output.dart.path.pathSegments.last;
-  matchLibraryWithExpected(context, library, bindingsName, [
+  await matchLibraryWithExpected(context, library, bindingsName, [
     'test',
     'native_objc_test',
     bindingsName,
   ], verify: dartVerify);
 
   final mFileName = context.config.output.objCFile.pathSegments.last;
-  matchObjCFileWithExpected(context, library, mFileName, [
+  await matchObjCFileWithExpected(context, library, mFileName, [
     'test',
     'native_objc_test',
     mFileName,
@@ -84,5 +85,18 @@ class ReferenceTracker {
   }
 }
 
-String findDylib(String name) =>
-    p.join(packagePathForTests, '.dart_tool', 'lib', '$name.dylib');
+// Different versions of Dart can put the dylibs in different locations. So read
+// the native_assets.yaml file to find out where they actually are.
+String findDylib(String name) {
+  final nativeAssetsUri = Isolate.packageConfigSync!.resolve(
+    'native_assets.yaml',
+  );
+  final nativeAssets =
+      loadYaml(File.fromUri(nativeAssetsUri).readAsStringSync()) as YamlMap;
+  final assets =
+      (nativeAssets['native-assets'] as YamlMap)[Abi.current().toString()]
+          as YamlMap;
+  final asset = assets['package:ffigen/$name'] as YamlList;
+  assert(asset[0] == 'absolute');
+  return asset[1] as String;
+}
