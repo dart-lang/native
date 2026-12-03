@@ -21,11 +21,14 @@ final _androidBuildScriptPaths = [
   join('example', 'android', 'app', 'build.gradle.kts'),
 ];
 
-void _copyEntry(String from, String to, {required bool isDirectory}) {
-  if (isDirectory) {
-    copyPathSync(from, to);
-  } else {
-    File(from).copySync(to);
+void _copyPathSync(String from, String to) {
+  switch (FileSystemEntity.typeSync(from)) {
+    case FileSystemEntityType.directory:
+      copyPathSync(from, to);
+    case FileSystemEntityType.file:
+      File(from).copySync(to);
+    default:
+      throw StateError('Expected file or directory at $from');
   }
 }
 
@@ -33,7 +36,6 @@ void testDartApiExample({
   required String exampleName,
   required String generatorScriptPath,
   required String outputPath,
-  bool isDirectory = false,
   bool isLargeTest = false,
 }) {
   test(
@@ -64,15 +66,13 @@ void testDartApiExample({
       addTearDown(() => tempDir.deleteSync(recursive: true));
 
       final backupPath = join(tempDir.path, 'backup_${basename(outputPath)}');
-      _copyEntry(targetPath, backupPath, isDirectory: isDirectory);
+      _copyPathSync(targetPath, backupPath);
       addTearDown(() {
-        if (isDirectory) {
-          final targetDir = Directory(targetPath);
-          if (targetDir.existsSync()) {
-            targetDir.deleteSync(recursive: true);
-          }
+        final targetDir = Directory(targetPath);
+        if (targetDir.existsSync()) {
+          targetDir.deleteSync(recursive: true);
         }
-        _copyEntry(backupPath, targetPath, isDirectory: isDirectory);
+        _copyPathSync(backupPath, targetPath);
       });
 
       final generatorResult = await Process.run(
@@ -93,7 +93,7 @@ void testDartApiExample({
       // Copy the backup before calling comparePaths because comparePaths runs
       // `dart format` in place on its first argument when a diff is found.
       final beforePath = join(tempDir.path, 'before_${basename(outputPath)}');
-      _copyEntry(backupPath, beforePath, isDirectory: isDirectory);
+      _copyPathSync(backupPath, beforePath);
       comparePaths(beforePath, targetPath);
 
       for (final (file, before) in buildScriptsBefore) {
@@ -127,7 +127,6 @@ void main() async {
     exampleName: 'pdfbox_plugin',
     generatorScriptPath: join('tool', 'jnigen.dart'),
     outputPath: join('lib', 'src', 'third_party'),
-    isDirectory: true,
     isLargeTest: false,
   );
   testDartApiExample(
