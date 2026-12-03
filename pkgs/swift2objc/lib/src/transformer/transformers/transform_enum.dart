@@ -62,6 +62,7 @@ Declaration? _transformEnumCase(
       state,
     );
   } else {
+    // The params don't have default values, so there's only one overload.
     return transformMethod(
       MethodDeclaration(
         id: caseDecl.id,
@@ -77,6 +78,7 @@ Declaration? _transformEnumCase(
       wrapper.wrappedInstance!,
       parentNamer,
       state,
-    );
+      siblings: [],
+    ).singleOrNull;
   }
 }
