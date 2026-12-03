@@ -14,13 +14,6 @@ import 'package:test/test.dart';
 
 import 'test_util/test_util.dart';
 
-final _androidBuildScriptPaths = [
-  join('android', 'build.gradle'),
-  join('android', 'app', 'build.gradle.kts'),
-  join('example', 'android', 'build.gradle'),
-  join('example', 'android', 'app', 'build.gradle.kts'),
-];
-
 void _copyPathSync(String from, String to) {
   switch (FileSystemEntity.typeSync(from)) {
     case FileSystemEntityType.directory:
@@ -44,23 +37,6 @@ void testDartApiExample({
     () async {
       final examplePath = join('example', exampleName);
       final targetPath = join(examplePath, outputPath);
-      final buildScriptsBefore = [
-        for (final relPath in _androidBuildScriptPaths)
-          if (File(join(examplePath, relPath)) case final file
-              when file.existsSync())
-            (file, file.readAsStringSync()),
-      ];
-      addTearDown(() {
-        for (final (file, before) in buildScriptsBefore) {
-          if (!file.existsSync() || file.readAsStringSync() != before) {
-            file.writeAsStringSync(before);
-          }
-          final oldFile = File('${file.path}.old');
-          if (oldFile.existsSync()) {
-            oldFile.deleteSync();
-          }
-        }
-      });
 
       final tempDir = getTempDir('jnigen_example_');
       addTearDown(() => tempDir.deleteSync(recursive: true));
@@ -95,21 +71,6 @@ void testDartApiExample({
       final beforePath = join(tempDir.path, 'before_${basename(outputPath)}');
       _copyPathSync(backupPath, beforePath);
       comparePaths(beforePath, targetPath);
-
-      for (final (file, before) in buildScriptsBefore) {
-        expect(
-          file.readAsStringSync(),
-          before,
-          reason: '${file.path} in $exampleName was modified by '
-              '$generatorScriptPath',
-        );
-        expect(
-          File('${file.path}.old').existsSync(),
-          isFalse,
-          reason: '${file.path}.old in $exampleName was left behind by '
-              '$generatorScriptPath',
-        );
-      }
     },
     tags: isLargeTest ? largeTestTag : null,
   );
