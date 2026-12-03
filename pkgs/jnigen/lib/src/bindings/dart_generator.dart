@@ -51,7 +51,6 @@ const _internal = '@$_jni.internal';
 // Prefixes and suffixes.
 const _typeParamPrefix = '\$';
 
-/// Used for Dart-only bindings.
 const _self = 'this';
 
 // Local variable names for references.
