@@ -503,7 +503,7 @@ class SymbolAddressWriter {
     final sb = StringBuffer();
     sb.write('class $_symbolAddressClassName {\n');
 
-    late final libraryVarName = context.rootScope.addPrivate('_library');
+    late final libraryVarName = context.topLevelScope.addPrivate('_library');
     if (hasNonNativeAddress) {
       // Write Library object.
       final wrapperClassName = context.extraSymbols.wrapperClassName!.name;
