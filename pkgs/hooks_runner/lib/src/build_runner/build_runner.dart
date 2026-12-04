@@ -100,13 +100,27 @@ class NativeAssetsBuildRunner {
     _fileSystem = TracingFileSystem(fileSystem, _task);
   }
 
-  /// Checks whether any hooks need to be run.
+  /// Checks whether any build hooks need to be run.
   ///
   /// This method is invoked by launchers such as dartdev (for `dart run`) and
   /// flutter_tools (for `flutter run` and `flutter build`).
   Future<List<String>> packagesWithBuildHooks() async {
     final planner = await _planner;
     final packagesWithHook = await planner.packagesWithHook(Hook.build);
+    return packagesWithHook.map((e) => e.name).toList();
+  }
+
+  /// Checks whether any link hooks need to be run.
+  ///
+  /// Since link hooks are invoked regardless of whether any build hook outputs
+  /// assets for linking, packages may define only a `hook/link.dart` without a
+  /// `hook/build.dart`.
+  ///
+  /// This method is invoked by launchers such as dartdev (for `dart build`) and
+  /// flutter_tools (for `flutter run` and `flutter build`).
+  Future<List<String>> packagesWithLinkHooks() async {
+    final planner = await _planner;
+    final packagesWithHook = await planner.packagesWithHook(Hook.link);
     return packagesWithHook.map((e) => e.name).toList();
   }
 
