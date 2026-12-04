@@ -36,7 +36,7 @@ import 'dart:core' show Object, String;
 import 'package:jni/_internal.dart' as jni$_;
 import 'package:jni/jni.dart' as jni$_;
 
-const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
+const _$jniVersionCheck = jni$_.JniVersionCheck(2, 0);
 
 /// from: `com.google.gson.Gson`
 ///
@@ -121,6 +121,7 @@ extension type Gson._(jni$_.JObject _$this) implements jni$_.JObject {
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<Gson> type = $Gson$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/google/gson/Gson',
     r'()V',
   );
 
@@ -179,6 +180,7 @@ extension type Gson._(jni$_.JObject _$this) implements jni$_.JObject {
 
 extension Gson$$Methods on Gson {
   static final _id_newBuilder = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'newBuilder',
     r'()Lcom/google/gson/GsonBuilder;',
   );
@@ -209,6 +211,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_excluder = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'excluder',
     r'()Lcom/google/gson/internal/Excluder;',
   );
@@ -239,6 +242,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fieldNamingStrategy = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fieldNamingStrategy',
     r'()Lcom/google/gson/FieldNamingStrategy;',
   );
@@ -268,6 +272,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_serializeNulls = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'serializeNulls',
     r'()Z',
   );
@@ -297,6 +302,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_htmlSafe = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'htmlSafe',
     r'()Z',
   );
@@ -324,6 +330,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_getAdapter = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'getAdapter',
     r'(Lcom/google/gson/reflect/TypeToken;)Lcom/google/gson/TypeAdapter;',
   );
@@ -361,6 +368,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_getDelegateAdapter = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'getDelegateAdapter',
     r'(Lcom/google/gson/TypeAdapterFactory;Lcom/google/gson/reflect/TypeToken;)Lcom/google/gson/TypeAdapter;',
   );
@@ -445,6 +453,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_getAdapter$1 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'getAdapter',
     r'(Ljava/lang/Class;)Lcom/google/gson/TypeAdapter;',
   );
@@ -477,6 +486,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toJsonTree = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toJsonTree',
     r'(Ljava/lang/Object;)Lcom/google/gson/JsonElement;',
   );
@@ -517,6 +527,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toJsonTree$1 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toJsonTree',
     r'(Ljava/lang/Object;Ljava/lang/reflect/Type;)Lcom/google/gson/JsonElement;',
   );
@@ -568,6 +579,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toJson = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toJson',
     r'(Ljava/lang/Object;)Ljava/lang/String;',
   );
@@ -608,6 +620,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toJson$1 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toJson',
     r'(Ljava/lang/Object;Ljava/lang/reflect/Type;)Ljava/lang/String;',
   );
@@ -659,6 +672,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toJson$2 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toJson',
     r'(Ljava/lang/Object;Ljava/lang/Appendable;)V',
   );
@@ -709,6 +723,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toJson$3 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toJson',
     r'(Ljava/lang/Object;Ljava/lang/reflect/Type;Ljava/lang/Appendable;)V',
   );
@@ -765,6 +780,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toJson$4 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toJson',
     r'(Ljava/lang/Object;Ljava/lang/reflect/Type;Lcom/google/gson/stream/JsonWriter;)V',
   );
@@ -816,6 +832,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toJson$5 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toJson',
     r'(Lcom/google/gson/JsonElement;)Ljava/lang/String;',
   );
@@ -849,6 +866,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toJson$6 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toJson',
     r'(Lcom/google/gson/JsonElement;Ljava/lang/Appendable;)V',
   );
@@ -890,6 +908,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_newJsonWriter = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'newJsonWriter',
     r'(Ljava/io/Writer;)Lcom/google/gson/stream/JsonWriter;',
   );
@@ -929,6 +948,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_newJsonReader = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'newJsonReader',
     r'(Ljava/io/Reader;)Lcom/google/gson/stream/JsonReader;',
   );
@@ -964,6 +984,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toJson$7 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toJson',
     r'(Lcom/google/gson/JsonElement;Lcom/google/gson/stream/JsonWriter;)V',
   );
@@ -1010,6 +1031,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;',
   );
@@ -1067,6 +1089,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson$1 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Ljava/lang/String;Ljava/lang/reflect/Type;)Ljava/lang/Object;',
   );
@@ -1126,6 +1149,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson$2 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Ljava/lang/String;Lcom/google/gson/reflect/TypeToken;)Ljava/lang/Object;',
   );
@@ -1184,6 +1208,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson$3 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Ljava/io/Reader;Ljava/lang/Class;)Ljava/lang/Object;',
   );
@@ -1241,6 +1266,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson$4 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Ljava/io/Reader;Ljava/lang/reflect/Type;)Ljava/lang/Object;',
   );
@@ -1300,6 +1326,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson$5 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Ljava/io/Reader;Lcom/google/gson/reflect/TypeToken;)Ljava/lang/Object;',
   );
@@ -1358,6 +1385,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson$6 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Lcom/google/gson/stream/JsonReader;Ljava/lang/reflect/Type;)Ljava/lang/Object;',
   );
@@ -1418,6 +1446,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson$7 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Lcom/google/gson/stream/JsonReader;Lcom/google/gson/reflect/TypeToken;)Ljava/lang/Object;',
   );
@@ -1481,6 +1510,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson$8 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Lcom/google/gson/JsonElement;Ljava/lang/Class;)Ljava/lang/Object;',
   );
@@ -1535,6 +1565,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson$9 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;)Ljava/lang/Object;',
   );
@@ -1591,6 +1622,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_fromJson$10 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'fromJson',
     r'(Lcom/google/gson/JsonElement;Lcom/google/gson/reflect/TypeToken;)Ljava/lang/Object;',
   );
@@ -1646,6 +1678,7 @@ extension Gson$$Methods on Gson {
   }
 
   static final _id_toString$1 = Gson._class.instanceMethodId(
+    r'com/google/gson/Gson',
     r'toString',
     r'()Ljava/lang/String;',
   );
@@ -1678,6 +1711,10 @@ final class $Gson$Type$ extends jni$_.JType<Gson> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/google/gson/Gson;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'com/google/gson/Gson');
 }
 
 /// from: `okhttp3.OkHttpClient$Builder`
@@ -1689,6 +1726,7 @@ extension type OkHttpClient$Builder._(jni$_.JObject _$this)
   static const jni$_.JType<OkHttpClient$Builder> type =
       $OkHttpClient$Builder$Type$();
   static final _id_new$ = _class.constructorId(
+    r'okhttp3/OkHttpClient$Builder',
     r'()V',
   );
 
@@ -1713,6 +1751,7 @@ extension type OkHttpClient$Builder._(jni$_.JObject _$this)
   }
 
   static final _id_new$1 = _class.constructorId(
+    r'okhttp3/OkHttpClient$Builder',
     r'(Lokhttp3/OkHttpClient;)V',
   );
 
@@ -1742,6 +1781,7 @@ extension type OkHttpClient$Builder._(jni$_.JObject _$this)
 
 extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   static final _id_dispatcher = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'dispatcher',
     r'(Lokhttp3/Dispatcher;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -1771,6 +1811,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_connectionPool =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'connectionPool',
     r'(Lokhttp3/ConnectionPool;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -1799,6 +1840,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_interceptors = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'interceptors',
     r'()Ljava/util/List;',
   );
@@ -1825,6 +1867,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_addInterceptor =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'addInterceptor',
     r'(Lokhttp3/Interceptor;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -1854,6 +1897,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_networkInterceptors =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'networkInterceptors',
     r'()Ljava/util/List;',
   );
@@ -1881,6 +1925,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_addNetworkInterceptor =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'addNetworkInterceptor',
     r'(Lokhttp3/Interceptor;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -1909,6 +1954,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_eventListener = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'eventListener',
     r'(Lokhttp3/EventListener;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -1938,6 +1984,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_eventListenerFactory =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'eventListenerFactory',
     r'(Lokhttp3/EventListener$Factory;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -1967,6 +2014,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_retryOnConnectionFailure =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'retryOnConnectionFailure',
     r'(Z)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -1993,6 +2041,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_authenticator = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'authenticator',
     r'(Lokhttp3/Authenticator;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2022,6 +2071,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_followRedirects =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'followRedirects',
     r'(Z)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2049,6 +2099,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_followSslRedirects =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'followSslRedirects',
     r'(Z)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2075,6 +2126,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_cookieJar = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'cookieJar',
     r'(Lokhttp3/CookieJar;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2103,6 +2155,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_cache = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'cache',
     r'(Lokhttp3/Cache;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2130,6 +2183,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_dns = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'dns',
     r'(Lokhttp3/Dns;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2157,6 +2211,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_proxy = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'proxy',
     r'(Ljava/net/Proxy;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2184,6 +2239,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_proxySelector = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'proxySelector',
     r'(Ljava/net/ProxySelector;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2213,6 +2269,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_proxyAuthenticator =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'proxyAuthenticator',
     r'(Lokhttp3/Authenticator;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2241,6 +2298,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_socketFactory = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'socketFactory',
     r'(Ljavax/net/SocketFactory;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2270,6 +2328,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_sslSocketFactory =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'sslSocketFactory',
     r'(Ljavax/net/ssl/SSLSocketFactory;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2299,6 +2358,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_sslSocketFactory$1 =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'sslSocketFactory',
     r'(Ljavax/net/ssl/SSLSocketFactory;Ljavax/net/ssl/X509TrustManager;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2339,6 +2399,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_connectionSpecs =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'connectionSpecs',
     r'(Ljava/util/List;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2367,6 +2428,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_protocols = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'protocols',
     r'(Ljava/util/List;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2396,6 +2458,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_hostnameVerifier =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'hostnameVerifier',
     r'(Ljavax/net/ssl/HostnameVerifier;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2425,6 +2488,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_certificatePinner =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'certificatePinner',
     r'(Lokhttp3/CertificatePinner;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2453,6 +2517,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_callTimeout = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'callTimeout',
     r'(JLjava/util/concurrent/TimeUnit;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2483,6 +2548,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_callTimeout$1 = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'callTimeout',
     r'(Ljava/time/Duration;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2512,6 +2578,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_connectTimeout =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'connectTimeout',
     r'(JLjava/util/concurrent/TimeUnit;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2543,6 +2610,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_connectTimeout$1 =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'connectTimeout',
     r'(Ljava/time/Duration;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2571,6 +2639,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_readTimeout = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'readTimeout',
     r'(JLjava/util/concurrent/TimeUnit;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2601,6 +2670,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_readTimeout$1 = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'readTimeout',
     r'(Ljava/time/Duration;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2629,6 +2699,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_writeTimeout = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'writeTimeout',
     r'(JLjava/util/concurrent/TimeUnit;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2660,6 +2731,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_writeTimeout$1 =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'writeTimeout',
     r'(Ljava/time/Duration;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2688,6 +2760,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_pingInterval = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'pingInterval',
     r'(JLjava/util/concurrent/TimeUnit;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2719,6 +2792,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_pingInterval$1 =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'pingInterval',
     r'(Ljava/time/Duration;)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2748,6 +2822,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
 
   static final _id_minWebSocketMessageToCompress =
       OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'minWebSocketMessageToCompress',
     r'(J)Lokhttp3/OkHttpClient$Builder;',
   );
@@ -2774,6 +2849,7 @@ extension OkHttpClient$Builder$$Methods on OkHttpClient$Builder {
   }
 
   static final _id_build = OkHttpClient$Builder._class.instanceMethodId(
+    r'okhttp3/OkHttpClient$Builder',
     r'build',
     r'()Lokhttp3/OkHttpClient;',
   );
@@ -2807,6 +2883,11 @@ final class $OkHttpClient$Builder$Type$
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/OkHttpClient$Builder;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'okhttp3/OkHttpClient$Builder');
 }
 
 /// from: `okhttp3.OkHttpClient$Companion`
@@ -2818,6 +2899,7 @@ extension type OkHttpClient$Companion._(jni$_.JObject _$this)
   static const jni$_.JType<OkHttpClient$Companion> type =
       $OkHttpClient$Companion$Type$();
   static final _id_new$ = _class.constructorId(
+    r'okhttp3/OkHttpClient$Companion',
     r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -2854,6 +2936,11 @@ final class $OkHttpClient$Companion$Type$
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/OkHttpClient$Companion;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'okhttp3/OkHttpClient$Companion');
 }
 
 /// from: `okhttp3.OkHttpClient`
@@ -2864,6 +2951,7 @@ extension type OkHttpClient._(jni$_.JObject _$this)
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<OkHttpClient> type = $OkHttpClient$Type$();
   static final _id_Companion = _class.staticFieldId(
+    r'okhttp3/OkHttpClient',
     r'Companion',
     r'Lokhttp3/OkHttpClient$Companion;',
   );
@@ -2875,6 +2963,7 @@ extension type OkHttpClient._(jni$_.JObject _$this)
           as OkHttpClient$Companion;
 
   static final _id_new$ = _class.constructorId(
+    r'okhttp3/OkHttpClient',
     r'(Lokhttp3/OkHttpClient$Builder;)V',
   );
 
@@ -2901,6 +2990,7 @@ extension type OkHttpClient._(jni$_.JObject _$this)
   }
 
   static final _id_new$1 = _class.constructorId(
+    r'okhttp3/OkHttpClient',
     r'()V',
   );
 
@@ -2927,6 +3017,7 @@ extension type OkHttpClient._(jni$_.JObject _$this)
 
 extension OkHttpClient$$Methods on OkHttpClient {
   static final _id_dispatcher = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'dispatcher',
     r'()Lokhttp3/Dispatcher;',
   );
@@ -2952,6 +3043,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_connectionPool = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'connectionPool',
     r'()Lokhttp3/ConnectionPool;',
   );
@@ -2978,6 +3070,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_interceptors = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'interceptors',
     r'()Ljava/util/List;',
   );
@@ -3003,6 +3096,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_networkInterceptors = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'networkInterceptors',
     r'()Ljava/util/List;',
   );
@@ -3029,6 +3123,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_eventListenerFactory = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'eventListenerFactory',
     r'()Lokhttp3/EventListener$Factory;',
   );
@@ -3056,6 +3151,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
 
   static final _id_retryOnConnectionFailure =
       OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'retryOnConnectionFailure',
     r'()Z',
   );
@@ -3081,6 +3177,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_authenticator = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'authenticator',
     r'()Lokhttp3/Authenticator;',
   );
@@ -3106,6 +3203,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_followRedirects = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'followRedirects',
     r'()Z',
   );
@@ -3131,6 +3229,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_followSslRedirects = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'followSslRedirects',
     r'()Z',
   );
@@ -3156,6 +3255,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_cookieJar = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'cookieJar',
     r'()Lokhttp3/CookieJar;',
   );
@@ -3181,6 +3281,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_cache = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'cache',
     r'()Lokhttp3/Cache;',
   );
@@ -3206,6 +3307,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_dns = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'dns',
     r'()Lokhttp3/Dns;',
   );
@@ -3230,6 +3332,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_proxy = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'proxy',
     r'()Ljava/net/Proxy;',
   );
@@ -3255,6 +3358,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_proxySelector = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'proxySelector',
     r'()Ljava/net/ProxySelector;',
   );
@@ -3280,6 +3384,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_proxyAuthenticator = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'proxyAuthenticator',
     r'()Lokhttp3/Authenticator;',
   );
@@ -3306,6 +3411,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_socketFactory = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'socketFactory',
     r'()Ljavax/net/SocketFactory;',
   );
@@ -3331,6 +3437,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_sslSocketFactory = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'sslSocketFactory',
     r'()Ljavax/net/ssl/SSLSocketFactory;',
   );
@@ -3357,6 +3464,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_x509TrustManager = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'x509TrustManager',
     r'()Ljavax/net/ssl/X509TrustManager;',
   );
@@ -3383,6 +3491,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_connectionSpecs = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'connectionSpecs',
     r'()Ljava/util/List;',
   );
@@ -3409,6 +3518,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_protocols = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'protocols',
     r'()Ljava/util/List;',
   );
@@ -3434,6 +3544,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_hostnameVerifier = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'hostnameVerifier',
     r'()Ljavax/net/ssl/HostnameVerifier;',
   );
@@ -3460,6 +3571,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_certificatePinner = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'certificatePinner',
     r'()Lokhttp3/CertificatePinner;',
   );
@@ -3487,6 +3599,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
 
   static final _id_certificateChainCleaner =
       OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'certificateChainCleaner',
     r'()Lokhttp3/internal/tls/CertificateChainCleaner;',
   );
@@ -3513,6 +3626,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_callTimeoutMillis = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'callTimeoutMillis',
     r'()I',
   );
@@ -3538,6 +3652,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_connectTimeoutMillis = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'connectTimeoutMillis',
     r'()I',
   );
@@ -3563,6 +3678,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_readTimeoutMillis = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'readTimeoutMillis',
     r'()I',
   );
@@ -3588,6 +3704,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_writeTimeoutMillis = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'writeTimeoutMillis',
     r'()I',
   );
@@ -3613,6 +3730,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_pingIntervalMillis = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'pingIntervalMillis',
     r'()I',
   );
@@ -3639,6 +3757,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
 
   static final _id_minWebSocketMessageToCompress =
       OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'minWebSocketMessageToCompress',
     r'()J',
   );
@@ -3665,6 +3784,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_get$routeDatabase = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'getRouteDatabase',
     r'()Lokhttp3/internal/connection/RouteDatabase;',
   );
@@ -3691,6 +3811,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_newCall = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'newCall',
     r'(Lokhttp3/Request;)Lokhttp3/Call;',
   );
@@ -3719,6 +3840,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_newWebSocket = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'newWebSocket',
     r'(Lokhttp3/Request;Lokhttp3/WebSocketListener;)Lokhttp3/WebSocket;',
   );
@@ -3755,6 +3877,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_newBuilder = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'newBuilder',
     r'()Lokhttp3/OkHttpClient$Builder;',
   );
@@ -3780,6 +3903,7 @@ extension OkHttpClient$$Methods on OkHttpClient {
   }
 
   static final _id_clone = OkHttpClient._class.instanceMethodId(
+    r'okhttp3/OkHttpClient',
     r'clone',
     r'()Ljava/lang/Object;',
   );
@@ -3812,6 +3936,10 @@ final class $OkHttpClient$Type$ extends jni$_.JType<OkHttpClient> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/OkHttpClient;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/OkHttpClient');
 }
 
 /// from: `com.google.gson.GsonBuilder`
@@ -3830,6 +3958,11 @@ final class $GsonBuilder$Type$ extends jni$_.JType<GsonBuilder> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/google/gson/GsonBuilder;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/google/gson/GsonBuilder');
 }
 
 /// from: `com.google.gson.internal.Excluder`
@@ -3848,6 +3981,11 @@ final class $Excluder$Type$ extends jni$_.JType<Excluder> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/google/gson/internal/Excluder;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/google/gson/internal/Excluder');
 }
 
 /// from: `com.google.gson.FieldNamingStrategy`
@@ -3869,6 +4007,11 @@ final class $FieldNamingStrategy$Type$
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/google/gson/FieldNamingStrategy;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/google/gson/FieldNamingStrategy');
 }
 
 /// from: `com.google.gson.TypeAdapter`
@@ -3887,6 +4030,11 @@ final class $TypeAdapter$Type$ extends jni$_.JType<TypeAdapter> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/google/gson/TypeAdapter;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/google/gson/TypeAdapter');
 }
 
 /// from: `com.google.gson.reflect.TypeToken`
@@ -3905,6 +4053,11 @@ final class $TypeToken$Type$ extends jni$_.JType<TypeToken> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/google/gson/reflect/TypeToken;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/google/gson/reflect/TypeToken');
 }
 
 /// from: `com.google.gson.TypeAdapterFactory`
@@ -3925,6 +4078,11 @@ final class $TypeAdapterFactory$Type$ extends jni$_.JType<TypeAdapterFactory> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/google/gson/TypeAdapterFactory;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/google/gson/TypeAdapterFactory');
 }
 
 /// from: `com.google.gson.JsonElement`
@@ -3943,6 +4101,11 @@ final class $JsonElement$Type$ extends jni$_.JType<JsonElement> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/google/gson/JsonElement;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/google/gson/JsonElement');
 }
 
 /// from: `java.lang.reflect.Type`
@@ -3961,6 +4124,10 @@ final class $Type$Type$ extends jni$_.JType<Type> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/lang/reflect/Type;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'java/lang/reflect/Type');
 }
 
 /// from: `java.lang.Appendable`
@@ -3979,6 +4146,10 @@ final class $Appendable$Type$ extends jni$_.JType<Appendable> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/lang/Appendable;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'java/lang/Appendable');
 }
 
 /// from: `com.google.gson.stream.JsonWriter`
@@ -3997,6 +4168,11 @@ final class $JsonWriter$Type$ extends jni$_.JType<JsonWriter> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/google/gson/stream/JsonWriter;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/google/gson/stream/JsonWriter');
 }
 
 /// from: `java.io.Writer`
@@ -4015,6 +4191,10 @@ final class $Writer$Type$ extends jni$_.JType<Writer> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/io/Writer;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'java/io/Writer');
 }
 
 /// from: `com.google.gson.stream.JsonReader`
@@ -4033,6 +4213,11 @@ final class $JsonReader$Type$ extends jni$_.JType<JsonReader> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/google/gson/stream/JsonReader;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/google/gson/stream/JsonReader');
 }
 
 /// from: `java.io.Reader`
@@ -4051,6 +4236,10 @@ final class $Reader$Type$ extends jni$_.JType<Reader> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/io/Reader;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'java/io/Reader');
 }
 
 /// from: `okhttp3.Dispatcher`
@@ -4069,6 +4258,10 @@ final class $Dispatcher$Type$ extends jni$_.JType<Dispatcher> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/Dispatcher;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/Dispatcher');
 }
 
 /// from: `okhttp3.ConnectionPool`
@@ -4087,6 +4280,10 @@ final class $ConnectionPool$Type$ extends jni$_.JType<ConnectionPool> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/ConnectionPool;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/ConnectionPool');
 }
 
 /// from: `okhttp3.Interceptor`
@@ -4105,6 +4302,10 @@ final class $Interceptor$Type$ extends jni$_.JType<Interceptor> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/Interceptor;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/Interceptor');
 }
 
 /// from: `okhttp3.EventListener$Factory`
@@ -4126,6 +4327,11 @@ final class $EventListener$$Factory$Type$
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/EventListener$Factory;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'okhttp3/EventListener$Factory');
 }
 
 /// from: `okhttp3.Authenticator`
@@ -4144,6 +4350,10 @@ final class $Authenticator$Type$ extends jni$_.JType<Authenticator> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/Authenticator;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/Authenticator');
 }
 
 /// from: `okhttp3.CookieJar`
@@ -4162,6 +4372,10 @@ final class $CookieJar$Type$ extends jni$_.JType<CookieJar> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/CookieJar;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/CookieJar');
 }
 
 /// from: `okhttp3.Cache`
@@ -4180,6 +4394,10 @@ final class $Cache$Type$ extends jni$_.JType<Cache> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/Cache;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/Cache');
 }
 
 /// from: `okhttp3.Dns`
@@ -4198,6 +4416,10 @@ final class $Dns$Type$ extends jni$_.JType<Dns> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/Dns;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/Dns');
 }
 
 /// from: `java.net.Proxy`
@@ -4216,6 +4438,10 @@ final class $Proxy$Type$ extends jni$_.JType<Proxy> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/net/Proxy;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'java/net/Proxy');
 }
 
 /// from: `java.net.ProxySelector`
@@ -4234,6 +4460,10 @@ final class $ProxySelector$Type$ extends jni$_.JType<ProxySelector> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/net/ProxySelector;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'java/net/ProxySelector');
 }
 
 /// from: `javax.net.SocketFactory`
@@ -4252,6 +4482,10 @@ final class $SocketFactory$Type$ extends jni$_.JType<SocketFactory> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljavax/net/SocketFactory;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'javax/net/SocketFactory');
 }
 
 /// from: `javax.net.ssl.SSLSocketFactory`
@@ -4271,6 +4505,11 @@ final class $SSLSocketFactory$Type$ extends jni$_.JType<SSLSocketFactory> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljavax/net/ssl/SSLSocketFactory;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'javax/net/ssl/SSLSocketFactory');
 }
 
 /// from: `javax.net.ssl.X509TrustManager`
@@ -4290,6 +4529,11 @@ final class $X509TrustManager$Type$ extends jni$_.JType<X509TrustManager> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljavax/net/ssl/X509TrustManager;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'javax/net/ssl/X509TrustManager');
 }
 
 /// from: `okhttp3.ConnectionSpec`
@@ -4308,6 +4552,10 @@ final class $ConnectionSpec$Type$ extends jni$_.JType<ConnectionSpec> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/ConnectionSpec;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/ConnectionSpec');
 }
 
 /// from: `okhttp3.Protocol`
@@ -4326,6 +4574,10 @@ final class $Protocol$Type$ extends jni$_.JType<Protocol> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/Protocol;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/Protocol');
 }
 
 /// from: `javax.net.ssl.HostnameVerifier`
@@ -4345,6 +4597,11 @@ final class $HostnameVerifier$Type$ extends jni$_.JType<HostnameVerifier> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljavax/net/ssl/HostnameVerifier;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'javax/net/ssl/HostnameVerifier');
 }
 
 /// from: `okhttp3.CertificatePinner`
@@ -4364,6 +4621,10 @@ final class $CertificatePinner$Type$ extends jni$_.JType<CertificatePinner> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/CertificatePinner;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/CertificatePinner');
 }
 
 /// from: `okhttp3.internal.tls.CertificateChainCleaner`
@@ -4385,6 +4646,11 @@ final class $CertificateChainCleaner$Type$
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/internal/tls/CertificateChainCleaner;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'okhttp3/internal/tls/CertificateChainCleaner');
 }
 
 /// from: `okhttp3.internal.connection.RouteDatabase`
@@ -4403,6 +4669,11 @@ final class $RouteDatabase$Type$ extends jni$_.JType<RouteDatabase> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/internal/connection/RouteDatabase;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'okhttp3/internal/connection/RouteDatabase');
 }
 
 /// from: `okhttp3.Call`
@@ -4421,6 +4692,10 @@ final class $Call$Type$ extends jni$_.JType<Call> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/Call;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/Call');
 }
 
 /// from: `okhttp3.Request`
@@ -4439,6 +4714,10 @@ final class $Request$Type$ extends jni$_.JType<Request> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/Request;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/Request');
 }
 
 /// from: `okhttp3.WebSocket`
@@ -4457,6 +4736,10 @@ final class $WebSocket$Type$ extends jni$_.JType<WebSocket> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/WebSocket;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/WebSocket');
 }
 
 /// from: `okhttp3.WebSocketListener`
@@ -4476,6 +4759,10 @@ final class $WebSocketListener$Type$ extends jni$_.JType<WebSocketListener> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/WebSocketListener;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/WebSocketListener');
 }
 
 /// from: `java.lang.Cloneable`
@@ -4494,6 +4781,10 @@ final class $Cloneable$Type$ extends jni$_.JType<Cloneable> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/lang/Cloneable;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'java/lang/Cloneable');
 }
 
 /// from: `okhttp3.Call$Factory`
@@ -4512,6 +4803,10 @@ final class $Call$$Factory$Type$ extends jni$_.JType<Call$$Factory> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/Call$Factory;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/Call$Factory');
 }
 
 /// from: `okhttp3.WebSocket$Factory`
@@ -4532,6 +4827,10 @@ final class $WebSocket$$Factory$Type$ extends jni$_.JType<WebSocket$$Factory> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/WebSocket$Factory;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/WebSocket$Factory');
 }
 
 /// from: `okhttp3.EventListener`
@@ -4550,6 +4849,10 @@ final class $EventListener$Type$ extends jni$_.JType<EventListener> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lokhttp3/EventListener;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'okhttp3/EventListener');
 }
 
 /// from: `java.util.concurrent.TimeUnit`
@@ -4568,6 +4871,11 @@ final class $TimeUnit$Type$ extends jni$_.JType<TimeUnit> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/util/concurrent/TimeUnit;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'java/util/concurrent/TimeUnit');
 }
 
 /// from: `java.time.Duration`
@@ -4586,6 +4894,10 @@ final class $Duration$Type$ extends jni$_.JType<Duration> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/time/Duration;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'java/time/Duration');
 }
 
 /// from: `kotlin.jvm.internal.DefaultConstructorMarker`
@@ -4607,4 +4919,9 @@ final class $DefaultConstructorMarker$Type$
   @jni$_.internal
   @core$_.override
   String get signature => r'Lkotlin/jvm/internal/DefaultConstructorMarker;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'kotlin/jvm/internal/DefaultConstructorMarker');
 }
