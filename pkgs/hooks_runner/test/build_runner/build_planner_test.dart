@@ -110,4 +110,55 @@ void main() async {
       });
     });
   }
+
+  test('PackageGraph.subGraph handles devDeps, duplicates, and cycles', () {
+    final json = {
+      'packages': [
+        {
+          'name': 'app',
+          'dependencies': ['a'],
+          'devDependencies': ['a', 'dev'],
+        },
+        {
+          'name': 'a',
+          'dependencies': ['b'],
+        },
+        {
+          'name': 'b',
+          'dependencies': ['a'],
+        },
+        {
+          'name': 'dev',
+          'dependencies': ['dev_dep'],
+          'devDependencies': ['dev_of_dev'],
+        },
+        {'name': 'dev_dep', 'dependencies': <String>[]},
+        {'name': 'dev_of_dev', 'dependencies': <String>[]},
+        {'name': 'unrelated', 'dependencies': <String>[]},
+      ],
+    };
+
+    final withoutDev = PackageGraph.fromPackageGraphJson(
+      json,
+      'app',
+      includeDevDependencies: false,
+    ).subGraph('app');
+    expect(withoutDev.vertices, unorderedEquals(['app', 'a', 'b']));
+    expect(withoutDev.neighborsOf('app'), ['a']);
+
+    final withDev = PackageGraph.fromPackageGraphJson(
+      json,
+      'app',
+      includeDevDependencies: true,
+    ).subGraph('app');
+    expect(
+      withDev.vertices,
+      unorderedEquals(['app', 'a', 'b', 'dev', 'dev_dep']),
+    );
+    expect(withDev.neighborsOf('app'), ['a', 'dev']);
+    expect(withDev.neighborsOf('dev'), ['dev_dep']);
+
+    final missing = withDev.subGraph('missing');
+    expect(missing.vertices, isEmpty);
+  });
 }
