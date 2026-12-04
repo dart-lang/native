@@ -41,6 +41,325 @@ Future<void> rename(
 }
 
 void main() {
+  for (final shadowed in ['S', 'T']) {
+    test('Nested class shadows outer type parameter $shadowed', () async {
+      final retained = shadowed == 'S' ? 'T' : 'S';
+      final outer = ClassDecl(
+        binaryName: 'Outer',
+        declKind: DeclKind.classKind,
+        typeParams: [TypeParam(name: 'S'), TypeParam(name: 'T')],
+      );
+      final inner = ClassDecl(
+        binaryName: r'Outer$Inner',
+        outerClassBinaryName: 'Outer',
+        declKind: DeclKind.classKind,
+        typeParams: [TypeParam(name: shadowed)],
+        fields: [
+          Field(name: 'retained', type: TypeVar(name: retained)),
+          Field(name: 'shadowed', type: TypeVar(name: shadowed)),
+        ],
+        methods: [
+          Method(
+              name: '<init>',
+              returnType: PrimitiveType.fromJson({'name': 'void'})),
+        ],
+      );
+      await rename(Classes({outer.binaryName: outer, inner.binaryName: inner}));
+
+      expect(
+          inner.allTypeParams.map((param) => param.name), [retained, shadowed]);
+      expect(
+          (inner.fields.first.type as TypeVar).origin,
+          same(
+              outer.typeParams.singleWhere((param) => param.name == retained)));
+      expect((inner.fields[1].type as TypeVar).origin,
+          same(inner.typeParams.single));
+      final outerArgument =
+          inner.methods.single.params.first.type as DeclaredType;
+      expect(outerArgument.params, hasLength(2));
+      for (var i = 0; i < outer.typeParams.length; i++) {
+        final param = outer.typeParams[i];
+        final argument = outerArgument.params[i];
+        if (param.name == shadowed) {
+          expect(argument, isA<DeclaredType>());
+          expect((argument as DeclaredType).classDecl.isObject, isTrue);
+        } else {
+          expect((argument as TypeVar).origin, same(param));
+        }
+      }
+    });
+  }
+
+  test('Recursive superclass linking preserves child parameter bounds',
+      () async {
+    final parent = ClassDecl(
+      binaryName: 'Parent',
+      declKind: DeclKind.classKind,
+      typeParams: [
+        TypeParam(
+            name: 'T', bounds: [DeclaredType(binaryName: 'java.lang.Number')])
+      ],
+    );
+    final childParam = TypeParam(
+        name: 'T', bounds: [DeclaredType(binaryName: 'java.lang.Integer')]);
+    final child = ClassDecl(
+      binaryName: 'Child',
+      declKind: DeclKind.classKind,
+      typeParams: [childParam],
+      superclass:
+          DeclaredType(binaryName: 'Parent', params: [TypeVar(name: 'T')]),
+      fields: [Field(name: 'value', type: TypeVar(name: 'T'))],
+      methods: [Method(name: 'value', returnType: TypeVar(name: 'T'))],
+    );
+    await rename(Classes({'Child': child, 'Parent': parent}));
+
+    expect((child.fields.single.type as TypeVar).origin, same(childParam));
+    expect(
+        (child.methods.single.returnType as TypeVar).origin, same(childParam));
+    expect(child.methods.single.descriptor, '()Ljava/lang/Integer;');
+  });
+
+  test('ASM constructor keeps enclosing and method scopes separate', () async {
+    final outer = ClassDecl(
+        binaryName: 'Outer',
+        declKind: DeclKind.classKind,
+        typeParams: [TypeParam(name: 'T'), TypeParam(name: 'S')]);
+    final ctorParam = TypeParam(name: 'S');
+    final ctor = Method(
+        name: '<init>',
+        descriptor: '(LOuter;Ljava/lang/Object;)V',
+        returnType: PrimitiveType.fromJson({'name': 'void'}),
+        typeParams: [
+          ctorParam
+        ],
+        params: [
+          Param(name: 'outer', type: DeclaredType(binaryName: 'Outer')),
+          Param(name: 's', type: TypeVar(name: 'S'))
+        ]);
+    final inner = ClassDecl(
+        binaryName: r'Outer$Inner',
+        outerClassBinaryName: 'Outer',
+        declKind: DeclKind.classKind,
+        typeParams: [TypeParam(name: 'T')],
+        methods: [ctor]);
+    await rename(Classes({inner.binaryName: inner, outer.binaryName: outer}));
+
+    expect(ctor.params, hasLength(2));
+    expect(ctor.params.first.name, r'$outerClass');
+    final owner = ctor.params.first.type as DeclaredType;
+    expect((owner.params.last as TypeVar).origin, same(outer.typeParams.last));
+    expect((ctor.params.last.type as TypeVar).origin, same(ctorParam));
+  });
+
+  test('Each hidden enclosing type argument gets its own Object', () async {
+    final outer = ClassDecl(
+        binaryName: 'Outer',
+        declKind: DeclKind.classKind,
+        typeParams: [TypeParam(name: 'T'), TypeParam(name: 'S')]);
+    final inner = ClassDecl(
+        binaryName: r'Outer$Inner',
+        outerClassBinaryName: 'Outer',
+        declKind: DeclKind.classKind,
+        typeParams: [
+          TypeParam(name: 'T'),
+          TypeParam(name: 'S')
+        ],
+        methods: [
+          Method(
+              name: '<init>',
+              returnType: PrimitiveType.fromJson({'name': 'void'}))
+        ]);
+    await rename(Classes({inner.binaryName: inner, outer.binaryName: outer}));
+    final owner = inner.methods.single.params.single.type as DeclaredType;
+    expect(owner.params.map((arg) => arg.name),
+        ['java.lang.Object', 'java.lang.Object']);
+    expect(owner.params.first, isNot(same(owner.params.last)));
+    expect(owner.params.first, isNot(same(DeclaredType.object)));
+  });
+
+  test('Static nested class starts a new type parameter scope', () async {
+    final outer = ClassDecl(
+        binaryName: 'Outer',
+        declKind: DeclKind.classKind,
+        typeParams: [TypeParam(name: 'T'), TypeParam(name: 'S')]);
+    final nested = ClassDecl(
+        binaryName: r'Outer$StaticInner',
+        outerClassBinaryName: 'Outer',
+        modifiers: {'static'},
+        declKind: DeclKind.classKind,
+        typeParams: [TypeParam(name: 'T')]);
+    final inner = ClassDecl(
+        binaryName: r'Outer$StaticInner$NestedInStatic',
+        outerClassBinaryName: nested.binaryName,
+        declKind: DeclKind.classKind,
+        typeParams: [
+          TypeParam(name: 'T')
+        ],
+        methods: [
+          Method(
+              name: '<init>',
+              returnType: PrimitiveType.fromJson({'name': 'void'}))
+        ]);
+    await rename(Classes({
+      inner.binaryName: inner,
+      outer.binaryName: outer,
+      nested.binaryName: nested
+    }));
+    expect(nested.allTypeParams, [same(nested.typeParams.single)]);
+    expect(inner.allTypeParams, [same(inner.typeParams.single)]);
+    final owner = inner.methods.single.params.single.type as DeclaredType;
+    expect(owner.classDecl, same(nested));
+    expect(owner.params.single.name, 'java.lang.Object');
+  });
+
+  test('Moving an interface method preserves its own generic scope', () async {
+    final t = TypeParam(name: 'T');
+    final s = TypeParam(name: 'S', bounds: [
+      DeclaredType(
+          binaryName: 'java.lang.Comparable', params: [TypeVar(name: 'S')])
+    ]);
+    final u = TypeParam(name: 'U', bounds: [TypeVar(name: 'T')]);
+    final echo = Method(
+        name: 'echo',
+        typeParams: [t, s, u],
+        returnType: TypeVar(name: 'T'),
+        params: [
+          Param(
+              name: 'values', type: ArrayType(elementType: TypeVar(name: 'T'))),
+          Param(
+              name: 'list',
+              type: DeclaredType(
+                  binaryName: 'java.util.List', params: [TypeVar(name: 'T')])),
+        ]);
+    final iface = ClassDecl(
+        binaryName: 'I',
+        declKind: DeclKind.interfaceKind,
+        typeParams: [TypeParam(name: 'T')],
+        methods: [echo]);
+    final impl = ClassDecl(
+        binaryName: 'Impl',
+        declKind: DeclKind.classKind,
+        typeParams: [
+          TypeParam(name: 'T'),
+          TypeParam(name: r'T$1')
+        ],
+        interfaces: [
+          DeclaredType(
+              binaryName: 'I',
+              params: [DeclaredType(binaryName: 'java.lang.String')])
+        ]);
+    await rename(Classes({'Impl': impl, 'I': iface}));
+    final moved = impl.methods.single;
+    final methodT = moved.typeParams.first;
+    expect(methodT.finalName, r'T$2');
+    expect((moved.returnType as TypeVar).origin, same(methodT));
+    expect(
+        ((moved.params.first.type as ArrayType).elementType as TypeVar).origin,
+        same(methodT));
+    expect(
+        ((moved.params.last.type as DeclaredType).params.single as TypeVar)
+            .origin,
+        same(methodT));
+    expect(
+        (((moved.typeParams[1].bounds.single as DeclaredType).params.single)
+                as TypeVar)
+            .origin,
+        same(moved.typeParams[1]));
+    expect(
+        (moved.typeParams.last.bounds.single as TypeVar).origin, same(methodT));
+  });
+
+  test('Moving an interface method replaces nested class type variables',
+      () async {
+    ReferredType bound(Method method) =>
+        ((method.params.single.type as DeclaredType).params.single as Wildcard)
+            .extendsBound!;
+
+    final boxParam = TypeParam(name: 'T');
+    final box = ClassDecl(
+        binaryName: 'Box',
+        declKind: DeclKind.interfaceKind,
+        typeParams: [
+          boxParam
+        ],
+        methods: [
+          Method(
+              name: 'putAll',
+              returnType: PrimitiveType.fromJson({'name': 'void'}),
+              params: [
+                Param(
+                    name: 'items',
+                    type: DeclaredType(
+                        binaryName: 'java.util.List',
+                        params: [Wildcard(extendsBound: TypeVar(name: 'T'))])),
+              ]),
+          Method(
+              name: 'load',
+              returnType: DeclaredType(binaryName: 'java.lang.Object'),
+              asyncReturnType: TypeVar(name: 'T')),
+        ]);
+    final renamedParam = TypeParam(name: 'E');
+    final renamedBox = ClassDecl(
+        binaryName: 'RenamedBox',
+        declKind: DeclKind.interfaceKind,
+        typeParams: [
+          renamedParam
+        ],
+        interfaces: [
+          DeclaredType(binaryName: 'Box', params: [TypeVar(name: 'E')])
+        ]);
+    final intBox = ClassDecl(
+        binaryName: 'IntBox',
+        declKind: DeclKind.interfaceKind,
+        interfaces: [
+          DeclaredType(
+              binaryName: 'Box',
+              params: [DeclaredType(binaryName: 'java.lang.Integer')])
+        ]);
+    // RenamedBox is linked before IntBox, so a method copied for one class
+    // must not change the method that the next class copies.
+    await rename(
+        Classes({'Box': box, 'RenamedBox': renamedBox, 'IntBox': intBox}));
+
+    expect((bound(box.methods.first) as TypeVar).origin, same(boxParam));
+    expect(
+        (box.methods.last.asyncReturnType as TypeVar).origin, same(boxParam));
+
+    final renamedPutAll =
+        renamedBox.methods.singleWhere((method) => method.name == 'putAll');
+    final renamedLoad =
+        renamedBox.methods.singleWhere((method) => method.name == 'load');
+    expect((bound(renamedPutAll) as TypeVar).origin, same(renamedParam));
+    expect((renamedLoad.asyncReturnType as TypeVar).origin, same(renamedParam));
+
+    final intPutAll =
+        intBox.methods.singleWhere((method) => method.name == 'putAll');
+    final intLoad =
+        intBox.methods.singleWhere((method) => method.name == 'load');
+    expect(bound(intPutAll).name, 'java.lang.Integer');
+    expect(intLoad.asyncReturnType!.name, 'java.lang.Integer');
+  });
+
+  test('Method type parameters keep other declared names available', () async {
+    final method = Method(
+      name: 'echo',
+      typeParams: [TypeParam(name: 'T'), TypeParam(name: r'T$1')],
+      returnType: TypeVar(name: 'T'),
+    );
+    final outer = ClassDecl(
+      binaryName: 'Outer',
+      declKind: DeclKind.classKind,
+      typeParams: [TypeParam(name: 'T')],
+      methods: [method],
+    );
+    await rename(Classes({outer.binaryName: outer}));
+
+    expect(outer.typeParams.single.finalName, 'T');
+    expect(method.typeParams.map((param) => param.finalName), [r'T$2', r'T$1']);
+    expect(
+        (method.returnType as TypeVar).origin, same(method.typeParams.first));
+  });
+
   test('Overloading elements that end with a number', () async {
     final classes = Classes({
       'Foo': ClassDecl(

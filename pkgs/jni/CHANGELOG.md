@@ -1,5 +1,10 @@
-## 1.2.2-wip
+## 1.3.0-wip
 
+- Regenerated collection bindings use their type arguments in the `$JList`,
+  `$JMap` and `$JMap$JEntry` mixins. When implementing `$JList<JString>`, change
+  a `get` override that returns `JObject?` to return `JString?`. The same
+  applies to other overrides that return an element, key or value, such as
+  `$JMap.get`, `$JMap.put` and `$JMap$JEntry.getKey`.
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
 
 ## 1.2.1
