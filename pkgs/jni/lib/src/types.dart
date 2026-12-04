@@ -5,7 +5,7 @@
 import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
-import 'package:meta/meta.dart' show internal;
+import 'package:meta/meta.dart' show RecordUse, internal, mustBeConst;
 
 import 'errors.dart';
 import 'jni.dart';
@@ -27,13 +27,25 @@ sealed class JTypeBase<JavaT> {
 /// Able to be a return type of a method that can be called.
 mixin JCallable<JavaT, DartT> on JTypeBase<JavaT> {
   DartT _staticCall(
-      JClassPtr clazz, JMethodIDPtr methodID, Pointer<JValue> args);
+    JClassPtr clazz,
+    JMethodIDPtr methodID,
+    Pointer<JValue> args,
+  );
   DartT? _staticCallNullable(
-      JClassPtr clazz, JMethodIDPtr methodID, Pointer<JValue> args);
+    JClassPtr clazz,
+    JMethodIDPtr methodID,
+    Pointer<JValue> args,
+  );
   DartT _instanceCall(
-      JObjectPtr obj, JMethodIDPtr methodID, Pointer<JValue> args);
+    JObjectPtr obj,
+    JMethodIDPtr methodID,
+    Pointer<JValue> args,
+  );
   DartT? _instanceCallNullable(
-      JObjectPtr obj, JMethodIDPtr methodID, Pointer<JValue> args);
+    JObjectPtr obj,
+    JMethodIDPtr methodID,
+    Pointer<JValue> args,
+  );
 }
 
 /// Able to be the type of a field that can be get and set.
@@ -52,9 +64,13 @@ abstract class JType<T extends JObject?> extends JTypeBase<T>
   @internal
   const JType();
 
-  JClass get jClass {
-    return JClass.forName(signature);
-  }
+  /// Returns a fresh [JClass] for this Java type.
+  ///
+  /// Subclasses must implement this with a compile-time constant
+  /// [JClass.forName] call (or [JClass.forNameDynamic] for array types after
+  /// keeping the element type's [jClass] reachable) so automatic ProGuard/R8
+  /// rule generation never encounters a non-constant class name.
+  JClass get jClass;
 
   @override
   T _staticCall(JClassPtr clazz, JMethodIDPtr methodID, Pointer<JValue> args) {
@@ -64,7 +80,10 @@ abstract class JType<T extends JObject?> extends JTypeBase<T>
 
   @override
   T? _staticCallNullable(
-      JClassPtr clazz, JMethodIDPtr methodID, Pointer<JValue> args) {
+    JClassPtr clazz,
+    JMethodIDPtr methodID,
+    Pointer<JValue> args,
+  ) {
     final result = Jni.env.CallStaticObjectMethodA(clazz, methodID, args);
     return result == nullptr
         ? null
@@ -79,7 +98,10 @@ abstract class JType<T extends JObject?> extends JTypeBase<T>
 
   @override
   T? _instanceCallNullable(
-      JObjectPtr obj, JMethodIDPtr methodID, Pointer<JValue> args) {
+    JObjectPtr obj,
+    JMethodIDPtr methodID,
+    Pointer<JValue> args,
+  ) {
     final result = Jni.env.CallObjectMethodA(obj, methodID, args);
     return result == nullptr
         ? null

@@ -39,56 +39,25 @@ void main() {
         <Object>['abc', false],
       ];
 
-      expect(
-        toDartObject(toJObject(dartList)),
-        dartList,
-      );
+      expect(toDartObject(toJObject(dartList)), dartList);
     });
 
     test('set', () {
-      final dartSet = <Object>{
-        123,
-        'abc',
-        true,
-      };
+      final dartSet = <Object>{123, 'abc', true};
 
-      expect(
-        toJObject(dartSet),
-        isA<JSet>(),
-      );
+      expect(toJObject(dartSet), isA<JSet>());
 
       final javaSet = toJObject(dartSet) as JSet<JObject>;
 
-      expect(
-        javaSet.asDart().length,
-        3,
-      );
+      expect(javaSet.asDart().length, 3);
 
-      expect(
-        javaSet.asDart().contains(
-              toJObject(123),
-            ),
-        isTrue,
-      );
+      expect(javaSet.asDart().contains(toJObject(123)), isTrue);
 
-      expect(
-        javaSet.asDart().contains(
-              toJObject('abc'),
-            ),
-        isTrue,
-      );
+      expect(javaSet.asDart().contains(toJObject('abc')), isTrue);
 
-      expect(
-        javaSet.asDart().contains(
-              toJObject(true),
-            ),
-        isTrue,
-      );
+      expect(javaSet.asDart().contains(toJObject(true)), isTrue);
 
-      expect(
-        toDartObject(javaSet),
-        dartSet,
-      );
+      expect(toDartObject(javaSet), dartSet);
 
       final nestedDartSet = <Object>{
         1,
@@ -101,148 +70,58 @@ void main() {
 
       final nestedJavaSet = toJObject(nestedDartSet);
 
-      expect(
-        toDartObject(nestedJavaSet),
-        nestedDartSet,
-      );
+      expect(toDartObject(nestedJavaSet), nestedDartSet);
     });
 
     test('map', () {
-      final dartMap = <Object, Object>{
-        123: 'abc',
-        'def': 456,
-        true: 1.23,
-      };
+      final dartMap = <Object, Object>{123: 'abc', 'def': 456, true: 1.23};
 
-      expect(
-        toJObject(dartMap),
-        isA<JMap>(),
-      );
+      expect(toJObject(dartMap), isA<JMap>());
 
       final javaMap = toJObject(dartMap) as JMap<JObject, JObject>;
 
-      expect(
-        javaMap.asDart().length,
-        3,
-      );
+      expect(javaMap.asDart().length, 3);
 
-      expect(
-        toDartObject(
-          javaMap.asDart()[toJObject(123)]!,
-        ),
-        'abc',
-      );
+      expect(toDartObject(javaMap.asDart()[toJObject(123)]!), 'abc');
 
-      expect(
-        toDartObject(
-          javaMap.asDart()[toJObject('def')]!,
-        ),
-        456,
-      );
+      expect(toDartObject(javaMap.asDart()[toJObject('def')]!), 456);
 
-      expect(
-        toDartObject(
-          javaMap.asDart()[toJObject(true)]!,
-        ),
-        1.23,
-      );
+      expect(toDartObject(javaMap.asDart()[toJObject(true)]!), 1.23);
 
-      expect(
-        toDartObject(javaMap),
-        dartMap,
-      );
+      expect(toDartObject(javaMap), dartMap);
 
       final nestedDartMap = <Object, Object>{
-        1: <Object, Object>{
-          2: 3,
-        },
+        1: <Object, Object>{2: 3},
         4: <Object, Object>{
-          5: <Object, Object>{
-            6: 7,
-          },
+          5: <Object, Object>{6: 7},
         },
       };
 
       final nestedJavaMap = toJObject(nestedDartMap);
 
-      expect(
-        toDartObject(nestedJavaMap),
-        nestedDartMap,
-      );
+      expect(toDartObject(nestedJavaMap), nestedDartMap);
     });
 
     test('primitive arrays', () {
-      expect(
-        toDartObject(
-          JBooleanArray.of(
-            [true, false, true],
-          ),
-        ),
-        [true, false, true],
-      );
+      expect(toDartObject(JBooleanArray.of([true, false, true])), [
+        true,
+        false,
+        true,
+      ]);
 
-      expect(
-        toDartObject(
-          JByteArray.of(
-            [1, 2, 3],
-          ),
-        ),
-        [1, 2, 3],
-      );
+      expect(toDartObject(JByteArray.of([1, 2, 3])), [1, 2, 3]);
 
-      expect(
-        toDartObject(
-          JCharArray.of(
-            [65, 66, 67],
-          ),
-        ),
-        [65, 66, 67],
-      );
+      expect(toDartObject(JCharArray.of([65, 66, 67])), [65, 66, 67]);
 
-      expect(
-        toDartObject(
-          JShortArray.of(
-            [1, 2, 3],
-          ),
-        ),
-        [1, 2, 3],
-      );
+      expect(toDartObject(JShortArray.of([1, 2, 3])), [1, 2, 3]);
 
-      expect(
-        toDartObject(
-          JIntArray.of(
-            [1, 2, 3],
-          ),
-        ),
-        [1, 2, 3],
-      );
+      expect(toDartObject(JIntArray.of([1, 2, 3])), [1, 2, 3]);
 
-      expect(
-        toDartObject(
-          JLongArray.of(
-            [1, 2, 3],
-          ),
-        ),
-        [1, 2, 3],
-      );
+      expect(toDartObject(JLongArray.of([1, 2, 3])), [1, 2, 3]);
 
-      expect(
-        toDartObject(
-          JFloatArray.of(
-            [1.0, 2.0, 3.0],
-          ),
-        ),
-        [1.0, 2.0, 3.0],
-      );
+      expect(toDartObject(JFloatArray.of([1.0, 2.0, 3.0])), [1.0, 2.0, 3.0]);
 
-      expect(
-        toDartObject(
-          JDoubleArray.of(
-            [1.0, 2.0, 3.0],
-          ),
-        ),
-        [1.0, 2.0, 3.0],
-      );
+      expect(toDartObject(JDoubleArray.of([1.0, 2.0, 3.0])), [1.0, 2.0, 3.0]);
     });
 
     test('unsupported type', () {
@@ -266,25 +145,11 @@ void main() {
 
       JObject conv(Object _) => 'converted'.toJString();
 
-      expect(
-        toDartObject(
-          toJObject(
-            future,
-            convertOther: conv,
-          ),
-        ),
-        'converted',
-      );
+      expect(toDartObject(toJObject(future, convertOther: conv)), 'converted');
 
-      final list = toJObject(
-        <Object>[123, future],
-        convertOther: conv,
-      );
+      final list = toJObject(<Object>[123, future], convertOther: conv);
 
-      expect(
-        toDartObject(list),
-        <Object>[123, 'converted'],
-      );
+      expect(toDartObject(list), <Object>[123, 'converted']);
     });
 
     test('custom converter in toDartObject', () {
@@ -294,42 +159,22 @@ void main() {
       try {
         Object conv(JObject _) => future;
 
-        expect(
-          toDartObject(
-            obj,
-            convertOther: conv,
-          ),
-          same(future),
-        );
+        expect(toDartObject(obj, convertOther: conv), same(future));
 
-        final list = toJObject(
-          <Object>['abc', obj],
-        );
+        final list = toJObject(<Object>['abc', obj]);
 
-        expect(
-          toDartObject(
-            list,
-            convertOther: conv,
-          ),
-          <Object>['abc', future],
-        );
+        expect(toDartObject(list, convertOther: conv), <Object>['abc', future]);
       } finally {
         obj.release();
       }
     });
 
     test('nullable object', () {
-      expect(
-        toNullableDartObject(null),
-        isNull,
-      );
+      expect(toNullableDartObject(null), isNull);
 
       final javaString = 'hello'.toJString();
 
-      expect(
-        toNullableDartObject(javaString),
-        'hello',
-      );
+      expect(toNullableDartObject(javaString), 'hello');
     });
 
     test('null in list', () {
@@ -339,36 +184,21 @@ void main() {
         123.toJLong(),
       ].toJList();
 
-      expect(
-        toDartObject(javaList),
-        <Object?>['abc', null, 123],
-      );
+      expect(toDartObject(javaList), <Object?>['abc', null, 123]);
     });
 
     test('typed collection conversion', () {
-      final javaList = <JObject?>[
-        1.toJLong(),
-        2.toJLong(),
-      ].toJList();
+      final javaList = <JObject?>[1.toJLong(), 2.toJLong()].toJList();
 
       final dartList = javaList.toDartList();
 
-      expect(
-        dartList.cast<int>(),
-        <int>[1, 2],
-      );
+      expect(dartList.cast<int>(), <int>[1, 2]);
 
-      final javaSet = <JObject?>{
-        'a'.toJString(),
-        'b'.toJString(),
-      }.toJSet();
+      final javaSet = <JObject?>{'a'.toJString(), 'b'.toJString()}.toJSet();
 
       final dartSet = javaSet.toDartSet();
 
-      expect(
-        dartSet.cast<String>(),
-        <String>{'a', 'b'},
-      );
+      expect(dartSet.cast<String>(), <String>{'a', 'b'});
 
       final javaMap = <JObject?, JObject?>{
         'one'.toJString(): 1.toJLong(),
@@ -377,226 +207,135 @@ void main() {
 
       final dartMap = javaMap.toDartMap();
 
-      expect(
-        dartMap.cast<String, int>(),
-        <String, int>{
-          'one': 1,
-          'two': 2,
-        },
-      );
+      expect(dartMap.cast<String, int>(), <String, int>{'one': 1, 'two': 2});
     });
 
     test('object array is detected as JObject array', () {
-      final array = JArray.of(
-        JString.type,
-        <JString>[
-          'a'.toJString(),
-          'b'.toJString(),
-        ],
-      );
+      final array = JArray.of(JString.type, <JString>[
+        'a'.toJString(),
+        'b'.toJString(),
+      ]);
 
-      expect(
-        array.isA(
-          JArray.type(JObject.type),
-        ),
-        isTrue,
-      );
+      expect(array.isA(JArray.type(JObject.type)), isTrue);
     });
 
     test('object array', () {
-      final array = JArray.of(
-        JString.type,
-        <JString>[
-          'a'.toJString(),
-          'b'.toJString(),
-        ],
-      );
+      final array = JArray.of(JString.type, <JString>[
+        'a'.toJString(),
+        'b'.toJString(),
+      ]);
 
-      expect(
-        toDartObject(array),
-        <Object?>['a', 'b'],
-      );
+      expect(toDartObject(array), <Object?>['a', 'b']);
     });
 
     test('object array with null', () {
-      final array = JArray.of(
-        JObject.type,
-        <JObject?>[
-          'a'.toJString(),
-          null,
-          123.toJLong(),
-        ],
-      );
+      final array = JArray.of(JObject.type, <JObject?>[
+        'a'.toJString(),
+        null,
+        123.toJLong(),
+      ]);
 
-      expect(
-        toDartObject(array),
-        <Object?>['a', null, 123],
-      );
+      expect(toDartObject(array), <Object?>['a', null, 123]);
     });
 
     test('object array deep conversion', () {
-      final array = JArray.of(
-        JObject.type,
-        <JObject?>[
-          'abc'.toJString(),
-          null,
-          123.toJLong(),
-        ],
-      );
+      final array = JArray.of(JObject.type, <JObject?>[
+        'abc'.toJString(),
+        null,
+        123.toJLong(),
+      ]);
 
-      expect(
-        array.toDartList(),
-        <Object?>['abc', null, 123],
-      );
+      expect(array.toDartList(), <Object?>['abc', null, 123]);
     });
 
     test('custom converter in object array', () {
       final obj = JClass.forName('java/lang/Object');
 
       try {
-        final array = JArray.of(
-          JObject.type,
-          <JObject?>[
-            'abc'.toJString(),
-            obj,
-          ],
-        );
+        final array = JArray.of(JObject.type, <JObject?>[
+          'abc'.toJString(),
+          obj,
+        ]);
 
         Object conv(JObject _) => 'converted';
 
-        expect(
-          array.toDartList(
-            convertOther: conv,
-          ),
-          <Object?>['abc', 'converted'],
-        );
+        expect(array.toDartList(convertOther: conv), <Object?>[
+          'abc',
+          'converted',
+        ]);
 
-        expect(
-          toDartObject(
-            array,
-            convertOther: conv,
-          ),
-          <Object?>['abc', 'converted'],
-        );
+        expect(toDartObject(array, convertOther: conv), <Object?>[
+          'abc',
+          'converted',
+        ]);
       } finally {
         obj.release();
       }
     });
 
     test('nullable Dart object', () {
-      expect(
-        toNullableJObject(null),
-        isNull,
-      );
+      expect(toNullableJObject(null), isNull);
 
       final javaString = toNullableJObject('hello');
 
-      expect(
-        javaString,
-        isA<JString>(),
-      );
+      expect(javaString, isA<JString>());
 
-      expect(
-        toDartObject(javaString!),
-        'hello',
-      );
+      expect(toDartObject(javaString!), 'hello');
     });
 
     test('null in Dart list', () {
-      final dartList = <Object?>[
-        'abc',
-        null,
-        123,
-      ];
+      final dartList = <Object?>['abc', null, 123];
 
       final javaList = toJObject(dartList);
 
-      expect(
-        toDartObject(javaList),
-        dartList,
-      );
+      expect(toDartObject(javaList), dartList);
     });
 
     test('null in Dart set', () {
-      final dartSet = <Object?>{
-        'abc',
-        null,
-        123,
-      };
+      final dartSet = <Object?>{'abc', null, 123};
 
       final javaSet = toJObject(dartSet);
 
-      expect(
-        toDartObject(javaSet),
-        dartSet,
-      );
+      expect(toDartObject(javaSet), dartSet);
     });
 
     test('null in Dart map', () {
-      final dartMap = <Object?, Object?>{
-        'value': null,
-        null: 123,
-      };
+      final dartMap = <Object?, Object?>{'value': null, null: 123};
 
       final javaMap = toJObject(dartMap);
 
-      expect(
-        toDartObject(javaMap),
-        dartMap,
-      );
+      expect(toDartObject(javaMap), dartMap);
     });
 
     test('nested null conversion', () {
       final dartObject = <Object?>[
         1,
         null,
-        <Object?>[
-          'abc',
-          null,
-        ],
-        <Object?, Object?>{
-          'key': null,
-        },
+        <Object?>['abc', null],
+        <Object?, Object?>{'key': null},
       ];
 
-      expect(
-        toDartObject(toJObject(dartObject)),
-        dartObject,
-      );
+      expect(toDartObject(toJObject(dartObject)), dartObject);
     });
 
     test('Dart list to object array', () {
-      final dartList = <Object?>[
-        'abc',
-        123,
-        null,
-        true,
-      ];
+      final dartList = <Object?>['abc', 123, null, true];
 
       final javaArray = dartList.toJArray();
 
-      expect(
-        toDartObject(javaArray),
-        dartList,
-      );
+      expect(toDartObject(javaArray), dartList);
     });
 
     test('Dart list to nested object array', () {
       final dartList = <Object?>[
         'abc',
         null,
-        <Object?>[
-          123,
-          true,
-        ],
+        <Object?>[123, true],
       ];
 
       final javaArray = dartList.toJArray();
 
-      expect(
-        toDartObject(javaArray),
-        dartList,
-      );
+      expect(toDartObject(javaArray), dartList);
     });
   });
 
@@ -615,13 +354,10 @@ void main() {
         outerStr.release();
         innerList.release();
 
-        expect(
-          outerList.toDartList(),
-          [
-            'outer-list-element',
-            ['nested-list-element']
-          ],
-        );
+        expect(outerList.toDartList(), [
+          'outer-list-element',
+          ['nested-list-element'],
+        ]);
 
         expect(isJavaObjectCollected(outerStrWeakRef), isFalse);
         expect(isJavaObjectCollected(innerListWeakRef), isFalse);
@@ -660,20 +396,17 @@ void main() {
 
         final elemStr = 'array-element'.toJString();
         final elemStrWeakRef = makeWeakRef(elemStr, arena);
-        final array = JArray.of<JObject?>(
-          JObject.type,
-          <JObject?>[elemStr, innerList],
-        );
+        final array = JArray.of<JObject?>(JObject.type, <JObject?>[
+          elemStr,
+          innerList,
+        ]);
         elemStr.release();
         innerList.release();
 
-        expect(
-          array.toDartList(),
-          [
-            'array-element',
-            ['array-nested-element']
-          ],
-        );
+        expect(array.toDartList(), [
+          'array-element',
+          ['array-nested-element'],
+        ]);
 
         expect(isJavaObjectCollected(elemStrWeakRef), isFalse);
         expect(isJavaObjectCollected(innerListWeakRef), isFalse);
@@ -706,6 +439,7 @@ void main() {
         final collectionsClass = JClass.forName('java/util/Collections')
           ..releasedBy(arena);
         final singletonSet = collectionsClass.staticMethodId(
+          'java/util/Collections',
           'singleton',
           '(Ljava/lang/Object;)Ljava/util/Set;',
         );
@@ -745,13 +479,10 @@ void main() {
         elemStr.release();
         innerList.release();
 
-        expect(
-          set.toDartSet(),
-          {
-            'outer-set-element',
-            ['nested-set-element']
-          },
-        );
+        expect(set.toDartSet(), {
+          'outer-set-element',
+          ['nested-set-element'],
+        });
 
         expect(isJavaObjectCollected(elemStrWeakRef), isFalse);
         expect(isJavaObjectCollected(innerListWeakRef), isFalse);
@@ -798,61 +529,60 @@ void main() {
       });
     });
 
-    test('JMap.toDartMap does not leak keys, values, or nested collections',
-        () {
-      using((arena) {
-        final nestedKey = 'nested-map-key'.toJString();
-        final nestedKeyWeakRef = makeWeakRef(nestedKey, arena);
-        final nestedVal = 'nested-map-val'.toJString();
-        final nestedValWeakRef = makeWeakRef(nestedVal, arena);
-        final nestedMap = <JObject?, JObject?>{nestedKey: nestedVal}.toJMap();
-        nestedKey.release();
-        nestedVal.release();
-        final nestedMapWeakRef = makeWeakRef(nestedMap, arena);
+    test(
+      'JMap.toDartMap does not leak keys, values, or nested collections',
+      () {
+        using((arena) {
+          final nestedKey = 'nested-map-key'.toJString();
+          final nestedKeyWeakRef = makeWeakRef(nestedKey, arena);
+          final nestedVal = 'nested-map-val'.toJString();
+          final nestedValWeakRef = makeWeakRef(nestedVal, arena);
+          final nestedMap = <JObject?, JObject?>{nestedKey: nestedVal}.toJMap();
+          nestedKey.release();
+          nestedVal.release();
+          final nestedMapWeakRef = makeWeakRef(nestedMap, arena);
 
-        final key = 'outer-map-key'.toJString();
-        final keyWeakRef = makeWeakRef(key, arena);
-        final map = <JObject?, JObject?>{key: nestedMap}.toJMap();
-        key.release();
-        nestedMap.release();
+          final key = 'outer-map-key'.toJString();
+          final keyWeakRef = makeWeakRef(key, arena);
+          final map = <JObject?, JObject?>{key: nestedMap}.toJMap();
+          key.release();
+          nestedMap.release();
 
-        expect(
-          map.toDartMap(),
-          {
+          expect(map.toDartMap(), {
             'outer-map-key': {'nested-map-key': 'nested-map-val'},
-          },
-        );
+          });
 
-        expect(isJavaObjectCollected(keyWeakRef), isFalse);
-        expect(isJavaObjectCollected(nestedMapWeakRef), isFalse);
-        expect(isJavaObjectCollected(nestedKeyWeakRef), isFalse);
-        expect(isJavaObjectCollected(nestedValWeakRef), isFalse);
+          expect(isJavaObjectCollected(keyWeakRef), isFalse);
+          expect(isJavaObjectCollected(nestedMapWeakRef), isFalse);
+          expect(isJavaObjectCollected(nestedKeyWeakRef), isFalse);
+          expect(isJavaObjectCollected(nestedValWeakRef), isFalse);
 
-        map.clear();
-        map.release();
+          map.clear();
+          map.release();
 
-        expect(
-          isJavaObjectCollected(keyWeakRef),
-          isTrue,
-          reason: 'JMap.toDartMap leaked a key global reference',
-        );
-        expect(
-          isJavaObjectCollected(nestedMapWeakRef),
-          isTrue,
-          reason: 'JMap.toDartMap leaked a nested JMap global reference',
-        );
-        expect(
-          isJavaObjectCollected(nestedKeyWeakRef),
-          isTrue,
-          reason: 'JMap.toDartMap leaked a nested key global reference',
-        );
-        expect(
-          isJavaObjectCollected(nestedValWeakRef),
-          isTrue,
-          reason: 'JMap.toDartMap leaked a nested value global reference',
-        );
-      });
-    });
+          expect(
+            isJavaObjectCollected(keyWeakRef),
+            isTrue,
+            reason: 'JMap.toDartMap leaked a key global reference',
+          );
+          expect(
+            isJavaObjectCollected(nestedMapWeakRef),
+            isTrue,
+            reason: 'JMap.toDartMap leaked a nested JMap global reference',
+          );
+          expect(
+            isJavaObjectCollected(nestedKeyWeakRef),
+            isTrue,
+            reason: 'JMap.toDartMap leaked a nested key global reference',
+          );
+          expect(
+            isJavaObjectCollected(nestedValWeakRef),
+            isTrue,
+            reason: 'JMap.toDartMap leaked a nested value global reference',
+          );
+        });
+      },
+    );
 
     test('toDartObject does not leak intermediate or temporary references', () {
       using((arena) {
@@ -873,14 +603,11 @@ void main() {
         innerMap.release();
         final rootListWeakRef = makeWeakRef(rootList, arena);
 
-        expect(
-          toDartObject(rootList),
-          [
-            {
-              'set-key': {'deep-leaf'},
-            },
-          ],
-        );
+        expect(toDartObject(rootList), [
+          {
+            'set-key': {'deep-leaf'},
+          },
+        ]);
 
         expect(isJavaObjectCollected(rootListWeakRef), isFalse);
         expect(isJavaObjectCollected(innerMapWeakRef), isFalse);
@@ -1028,7 +755,7 @@ void main() {
       using((arena) {
         final objectClass = JClass.forName('java/lang/Object')
           ..releasedBy(arena);
-        final objectCtor = objectClass.constructorId('()V');
+        final objectCtor = objectClass.constructorId('java/lang/Object', '()V');
         final obj = objectCtor(objectClass, const []);
         final objWeakRef = makeWeakRef(obj, arena);
         expect(isJavaObjectCollected(objWeakRef), isFalse);

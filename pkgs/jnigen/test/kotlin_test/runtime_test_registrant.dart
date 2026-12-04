@@ -671,6 +671,7 @@ kotlin.Unit
         final continuationClass =
             JClass.forName('com/github/dart_lang/jni/PortContinuation');
         final resumeWithMethod = continuationClass.instanceMethodId(
+          'com/github/dart_lang/jni/PortContinuation',
           'resumeWith',
           '(Ljava/lang/Object;)V',
         );
@@ -714,6 +715,7 @@ kotlin.Unit
         final continuationClass =
             JClass.forName('com/github/dart_lang/jni/PortContinuation');
         final resumeWithMethod = continuationClass.instanceMethodId(
+          'com/github/dart_lang/jni/PortContinuation',
           'resumeWith',
           '(Ljava/lang/Object;)V',
         );
@@ -754,6 +756,7 @@ kotlin.Unit
         final continuationClass =
             JClass.forName('com/github/dart_lang/jni/PortContinuation');
         final resumeWithMethod = continuationClass.instanceMethodId(
+          'com/github/dart_lang/jni/PortContinuation',
           'resumeWith',
           '(Ljava/lang/Object;)V',
         );
