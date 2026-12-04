@@ -1,10 +1,15 @@
-## 2.0.1-wip
+## 2.1.0-wip
 
 - Add `DEVELOPER_DIR`, `SDKROOT`, and `JAVA_HOME` to the environment variables
   allowlist.
 - Add `PUB_HOSTED_URL` and `PUB_CACHE` to the environment variables allowlist.
 - Return `HooksRunnerFailure.infra` instead of throwing an unhandled
   `TimeoutException` or `FileSystemException` when directory locking fails.
+- Add experimental support for running `hook/doctor.dart` hooks across the
+  dependency graph (`DoctorHookRunner`,
+  `PackageLayout.forDoctorFromPackageConfig`,
+  `PackageLayout.forDoctorFromWorkingDirectory`, `DoctorResult`,
+  `PackageDoctorResult`).
 
 ## 2.0.0
 
