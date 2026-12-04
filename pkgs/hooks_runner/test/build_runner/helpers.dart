@@ -86,8 +86,6 @@ Future<Result<BuildResult, HooksRunnerFailure>> build(
   final packageLayout = await PackageLayout.fromWorkingDirectory(
     const LocalFileSystem(),
     packageUri,
-    runPackageName_,
-    includeDevDependencies: false,
   );
   return await runWithLog(capturedLogs, () async {
     final result =
@@ -127,6 +125,8 @@ Future<Result<BuildResult, HooksRunnerFailure>> build(
               DataAssetsExtension(),
           ],
           linkingEnabled: linkingEnabled,
+          runPackageName: runPackageName_,
+          includeDevDependencies: false,
         );
 
     if (result.isFailure) return result;
@@ -166,8 +166,6 @@ Future<Result<LinkResult, HooksRunnerFailure>> link(
   final packageLayout = await PackageLayout.fromWorkingDirectory(
     const LocalFileSystem(),
     packageUri,
-    runPackageName_,
-    includeDevDependencies: false,
   );
   return await runWithLog(capturedLogs, () async {
     final result =
@@ -206,6 +204,8 @@ Future<Result<LinkResult, HooksRunnerFailure>> link(
           ],
           buildResult: buildResult,
           recordUse: recordUse,
+          runPackageName: runPackageName_,
+          includeDevDependencies: false,
         );
 
     if (result.isFailure) return result;
@@ -239,8 +239,6 @@ Future<(BuildResult?, LinkResult?)> buildAndLink(
   final packageLayout = await PackageLayout.fromWorkingDirectory(
     const LocalFileSystem(),
     packageUri,
-    runPackageName_,
-    includeDevDependencies: false,
   );
   final buildRunner = NativeAssetsBuildRunner(
     logger: logger,
@@ -277,6 +275,8 @@ Future<(BuildResult?, LinkResult?)> buildAndLink(
       if (buildAssetTypes.contains(BuildAssetType.data)) DataAssetsExtension(),
     ],
     linkingEnabled: true,
+    runPackageName: runPackageName_,
+    includeDevDependencies: false,
   );
 
   if (buildResult.isFailure) return (null, null);
@@ -316,6 +316,8 @@ Future<(BuildResult?, LinkResult?)> buildAndLink(
     ],
     buildResult: buildResult.success,
     recordUse: recordUse,
+    runPackageName: runPackageName_,
+    includeDevDependencies: false,
   );
 
   if (linkResult.isFailure) return (buildResult.success, null);
