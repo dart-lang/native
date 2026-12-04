@@ -6,10 +6,16 @@
 /// @docImport 'src/web_assets/web_asset.dart';
 /// Web asset support for hook authors.
 ///
-/// A web uri asset is an asset bundled as a URI with a Dart or Flutter web
+/// A web URI asset is an asset bundled as a URI with a Dart or Flutter web
 /// application.
 ///
-/// Web uri assets can be added in a build hook as follows:
+/// Embedders are not required to preserve original file names, asset names,
+/// directory layouts, or relative paths between separate [WebUriAsset]s in the
+/// built web bundle (for example, build tools may add content hashes to file
+/// names for caching). Always resolve each asset individually at runtime via
+/// its [WebUriAsset.id].
+///
+/// Web URI assets can be added in a build hook as follows:
 ///
 /// <!-- file://./../example/api/web_assets_snippet.dart -->
 /// ```dart

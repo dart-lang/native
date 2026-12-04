@@ -11,7 +11,21 @@ of the generated bundle and their URI can be resolved at runtime. Essentially,
 these assets are files in a `web/` directory that can be contributed by
 packages.
 
-Data assets can be added in a build hook as follows:
+Embedders may relocate or rename bundled asset files in the output bundle (for
+example, adding content hashes to file names for immutable HTTP caching). File
+names, asset names, directory layouts, and relative paths between separate
+`WebUriAsset`s are not guaranteed to be preserved:
+
+- Always resolve each asset's runtime URI using its asset ID
+  (`package:<package>/<name>`) instead of assuming a path or file name.
+- Do not rely on relative imports or URLs between separate `WebUriAsset`s (such
+  as `import './helper.mjs'` or `new URL('./module.wasm', import.meta.url)`).
+  For multi-file outputs (such as JS modules with companion `.wasm` files),
+  either bundle them into a single file in the hook, or emit each file as its
+  own `WebUriAsset` and pass the resolved URIs into JavaScript at runtime (for
+  example, via dynamic `import()` or Emscripten's `locateFile`).
+
+Web URI assets can be added in a build hook as follows:
 
 <!-- file://./example/api/web_assets_snippet.dart -->
 ```dart
