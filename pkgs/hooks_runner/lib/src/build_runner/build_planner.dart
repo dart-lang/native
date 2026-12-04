@@ -52,14 +52,9 @@ class NativeAssetsBuildPlanner {
     final packageGraphJson = await packageGraphJsonFile.readAsString();
     final packageGraph = PackageGraph.fromPackageGraphJsonString(
       packageGraphJson,
-      packageLayout.runPackageName,
-      includeDevDependencies: packageLayout.includeDevDependencies,
-    );
-    final packageGraphFromRunPackage = packageGraph.subGraph(
-      packageLayout.runPackageName,
     );
     return NativeAssetsBuildPlanner._(
-      packageGraph: packageGraphFromRunPackage,
+      packageGraph: packageGraph,
       dartExecutable: dartExecutable,
       logger: logger,
       packageLayout: packageLayout,
@@ -68,116 +63,157 @@ class NativeAssetsBuildPlanner {
     );
   }
 
-  /// All packages in [PackageLayout.packageConfig] with native assets.
+  final _hasHookCache = <(String, Hook), bool>{};
+
+  /// Whether [packageName] contains a `hook/<hook>.dart` script.
+  ///
+  /// The filesystem check is cached per `(packageName, hook)`.
+  Future<bool> hasHook(String packageName, Hook hook) async {
+    final package = packageLayout.packageConfig[packageName];
+    if (package == null || package.root.scheme != 'file') return false;
+    final key = (packageName, hook);
+    return _hasHookCache[key] ??= await fileSystem
+        .file(package.root.resolve('hook/').resolve(hook.scriptName))
+        .exists();
+  }
+
+  /// All packages in the dependency subgraph of [runPackageName] with [hook],
+  /// sorted by package name.
+  ///
+  /// When [includeDevDependencies] is `true`, direct dev dependencies of
+  /// [runPackageName] (and their transitive regular dependencies) are included.
   ///
   /// Whether a package has native assets is defined by whether it contains
-  /// a `hook/build.dart` or `hook/link.dart`.
-  Future<List<Package>> packagesWithHook(Hook hook) async => _timeAsync(
+  /// a `hook/build.dart` or `hook/link.dart`. Individual package checks are
+  /// cached across calls on this planner.
+  Future<List<Package>> packagesWithHook(
+    Hook hook, {
+    required String runPackageName,
+    required bool includeDevDependencies,
+  }) => _packagesWithHookIn(
+    hook,
+    packageGraph.subGraph(
+      runPackageName,
+      includeDevDependencies: includeDevDependencies,
+    ),
+  );
+
+  Future<List<Package>> _packagesWithHookIn(
+    Hook hook,
+    PackageGraph dependencyGraph,
+  ) => _timeAsync(
     'BuildPlanner.packagesWithHook',
     arguments: {'hook': hook.toString()},
-    () async => switch (hook) {
-      .build => _packagesWithBuildHook ??= await _runPackagesWithHook(hook),
-      .link => _packagesWithLinkHook ??= await _runPackagesWithHook(hook),
+    () async {
+      final result = <Package>[];
+      final watch = Stopwatch()..start();
+      var checkedCount = 0;
+      for (final packageName in dependencyGraph.vertices) {
+        final package = packageLayout.packageConfig[packageName];
+        if (package == null || package.root.scheme != 'file') {
+          continue;
+        }
+        final key = (packageName, hook);
+        var exists = _hasHookCache[key];
+        if (exists == null) {
+          checkedCount++;
+          exists = await fileSystem
+              .file(package.root.resolve('hook/').resolve(hook.scriptName))
+              .exists();
+          _hasHookCache[key] = exists;
+        }
+        if (exists) {
+          result.add(package);
+        }
+      }
+      result.sort((a, b) => a.name.compareTo(b.name));
+      watch.stop();
+      if (checkedCount > 0) {
+        logger.finest(
+          'Checking $checkedCount packages for hook/${hook.scriptName} '
+          'took ${watch.elapsedMilliseconds} ms.',
+        );
+      }
+      return result;
     },
   );
 
-  List<Package>? _packagesWithBuildHook;
-  List<Package>? _packagesWithLinkHook;
-
-  Future<List<Package>> _runPackagesWithHook(Hook hook) async {
-    final result = <Package>[];
-    final watch = Stopwatch()..start();
-    var length = 0;
-    for (final packageName in packageGraph.vertices) {
-      final package = packageLayout.packageConfig[packageName];
-      if (package == null || package.root.scheme != 'file') {
-        continue;
-      }
-      length++;
-      if (await fileSystem
-          .file(package.root.resolve('hook/').resolve(hook.scriptName))
-          .exists()) {
-        result.add(package);
-      }
-    }
-    result.sort((a, b) => a.name.compareTo(b.name));
-    watch.stop();
-    logger.finest(
-      'Checking $length packages for hook/${hook.scriptName} '
-      'took ${watch.elapsedMilliseconds} ms.',
-    );
-    return result;
-  }
-
-  BuildPlan? _buildHookPlan;
-  BuildPlan? _linkHookPlan;
-
-  /// Plans in what order to run build hooks.
+  /// Plans in what order to run build hooks for [runPackageName].
   ///
-  /// [PackageLayout.runPackageName] provides the entry-point in the graph. The
-  /// hooks of packages not in the transitive dependencies of
-  /// [PackageLayout.runPackageName] will not be run.
+  /// The hooks of packages not in the transitive dependencies of
+  /// [runPackageName] (plus its direct dev dependencies when
+  /// [includeDevDependencies] is `true`) will not be run.
   ///
   /// Returns a [Future] that completes with a [Result]. On success, the
-  /// [Result] is a [Success] containing the [BuildPlan], which is a list of
-  /// packages in the order their build hooks should be executed. On failure, if
-  /// a cyclic dependency is detected among packages with native asset build
+  /// [Result] is a [Success] containing the [BuildPlan] (packages in the order
+  /// their build hooks should execute) and the dependency subgraph. On failure,
+  /// if a cyclic dependency is detected among packages with native asset build
   /// hooks, the [Result] is a [Failure] containing a
   /// [HooksRunnerFailure.projectConfig].
-  Future<Result<BuildPlan, HooksRunnerFailure>> makeBuildHookPlan() async =>
-      _timeAsync(
-        'BuildPlanner.makeBuildHookPlan',
-        () async => _makeHookPlan(
-          hookType: Hook.build,
-          cachedPlan: _buildHookPlan,
-          setCachedPlan: (plan) => _buildHookPlan = plan,
-          reverseOrder: false,
-        ),
-      );
+  Future<Result<(BuildPlan, PackageGraph), HooksRunnerFailure>>
+  makeBuildHookPlan({
+    required String runPackageName,
+    required bool includeDevDependencies,
+  }) async => _timeAsync(
+    'BuildPlanner.makeBuildHookPlan',
+    () async => _makeHookPlan(
+      hookType: Hook.build,
+      runPackageName: runPackageName,
+      includeDevDependencies: includeDevDependencies,
+      reverseOrder: false,
+    ),
+  );
 
-  /// Plans in what order to run link hooks.
+  /// Plans in what order to run link hooks for [runPackageName].
   ///
-  /// [PackageLayout.runPackageName] provides the entry-point in the graph. The
-  /// hooks of packages not in the transitive dependencies of
-  /// [PackageLayout.runPackageName] will not be run.
+  /// The hooks of packages not in the transitive dependencies of
+  /// [runPackageName] (plus its direct dev dependencies when
+  /// [includeDevDependencies] is `true`) will not be run.
   ///
   /// Returns a [Future] that completes with a [Result]. On success, the
-  /// [Result] is a [Success] containing the [BuildPlan], which is a list of
-  /// packages in the order their link hooks should be executed. On failure, if
-  /// a cyclic dependency is detected among packages with native asset link
+  /// [Result] is a [Success] containing the [BuildPlan] (packages in the order
+  /// their link hooks should execute) and the dependency subgraph. On failure,
+  /// if a cyclic dependency is detected among packages with native asset link
   /// hooks, the [Result] is a [Failure] containing a
   /// [HooksRunnerFailure.projectConfig].
-  Future<Result<BuildPlan, HooksRunnerFailure>> makeLinkHookPlan() async =>
-      _timeAsync(
-        'BuildPlanner.makeLinkHookPlan',
-        () async => _makeHookPlan(
-          hookType: Hook.link,
-          cachedPlan: _linkHookPlan,
-          setCachedPlan: (plan) => _linkHookPlan = plan,
-          reverseOrder: true, // Key difference from [makeBuildHookPlan]
-        ),
-      );
+  Future<Result<(BuildPlan, PackageGraph), HooksRunnerFailure>>
+  makeLinkHookPlan({
+    required String runPackageName,
+    required bool includeDevDependencies,
+  }) async => _timeAsync(
+    'BuildPlanner.makeLinkHookPlan',
+    () async => _makeHookPlan(
+      hookType: Hook.link,
+      runPackageName: runPackageName,
+      includeDevDependencies: includeDevDependencies,
+      reverseOrder: true, // Key difference from [makeBuildHookPlan]
+    ),
+  );
 
-  Future<Result<BuildPlan, HooksRunnerFailure>> _makeHookPlan({
+  Future<Result<(BuildPlan, PackageGraph), HooksRunnerFailure>> _makeHookPlan({
     required Hook hookType,
-    required BuildPlan? cachedPlan,
-    required void Function(BuildPlan) setCachedPlan,
+    required String runPackageName,
+    required bool includeDevDependencies,
     required bool reverseOrder,
   }) async {
-    if (cachedPlan != null) return Success(cachedPlan);
-
-    final packagesWithNativeAssets = await packagesWithHook(hookType);
+    final dependencyGraph = packageGraph.subGraph(
+      runPackageName,
+      includeDevDependencies: includeDevDependencies,
+    );
+    final packagesWithNativeAssets = await _packagesWithHookIn(
+      hookType,
+      dependencyGraph,
+    );
     if (packagesWithNativeAssets.length <= 1) {
-      setCachedPlan(packagesWithNativeAssets);
-      return Success(packagesWithNativeAssets);
+      return Success((packagesWithNativeAssets, dependencyGraph));
     }
 
     final packageMap = {
       for (final package in packagesWithNativeAssets) package.name: package,
     };
 
-    final components = packageGraph.computeStrongComponents(
-      roots: [packageLayout.runPackageName],
+    final components = dependencyGraph.computeStrongComponents(
+      roots: [runPackageName],
     );
     final stronglyConnectedComponents = reverseOrder
         ? components.reversed
@@ -204,8 +240,7 @@ class NativeAssetsBuildPlanner {
       }
     }
 
-    setCachedPlan(result);
-    return Success(result);
+    return Success((result, dependencyGraph));
   }
 
   Future<T> _timeAsync<T>(
@@ -228,9 +263,10 @@ class NativeAssetsBuildPlanner {
 /// dependencies.
 class PackageGraph {
   final Map<String, List<String>> map;
+  final Map<String, List<String>> devDependencies;
   late final Map<String, List<String>> _inverseMap = _computeInverseMap(map);
 
-  PackageGraph(this.map);
+  PackageGraph(this.map, {this.devDependencies = const {}});
 
   /// Instead of a map of package -> dependencies, get the map of package ->
   /// dependents.
@@ -247,40 +283,29 @@ class PackageGraph {
     return inverse;
   }
 
-  factory PackageGraph.fromPackageGraphJsonString(
-    String json,
-    String runPackageName, {
-    required bool includeDevDependencies,
-  }) => PackageGraph.fromPackageGraphJson(
-    jsonDecode(json) as Map<dynamic, dynamic>,
-    runPackageName,
-    includeDevDependencies: includeDevDependencies,
-  );
+  factory PackageGraph.fromPackageGraphJsonString(String json) =>
+      PackageGraph.fromPackageGraphJson(
+        jsonDecode(json) as Map<dynamic, dynamic>,
+      );
 
-  factory PackageGraph.fromPackageGraphJson(
-    Map<dynamic, dynamic> map,
-    String runPackageName, {
-    required bool includeDevDependencies,
-  }) {
+  factory PackageGraph.fromPackageGraphJson(Map<dynamic, dynamic> map) {
     final result = <String, List<String>>{};
+    final devDependencies = <String, List<String>>{};
     final packages = map['packages'] as List<dynamic>;
     for (final package in packages) {
       final package_ = package as Map<dynamic, dynamic>;
       final name = package_['name'] as String;
-      final dependencies = (package_['dependencies'] as List<dynamic>)
+      result[name] = (package_['dependencies'] as List<dynamic>)
           .whereType<String>()
           .toList();
-      if (name == runPackageName && includeDevDependencies) {
-        final devDependencies =
-            (package_['devDependencies'] as List<dynamic>?)
-                ?.whereType<String>() ??
-            const [];
-        result[name] = {...dependencies, ...devDependencies}.toList();
-      } else {
-        result[name] = dependencies;
+      final devDeps = (package_['devDependencies'] as List<dynamic>?)
+          ?.whereType<String>()
+          .toList();
+      if (devDeps != null && devDeps.isNotEmpty) {
+        devDependencies[name] = devDeps;
       }
     }
-    return PackageGraph(result);
+    return PackageGraph(result, devDependencies: devDependencies);
   }
 
   Iterable<String> neighborsOf(String vertex) => map[vertex] ?? [];
@@ -293,17 +318,28 @@ class PackageGraph {
   List<List<String>> computeStrongComponents({Iterable<String>? roots}) =>
       graphs.stronglyConnectedComponents(roots ?? vertices, neighborsOf);
 
-  PackageGraph subGraph(String rootPackageName) {
+  PackageGraph subGraph(
+    String rootPackageName, {
+    required bool includeDevDependencies,
+  }) {
     if (!map.containsKey(rootPackageName)) {
       // Some downstream tooling requested a package that doesn't exist.
       // This will likely lead to an error, so avoid building native assets.
       return PackageGraph({});
     }
+    final rootNeighbors = includeDevDependencies
+        ? {
+            ...?map[rootPackageName],
+            ...?devDependencies[rootPackageName],
+          }.toList()
+        : map[rootPackageName] ?? const <String>[];
+    List<String> neighbors(String vertex) =>
+        vertex == rootPackageName ? rootNeighbors : map[vertex] ?? const [];
     final visited = <String>{rootPackageName};
     final stack = [rootPackageName];
     while (stack.isNotEmpty) {
       final current = stack.removeLast();
-      for (final neighbor in neighborsOf(current)) {
+      for (final neighbor in neighbors(current)) {
         if (map.containsKey(neighbor) && visited.add(neighbor)) {
           stack.add(neighbor);
         }
@@ -312,7 +348,7 @@ class PackageGraph {
     return PackageGraph({
       for (final vertex in visited)
         vertex: [
-          for (final neighbor in neighborsOf(vertex))
+          for (final neighbor in neighbors(vertex))
             if (visited.contains(neighbor)) neighbor,
         ],
     });
