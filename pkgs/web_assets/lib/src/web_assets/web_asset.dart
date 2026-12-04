@@ -6,15 +6,31 @@ import 'package:hooks/hooks.dart';
 
 import 'syntax.g.dart';
 
-/// An asset bundled as data (String or bytes) with a Dart or Flutter
-/// web application.
+/// An asset bundled with a Dart or Flutter web application and resolved as a
+/// URI at runtime.
 ///
 /// A web asset is accessible in a Dart or Flutter application. To retrieve an
-/// asset at runtime, the [id] is used. This enables access to the asset
-/// irrespective of how and where the application is run.
+/// asset at runtime, the [id] is used to resolve its URI. This enables access
+/// to the asset irrespective of how and where the application is run.
 ///
-/// A web uri asset must provide a [WebUriAsset.file]. The Dart and Flutter SDK
+/// A web URI asset must provide a [WebUriAsset.file]. The Dart and Flutter SDK
 /// will bundle its contents with the final application.
+///
+/// Embedders (such as Dart and Flutter web build tools) may relocate or rename
+/// bundled files—for example, adding content hashes to file names for
+/// immutable HTTP caching. Neither [file]'s name nor [name] is guaranteed to be
+/// preserved in the resolved URI, and relative paths between separate
+/// [WebUriAsset]s (even within the same package) are not guaranteed to stay
+/// intact.
+///
+/// Because file names and relative paths may change, assets must not rely on
+/// relative URLs or static relative imports (such as `import './helper.mjs'` or
+/// `new URL('./module.wasm', import.meta.url)`) to reference other
+/// [WebUriAsset]s. For multi-file outputs, either bundle them into a single
+/// file in the hook, or emit each file as its own [WebUriAsset], resolve each
+/// URI by its [id] at runtime, and pass the resolved URIs into JavaScript (for
+/// example, via dynamic `import()` or a loader callback such as Emscripten's
+/// `locateFile`).
 final class WebUriAsset({
   /// The file to be bundled with the Dart or Flutter web application.
   ///
@@ -22,9 +38,17 @@ final class WebUriAsset({
   /// [HookInput.outputDirectoryShared] or [HookInput.outputDirectory] for files
   /// emitted during a hook, and via [HookInput.packageRoot] for files which are
   /// part of the package.
+  ///
+  /// The file name and directory layout are not guaranteed to be preserved in
+  /// the built web bundle; embedders may rename or relocate the file (for
+  /// example, to include content hashes).
   required final Uri file,
 
   /// The name of this asset, which must be unique for the package.
+  ///
+  /// Used together with [package] to form the runtime asset [id]. Embedders are
+  /// not required to preserve [name] as a path or file name in the built web
+  /// bundle.
   required final String name,
 
   /// The package which contains this asset.

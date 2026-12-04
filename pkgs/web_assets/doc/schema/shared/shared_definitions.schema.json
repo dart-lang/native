@@ -37,12 +37,15 @@
       ]
     },
     "WebUriAssetEncoding": {
+      "description": "A web asset bundled with a Dart or Flutter web application and resolved to a URI at runtime via its package and name. Embedders may relocate or rename bundled files (for example, adding content hashes for caching) and are not required to preserve file names, asset names, directory layouts, or relative paths between separate assets.",
       "type": "object",
       "properties": {
         "file": {
-          "$ref": "../../../../hooks/doc/schema/shared/shared_definitions.schema.json#/definitions/absolutePath"
+          "$ref": "../../../../hooks/doc/schema/shared/shared_definitions.schema.json#/definitions/absolutePath",
+          "description": "Absolute path to the file to bundle. Its file name and directory layout are not guaranteed to be preserved in the built web bundle."
         },
         "name": {
+          "description": "Package-unique asset name forming the runtime asset ID `package:<package>/<name>`. Not guaranteed to be preserved as a path or file name in the built web bundle.",
           "type": "string"
         },
         "package": {
