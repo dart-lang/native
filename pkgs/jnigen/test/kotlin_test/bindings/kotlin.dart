@@ -40,7 +40,7 @@ import 'dart:core' show Object, String;
 import 'package:jni/_internal.dart' as jni$_;
 import 'package:jni/jni.dart' as jni$_;
 
-const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
+const _$jniVersionCheck = jni$_.JniVersionCheck(2, 0);
 
 /// from: `com.github.dart_lang.jnigen.CanDoA`
 extension type CanDoA._(jni$_.JObject _$this) implements jni$_.JObject {
@@ -113,6 +113,7 @@ extension type CanDoA._(jni$_.JObject _$this) implements jni$_.JObject {
       [
         if ($impl.doA$async) r'doA()V',
       ],
+      superInterfaces: const [],
     );
     final $a = $p.sendPort.nativePort;
     _$impls[$a] = $impl;
@@ -129,6 +130,7 @@ extension type CanDoA._(jni$_.JObject _$this) implements jni$_.JObject {
 
 extension CanDoA$$Methods on CanDoA {
   static final _id_doA = CanDoA._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/CanDoA',
     r'doA',
     r'()V',
   );
@@ -183,6 +185,11 @@ final class $CanDoA$Type$ extends jni$_.JType<CanDoA> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/CanDoA;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/CanDoA');
 }
 
 /// from: `com.github.dart_lang.jnigen.CanDoB`
@@ -256,6 +263,7 @@ extension type CanDoB._(jni$_.JObject _$this) implements jni$_.JObject {
       [
         if ($impl.doB$async) r'doB()V',
       ],
+      superInterfaces: const [],
     );
     final $a = $p.sendPort.nativePort;
     _$impls[$a] = $impl;
@@ -272,6 +280,7 @@ extension type CanDoB._(jni$_.JObject _$this) implements jni$_.JObject {
 
 extension CanDoB$$Methods on CanDoB {
   static final _id_doB = CanDoB._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/CanDoB',
     r'doB',
     r'()V',
   );
@@ -326,6 +335,11 @@ final class $CanDoB$Type$ extends jni$_.JType<CanDoB> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/CanDoB;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/CanDoB');
 }
 
 /// from: `com.github.dart_lang.jnigen.Measure`
@@ -340,6 +354,7 @@ extension type Measure<$T extends jni$_.JObject>._(jni$_.JObject _$this)
 
 extension Measure$$Methods<$T extends jni$_.JObject> on Measure<$T> {
   static final _id_get$value = Measure._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Measure',
     r'getValue',
     r'()F',
   );
@@ -363,6 +378,7 @@ extension Measure$$Methods<$T extends jni$_.JObject> on Measure<$T> {
   }
 
   static final _id_get$unit = Measure._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Measure',
     r'getUnit',
     r'()Lcom/github/dart_lang/jnigen/MeasureUnit;',
   );
@@ -388,6 +404,7 @@ extension Measure$$Methods<$T extends jni$_.JObject> on Measure<$T> {
   }
 
   static final _id_convertValue = Measure._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Measure',
     r'convertValue',
     r'(Lcom/github/dart_lang/jnigen/MeasureUnit;)F',
   );
@@ -422,6 +439,11 @@ final class $Measure$Type$ extends jni$_.JType<Measure> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/Measure;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/Measure');
 }
 
 /// from: `com.github.dart_lang.jnigen.MeasureUnit`
@@ -501,6 +523,7 @@ extension type MeasureUnit._(jni$_.JObject _$this) implements jni$_.JObject {
       $p,
       _$invokePointer,
       [],
+      superInterfaces: const [],
     );
     final $a = $p.sendPort.nativePort;
     _$impls[$a] = $impl;
@@ -517,6 +540,7 @@ extension type MeasureUnit._(jni$_.JObject _$this) implements jni$_.JObject {
 
 extension MeasureUnit$$Methods on MeasureUnit {
   static final _id_getSign = MeasureUnit._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/MeasureUnit',
     r'getSign',
     r'()Ljava/lang/String;',
   );
@@ -542,6 +566,7 @@ extension MeasureUnit$$Methods on MeasureUnit {
   }
 
   static final _id_getCoefficient = MeasureUnit._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/MeasureUnit',
     r'getCoefficient',
     r'()F',
   );
@@ -603,6 +628,11 @@ final class $MeasureUnit$Type$ extends jni$_.JType<MeasureUnit> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/MeasureUnit;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/MeasureUnit');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAllClassesWrapper$Companion`
@@ -615,6 +645,7 @@ extension type NIAllClassesWrapper$Companion._(jni$_.JObject _$this)
   static const jni$_.JType<NIAllClassesWrapper$Companion> type =
       $NIAllClassesWrapper$Companion$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper$Companion',
     r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -647,6 +678,7 @@ extension NIAllClassesWrapper$Companion$$Methods
     on NIAllClassesWrapper$Companion {
   static final _id_fromList =
       NIAllClassesWrapper$Companion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper$Companion',
     r'fromList',
     r'(Ljava/util/List;)Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;',
   );
@@ -684,6 +716,11 @@ final class $NIAllClassesWrapper$Companion$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/NIAllClassesWrapper$Companion;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/NIAllClassesWrapper$Companion');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAllClassesWrapper`
@@ -696,6 +733,7 @@ extension type NIAllClassesWrapper._(jni$_.JObject _$this)
   static const jni$_.JType<NIAllClassesWrapper> type =
       $NIAllClassesWrapper$Type$();
   static final _id_Companion = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'Companion',
     r'Lcom/github/dart_lang/jnigen/NIAllClassesWrapper$Companion;',
   );
@@ -707,6 +745,7 @@ extension type NIAllClassesWrapper._(jni$_.JObject _$this)
           as NIAllClassesWrapper$Companion;
 
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;Lcom/github/dart_lang/jnigen/NIAllTypes;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;)V',
   );
 
@@ -771,6 +810,7 @@ extension type NIAllClassesWrapper._(jni$_.JObject _$this)
   }
 
   static final _id_new$1 = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;Lcom/github/dart_lang/jnigen/NIAllTypes;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -849,6 +889,7 @@ extension type NIAllClassesWrapper._(jni$_.JObject _$this)
 extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   static final _id_get$allNullableTypes =
       NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'getAllNullableTypes',
     r'()Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -876,6 +917,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
 
   static final _id_get$allNullableTypesWithoutRecursion =
       NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'getAllNullableTypesWithoutRecursion',
     r'()Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -903,6 +945,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_get$allTypes = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'getAllTypes',
     r'()Lcom/github/dart_lang/jnigen/NIAllTypes;',
   );
@@ -928,6 +971,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_get$classList = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'getClassList',
     r'()Ljava/util/List;',
   );
@@ -954,6 +998,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
 
   static final _id_get$nullableClassList =
       NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'getNullableClassList',
     r'()Ljava/util/List;',
   );
@@ -980,6 +1025,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_get$classMap = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'getClassMap',
     r'()Ljava/util/Map;',
   );
@@ -1006,6 +1052,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
 
   static final _id_get$nullableClassMap =
       NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'getNullableClassMap',
     r'()Ljava/util/Map;',
   );
@@ -1034,6 +1081,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_toList = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'toList',
     r'()Ljava/util/List;',
   );
@@ -1059,6 +1107,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_equals = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'equals',
     r'(Ljava/lang/Object;)Z',
   );
@@ -1086,6 +1135,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_hashCode$1 = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'hashCode',
     r'()I',
   );
@@ -1110,6 +1160,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_component1 = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'component1',
     r'()Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -1135,6 +1186,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_component2 = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'component2',
     r'()Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -1160,6 +1212,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_component3 = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'component3',
     r'()Lcom/github/dart_lang/jnigen/NIAllTypes;',
   );
@@ -1185,6 +1238,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_component4 = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'component4',
     r'()Ljava/util/List;',
   );
@@ -1210,6 +1264,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_component5 = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'component5',
     r'()Ljava/util/List;',
   );
@@ -1235,6 +1290,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_component6 = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'component6',
     r'()Ljava/util/Map;',
   );
@@ -1260,6 +1316,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_component7 = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'component7',
     r'()Ljava/util/Map;',
   );
@@ -1286,6 +1343,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_copy = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'copy',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;Lcom/github/dart_lang/jnigen/NIAllTypes;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;)Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;',
   );
@@ -1351,6 +1409,7 @@ extension NIAllClassesWrapper$$Methods on NIAllClassesWrapper {
   }
 
   static final _id_toString$1 = NIAllClassesWrapper._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllClassesWrapper',
     r'toString',
     r'()Ljava/lang/String;',
   );
@@ -1384,6 +1443,11 @@ final class $NIAllClassesWrapper$Type$
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/NIAllClassesWrapper');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAllNullableTypes$Companion`
@@ -1396,6 +1460,7 @@ extension type NIAllNullableTypes$Companion._(jni$_.JObject _$this)
   static const jni$_.JType<NIAllNullableTypes$Companion> type =
       $NIAllNullableTypes$Companion$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes$Companion',
     r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -1428,6 +1493,7 @@ extension NIAllNullableTypes$Companion$$Methods
     on NIAllNullableTypes$Companion {
   static final _id_fromList =
       NIAllNullableTypes$Companion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes$Companion',
     r'fromList',
     r'(Ljava/util/List;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -1465,6 +1531,11 @@ final class $NIAllNullableTypes$Companion$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/NIAllNullableTypes$Companion;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/NIAllNullableTypes$Companion');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAllNullableTypes`
@@ -1477,6 +1548,7 @@ extension type NIAllNullableTypes._(jni$_.JObject _$this)
   static const jni$_.JType<NIAllNullableTypes> type =
       $NIAllNullableTypes$Type$();
   static final _id_Companion = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'Companion',
     r'Lcom/github/dart_lang/jnigen/NIAllNullableTypes$Companion;',
   );
@@ -1488,6 +1560,7 @@ extension type NIAllNullableTypes._(jni$_.JObject _$this)
           as NIAllNullableTypes$Companion;
 
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Double;[B[I[J[DLcom/github/dart_lang/jnigen/NIAnEnum;Lcom/github/dart_lang/jnigen/NIAnotherEnum;Ljava/lang/String;Ljava/lang/Object;Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V',
   );
 
@@ -1672,6 +1745,7 @@ extension type NIAllNullableTypes._(jni$_.JObject _$this)
   }
 
   static final _id_new$1 = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Double;[B[I[J[DLcom/github/dart_lang/jnigen/NIAnEnum;Lcom/github/dart_lang/jnigen/NIAnotherEnum;Ljava/lang/String;Ljava/lang/Object;Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -1866,6 +1940,7 @@ extension type NIAllNullableTypes._(jni$_.JObject _$this)
   }
 
   static final _id_new$2 = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'()V',
   );
 
@@ -1893,6 +1968,7 @@ extension type NIAllNullableTypes._(jni$_.JObject _$this)
 extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   static final _id_get$aNullableBool =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullableBool',
     r'()Ljava/lang/Boolean;',
   );
@@ -1920,6 +1996,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$aNullableInt =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullableInt',
     r'()Ljava/lang/Long;',
   );
@@ -1947,6 +2024,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$aNullableInt64 =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullableInt64',
     r'()Ljava/lang/Long;',
   );
@@ -1974,6 +2052,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$aNullableDouble =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullableDouble',
     r'()Ljava/lang/Double;',
   );
@@ -2001,6 +2080,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$aNullableByteArray =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullableByteArray',
     r'()[B',
   );
@@ -2028,6 +2108,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$aNullable4ByteArray =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullable4ByteArray',
     r'()[I',
   );
@@ -2055,6 +2136,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$aNullable8ByteArray =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullable8ByteArray',
     r'()[J',
   );
@@ -2082,6 +2164,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$aNullableFloatArray =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullableFloatArray',
     r'()[D',
   );
@@ -2109,6 +2192,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$aNullableEnum =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullableEnum',
     r'()Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -2136,6 +2220,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$anotherNullableEnum =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getAnotherNullableEnum',
     r'()Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -2163,6 +2248,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$aNullableString =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullableString',
     r'()Ljava/lang/String;',
   );
@@ -2190,6 +2276,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$aNullableObject =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getANullableObject',
     r'()Ljava/lang/Object;',
   );
@@ -2217,6 +2304,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$allNullableTypes =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getAllNullableTypes',
     r'()Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -2243,6 +2331,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$list = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getList',
     r'()Ljava/util/List;',
   );
@@ -2268,6 +2357,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$stringList = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getStringList',
     r'()Ljava/util/List;',
   );
@@ -2294,6 +2384,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$intList = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getIntList',
     r'()Ljava/util/List;',
   );
@@ -2319,6 +2410,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$doubleList = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getDoubleList',
     r'()Ljava/util/List;',
   );
@@ -2345,6 +2437,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$boolList = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getBoolList',
     r'()Ljava/util/List;',
   );
@@ -2370,6 +2463,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$enumList = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getEnumList',
     r'()Ljava/util/List;',
   );
@@ -2395,6 +2489,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$objectList = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getObjectList',
     r'()Ljava/util/List;',
   );
@@ -2421,6 +2516,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$listList = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getListList',
     r'()Ljava/util/List;',
   );
@@ -2446,6 +2542,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$mapList = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getMapList',
     r'()Ljava/util/List;',
   );
@@ -2472,6 +2569,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$recursiveClassList =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getRecursiveClassList',
     r'()Ljava/util/List;',
   );
@@ -2498,6 +2596,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$map = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getMap',
     r'()Ljava/util/Map;',
   );
@@ -2523,6 +2622,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$stringMap = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getStringMap',
     r'()Ljava/util/Map;',
   );
@@ -2548,6 +2648,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$intMap = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getIntMap',
     r'()Ljava/util/Map;',
   );
@@ -2573,6 +2674,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$enumMap = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getEnumMap',
     r'()Ljava/util/Map;',
   );
@@ -2598,6 +2700,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$objectMap = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getObjectMap',
     r'()Ljava/util/Map;',
   );
@@ -2623,6 +2726,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$listMap = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getListMap',
     r'()Ljava/util/Map;',
   );
@@ -2648,6 +2752,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_get$mapMap = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getMapMap',
     r'()Ljava/util/Map;',
   );
@@ -2677,6 +2782,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
 
   static final _id_get$recursiveClassMap =
       NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'getRecursiveClassMap',
     r'()Ljava/util/Map;',
   );
@@ -2703,6 +2809,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_toList = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'toList',
     r'()Ljava/util/List;',
   );
@@ -2728,6 +2835,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_equals = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'equals',
     r'(Ljava/lang/Object;)Z',
   );
@@ -2755,6 +2863,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_hashCode$1 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'hashCode',
     r'()I',
   );
@@ -2779,6 +2888,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component1 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component1',
     r'()Ljava/lang/Boolean;',
   );
@@ -2804,6 +2914,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component2 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component2',
     r'()Ljava/lang/Long;',
   );
@@ -2829,6 +2940,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component3 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component3',
     r'()Ljava/lang/Long;',
   );
@@ -2854,6 +2966,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component4 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component4',
     r'()Ljava/lang/Double;',
   );
@@ -2879,6 +2992,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component5 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component5',
     r'()[B',
   );
@@ -2904,6 +3018,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component6 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component6',
     r'()[I',
   );
@@ -2929,6 +3044,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component7 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component7',
     r'()[J',
   );
@@ -2954,6 +3070,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component8 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component8',
     r'()[D',
   );
@@ -2979,6 +3096,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component9 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component9',
     r'()Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -3004,6 +3122,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component10 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component10',
     r'()Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -3029,6 +3148,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component11 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component11',
     r'()Ljava/lang/String;',
   );
@@ -3054,6 +3174,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component12 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component12',
     r'()Ljava/lang/Object;',
   );
@@ -3079,6 +3200,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component13 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component13',
     r'()Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -3104,6 +3226,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component14 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component14',
     r'()Ljava/util/List;',
   );
@@ -3129,6 +3252,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component15 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component15',
     r'()Ljava/util/List;',
   );
@@ -3154,6 +3278,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component16 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component16',
     r'()Ljava/util/List;',
   );
@@ -3179,6 +3304,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component17 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component17',
     r'()Ljava/util/List;',
   );
@@ -3204,6 +3330,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component18 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component18',
     r'()Ljava/util/List;',
   );
@@ -3229,6 +3356,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component19 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component19',
     r'()Ljava/util/List;',
   );
@@ -3254,6 +3382,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component20 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component20',
     r'()Ljava/util/List;',
   );
@@ -3279,6 +3408,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component21 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component21',
     r'()Ljava/util/List;',
   );
@@ -3304,6 +3434,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component22 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component22',
     r'()Ljava/util/List;',
   );
@@ -3329,6 +3460,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component23 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component23',
     r'()Ljava/util/List;',
   );
@@ -3354,6 +3486,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component24 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component24',
     r'()Ljava/util/Map;',
   );
@@ -3379,6 +3512,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component25 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component25',
     r'()Ljava/util/Map;',
   );
@@ -3404,6 +3538,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component26 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component26',
     r'()Ljava/util/Map;',
   );
@@ -3429,6 +3564,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component27 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component27',
     r'()Ljava/util/Map;',
   );
@@ -3454,6 +3590,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component28 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component28',
     r'()Ljava/util/Map;',
   );
@@ -3479,6 +3616,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component29 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component29',
     r'()Ljava/util/Map;',
   );
@@ -3504,6 +3642,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component30 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component30',
     r'()Ljava/util/Map;',
   );
@@ -3532,6 +3671,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_component31 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'component31',
     r'()Ljava/util/Map;',
   );
@@ -3557,6 +3697,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_copy = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'copy',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Double;[B[I[J[DLcom/github/dart_lang/jnigen/NIAnEnum;Lcom/github/dart_lang/jnigen/NIAnotherEnum;Ljava/lang/String;Ljava/lang/Object;Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -3742,6 +3883,7 @@ extension NIAllNullableTypes$$Methods on NIAllNullableTypes {
   }
 
   static final _id_toString$1 = NIAllNullableTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypes',
     r'toString',
     r'()Ljava/lang/String;',
   );
@@ -3774,6 +3916,11 @@ final class $NIAllNullableTypes$Type$ extends jni$_.JType<NIAllNullableTypes> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/NIAllNullableTypes;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/NIAllNullableTypes');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAllNullableTypesWithoutRecursion$Companion`
@@ -3786,6 +3933,7 @@ extension type NIAllNullableTypesWithoutRecursion$Companion._(
   static const jni$_.JType<NIAllNullableTypesWithoutRecursion$Companion> type =
       $NIAllNullableTypesWithoutRecursion$Companion$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion$Companion',
     r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -3818,6 +3966,7 @@ extension NIAllNullableTypesWithoutRecursion$Companion$$Methods
     on NIAllNullableTypesWithoutRecursion$Companion {
   static final _id_fromList =
       NIAllNullableTypesWithoutRecursion$Companion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion$Companion',
     r'fromList',
     r'(Ljava/util/List;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -3855,6 +4004,11 @@ final class $NIAllNullableTypesWithoutRecursion$Companion$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion$Companion;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion$Companion');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAllNullableTypesWithoutRecursion`
@@ -3867,6 +4021,7 @@ extension type NIAllNullableTypesWithoutRecursion._(jni$_.JObject _$this)
   static const jni$_.JType<NIAllNullableTypesWithoutRecursion> type =
       $NIAllNullableTypesWithoutRecursion$Type$();
   static final _id_Companion = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'Companion',
     r'Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion$Companion;',
   );
@@ -3879,6 +4034,7 @@ extension type NIAllNullableTypesWithoutRecursion._(jni$_.JObject _$this)
           as NIAllNullableTypesWithoutRecursion$Companion;
 
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Double;[B[I[J[DLcom/github/dart_lang/jnigen/NIAnEnum;Lcom/github/dart_lang/jnigen/NIAnotherEnum;Ljava/lang/String;Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V',
   );
 
@@ -4047,6 +4203,7 @@ extension type NIAllNullableTypesWithoutRecursion._(jni$_.JObject _$this)
   }
 
   static final _id_new$1 = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Double;[B[I[J[DLcom/github/dart_lang/jnigen/NIAnEnum;Lcom/github/dart_lang/jnigen/NIAnotherEnum;Ljava/lang/String;Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -4225,6 +4382,7 @@ extension type NIAllNullableTypesWithoutRecursion._(jni$_.JObject _$this)
   }
 
   static final _id_new$2 = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'()V',
   );
 
@@ -4253,6 +4411,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
     on NIAllNullableTypesWithoutRecursion {
   static final _id_get$aNullableBool =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullableBool',
     r'()Ljava/lang/Boolean;',
   );
@@ -4280,6 +4439,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$aNullableInt =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullableInt',
     r'()Ljava/lang/Long;',
   );
@@ -4307,6 +4467,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$aNullableInt64 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullableInt64',
     r'()Ljava/lang/Long;',
   );
@@ -4334,6 +4495,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$aNullableDouble =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullableDouble',
     r'()Ljava/lang/Double;',
   );
@@ -4361,6 +4523,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$aNullableByteArray =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullableByteArray',
     r'()[B',
   );
@@ -4388,6 +4551,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$aNullable4ByteArray =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullable4ByteArray',
     r'()[I',
   );
@@ -4415,6 +4579,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$aNullable8ByteArray =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullable8ByteArray',
     r'()[J',
   );
@@ -4442,6 +4607,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$aNullableFloatArray =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullableFloatArray',
     r'()[D',
   );
@@ -4469,6 +4635,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$aNullableEnum =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullableEnum',
     r'()Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -4496,6 +4663,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$anotherNullableEnum =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getAnotherNullableEnum',
     r'()Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -4523,6 +4691,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$aNullableString =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullableString',
     r'()Ljava/lang/String;',
   );
@@ -4550,6 +4719,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$aNullableObject =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getANullableObject',
     r'()Ljava/lang/Object;',
   );
@@ -4577,6 +4747,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$list =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getList',
     r'()Ljava/util/List;',
   );
@@ -4603,6 +4774,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$stringList =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getStringList',
     r'()Ljava/util/List;',
   );
@@ -4630,6 +4802,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$intList =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getIntList',
     r'()Ljava/util/List;',
   );
@@ -4656,6 +4829,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$doubleList =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getDoubleList',
     r'()Ljava/util/List;',
   );
@@ -4683,6 +4857,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$boolList =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getBoolList',
     r'()Ljava/util/List;',
   );
@@ -4709,6 +4884,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$enumList =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getEnumList',
     r'()Ljava/util/List;',
   );
@@ -4735,6 +4911,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$objectList =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getObjectList',
     r'()Ljava/util/List;',
   );
@@ -4762,6 +4939,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$listList =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getListList',
     r'()Ljava/util/List;',
   );
@@ -4788,6 +4966,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$mapList =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getMapList',
     r'()Ljava/util/List;',
   );
@@ -4814,6 +4993,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$map =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getMap',
     r'()Ljava/util/Map;',
   );
@@ -4840,6 +5020,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$stringMap =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getStringMap',
     r'()Ljava/util/Map;',
   );
@@ -4866,6 +5047,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$intMap =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getIntMap',
     r'()Ljava/util/Map;',
   );
@@ -4892,6 +5074,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$enumMap =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getEnumMap',
     r'()Ljava/util/Map;',
   );
@@ -4918,6 +5101,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$objectMap =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getObjectMap',
     r'()Ljava/util/Map;',
   );
@@ -4944,6 +5128,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$listMap =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getListMap',
     r'()Ljava/util/Map;',
   );
@@ -4970,6 +5155,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_get$mapMap =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'getMapMap',
     r'()Ljava/util/Map;',
   );
@@ -4999,6 +5185,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_toList =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'toList',
     r'()Ljava/util/List;',
   );
@@ -5025,6 +5212,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_equals =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'equals',
     r'(Ljava/lang/Object;)Z',
   );
@@ -5053,6 +5241,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_hashCode$1 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'hashCode',
     r'()I',
   );
@@ -5078,6 +5267,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component1 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component1',
     r'()Ljava/lang/Boolean;',
   );
@@ -5104,6 +5294,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component2 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component2',
     r'()Ljava/lang/Long;',
   );
@@ -5130,6 +5321,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component3 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component3',
     r'()Ljava/lang/Long;',
   );
@@ -5156,6 +5348,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component4 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component4',
     r'()Ljava/lang/Double;',
   );
@@ -5182,6 +5375,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component5 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component5',
     r'()[B',
   );
@@ -5208,6 +5402,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component6 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component6',
     r'()[I',
   );
@@ -5234,6 +5429,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component7 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component7',
     r'()[J',
   );
@@ -5260,6 +5456,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component8 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component8',
     r'()[D',
   );
@@ -5286,6 +5483,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component9 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component9',
     r'()Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -5312,6 +5510,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component10 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component10',
     r'()Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -5338,6 +5537,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component11 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component11',
     r'()Ljava/lang/String;',
   );
@@ -5364,6 +5564,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component12 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component12',
     r'()Ljava/lang/Object;',
   );
@@ -5390,6 +5591,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component13 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component13',
     r'()Ljava/util/List;',
   );
@@ -5416,6 +5618,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component14 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component14',
     r'()Ljava/util/List;',
   );
@@ -5442,6 +5645,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component15 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component15',
     r'()Ljava/util/List;',
   );
@@ -5468,6 +5672,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component16 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component16',
     r'()Ljava/util/List;',
   );
@@ -5494,6 +5699,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component17 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component17',
     r'()Ljava/util/List;',
   );
@@ -5520,6 +5726,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component18 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component18',
     r'()Ljava/util/List;',
   );
@@ -5546,6 +5753,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component19 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component19',
     r'()Ljava/util/List;',
   );
@@ -5572,6 +5780,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component20 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component20',
     r'()Ljava/util/List;',
   );
@@ -5598,6 +5807,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component21 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component21',
     r'()Ljava/util/List;',
   );
@@ -5624,6 +5834,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component22 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component22',
     r'()Ljava/util/Map;',
   );
@@ -5650,6 +5861,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component23 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component23',
     r'()Ljava/util/Map;',
   );
@@ -5676,6 +5888,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component24 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component24',
     r'()Ljava/util/Map;',
   );
@@ -5702,6 +5915,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component25 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component25',
     r'()Ljava/util/Map;',
   );
@@ -5728,6 +5942,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component26 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component26',
     r'()Ljava/util/Map;',
   );
@@ -5754,6 +5969,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component27 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component27',
     r'()Ljava/util/Map;',
   );
@@ -5780,6 +5996,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_component28 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'component28',
     r'()Ljava/util/Map;',
   );
@@ -5809,6 +6026,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_copy =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'copy',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Double;[B[I[J[DLcom/github/dart_lang/jnigen/NIAnEnum;Lcom/github/dart_lang/jnigen/NIAnotherEnum;Ljava/lang/String;Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -5979,6 +6197,7 @@ extension NIAllNullableTypesWithoutRecursion$$Methods
 
   static final _id_toString$1 =
       NIAllNullableTypesWithoutRecursion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion',
     r'toString',
     r'()Ljava/lang/String;',
   );
@@ -6013,6 +6232,11 @@ final class $NIAllNullableTypesWithoutRecursion$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAllTypes$Companion`
@@ -6025,6 +6249,7 @@ extension type NIAllTypes$Companion._(jni$_.JObject _$this)
   static const jni$_.JType<NIAllTypes$Companion> type =
       $NIAllTypes$Companion$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllTypes$Companion',
     r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -6055,6 +6280,7 @@ extension type NIAllTypes$Companion._(jni$_.JObject _$this)
 
 extension NIAllTypes$Companion$$Methods on NIAllTypes$Companion {
   static final _id_fromList = NIAllTypes$Companion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes$Companion',
     r'fromList',
     r'(Ljava/util/List;)Lcom/github/dart_lang/jnigen/NIAllTypes;',
   );
@@ -6091,6 +6317,11 @@ final class $NIAllTypes$Companion$Type$
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/NIAllTypes$Companion;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/NIAllTypes$Companion');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAllTypes`
@@ -6101,6 +6332,7 @@ extension type NIAllTypes._(jni$_.JObject _$this) implements jni$_.JObject {
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<NIAllTypes> type = $NIAllTypes$Type$();
   static final _id_Companion = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'Companion',
     r'Lcom/github/dart_lang/jnigen/NIAllTypes$Companion;',
   );
@@ -6112,6 +6344,7 @@ extension type NIAllTypes._(jni$_.JObject _$this) implements jni$_.JObject {
           as NIAllTypes$Companion;
 
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'(ZJJD[B[I[J[DLcom/github/dart_lang/jnigen/NIAnEnum;Lcom/github/dart_lang/jnigen/NIAnotherEnum;Ljava/lang/String;Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V',
   );
 
@@ -6278,6 +6511,7 @@ extension type NIAllTypes._(jni$_.JObject _$this) implements jni$_.JObject {
 
 extension NIAllTypes$$Methods on NIAllTypes {
   static final _id_get$aBool = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getABool',
     r'()Z',
   );
@@ -6301,6 +6535,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$anInt = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getAnInt',
     r'()J',
   );
@@ -6324,6 +6559,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$anInt64 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getAnInt64',
     r'()J',
   );
@@ -6348,6 +6584,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$aDouble = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getADouble',
     r'()D',
   );
@@ -6372,6 +6609,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$aByteArray = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getAByteArray',
     r'()[B',
   );
@@ -6398,6 +6636,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$a4ByteArray = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getA4ByteArray',
     r'()[I',
   );
@@ -6424,6 +6663,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$a8ByteArray = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getA8ByteArray',
     r'()[J',
   );
@@ -6450,6 +6690,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$aFloatArray = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getAFloatArray',
     r'()[D',
   );
@@ -6476,6 +6717,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$anEnum = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getAnEnum',
     r'()Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -6501,6 +6743,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$anotherEnum = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getAnotherEnum',
     r'()Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -6527,6 +6770,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$aString = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getAString',
     r'()Ljava/lang/String;',
   );
@@ -6552,6 +6796,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$anObject = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getAnObject',
     r'()Ljava/lang/Object;',
   );
@@ -6577,6 +6822,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$list = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getList',
     r'()Ljava/util/List;',
   );
@@ -6602,6 +6848,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$stringList = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getStringList',
     r'()Ljava/util/List;',
   );
@@ -6628,6 +6875,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$intList = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getIntList',
     r'()Ljava/util/List;',
   );
@@ -6653,6 +6901,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$doubleList = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getDoubleList',
     r'()Ljava/util/List;',
   );
@@ -6679,6 +6928,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$boolList = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getBoolList',
     r'()Ljava/util/List;',
   );
@@ -6704,6 +6954,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$enumList = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getEnumList',
     r'()Ljava/util/List;',
   );
@@ -6729,6 +6980,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$objectList = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getObjectList',
     r'()Ljava/util/List;',
   );
@@ -6755,6 +7007,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$listList = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getListList',
     r'()Ljava/util/List;',
   );
@@ -6780,6 +7033,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$mapList = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getMapList',
     r'()Ljava/util/List;',
   );
@@ -6805,6 +7059,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$map = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getMap',
     r'()Ljava/util/Map;',
   );
@@ -6830,6 +7085,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$stringMap = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getStringMap',
     r'()Ljava/util/Map;',
   );
@@ -6855,6 +7111,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$intMap = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getIntMap',
     r'()Ljava/util/Map;',
   );
@@ -6880,6 +7137,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$enumMap = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getEnumMap',
     r'()Ljava/util/Map;',
   );
@@ -6905,6 +7163,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$objectMap = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getObjectMap',
     r'()Ljava/util/Map;',
   );
@@ -6930,6 +7189,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$listMap = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getListMap',
     r'()Ljava/util/Map;',
   );
@@ -6955,6 +7215,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_get$mapMap = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'getMapMap',
     r'()Ljava/util/Map;',
   );
@@ -6983,6 +7244,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_toList = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'toList',
     r'()Ljava/util/List;',
   );
@@ -7008,6 +7270,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_equals = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'equals',
     r'(Ljava/lang/Object;)Z',
   );
@@ -7035,6 +7298,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_hashCode$1 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'hashCode',
     r'()I',
   );
@@ -7059,6 +7323,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component1 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component1',
     r'()Z',
   );
@@ -7083,6 +7348,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component2 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component2',
     r'()J',
   );
@@ -7106,6 +7372,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component3 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component3',
     r'()J',
   );
@@ -7129,6 +7396,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component4 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component4',
     r'()D',
   );
@@ -7153,6 +7421,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component5 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component5',
     r'()[B',
   );
@@ -7178,6 +7447,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component6 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component6',
     r'()[I',
   );
@@ -7203,6 +7473,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component7 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component7',
     r'()[J',
   );
@@ -7228,6 +7499,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component8 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component8',
     r'()[D',
   );
@@ -7253,6 +7525,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component9 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component9',
     r'()Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -7278,6 +7551,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component10 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component10',
     r'()Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -7303,6 +7577,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component11 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component11',
     r'()Ljava/lang/String;',
   );
@@ -7328,6 +7603,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component12 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component12',
     r'()Ljava/lang/Object;',
   );
@@ -7353,6 +7629,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component13 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component13',
     r'()Ljava/util/List;',
   );
@@ -7378,6 +7655,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component14 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component14',
     r'()Ljava/util/List;',
   );
@@ -7403,6 +7681,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component15 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component15',
     r'()Ljava/util/List;',
   );
@@ -7428,6 +7707,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component16 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component16',
     r'()Ljava/util/List;',
   );
@@ -7453,6 +7733,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component17 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component17',
     r'()Ljava/util/List;',
   );
@@ -7478,6 +7759,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component18 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component18',
     r'()Ljava/util/List;',
   );
@@ -7503,6 +7785,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component19 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component19',
     r'()Ljava/util/List;',
   );
@@ -7528,6 +7811,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component20 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component20',
     r'()Ljava/util/List;',
   );
@@ -7553,6 +7837,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component21 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component21',
     r'()Ljava/util/List;',
   );
@@ -7578,6 +7863,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component22 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component22',
     r'()Ljava/util/Map;',
   );
@@ -7603,6 +7889,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component23 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component23',
     r'()Ljava/util/Map;',
   );
@@ -7628,6 +7915,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component24 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component24',
     r'()Ljava/util/Map;',
   );
@@ -7653,6 +7941,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component25 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component25',
     r'()Ljava/util/Map;',
   );
@@ -7678,6 +7967,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component26 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component26',
     r'()Ljava/util/Map;',
   );
@@ -7703,6 +7993,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component27 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component27',
     r'()Ljava/util/Map;',
   );
@@ -7728,6 +8019,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_component28 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'component28',
     r'()Ljava/util/Map;',
   );
@@ -7756,6 +8048,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_copy = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'copy',
     r'(ZJJD[B[I[J[DLcom/github/dart_lang/jnigen/NIAnEnum;Lcom/github/dart_lang/jnigen/NIAnotherEnum;Ljava/lang/String;Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)Lcom/github/dart_lang/jnigen/NIAllTypes;',
   );
@@ -7921,6 +8214,7 @@ extension NIAllTypes$$Methods on NIAllTypes {
   }
 
   static final _id_toString$1 = NIAllTypes._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAllTypes',
     r'toString',
     r'()Ljava/lang/String;',
   );
@@ -7953,6 +8247,11 @@ final class $NIAllTypes$Type$ extends jni$_.JType<NIAllTypes> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/NIAllTypes;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/NIAllTypes');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAnEnum$Companion`
@@ -7965,6 +8264,7 @@ extension type NIAnEnum$Companion._(jni$_.JObject _$this)
   static const jni$_.JType<NIAnEnum$Companion> type =
       $NIAnEnum$Companion$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAnEnum$Companion',
     r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -7995,6 +8295,7 @@ extension type NIAnEnum$Companion._(jni$_.JObject _$this)
 
 extension NIAnEnum$Companion$$Methods on NIAnEnum$Companion {
   static final _id_ofRaw = NIAnEnum$Companion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAnEnum$Companion',
     r'ofRaw',
     r'(I)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -8027,6 +8328,11 @@ final class $NIAnEnum$Companion$Type$ extends jni$_.JType<NIAnEnum$Companion> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/NIAnEnum$Companion;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/NIAnEnum$Companion');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAnEnum`
@@ -8037,6 +8343,7 @@ extension type NIAnEnum._(jni$_.JObject _$this) implements Enum {
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<NIAnEnum> type = $NIAnEnum$Type$();
   static final _id_Companion = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAnEnum',
     r'Companion',
     r'Lcom/github/dart_lang/jnigen/NIAnEnum$Companion;',
   );
@@ -8047,6 +8354,7 @@ extension type NIAnEnum._(jni$_.JObject _$this) implements Enum {
       _id_Companion.get(_class, NIAnEnum$Companion.type) as NIAnEnum$Companion;
 
   static final _id_ONE = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAnEnum',
     r'ONE',
     r'Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -8056,6 +8364,7 @@ extension type NIAnEnum._(jni$_.JObject _$this) implements Enum {
   static NIAnEnum get ONE => _id_ONE.get(_class, NIAnEnum.type) as NIAnEnum;
 
   static final _id_TWO = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAnEnum',
     r'TWO',
     r'Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -8065,6 +8374,7 @@ extension type NIAnEnum._(jni$_.JObject _$this) implements Enum {
   static NIAnEnum get TWO => _id_TWO.get(_class, NIAnEnum.type) as NIAnEnum;
 
   static final _id_THREE = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAnEnum',
     r'THREE',
     r'Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -8074,6 +8384,7 @@ extension type NIAnEnum._(jni$_.JObject _$this) implements Enum {
   static NIAnEnum get THREE => _id_THREE.get(_class, NIAnEnum.type) as NIAnEnum;
 
   static final _id_FORTY_TWO = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAnEnum',
     r'FORTY_TWO',
     r'Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -8084,6 +8395,7 @@ extension type NIAnEnum._(jni$_.JObject _$this) implements Enum {
       _id_FORTY_TWO.get(_class, NIAnEnum.type) as NIAnEnum;
 
   static final _id_FOUR_HUNDRED_TWENTY_TWO = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAnEnum',
     r'FOUR_HUNDRED_TWENTY_TWO',
     r'Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -8094,6 +8406,7 @@ extension type NIAnEnum._(jni$_.JObject _$this) implements Enum {
       _id_FOUR_HUNDRED_TWENTY_TWO.get(_class, NIAnEnum.type) as NIAnEnum;
 
   static final _id_values = _class.staticMethodId(
+    r'com/github/dart_lang/jnigen/NIAnEnum',
     r'values',
     r'()[Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -8119,6 +8432,7 @@ extension type NIAnEnum._(jni$_.JObject _$this) implements Enum {
   }
 
   static final _id_valueOf = _class.staticMethodId(
+    r'com/github/dart_lang/jnigen/NIAnEnum',
     r'valueOf',
     r'(Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -8146,6 +8460,7 @@ extension type NIAnEnum._(jni$_.JObject _$this) implements Enum {
   }
 
   static final _id_get$entries = _class.staticMethodId(
+    r'com/github/dart_lang/jnigen/NIAnEnum',
     r'getEntries',
     r'()Lkotlin/enums/EnumEntries;',
   );
@@ -8173,6 +8488,7 @@ extension type NIAnEnum._(jni$_.JObject _$this) implements Enum {
 
 extension NIAnEnum$$Methods on NIAnEnum {
   static final _id_get$raw = NIAnEnum._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAnEnum',
     r'getRaw',
     r'()I',
   );
@@ -8203,6 +8519,11 @@ final class $NIAnEnum$Type$ extends jni$_.JType<NIAnEnum> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/NIAnEnum;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/NIAnEnum');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAnotherEnum$Companion`
@@ -8215,6 +8536,7 @@ extension type NIAnotherEnum$Companion._(jni$_.JObject _$this)
   static const jni$_.JType<NIAnotherEnum$Companion> type =
       $NIAnotherEnum$Companion$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIAnotherEnum$Companion',
     r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -8245,6 +8567,7 @@ extension type NIAnotherEnum$Companion._(jni$_.JObject _$this)
 
 extension NIAnotherEnum$Companion$$Methods on NIAnotherEnum$Companion {
   static final _id_ofRaw = NIAnotherEnum$Companion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAnotherEnum$Companion',
     r'ofRaw',
     r'(I)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -8279,6 +8602,11 @@ final class $NIAnotherEnum$Companion$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/NIAnotherEnum$Companion;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/NIAnotherEnum$Companion');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIAnotherEnum`
@@ -8289,6 +8617,7 @@ extension type NIAnotherEnum._(jni$_.JObject _$this) implements Enum {
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<NIAnotherEnum> type = $NIAnotherEnum$Type$();
   static final _id_Companion = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAnotherEnum',
     r'Companion',
     r'Lcom/github/dart_lang/jnigen/NIAnotherEnum$Companion;',
   );
@@ -8300,6 +8629,7 @@ extension type NIAnotherEnum._(jni$_.JObject _$this) implements Enum {
           as NIAnotherEnum$Companion;
 
   static final _id_JUST_IN_CASE = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIAnotherEnum',
     r'JUST_IN_CASE',
     r'Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -8310,6 +8640,7 @@ extension type NIAnotherEnum._(jni$_.JObject _$this) implements Enum {
       _id_JUST_IN_CASE.get(_class, NIAnotherEnum.type) as NIAnotherEnum;
 
   static final _id_values = _class.staticMethodId(
+    r'com/github/dart_lang/jnigen/NIAnotherEnum',
     r'values',
     r'()[Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -8335,6 +8666,7 @@ extension type NIAnotherEnum._(jni$_.JObject _$this) implements Enum {
   }
 
   static final _id_valueOf = _class.staticMethodId(
+    r'com/github/dart_lang/jnigen/NIAnotherEnum',
     r'valueOf',
     r'(Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -8362,6 +8694,7 @@ extension type NIAnotherEnum._(jni$_.JObject _$this) implements Enum {
   }
 
   static final _id_get$entries = _class.staticMethodId(
+    r'com/github/dart_lang/jnigen/NIAnotherEnum',
     r'getEntries',
     r'()Lkotlin/enums/EnumEntries;',
   );
@@ -8389,6 +8722,7 @@ extension type NIAnotherEnum._(jni$_.JObject _$this) implements Enum {
 
 extension NIAnotherEnum$$Methods on NIAnotherEnum {
   static final _id_get$raw = NIAnotherEnum._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIAnotherEnum',
     r'getRaw',
     r'()I',
   );
@@ -8419,6 +8753,11 @@ final class $NIAnotherEnum$Type$ extends jni$_.JType<NIAnotherEnum> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/NIAnotherEnum;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/NIAnotherEnum');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIFlutterIntegrationCoreApi`
@@ -9659,6 +9998,7 @@ extension type NIFlutterIntegrationCoreApi._(jni$_.JObject _$this)
         if ($impl.noop$async) r'noop()V',
         if ($impl.throwErrorFromVoid$async) r'throwErrorFromVoid()V',
       ],
+      superInterfaces: const [],
     );
     final $a = $p.sendPort.nativePort;
     _$impls[$a] = $impl;
@@ -9675,6 +10015,7 @@ extension type NIFlutterIntegrationCoreApi._(jni$_.JObject _$this)
 
 extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
   static final _id_noop = NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'noop',
     r'()V',
   );
@@ -9699,6 +10040,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_throwFlutterError =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'throwFlutterError',
     r'()Ljava/lang/Object;',
   );
@@ -9726,6 +10068,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_throwError =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'throwError',
     r'()Ljava/lang/Object;',
   );
@@ -9752,6 +10095,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_throwErrorFromVoid =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'throwErrorFromVoid',
     r'()V',
   );
@@ -9778,6 +10122,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNIAllTypes =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNIAllTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllTypes;)Lcom/github/dart_lang/jnigen/NIAllTypes;',
   );
@@ -9807,6 +10152,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNIAllNullableTypes =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNIAllNullableTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -9837,6 +10183,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_sendMultipleNullableTypes =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'sendMultipleNullableTypes',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -9882,6 +10229,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNIAllNullableTypesWithoutRecursion =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNIAllNullableTypesWithoutRecursion',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -9915,6 +10263,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_sendMultipleNullableTypesWithoutRecursion =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'sendMultipleNullableTypesWithoutRecursion',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -9961,6 +10310,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoBool =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoBool',
     r'(Z)Z',
   );
@@ -9987,6 +10337,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoInt =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoInt',
     r'(J)J',
   );
@@ -10011,6 +10362,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoDouble =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoDouble',
     r'(D)D',
   );
@@ -10037,6 +10389,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoString =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -10066,6 +10419,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoUint8List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoUint8List',
     r'([B)[B',
   );
@@ -10095,6 +10449,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoInt32List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoInt32List',
     r'([I)[I',
   );
@@ -10124,6 +10479,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoInt64List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoInt64List',
     r'([J)[J',
   );
@@ -10153,6 +10509,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoFloat64List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoFloat64List',
     r'([D)[D',
   );
@@ -10182,6 +10539,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -10211,6 +10569,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoEnumList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -10240,6 +10599,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoClassList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -10269,6 +10629,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNonNullEnumList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNonNullEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -10298,6 +10659,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNonNullClassList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNonNullClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -10327,6 +10689,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -10356,6 +10719,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoStringMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -10385,6 +10749,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoIntMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -10414,6 +10779,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoEnumMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -10443,6 +10809,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoClassMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -10472,6 +10839,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNonNullStringMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNonNullStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -10501,6 +10869,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNonNullIntMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNonNullIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -10530,6 +10899,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNonNullEnumMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNonNullEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -10559,6 +10929,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNonNullClassMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNonNullClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -10588,6 +10959,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoEnum =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -10617,6 +10989,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNIAnotherEnum =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNIAnotherEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -10646,6 +11019,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableBool =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableBool',
     r'(Ljava/lang/Boolean;)Ljava/lang/Boolean;',
   );
@@ -10675,6 +11049,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableInt =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableInt',
     r'(Ljava/lang/Long;)Ljava/lang/Long;',
   );
@@ -10704,6 +11079,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableDouble =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableDouble',
     r'(Ljava/lang/Double;)Ljava/lang/Double;',
   );
@@ -10733,6 +11109,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableString =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -10762,6 +11139,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableUint8List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableUint8List',
     r'([B)[B',
   );
@@ -10791,6 +11169,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableInt32List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableInt32List',
     r'([I)[I',
   );
@@ -10820,6 +11199,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableInt64List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableInt64List',
     r'([J)[J',
   );
@@ -10849,6 +11229,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableFloat64List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableFloat64List',
     r'([D)[D',
   );
@@ -10878,6 +11259,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -10907,6 +11289,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableEnumList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -10936,6 +11319,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableClassList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -10965,6 +11349,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableNonNullEnumList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableNonNullEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -10995,6 +11380,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableNonNullClassList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableNonNullClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -11025,6 +11411,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -11054,6 +11441,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableStringMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -11083,6 +11471,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableIntMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -11112,6 +11501,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableEnumMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -11141,6 +11531,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableClassMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -11170,6 +11561,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableNonNullStringMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableNonNullStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -11200,6 +11592,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableNonNullIntMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableNonNullIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -11229,6 +11622,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableNonNullEnumMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableNonNullEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -11259,6 +11653,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableNonNullClassMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableNonNullClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -11289,6 +11684,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoNullableEnum =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -11318,6 +11714,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAnotherNullableEnum =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAnotherNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -11347,6 +11744,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_noopAsync =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'noopAsync',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11394,6 +11792,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_throwFlutterErrorAsync =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'throwFlutterErrorAsync',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11446,6 +11845,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNIAllTypes =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNIAllTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllTypes;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11508,6 +11908,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableNIAllNullableTypes =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableNIAllNullableTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11574,6 +11975,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableNIAllNullableTypesWithoutRecursion =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableNIAllNullableTypesWithoutRecursion',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11641,6 +12043,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncBool =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncBool',
     r'(ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11694,6 +12097,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncInt =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncInt',
     r'(JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11747,6 +12151,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncDouble =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncDouble',
     r'(DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11802,6 +12207,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncString =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncString',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11864,6 +12270,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncUint8List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncUint8List',
     r'([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11926,6 +12333,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncInt32List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncInt32List',
     r'([ILkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -11988,6 +12396,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncInt64List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncInt64List',
     r'([JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12050,6 +12459,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncFloat64List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncFloat64List',
     r'([DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12112,6 +12522,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncObject =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncObject',
     r'(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12174,6 +12585,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12233,6 +12645,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncEnumList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12295,6 +12708,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncClassList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12357,6 +12771,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNonNullEnumList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNonNullEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12419,6 +12834,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNonNullClassList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNonNullClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12481,6 +12897,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12540,6 +12957,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncStringMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncStringMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12602,6 +13020,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncIntMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncIntMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12661,6 +13080,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncEnumMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncEnumMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12720,6 +13140,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncClassMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncClassMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12783,6 +13204,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncEnum =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12845,6 +13267,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAnotherAsyncEnum =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAnotherAsyncEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12907,6 +13330,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableBool =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableBool',
     r'(Ljava/lang/Boolean;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -12971,6 +13395,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableInt =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableInt',
     r'(Ljava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13035,6 +13460,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableDouble =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableDouble',
     r'(Ljava/lang/Double;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13099,6 +13525,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableString =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableString',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13163,6 +13590,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableUint8List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableUint8List',
     r'([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13228,6 +13656,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableInt32List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableInt32List',
     r'([ILkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13293,6 +13722,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableInt64List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableInt64List',
     r'([JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13358,6 +13788,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableFloat64List =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableFloat64List',
     r'([DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13423,6 +13854,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableObject =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableObject',
     r'(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13487,6 +13919,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13551,6 +13984,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableEnumList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13615,6 +14049,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableClassList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13680,6 +14115,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableNonNullEnumList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableNonNullEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13745,6 +14181,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableNonNullClassList =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableNonNullClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13811,6 +14248,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13876,6 +14314,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableStringMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableStringMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -13942,6 +14381,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableIntMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableIntMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -14007,6 +14447,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableEnumMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableEnumMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -14071,6 +14512,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableClassMap =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableClassMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -14136,6 +14578,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAsyncNullableEnum =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAsyncNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -14200,6 +14643,7 @@ extension NIFlutterIntegrationCoreApi$$Methods on NIFlutterIntegrationCoreApi {
 
   static final _id_echoAnotherAsyncNullableEnum =
       NIFlutterIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi',
     r'echoAnotherAsyncNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -15712,6 +16156,11 @@ final class $NIFlutterIntegrationCoreApi$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIFlutterIntegrationCoreApiRegistrar`
@@ -15724,6 +16173,7 @@ extension type NIFlutterIntegrationCoreApiRegistrar._(jni$_.JObject _$this)
   static const jni$_.JType<NIFlutterIntegrationCoreApiRegistrar> type =
       $NIFlutterIntegrationCoreApiRegistrar$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApiRegistrar',
     r'()V',
   );
 
@@ -15752,6 +16202,7 @@ extension NIFlutterIntegrationCoreApiRegistrar$$Methods
     on NIFlutterIntegrationCoreApiRegistrar {
   static final _id_registerInstance =
       NIFlutterIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApiRegistrar',
     r'registerInstance',
     r'(Lcom/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi;Ljava/lang/String;)V',
   );
@@ -15788,6 +16239,7 @@ extension NIFlutterIntegrationCoreApiRegistrar$$Methods
 
   static final _id_getInstance =
       NIFlutterIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApiRegistrar',
     r'getInstance',
     r'(Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIFlutterIntegrationCoreApi;',
   );
@@ -15825,6 +16277,11 @@ final class $NIFlutterIntegrationCoreApiRegistrar$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/NIFlutterIntegrationCoreApiRegistrar;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/NIFlutterIntegrationCoreApiRegistrar');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIHostIntegrationCoreApi`
@@ -15840,6 +16297,7 @@ extension type NIHostIntegrationCoreApi._(jni$_.JObject _$this)
 
 extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
   static final _id_noop = NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'noop',
     r'()V',
   );
@@ -15864,6 +16322,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAllTypes =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAllTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllTypes;)Lcom/github/dart_lang/jnigen/NIAllTypes;',
   );
@@ -15893,6 +16352,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_throwError =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'throwError',
     r'()Ljava/lang/Object;',
   );
@@ -15919,6 +16379,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_throwErrorFromVoid =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'throwErrorFromVoid',
     r'()V',
   );
@@ -15945,6 +16406,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_throwFlutterError =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'throwFlutterError',
     r'()Ljava/lang/Object;',
   );
@@ -15971,6 +16433,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
   }
 
   static final _id_echoInt = NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoInt',
     r'(J)J',
   );
@@ -15995,6 +16458,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoDouble =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoDouble',
     r'(D)D',
   );
@@ -16020,6 +16484,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
   }
 
   static final _id_echoBool = NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoBool',
     r'(Z)Z',
   );
@@ -16046,6 +16511,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -16075,6 +16541,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoUint8List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoUint8List',
     r'([B)[B',
   );
@@ -16104,6 +16571,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoInt32List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoInt32List',
     r'([I)[I',
   );
@@ -16133,6 +16601,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoInt64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoInt64List',
     r'([J)[J',
   );
@@ -16162,6 +16631,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoFloat64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoFloat64List',
     r'([D)[D',
   );
@@ -16191,6 +16661,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoObject =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoObject',
     r'(Ljava/lang/Object;)Ljava/lang/Object;',
   );
@@ -16219,6 +16690,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
   }
 
   static final _id_echoList = NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -16248,6 +16720,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoStringList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoStringList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -16277,6 +16750,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoIntList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoIntList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -16306,6 +16780,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoDoubleList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoDoubleList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -16335,6 +16810,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoBoolList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoBoolList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -16364,6 +16840,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -16393,6 +16870,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -16422,6 +16900,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNonNullEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNonNullEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -16451,6 +16930,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNonNullClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNonNullClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -16479,6 +16959,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
   }
 
   static final _id_echoMap = NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -16508,6 +16989,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -16537,6 +17019,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -16566,6 +17049,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -16595,6 +17079,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -16624,6 +17109,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNonNullStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNonNullStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -16653,6 +17139,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNonNullIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNonNullIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -16682,6 +17169,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNonNullEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNonNullEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -16711,6 +17199,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNonNullClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNonNullClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -16740,6 +17229,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoClassWrapper =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoClassWrapper',
     r'(Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;)Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;',
   );
@@ -16768,6 +17258,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
   }
 
   static final _id_echoEnum = NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -16797,6 +17288,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAnotherEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAnotherEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -16826,6 +17318,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNamedDefaultString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNamedDefaultString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -16855,6 +17348,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoOptionalDefaultDouble =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoOptionalDefaultDouble',
     r'(D)D',
   );
@@ -16882,6 +17376,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoRequiredInt =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoRequiredInt',
     r'(J)J',
   );
@@ -16908,6 +17403,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAllNullableTypes =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAllNullableTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -16938,6 +17434,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAllNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAllNullableTypesWithoutRecursion',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -16971,6 +17468,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_extractNestedNullableString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'extractNestedNullableString',
     r'(Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;)Ljava/lang/String;',
   );
@@ -17003,6 +17501,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_createNestedNullableString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'createNestedNullableString',
     r'(Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;',
   );
@@ -17033,6 +17532,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_sendMultipleNullableTypes =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'sendMultipleNullableTypes',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -17078,6 +17578,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_sendMultipleNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'sendMultipleNullableTypesWithoutRecursion',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -17124,6 +17625,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableInt =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableInt',
     r'(Ljava/lang/Long;)Ljava/lang/Long;',
   );
@@ -17153,6 +17655,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableDouble =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableDouble',
     r'(Ljava/lang/Double;)Ljava/lang/Double;',
   );
@@ -17182,6 +17685,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableBool =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableBool',
     r'(Ljava/lang/Boolean;)Ljava/lang/Boolean;',
   );
@@ -17211,6 +17715,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -17240,6 +17745,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableUint8List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableUint8List',
     r'([B)[B',
   );
@@ -17269,6 +17775,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableInt32List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableInt32List',
     r'([I)[I',
   );
@@ -17298,6 +17805,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableInt64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableInt64List',
     r'([J)[J',
   );
@@ -17327,6 +17835,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableFloat64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableFloat64List',
     r'([D)[D',
   );
@@ -17356,6 +17865,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableObject =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableObject',
     r'(Ljava/lang/Object;)Ljava/lang/Object;',
   );
@@ -17385,6 +17895,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -17414,6 +17925,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -17443,6 +17955,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -17472,6 +17985,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableNonNullEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableNonNullEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -17502,6 +18016,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableNonNullClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableNonNullClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -17532,6 +18047,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -17561,6 +18077,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -17590,6 +18107,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -17619,6 +18137,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -17648,6 +18167,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -17677,6 +18197,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableNonNullStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableNonNullStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -17707,6 +18228,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableNonNullIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableNonNullIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -17736,6 +18258,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableNonNullEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableNonNullEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -17766,6 +18289,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableNonNullClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableNonNullClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -17796,6 +18320,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNullableEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -17825,6 +18350,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAnotherNullableEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAnotherNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -17854,6 +18380,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoOptionalNullableInt =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoOptionalNullableInt',
     r'(Ljava/lang/Long;)Ljava/lang/Long;',
   );
@@ -17883,6 +18410,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoNamedNullableString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoNamedNullableString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -17911,6 +18439,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
   }
 
   static final _id_noopAsync = NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'noopAsync',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -17958,6 +18487,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncInt =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncInt',
     r'(JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18011,6 +18541,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncDouble =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncDouble',
     r'(DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18066,6 +18597,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncBool =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncBool',
     r'(ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18119,6 +18651,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncString',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18181,6 +18714,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncUint8List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncUint8List',
     r'([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18243,6 +18777,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncInt32List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncInt32List',
     r'([ILkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18305,6 +18840,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncInt64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncInt64List',
     r'([JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18367,6 +18903,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncFloat64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncFloat64List',
     r'([DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18429,6 +18966,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncObject =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncObject',
     r'(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18491,6 +19029,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18550,6 +19089,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18612,6 +19152,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18674,6 +19215,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18733,6 +19275,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncStringMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18795,6 +19338,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncIntMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18854,6 +19398,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncEnumMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18913,6 +19458,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncClassMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -18976,6 +19522,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19038,6 +19585,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAnotherAsyncEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAnotherAsyncEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19100,6 +19648,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_throwAsyncError =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'throwAsyncError',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19152,6 +19701,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_throwAsyncErrorFromVoid =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'throwAsyncErrorFromVoid',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19199,6 +19749,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_throwAsyncFlutterError =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'throwAsyncFlutterError',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19251,6 +19802,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNIAllTypes =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNIAllTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllTypes;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19313,6 +19865,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableNIAllNullableTypes =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableNIAllNullableTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19379,6 +19932,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableNIAllNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableNIAllNullableTypesWithoutRecursion',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19446,6 +20000,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableInt =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableInt',
     r'(Ljava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19510,6 +20065,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableDouble =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableDouble',
     r'(Ljava/lang/Double;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19574,6 +20130,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableBool =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableBool',
     r'(Ljava/lang/Boolean;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19638,6 +20195,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableString',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19702,6 +20260,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableUint8List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableUint8List',
     r'([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19767,6 +20326,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableInt32List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableInt32List',
     r'([ILkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19832,6 +20392,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableInt64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableInt64List',
     r'([JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19897,6 +20458,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableFloat64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableFloat64List',
     r'([DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -19962,6 +20524,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableObject =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableObject',
     r'(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20026,6 +20589,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20090,6 +20654,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20154,6 +20719,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20219,6 +20785,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20284,6 +20851,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableStringMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20350,6 +20918,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableIntMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20415,6 +20984,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableEnumMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20479,6 +21049,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableClassMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20544,6 +21115,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAsyncNullableEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAsyncNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20608,6 +21180,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_echoAnotherAsyncNullableEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'echoAnotherAsyncNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -20673,6 +21246,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterNoop =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterNoop',
     r'()V',
   );
@@ -20698,6 +21272,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterThrowError =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterThrowError',
     r'()Ljava/lang/Object;',
   );
@@ -20725,6 +21300,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterThrowErrorFromVoid =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterThrowErrorFromVoid',
     r'()V',
   );
@@ -20752,6 +21328,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNIAllTypes =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNIAllTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllTypes;)Lcom/github/dart_lang/jnigen/NIAllTypes;',
   );
@@ -20781,6 +21358,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNIAllNullableTypes =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNIAllNullableTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -20814,6 +21392,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterSendMultipleNullableTypes =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterSendMultipleNullableTypes',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -20860,6 +21439,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNIAllNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNIAllNullableTypesWithoutRecursion',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -20894,6 +21474,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterSendMultipleNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterSendMultipleNullableTypesWithoutRecursion',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -20941,6 +21522,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoBool =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoBool',
     r'(Z)Z',
   );
@@ -20968,6 +21550,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoInt =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoInt',
     r'(J)J',
   );
@@ -20994,6 +21577,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoDouble =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoDouble',
     r'(D)D',
   );
@@ -21021,6 +21605,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -21050,6 +21635,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoUint8List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoUint8List',
     r'([B)[B',
   );
@@ -21079,6 +21665,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoInt32List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoInt32List',
     r'([I)[I',
   );
@@ -21108,6 +21695,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoInt64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoInt64List',
     r'([J)[J',
   );
@@ -21137,6 +21725,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoFloat64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoFloat64List',
     r'([D)[D',
   );
@@ -21167,6 +21756,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -21196,6 +21786,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -21225,6 +21816,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -21254,6 +21846,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNonNullEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNonNullEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -21284,6 +21877,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNonNullClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNonNullClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -21314,6 +21908,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -21343,6 +21938,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -21372,6 +21968,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -21401,6 +21998,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -21430,6 +22028,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -21459,6 +22058,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNonNullStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNonNullStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -21489,6 +22089,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNonNullIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNonNullIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -21519,6 +22120,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNonNullEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNonNullEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -21549,6 +22151,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNonNullClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNonNullClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -21579,6 +22182,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -21608,6 +22212,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNIAnotherEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNIAnotherEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -21638,6 +22243,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableBool =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableBool',
     r'(Ljava/lang/Boolean;)Ljava/lang/Boolean;',
   );
@@ -21668,6 +22274,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableInt =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableInt',
     r'(Ljava/lang/Long;)Ljava/lang/Long;',
   );
@@ -21698,6 +22305,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableDouble =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableDouble',
     r'(Ljava/lang/Double;)Ljava/lang/Double;',
   );
@@ -21728,6 +22336,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -21758,6 +22367,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableUint8List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableUint8List',
     r'([B)[B',
   );
@@ -21788,6 +22398,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableInt32List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableInt32List',
     r'([I)[I',
   );
@@ -21818,6 +22429,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableInt64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableInt64List',
     r'([J)[J',
   );
@@ -21848,6 +22460,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableFloat64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableFloat64List',
     r'([D)[D',
   );
@@ -21878,6 +22491,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -21908,6 +22522,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -21938,6 +22553,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -21968,6 +22584,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableNonNullEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableNonNullEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -21998,6 +22615,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableNonNullClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableNonNullClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -22028,6 +22646,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -22058,6 +22677,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -22088,6 +22708,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -22118,6 +22739,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -22148,6 +22770,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -22179,6 +22802,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableNonNullStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableNonNullStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -22210,6 +22834,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableNonNullIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableNonNullIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -22240,6 +22865,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableNonNullEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableNonNullEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -22270,6 +22896,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableNonNullClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableNonNullClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -22301,6 +22928,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoNullableEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -22331,6 +22959,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAnotherNullableEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAnotherNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -22363,6 +22992,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterNoopAsync =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterNoopAsync',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -22410,6 +23040,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNIAllTypes =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNIAllTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllTypes;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -22473,6 +23104,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableNIAllNullableTypes =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableNIAllNullableTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -22540,6 +23172,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableNIAllNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableNIAllNullableTypesWithoutRecursion',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -22608,6 +23241,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncBool =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncBool',
     r'(ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -22664,6 +23298,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncInt =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncInt',
     r'(JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -22717,6 +23352,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncDouble =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncDouble',
     r'(DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -22776,6 +23412,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncString',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -22839,6 +23476,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncUint8List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncUint8List',
     r'([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -22902,6 +23540,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncInt32List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncInt32List',
     r'([ILkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -22965,6 +23604,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncInt64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncInt64List',
     r'([JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23028,6 +23668,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncFloat64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncFloat64List',
     r'([DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23091,6 +23732,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncObject =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncObject',
     r'(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23154,6 +23796,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23216,6 +23859,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23279,6 +23923,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23342,6 +23987,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNonNullEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNonNullEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23405,6 +24051,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNonNullClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNonNullClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23469,6 +24116,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23532,6 +24180,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncStringMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23596,6 +24245,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncIntMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23660,6 +24310,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncEnumMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23723,6 +24374,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncClassMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23787,6 +24439,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23849,6 +24502,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAnotherAsyncEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAnotherAsyncEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23912,6 +24566,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableBool =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableBool',
     r'(Ljava/lang/Boolean;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -23977,6 +24632,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableInt =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableInt',
     r'(Ljava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24042,6 +24698,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableDouble =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableDouble',
     r'(Ljava/lang/Double;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24107,6 +24764,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableString =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableString',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24172,6 +24830,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableUint8List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableUint8List',
     r'([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24237,6 +24896,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableInt32List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableInt32List',
     r'([ILkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24302,6 +24962,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableInt64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableInt64List',
     r'([JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24367,6 +25028,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableFloat64List =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableFloat64List',
     r'([DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24432,6 +25094,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterThrowFlutterErrorAsync =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterThrowFlutterErrorAsync',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24487,6 +25150,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableObject =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableObject',
     r'(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24552,6 +25216,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24617,6 +25282,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24682,6 +25348,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24748,6 +25415,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableNonNullEnumList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableNonNullEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24814,6 +25482,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableNonNullClassList =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableNonNullClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24880,6 +25549,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -24946,6 +25616,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableStringMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableStringMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -25012,6 +25683,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableIntMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableIntMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -25078,6 +25750,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableEnumMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableEnumMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -25144,6 +25817,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableClassMap =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableClassMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -25210,6 +25884,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAsyncNullableEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAsyncNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -25275,6 +25950,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterEchoAnotherAsyncNullableEnum =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterEchoAnotherAsyncNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -25340,6 +26016,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_defaultIsMainThread =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'defaultIsMainThread',
     r'()Z',
   );
@@ -25366,6 +26043,7 @@ extension NIHostIntegrationCoreApi$$Methods on NIHostIntegrationCoreApi {
 
   static final _id_callFlutterNoopOnBackgroundThread =
       NIHostIntegrationCoreApi._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi',
     r'callFlutterNoopOnBackgroundThread',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -25427,6 +26105,11 @@ final class $NIHostIntegrationCoreApi$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/NIHostIntegrationCoreApi;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApi');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIHostIntegrationCoreApiRegistrar`
@@ -25439,6 +26122,7 @@ extension type NIHostIntegrationCoreApiRegistrar._(jni$_.JObject _$this)
   static const jni$_.JType<NIHostIntegrationCoreApiRegistrar> type =
       $NIHostIntegrationCoreApiRegistrar$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'()V',
   );
 
@@ -25467,6 +26151,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
     on NIHostIntegrationCoreApiRegistrar {
   static final _id_get$api =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'getApi',
     r'()Lcom/github/dart_lang/jnigen/NIHostIntegrationCoreApi;',
   );
@@ -25493,6 +26178,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_set$api =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'setApi',
     r'(Lcom/github/dart_lang/jnigen/NIHostIntegrationCoreApi;)V',
   );
@@ -25520,6 +26206,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_register =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'register',
     r'(Lcom/github/dart_lang/jnigen/NIHostIntegrationCoreApi;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar;',
   );
@@ -25557,6 +26244,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_getInstance =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'getInstance',
     r'(Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar;',
   );
@@ -25586,6 +26274,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_noop =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'noop',
     r'()V',
   );
@@ -25610,6 +26299,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAllTypes =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAllTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllTypes;)Lcom/github/dart_lang/jnigen/NIAllTypes;',
   );
@@ -25639,6 +26329,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_throwError =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'throwError',
     r'()Ljava/lang/Object;',
   );
@@ -25665,6 +26356,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_throwErrorFromVoid =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'throwErrorFromVoid',
     r'()V',
   );
@@ -25691,6 +26383,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_throwFlutterError =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'throwFlutterError',
     r'()Ljava/lang/Object;',
   );
@@ -25718,6 +26411,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoInt =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoInt',
     r'(J)J',
   );
@@ -25742,6 +26436,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoDouble =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoDouble',
     r'(D)D',
   );
@@ -25768,6 +26463,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoBool =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoBool',
     r'(Z)Z',
   );
@@ -25794,6 +26490,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -25823,6 +26520,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoUint8List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoUint8List',
     r'([B)[B',
   );
@@ -25852,6 +26550,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoInt32List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoInt32List',
     r'([I)[I',
   );
@@ -25881,6 +26580,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoInt64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoInt64List',
     r'([J)[J',
   );
@@ -25910,6 +26610,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoFloat64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoFloat64List',
     r'([D)[D',
   );
@@ -25939,6 +26640,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoObject =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoObject',
     r'(Ljava/lang/Object;)Ljava/lang/Object;',
   );
@@ -25968,6 +26670,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -25997,6 +26700,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoStringList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoStringList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -26026,6 +26730,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoIntList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoIntList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -26055,6 +26760,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoDoubleList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoDoubleList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -26084,6 +26790,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoBoolList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoBoolList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -26113,6 +26820,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -26142,6 +26850,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -26171,6 +26880,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNonNullEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNonNullEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -26200,6 +26910,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNonNullClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNonNullClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -26229,6 +26940,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -26258,6 +26970,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -26287,6 +27000,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -26316,6 +27030,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -26345,6 +27060,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -26374,6 +27090,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNonNullStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNonNullStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -26403,6 +27120,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNonNullIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNonNullIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -26432,6 +27150,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNonNullEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNonNullEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -26461,6 +27180,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNonNullClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNonNullClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -26490,6 +27210,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoClassWrapper =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoClassWrapper',
     r'(Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;)Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;',
   );
@@ -26519,6 +27240,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -26548,6 +27270,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAnotherEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAnotherEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -26577,6 +27300,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNamedDefaultString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNamedDefaultString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -26606,6 +27330,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoOptionalDefaultDouble =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoOptionalDefaultDouble',
     r'(D)D',
   );
@@ -26633,6 +27358,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoRequiredInt =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoRequiredInt',
     r'(J)J',
   );
@@ -26659,6 +27385,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAllNullableTypes =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAllNullableTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -26689,6 +27416,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAllNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAllNullableTypesWithoutRecursion',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -26722,6 +27450,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_extractNestedNullableString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'extractNestedNullableString',
     r'(Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;)Ljava/lang/String;',
   );
@@ -26754,6 +27483,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_createNestedNullableString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'createNestedNullableString',
     r'(Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllClassesWrapper;',
   );
@@ -26784,6 +27514,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_sendMultipleNullableTypes =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'sendMultipleNullableTypes',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -26829,6 +27560,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_sendMultipleNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'sendMultipleNullableTypesWithoutRecursion',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -26875,6 +27607,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableInt =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableInt',
     r'(Ljava/lang/Long;)Ljava/lang/Long;',
   );
@@ -26904,6 +27637,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableDouble =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableDouble',
     r'(Ljava/lang/Double;)Ljava/lang/Double;',
   );
@@ -26933,6 +27667,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableBool =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableBool',
     r'(Ljava/lang/Boolean;)Ljava/lang/Boolean;',
   );
@@ -26962,6 +27697,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -26991,6 +27727,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableUint8List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableUint8List',
     r'([B)[B',
   );
@@ -27020,6 +27757,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableInt32List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableInt32List',
     r'([I)[I',
   );
@@ -27049,6 +27787,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableInt64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableInt64List',
     r'([J)[J',
   );
@@ -27078,6 +27817,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableFloat64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableFloat64List',
     r'([D)[D',
   );
@@ -27107,6 +27847,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableObject =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableObject',
     r'(Ljava/lang/Object;)Ljava/lang/Object;',
   );
@@ -27136,6 +27877,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -27165,6 +27907,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -27194,6 +27937,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -27223,6 +27967,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableNonNullEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableNonNullEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -27253,6 +27998,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableNonNullClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableNonNullClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -27283,6 +28029,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -27312,6 +28059,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -27341,6 +28089,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -27370,6 +28119,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -27399,6 +28149,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -27428,6 +28179,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableNonNullStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableNonNullStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -27458,6 +28210,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableNonNullIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableNonNullIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -27487,6 +28240,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableNonNullEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableNonNullEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -27517,6 +28271,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableNonNullClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableNonNullClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -27547,6 +28302,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNullableEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -27576,6 +28332,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAnotherNullableEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAnotherNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -27605,6 +28362,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoOptionalNullableInt =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoOptionalNullableInt',
     r'(Ljava/lang/Long;)Ljava/lang/Long;',
   );
@@ -27634,6 +28392,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoNamedNullableString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoNamedNullableString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -27663,6 +28422,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_noopAsync =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'noopAsync',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -27710,6 +28470,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncInt =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncInt',
     r'(JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -27763,6 +28524,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncDouble =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncDouble',
     r'(DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -27818,6 +28580,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncBool =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncBool',
     r'(ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -27871,6 +28634,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncString',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -27933,6 +28697,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncUint8List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncUint8List',
     r'([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -27995,6 +28760,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncInt32List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncInt32List',
     r'([ILkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28057,6 +28823,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncInt64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncInt64List',
     r'([JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28119,6 +28886,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncFloat64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncFloat64List',
     r'([DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28181,6 +28949,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncObject =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncObject',
     r'(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28243,6 +29012,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28302,6 +29072,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28364,6 +29135,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28426,6 +29198,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28485,6 +29258,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncStringMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28547,6 +29321,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncIntMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28606,6 +29381,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncEnumMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28665,6 +29441,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncClassMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28728,6 +29505,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28790,6 +29568,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAnotherAsyncEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAnotherAsyncEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28852,6 +29631,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_throwAsyncError =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'throwAsyncError',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28904,6 +29684,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_throwAsyncErrorFromVoid =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'throwAsyncErrorFromVoid',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -28951,6 +29732,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_throwAsyncFlutterError =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'throwAsyncFlutterError',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29003,6 +29785,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNIAllTypes =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNIAllTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllTypes;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29065,6 +29848,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableNIAllNullableTypes =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableNIAllNullableTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29131,6 +29915,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableNIAllNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableNIAllNullableTypesWithoutRecursion',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29198,6 +29983,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableInt =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableInt',
     r'(Ljava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29262,6 +30048,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableDouble =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableDouble',
     r'(Ljava/lang/Double;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29326,6 +30113,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableBool =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableBool',
     r'(Ljava/lang/Boolean;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29390,6 +30178,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableString',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29454,6 +30243,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableUint8List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableUint8List',
     r'([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29519,6 +30309,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableInt32List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableInt32List',
     r'([ILkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29584,6 +30375,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableInt64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableInt64List',
     r'([JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29649,6 +30441,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableFloat64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableFloat64List',
     r'([DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29714,6 +30507,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableObject =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableObject',
     r'(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29778,6 +30572,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29842,6 +30637,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29906,6 +30702,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -29971,6 +30768,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -30036,6 +30834,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableStringMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -30102,6 +30901,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableIntMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -30167,6 +30967,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableEnumMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -30231,6 +31032,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableClassMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -30296,6 +31098,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAsyncNullableEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAsyncNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -30360,6 +31163,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_echoAnotherAsyncNullableEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'echoAnotherAsyncNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -30425,6 +31229,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterNoop =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterNoop',
     r'()V',
   );
@@ -30450,6 +31255,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterThrowError =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterThrowError',
     r'()Ljava/lang/Object;',
   );
@@ -30477,6 +31283,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterThrowErrorFromVoid =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterThrowErrorFromVoid',
     r'()V',
   );
@@ -30504,6 +31311,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNIAllTypes =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNIAllTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllTypes;)Lcom/github/dart_lang/jnigen/NIAllTypes;',
   );
@@ -30533,6 +31341,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNIAllNullableTypes =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNIAllNullableTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -30566,6 +31375,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterSendMultipleNullableTypes =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterSendMultipleNullableTypes',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllNullableTypes;',
   );
@@ -30612,6 +31422,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNIAllNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNIAllNullableTypesWithoutRecursion',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -30646,6 +31457,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterSendMultipleNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterSendMultipleNullableTypesWithoutRecursion',
     r'(Ljava/lang/Boolean;Ljava/lang/Long;Ljava/lang/String;)Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;',
   );
@@ -30693,6 +31505,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoBool =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoBool',
     r'(Z)Z',
   );
@@ -30720,6 +31533,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoInt =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoInt',
     r'(J)J',
   );
@@ -30746,6 +31560,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoDouble =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoDouble',
     r'(D)D',
   );
@@ -30773,6 +31588,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -30802,6 +31618,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoUint8List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoUint8List',
     r'([B)[B',
   );
@@ -30831,6 +31648,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoInt32List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoInt32List',
     r'([I)[I',
   );
@@ -30860,6 +31678,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoInt64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoInt64List',
     r'([J)[J',
   );
@@ -30889,6 +31708,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoFloat64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoFloat64List',
     r'([D)[D',
   );
@@ -30919,6 +31739,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -30948,6 +31769,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -30977,6 +31799,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -31006,6 +31829,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNonNullEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNonNullEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -31036,6 +31860,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNonNullClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNonNullClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -31066,6 +31891,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31095,6 +31921,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31124,6 +31951,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31153,6 +31981,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31182,6 +32011,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31211,6 +32041,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNonNullStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNonNullStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31241,6 +32072,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNonNullIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNonNullIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31271,6 +32103,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNonNullEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNonNullEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31301,6 +32134,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNonNullClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNonNullClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31331,6 +32165,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -31360,6 +32195,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNIAnotherEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNIAnotherEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -31390,6 +32226,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableBool =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableBool',
     r'(Ljava/lang/Boolean;)Ljava/lang/Boolean;',
   );
@@ -31420,6 +32257,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableInt =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableInt',
     r'(Ljava/lang/Long;)Ljava/lang/Long;',
   );
@@ -31450,6 +32288,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableDouble =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableDouble',
     r'(Ljava/lang/Double;)Ljava/lang/Double;',
   );
@@ -31480,6 +32319,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableString',
     r'(Ljava/lang/String;)Ljava/lang/String;',
   );
@@ -31510,6 +32350,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableUint8List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableUint8List',
     r'([B)[B',
   );
@@ -31540,6 +32381,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableInt32List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableInt32List',
     r'([I)[I',
   );
@@ -31570,6 +32412,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableInt64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableInt64List',
     r'([J)[J',
   );
@@ -31600,6 +32443,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableFloat64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableFloat64List',
     r'([D)[D',
   );
@@ -31630,6 +32474,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -31660,6 +32505,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -31690,6 +32536,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -31720,6 +32567,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableNonNullEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableNonNullEnumList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -31750,6 +32598,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableNonNullClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableNonNullClassList',
     r'(Ljava/util/List;)Ljava/util/List;',
   );
@@ -31780,6 +32629,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31810,6 +32660,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31840,6 +32691,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31870,6 +32722,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31900,6 +32753,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31931,6 +32785,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableNonNullStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableNonNullStringMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31962,6 +32817,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableNonNullIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableNonNullIntMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -31992,6 +32848,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableNonNullEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableNonNullEnumMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -32022,6 +32879,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableNonNullClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableNonNullClassMap',
     r'(Ljava/util/Map;)Ljava/util/Map;',
   );
@@ -32053,6 +32911,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoNullableEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;)Lcom/github/dart_lang/jnigen/NIAnEnum;',
   );
@@ -32083,6 +32942,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAnotherNullableEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAnotherNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;)Lcom/github/dart_lang/jnigen/NIAnotherEnum;',
   );
@@ -32115,6 +32975,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterNoopAsync =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterNoopAsync',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32162,6 +33023,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNIAllTypes =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNIAllTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllTypes;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32225,6 +33087,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableNIAllNullableTypes =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableNIAllNullableTypes',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypes;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32292,6 +33155,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableNIAllNullableTypesWithoutRecursion =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableNIAllNullableTypesWithoutRecursion',
     r'(Lcom/github/dart_lang/jnigen/NIAllNullableTypesWithoutRecursion;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32360,6 +33224,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncBool =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncBool',
     r'(ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32416,6 +33281,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncInt =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncInt',
     r'(JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32469,6 +33335,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncDouble =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncDouble',
     r'(DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32528,6 +33395,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncString',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32591,6 +33459,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncUint8List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncUint8List',
     r'([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32654,6 +33523,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncInt32List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncInt32List',
     r'([ILkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32717,6 +33587,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncInt64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncInt64List',
     r'([JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32780,6 +33651,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncFloat64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncFloat64List',
     r'([DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32843,6 +33715,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncObject =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncObject',
     r'(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32906,6 +33779,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -32968,6 +33842,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33031,6 +33906,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33094,6 +33970,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNonNullEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNonNullEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33157,6 +34034,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNonNullClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNonNullClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33221,6 +34099,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33284,6 +34163,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncStringMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33348,6 +34228,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncIntMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33412,6 +34293,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncEnumMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33475,6 +34357,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncClassMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33539,6 +34422,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33601,6 +34485,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAnotherAsyncEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAnotherAsyncEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33664,6 +34549,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableBool =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableBool',
     r'(Ljava/lang/Boolean;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33729,6 +34615,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableInt =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableInt',
     r'(Ljava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33794,6 +34681,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableDouble =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableDouble',
     r'(Ljava/lang/Double;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33859,6 +34747,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableString =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableString',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33924,6 +34813,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableUint8List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableUint8List',
     r'([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -33989,6 +34879,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableInt32List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableInt32List',
     r'([ILkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34054,6 +34945,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableInt64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableInt64List',
     r'([JLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34119,6 +35011,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableFloat64List =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableFloat64List',
     r'([DLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34184,6 +35077,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterThrowFlutterErrorAsync =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterThrowFlutterErrorAsync',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34239,6 +35133,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableObject =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableObject',
     r'(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34304,6 +35199,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34369,6 +35265,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34434,6 +35331,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34500,6 +35398,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableNonNullEnumList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableNonNullEnumList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34566,6 +35465,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableNonNullClassList =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableNonNullClassList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34632,6 +35532,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34698,6 +35599,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableStringMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableStringMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34764,6 +35666,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableIntMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableIntMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34830,6 +35733,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableEnumMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableEnumMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34896,6 +35800,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableClassMap =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableClassMap',
     r'(Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -34962,6 +35867,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAsyncNullableEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAsyncNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -35027,6 +35933,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterEchoAnotherAsyncNullableEnum =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterEchoAnotherAsyncNullableEnum',
     r'(Lcom/github/dart_lang/jnigen/NIAnotherEnum;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -35092,6 +35999,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_defaultIsMainThread =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'defaultIsMainThread',
     r'()Z',
   );
@@ -35118,6 +36026,7 @@ extension NIHostIntegrationCoreApiRegistrar$$Methods
 
   static final _id_callFlutterNoopOnBackgroundThread =
       NIHostIntegrationCoreApiRegistrar._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar',
     r'callFlutterNoopOnBackgroundThread',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -35179,6 +36088,11 @@ final class $NIHostIntegrationCoreApiRegistrar$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/NIHostIntegrationCoreApiRegistrar');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIUnusedClass$Companion`
@@ -35191,6 +36105,7 @@ extension type NIUnusedClass$Companion._(jni$_.JObject _$this)
   static const jni$_.JType<NIUnusedClass$Companion> type =
       $NIUnusedClass$Companion$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass$Companion',
     r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -35221,6 +36136,7 @@ extension type NIUnusedClass$Companion._(jni$_.JObject _$this)
 
 extension NIUnusedClass$Companion$$Methods on NIUnusedClass$Companion {
   static final _id_fromList = NIUnusedClass$Companion._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass$Companion',
     r'fromList',
     r'(Ljava/util/List;)Lcom/github/dart_lang/jnigen/NIUnusedClass;',
   );
@@ -35258,6 +36174,11 @@ final class $NIUnusedClass$Companion$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/NIUnusedClass$Companion;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/NIUnusedClass$Companion');
 }
 
 /// from: `com.github.dart_lang.jnigen.NIUnusedClass`
@@ -35268,6 +36189,7 @@ extension type NIUnusedClass._(jni$_.JObject _$this) implements jni$_.JObject {
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<NIUnusedClass> type = $NIUnusedClass$Type$();
   static final _id_Companion = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'Companion',
     r'Lcom/github/dart_lang/jnigen/NIUnusedClass$Companion;',
   );
@@ -35279,6 +36201,7 @@ extension type NIUnusedClass._(jni$_.JObject _$this) implements jni$_.JObject {
           as NIUnusedClass$Companion;
 
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'(Ljava/lang/Object;)V',
   );
 
@@ -35305,6 +36228,7 @@ extension type NIUnusedClass._(jni$_.JObject _$this) implements jni$_.JObject {
   }
 
   static final _id_new$1 = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'(Ljava/lang/Object;ILkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -35344,6 +36268,7 @@ extension type NIUnusedClass._(jni$_.JObject _$this) implements jni$_.JObject {
   }
 
   static final _id_new$2 = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'()V',
   );
 
@@ -35370,6 +36295,7 @@ extension type NIUnusedClass._(jni$_.JObject _$this) implements jni$_.JObject {
 
 extension NIUnusedClass$$Methods on NIUnusedClass {
   static final _id_get$aField = NIUnusedClass._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'getAField',
     r'()Ljava/lang/Object;',
   );
@@ -35395,6 +36321,7 @@ extension NIUnusedClass$$Methods on NIUnusedClass {
   }
 
   static final _id_toList = NIUnusedClass._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'toList',
     r'()Ljava/util/List;',
   );
@@ -35420,6 +36347,7 @@ extension NIUnusedClass$$Methods on NIUnusedClass {
   }
 
   static final _id_equals = NIUnusedClass._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'equals',
     r'(Ljava/lang/Object;)Z',
   );
@@ -35447,6 +36375,7 @@ extension NIUnusedClass$$Methods on NIUnusedClass {
   }
 
   static final _id_hashCode$1 = NIUnusedClass._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'hashCode',
     r'()I',
   );
@@ -35471,6 +36400,7 @@ extension NIUnusedClass$$Methods on NIUnusedClass {
   }
 
   static final _id_component1 = NIUnusedClass._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'component1',
     r'()Ljava/lang/Object;',
   );
@@ -35496,6 +36426,7 @@ extension NIUnusedClass$$Methods on NIUnusedClass {
   }
 
   static final _id_copy = NIUnusedClass._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'copy',
     r'(Ljava/lang/Object;)Lcom/github/dart_lang/jnigen/NIUnusedClass;',
   );
@@ -35523,6 +36454,7 @@ extension NIUnusedClass$$Methods on NIUnusedClass {
   }
 
   static final _id_toString$1 = NIUnusedClass._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NIUnusedClass',
     r'toString',
     r'()Ljava/lang/String;',
   );
@@ -35555,6 +36487,11 @@ final class $NIUnusedClass$Type$ extends jni$_.JType<NIUnusedClass> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/NIUnusedClass;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/NIUnusedClass');
 }
 
 /// from: `com.github.dart_lang.jnigen.NiTestsError`
@@ -35565,6 +36502,7 @@ extension type NiTestsError._(jni$_.JObject _$this) implements Throwable {
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<NiTestsError> type = $NiTestsError$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NiTestsError',
     r'(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V',
   );
 
@@ -35604,6 +36542,7 @@ extension type NiTestsError._(jni$_.JObject _$this) implements Throwable {
   }
 
   static final _id_new$1 = _class.constructorId(
+    r'com/github/dart_lang/jnigen/NiTestsError',
     r'(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;ILkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
@@ -35659,6 +36598,7 @@ extension type NiTestsError._(jni$_.JObject _$this) implements Throwable {
 
 extension NiTestsError$$Methods on NiTestsError {
   static final _id_get$code = NiTestsError._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NiTestsError',
     r'getCode',
     r'()Ljava/lang/String;',
   );
@@ -35684,6 +36624,7 @@ extension NiTestsError$$Methods on NiTestsError {
   }
 
   static final _id_get$message = NiTestsError._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NiTestsError',
     r'getMessage',
     r'()Ljava/lang/String;',
   );
@@ -35709,6 +36650,7 @@ extension NiTestsError$$Methods on NiTestsError {
   }
 
   static final _id_get$details = NiTestsError._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/NiTestsError',
     r'getDetails',
     r'()Ljava/lang/Object;',
   );
@@ -35741,6 +36683,11 @@ final class $NiTestsError$Type$ extends jni$_.JType<NiTestsError> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/NiTestsError;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/NiTestsError');
 }
 
 /// from: `com.github.dart_lang.jnigen.Nullability$InnerClass`
@@ -35756,6 +36703,7 @@ extension type Nullability$InnerClass<
   static const jni$_.JType<Nullability$InnerClass> type =
       $Nullability$InnerClass$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/Nullability$InnerClass',
     r'(Lcom/github/dart_lang/jnigen/Nullability;)V',
   );
 
@@ -35787,6 +36735,7 @@ extension Nullability$InnerClass$$Methods<
     $U extends jni$_.JObject,
     $V extends jni$_.JObject?> on Nullability$InnerClass<$T, $U, $V> {
   static final _id_f = Nullability$InnerClass._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability$InnerClass',
     r'f',
     r'(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V',
   );
@@ -35835,6 +36784,11 @@ final class $Nullability$InnerClass$Type$
   @core$_.override
   String get signature =>
       r'Lcom/github/dart_lang/jnigen/Nullability$InnerClass;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/Nullability$InnerClass');
 }
 
 /// from: `com.github.dart_lang.jnigen.Nullability`
@@ -35846,6 +36800,7 @@ extension type Nullability<$T extends jni$_.JObject?,
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<Nullability> type = $Nullability$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V',
   );
 
@@ -35888,6 +36843,7 @@ extension type Nullability<$T extends jni$_.JObject?,
 extension Nullability$$Methods<$T extends jni$_.JObject?,
     $U extends jni$_.JObject> on Nullability<$T, $U> {
   static final _id_get$t = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'getT',
     r'()Ljava/lang/Object;',
   );
@@ -35912,6 +36868,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_get$u = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'getU',
     r'()Ljava/lang/Object;',
   );
@@ -35936,6 +36893,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_get$nullableU = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'getNullableU',
     r'()Ljava/lang/Object;',
   );
@@ -35961,6 +36919,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_set$nullableU = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'setNullableU',
     r'(Ljava/lang/Object;)V',
   );
@@ -35986,6 +36945,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_self = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'self',
     r'()Lcom/github/dart_lang/jnigen/Nullability;',
   );
@@ -36011,6 +36971,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_hello = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'hello',
     r'()Ljava/lang/String;',
   );
@@ -36036,6 +36997,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_nullableHello = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'nullableHello',
     r'(Z)Ljava/lang/String;',
   );
@@ -36062,6 +37024,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_list = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'list',
     r'()Ljava/util/List;',
   );
@@ -36087,6 +37050,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_methodGenericEcho = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'methodGenericEcho',
     r'(Ljava/lang/Object;)Ljava/lang/Object;',
   );
@@ -36116,6 +37080,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
 
   static final _id_methodGenericNullableEcho =
       Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'methodGenericNullableEcho',
     r'(Ljava/lang/Object;)Ljava/lang/Object;',
   );
@@ -36144,6 +37109,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_classGenericEcho = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'classGenericEcho',
     r'(Ljava/lang/Object;)Ljava/lang/Object;',
   );
@@ -36173,6 +37139,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
 
   static final _id_classGenericNullableEcho =
       Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'classGenericNullableEcho',
     r'(Ljava/lang/Object;)Ljava/lang/Object;',
   );
@@ -36201,6 +37168,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_firstOf = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'firstOf',
     r'(Ljava/util/List;)Ljava/lang/String;',
   );
@@ -36229,6 +37197,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_firstOfNullable = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'firstOfNullable',
     r'(Ljava/util/List;)Ljava/lang/String;',
   );
@@ -36257,6 +37226,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_classGenericFirstOf = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'classGenericFirstOf',
     r'(Ljava/util/List;)Ljava/lang/Object;',
   );
@@ -36286,6 +37256,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
 
   static final _id_classGenericFirstOfNullable =
       Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'classGenericFirstOfNullable',
     r'(Ljava/util/List;)Ljava/lang/Object;',
   );
@@ -36315,6 +37286,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_methodGenericFirstOf = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'methodGenericFirstOf',
     r'(Ljava/util/List;)Ljava/lang/Object;',
   );
@@ -36344,6 +37316,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
 
   static final _id_methodGenericFirstOfNullable =
       Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'methodGenericFirstOfNullable',
     r'(Ljava/util/List;)Ljava/lang/Object;',
   );
@@ -36373,6 +37346,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_stringListOf = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'stringListOf',
     r'(Ljava/lang/String;)Ljava/util/List;',
   );
@@ -36401,6 +37375,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_nullableListOf = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'nullableListOf',
     r'(Ljava/lang/String;)Ljava/util/List;',
   );
@@ -36429,6 +37404,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_classGenericListOf = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'classGenericListOf',
     r'(Ljava/lang/Object;)Ljava/util/List;',
   );
@@ -36458,6 +37434,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
 
   static final _id_classGenericNullableListOf =
       Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'classGenericNullableListOf',
     r'(Ljava/lang/Object;)Ljava/util/List;',
   );
@@ -36487,6 +37464,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_methodGenericListOf = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'methodGenericListOf',
     r'(Ljava/lang/Object;)Ljava/util/List;',
   );
@@ -36516,6 +37494,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
 
   static final _id_methodGenericNullableListOf =
       Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'methodGenericNullableListOf',
     r'(Ljava/lang/Object;)Ljava/util/List;',
   );
@@ -36545,6 +37524,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_methodWithVarArgs = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'methodWithVarArgs',
     r'([Ljava/lang/String;)I',
   );
@@ -36572,6 +37552,7 @@ extension Nullability$$Methods<$T extends jni$_.JObject?,
   }
 
   static final _id_methodWithWhere = Nullability._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Nullability',
     r'methodWithWhere',
     r'(Lcom/github/dart_lang/jnigen/CanDoA;)I',
   );
@@ -36606,6 +37587,11 @@ final class $Nullability$Type$ extends jni$_.JType<Nullability> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/Nullability;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/Nullability');
 }
 
 /// from: `com.github.dart_lang.jnigen.Operators`
@@ -36616,6 +37602,7 @@ extension type Operators._(jni$_.JObject _$this) implements jni$_.JObject {
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<Operators> type = $Operators$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'(I)V',
   );
 
@@ -36641,6 +37628,7 @@ extension type Operators._(jni$_.JObject _$this) implements jni$_.JObject {
 
 extension Operators$$Methods on Operators {
   static final _id_get$value = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'getValue',
     r'()I',
   );
@@ -36664,6 +37652,7 @@ extension Operators$$Methods on Operators {
   }
 
   static final _id_set$value = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'setValue',
     r'(I)V',
   );
@@ -36685,6 +37674,7 @@ extension Operators$$Methods on Operators {
   }
 
   static final _id_plus = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'plus',
     r'(Lcom/github/dart_lang/jnigen/Operators;)Lcom/github/dart_lang/jnigen/Operators;',
   );
@@ -36713,6 +37703,7 @@ extension Operators$$Methods on Operators {
   }
 
   static final _id_plus$1 = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'plus',
     r'(I)Lcom/github/dart_lang/jnigen/Operators;',
   );
@@ -36738,6 +37729,7 @@ extension Operators$$Methods on Operators {
   }
 
   static final _id_minus = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'minus',
     r'(Lcom/github/dart_lang/jnigen/Operators;)Lcom/github/dart_lang/jnigen/Operators;',
   );
@@ -36766,6 +37758,7 @@ extension Operators$$Methods on Operators {
   }
 
   static final _id_times = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'times',
     r'(Lcom/github/dart_lang/jnigen/Operators;)Lcom/github/dart_lang/jnigen/Operators;',
   );
@@ -36794,6 +37787,7 @@ extension Operators$$Methods on Operators {
   }
 
   static final _id_div = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'div',
     r'(Lcom/github/dart_lang/jnigen/Operators;)Lcom/github/dart_lang/jnigen/Operators;',
   );
@@ -36821,6 +37815,7 @@ extension Operators$$Methods on Operators {
   }
 
   static final _id_rem = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'rem',
     r'(Lcom/github/dart_lang/jnigen/Operators;)Lcom/github/dart_lang/jnigen/Operators;',
   );
@@ -36848,6 +37843,7 @@ extension Operators$$Methods on Operators {
   }
 
   static final _id_get = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'get',
     r'(I)Z',
   );
@@ -36872,6 +37868,7 @@ extension Operators$$Methods on Operators {
   }
 
   static final _id_set = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'set',
     r'(IZ)V',
   );
@@ -36897,6 +37894,7 @@ extension Operators$$Methods on Operators {
   }
 
   static final _id_compareTo = Operators._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Operators',
     r'compareTo',
     r'(Lcom/github/dart_lang/jnigen/Operators;)I',
   );
@@ -36975,12 +37973,18 @@ final class $Operators$Type$ extends jni$_.JType<Operators> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/Operators;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/Operators');
 }
 
 final _Regress3235KtClass =
     jni$_.JClass.forName(r'com/github/dart_lang/jnigen/Regress3235Kt');
 
 final _id_defaultInstanceName = _Regress3235KtClass.staticFieldId(
+  r'com/github/dart_lang/jnigen/Regress3235Kt',
   r'defaultInstanceName',
   r'Ljava/lang/String;',
 );
@@ -36993,6 +37997,7 @@ jni$_.JString get defaultInstanceName =>
 
 final _id_get$nIHostIntegrationCoreApiInstances =
     _Regress3235KtClass.staticMethodId(
+  r'com/github/dart_lang/jnigen/Regress3235Kt',
   r'getNIHostIntegrationCoreApiInstances',
   r'()Ljava/util/Map;',
 );
@@ -37022,6 +38027,7 @@ jni$_.JMap<jni$_.JString, NIHostIntegrationCoreApiRegistrar>
 
 final _id_get$registeredNIFlutterIntegrationCoreApi =
     _Regress3235KtClass.staticMethodId(
+  r'com/github/dart_lang/jnigen/Regress3235Kt',
   r'getRegisteredNIFlutterIntegrationCoreApi',
   r'()Ljava/util/Map;',
 );
@@ -37057,6 +38063,7 @@ extension type Speed._(jni$_.JObject _$this) implements Measure<SpeedUnit> {
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<Speed> type = $Speed$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/Speed',
     r'(FLcom/github/dart_lang/jnigen/SpeedUnit;)V',
   );
 
@@ -37089,6 +38096,7 @@ extension type Speed._(jni$_.JObject _$this) implements Measure<SpeedUnit> {
 
 extension Speed$$Methods on Speed {
   static final _id_get$value = Speed._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Speed',
     r'getValue',
     r'()F',
   );
@@ -37112,6 +38120,7 @@ extension Speed$$Methods on Speed {
   }
 
   static final _id_get$unit$1 = Speed._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Speed',
     r'getUnit',
     r'()Lcom/github/dart_lang/jnigen/SpeedUnit;',
   );
@@ -37137,6 +38146,7 @@ extension Speed$$Methods on Speed {
   }
 
   static final _id_toString$1 = Speed._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Speed',
     r'toString',
     r'()Ljava/lang/String;',
   );
@@ -37162,6 +38172,7 @@ extension Speed$$Methods on Speed {
   }
 
   static final _id_component1 = Speed._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Speed',
     r'component1',
     r'()F',
   );
@@ -37185,6 +38196,7 @@ extension Speed$$Methods on Speed {
   }
 
   static final _id_component2 = Speed._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Speed',
     r'component2',
     r'()Lcom/github/dart_lang/jnigen/SpeedUnit;',
   );
@@ -37210,6 +38222,7 @@ extension Speed$$Methods on Speed {
   }
 
   static final _id_copy = Speed._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Speed',
     r'copy',
     r'(FLcom/github/dart_lang/jnigen/SpeedUnit;)Lcom/github/dart_lang/jnigen/Speed;',
   );
@@ -37242,6 +38255,7 @@ extension Speed$$Methods on Speed {
   }
 
   static final _id_hashCode$1 = Speed._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Speed',
     r'hashCode',
     r'()I',
   );
@@ -37266,6 +38280,7 @@ extension Speed$$Methods on Speed {
   }
 
   static final _id_equals = Speed._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/Speed',
     r'equals',
     r'(Ljava/lang/Object;)Z',
   );
@@ -37300,6 +38315,11 @@ final class $Speed$Type$ extends jni$_.JType<Speed> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/Speed;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/Speed');
 }
 
 /// from: `com.github.dart_lang.jnigen.SpeedUnit`
@@ -37310,6 +38330,7 @@ extension type SpeedUnit._(jni$_.JObject _$this) implements Enum, MeasureUnit {
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<SpeedUnit> type = $SpeedUnit$Type$();
   static final _id_KmPerHour = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/SpeedUnit',
     r'KmPerHour',
     r'Lcom/github/dart_lang/jnigen/SpeedUnit;',
   );
@@ -37320,6 +38341,7 @@ extension type SpeedUnit._(jni$_.JObject _$this) implements Enum, MeasureUnit {
       _id_KmPerHour.get(_class, SpeedUnit.type) as SpeedUnit;
 
   static final _id_MetrePerSec = _class.staticFieldId(
+    r'com/github/dart_lang/jnigen/SpeedUnit',
     r'MetrePerSec',
     r'Lcom/github/dart_lang/jnigen/SpeedUnit;',
   );
@@ -37330,6 +38352,7 @@ extension type SpeedUnit._(jni$_.JObject _$this) implements Enum, MeasureUnit {
       _id_MetrePerSec.get(_class, SpeedUnit.type) as SpeedUnit;
 
   static final _id_values = _class.staticMethodId(
+    r'com/github/dart_lang/jnigen/SpeedUnit',
     r'values',
     r'()[Lcom/github/dart_lang/jnigen/SpeedUnit;',
   );
@@ -37355,6 +38378,7 @@ extension type SpeedUnit._(jni$_.JObject _$this) implements Enum, MeasureUnit {
   }
 
   static final _id_valueOf = _class.staticMethodId(
+    r'com/github/dart_lang/jnigen/SpeedUnit',
     r'valueOf',
     r'(Ljava/lang/String;)Lcom/github/dart_lang/jnigen/SpeedUnit;',
   );
@@ -37382,6 +38406,7 @@ extension type SpeedUnit._(jni$_.JObject _$this) implements Enum, MeasureUnit {
   }
 
   static final _id_get$entries = _class.staticMethodId(
+    r'com/github/dart_lang/jnigen/SpeedUnit',
     r'getEntries',
     r'()Lkotlin/enums/EnumEntries;',
   );
@@ -37409,6 +38434,7 @@ extension type SpeedUnit._(jni$_.JObject _$this) implements Enum, MeasureUnit {
 
 extension SpeedUnit$$Methods on SpeedUnit {
   static final _id_get$sign = SpeedUnit._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SpeedUnit',
     r'getSign',
     r'()Ljava/lang/String;',
   );
@@ -37434,6 +38460,7 @@ extension SpeedUnit$$Methods on SpeedUnit {
   }
 
   static final _id_get$coefficient = SpeedUnit._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SpeedUnit',
     r'getCoefficient',
     r'()F',
   );
@@ -37466,6 +38493,11 @@ final class $SpeedUnit$Type$ extends jni$_.JType<SpeedUnit> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/SpeedUnit;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/SpeedUnit');
 }
 
 /// from: `com.github.dart_lang.jnigen.SuspendFun`
@@ -37476,6 +38508,7 @@ extension type SuspendFun._(jni$_.JObject _$this) implements jni$_.JObject {
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<SuspendFun> type = $SuspendFun$Type$();
   static final _id_new$ = _class.constructorId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'()V',
   );
 
@@ -37501,6 +38534,7 @@ extension type SuspendFun._(jni$_.JObject _$this) implements jni$_.JObject {
 
 extension SuspendFun$$Methods on SuspendFun {
   static final _id_sayHelloWithoutDelay = SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'sayHelloWithoutDelay',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -37550,6 +38584,7 @@ extension SuspendFun$$Methods on SuspendFun {
   }
 
   static final _id_failWithoutDelay = SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'failWithoutDelay',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -37599,6 +38634,7 @@ extension SuspendFun$$Methods on SuspendFun {
   }
 
   static final _id_fail = SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'fail',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -37648,6 +38684,7 @@ extension SuspendFun$$Methods on SuspendFun {
   }
 
   static final _id_sayHello = SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'sayHello',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -37697,6 +38734,7 @@ extension SuspendFun$$Methods on SuspendFun {
   }
 
   static final _id_sayHello$1 = SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'sayHello',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -37755,6 +38793,7 @@ extension SuspendFun$$Methods on SuspendFun {
   }
 
   static final _id_nullableHello = SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'nullableHello',
     r'(ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -37810,6 +38849,7 @@ extension SuspendFun$$Methods on SuspendFun {
 
   static final _id_nullableHelloWithoutDelay =
       SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'nullableHelloWithoutDelay',
     r'(ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -37867,6 +38907,7 @@ extension SuspendFun$$Methods on SuspendFun {
   }
 
   static final _id_nullableList = SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'nullableList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -37927,6 +38968,7 @@ extension SuspendFun$$Methods on SuspendFun {
   }
 
   static final _id_get$result = SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'getResult',
     r'()I',
   );
@@ -37951,6 +38993,7 @@ extension SuspendFun$$Methods on SuspendFun {
   }
 
   static final _id_set$result = SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'setResult',
     r'(I)V',
   );
@@ -37972,6 +39015,7 @@ extension SuspendFun$$Methods on SuspendFun {
   }
 
   static final _id_noReturn = SuspendFun._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendFun',
     r'noReturn',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -38025,12 +39069,18 @@ final class $SuspendFun$Type$ extends jni$_.JType<SuspendFun> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/SuspendFun;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/SuspendFun');
 }
 
 final _SuspendFunKtClass =
     jni$_.JClass.forName(r'com/github/dart_lang/jnigen/SuspendFunKt');
 
 final _id_consumeOnAnotherThread = _SuspendFunKtClass.staticMethodId(
+  r'com/github/dart_lang/jnigen/SuspendFunKt',
   r'consumeOnAnotherThread',
   r'(Lcom/github/dart_lang/jnigen/SuspendInterface;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
 );
@@ -38089,6 +39139,7 @@ core$_.Future<jni$_.JString> consumeOnAnotherThread(
 }
 
 final _id_consumeOnSameThread = _SuspendFunKtClass.staticMethodId(
+  r'com/github/dart_lang/jnigen/SuspendFunKt',
   r'consumeOnSameThread',
   r'(Lcom/github/dart_lang/jnigen/SuspendInterface;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
 );
@@ -38309,6 +39360,7 @@ extension type SuspendInterface._(jni$_.JObject _$this)
       $p,
       _$invokePointer,
       [],
+      superInterfaces: const [],
     );
     final $a = $p.sendPort.nativePort;
     _$impls[$a] = $impl;
@@ -38325,6 +39377,7 @@ extension type SuspendInterface._(jni$_.JObject _$this)
 
 extension SuspendInterface$$Methods on SuspendInterface {
   static final _id_sayHello = SuspendInterface._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendInterface',
     r'sayHello',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -38374,6 +39427,7 @@ extension SuspendInterface$$Methods on SuspendInterface {
   }
 
   static final _id_sayHello$1 = SuspendInterface._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendInterface',
     r'sayHello',
     r'(Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -38432,6 +39486,7 @@ extension SuspendInterface$$Methods on SuspendInterface {
   }
 
   static final _id_nullableHello = SuspendInterface._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendInterface',
     r'nullableHello',
     r'(ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -38486,6 +39541,7 @@ extension SuspendInterface$$Methods on SuspendInterface {
   }
 
   static final _id_sayInt = SuspendInterface._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendInterface',
     r'sayInt',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -38535,6 +39591,7 @@ extension SuspendInterface$$Methods on SuspendInterface {
   }
 
   static final _id_sayInt$1 = SuspendInterface._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendInterface',
     r'sayInt',
     r'(Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -38593,6 +39650,7 @@ extension SuspendInterface$$Methods on SuspendInterface {
   }
 
   static final _id_nullableInt = SuspendInterface._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendInterface',
     r'nullableInt',
     r'(ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -38647,6 +39705,7 @@ extension SuspendInterface$$Methods on SuspendInterface {
   }
 
   static final _id_nullableList = SuspendInterface._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendInterface',
     r'nullableList',
     r'(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -38707,6 +39766,7 @@ extension SuspendInterface$$Methods on SuspendInterface {
   }
 
   static final _id_noReturn = SuspendInterface._class.instanceMethodId(
+    r'com/github/dart_lang/jnigen/SuspendInterface',
     r'noReturn',
     r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
   );
@@ -38857,12 +39917,18 @@ final class $SuspendInterface$Type$ extends jni$_.JType<SuspendInterface> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lcom/github/dart_lang/jnigen/SuspendInterface;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/SuspendInterface');
 }
 
 final _TopLevelKtClass =
     jni$_.JClass.forName(r'com/github/dart_lang/jnigen/TopLevelKt');
 
 final _id_get$topLevelField = _TopLevelKtClass.staticMethodId(
+  r'com/github/dart_lang/jnigen/TopLevelKt',
   r'getTopLevelField',
   r'()I',
 );
@@ -38887,6 +39953,7 @@ core$_.int get topLevelField {
 }
 
 final _id_set$topLevelField = _TopLevelKtClass.staticMethodId(
+  r'com/github/dart_lang/jnigen/TopLevelKt',
   r'setTopLevelField',
   r'(I)V',
 );
@@ -38908,6 +39975,7 @@ set topLevelField(core$_.int i) {
 }
 
 final _id_topLevel = _TopLevelKtClass.staticMethodId(
+  r'com/github/dart_lang/jnigen/TopLevelKt',
   r'topLevel',
   r'()I',
 );
@@ -38931,6 +39999,7 @@ core$_.int topLevel() {
 }
 
 final _id_topLevelSum = _TopLevelKtClass.staticMethodId(
+  r'com/github/dart_lang/jnigen/TopLevelKt',
   r'topLevelSum',
   r'(II)I',
 );
@@ -38960,6 +40029,7 @@ final _TopLevelKt$1Class =
     jni$_.JClass.forName(r'com/github/dart_lang/jnigen/subpackage/TopLevelKt');
 
 final _id_get$topLevelField$1 = _TopLevelKt$1Class.staticMethodId(
+  r'com/github/dart_lang/jnigen/subpackage/TopLevelKt',
   r'getTopLevelField',
   r'()I',
 );
@@ -38985,6 +40055,7 @@ core$_.int get topLevelField$1 {
 }
 
 final _id_set$topLevelField$1 = _TopLevelKt$1Class.staticMethodId(
+  r'com/github/dart_lang/jnigen/subpackage/TopLevelKt',
   r'setTopLevelField',
   r'(I)V',
 );
@@ -39006,6 +40077,7 @@ set topLevelField$1(core$_.int i) {
 }
 
 final _id_topLevel$1 = _TopLevelKt$1Class.staticMethodId(
+  r'com/github/dart_lang/jnigen/subpackage/TopLevelKt',
   r'topLevel',
   r'()I',
 );
@@ -39047,6 +40119,11 @@ final class $DefaultConstructorMarker$Type$
   @jni$_.internal
   @core$_.override
   String get signature => r'Lkotlin/jvm/internal/DefaultConstructorMarker;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'kotlin/jvm/internal/DefaultConstructorMarker');
 }
 
 /// from: `java.lang.Enum`
@@ -39065,6 +40142,10 @@ final class $Enum$Type$ extends jni$_.JType<Enum> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/lang/Enum;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'java/lang/Enum');
 }
 
 /// from: `kotlin.enums.EnumEntries`
@@ -39083,6 +40164,10 @@ final class $EnumEntries$Type$ extends jni$_.JType<EnumEntries> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lkotlin/enums/EnumEntries;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'kotlin/enums/EnumEntries');
 }
 
 /// from: `kotlin.coroutines.Continuation`
@@ -39101,6 +40186,11 @@ final class $Continuation$Type$ extends jni$_.JType<Continuation> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lkotlin/coroutines/Continuation;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass =>
+      jni$_.JClass.forName(r'kotlin/coroutines/Continuation');
 }
 
 /// from: `kotlin.Unit`
@@ -39119,6 +40209,10 @@ final class $Unit$Type$ extends jni$_.JType<Unit> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lkotlin/Unit;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'kotlin/Unit');
 }
 
 /// from: `java.lang.Throwable`
@@ -39137,4 +40231,8 @@ final class $Throwable$Type$ extends jni$_.JType<Throwable> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/lang/Throwable;';
+
+  @jni$_.internal
+  @core$_.override
+  jni$_.JClass get jClass => jni$_.JClass.forName(r'java/lang/Throwable');
 }

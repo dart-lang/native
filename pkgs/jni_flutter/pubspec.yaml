@@ -9,13 +9,13 @@ repository: https://github.com/dart-lang/native/tree/main/pkgs/jni_flutter
 issue_tracker: https://github.com/dart-lang/native/issues?q=is%3Aissue+is%3Aopen+label%3Apackage%3Ajni_flutter
 
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  sdk: '>=3.10.0 <4.0.0'
   flutter: '>=3.35.6'
 
 dependencies:
   flutter:
     sdk: flutter
-  jni: ^1.2.1
+  jni: ^2.0.0
 
 dev_dependencies:
   dart_flutter_team_lints: ^3.5.2
@@ -27,10 +27,16 @@ dev_dependencies:
     path: ../jnigen
 
 dependency_overrides:
+  hooks:
+    path: ../hooks
   jni:
     path: ../jni
   jni_util:
     path: ../jni_util
+  proguard_assets:
+    path: ../proguard_assets
+  record_use:
+    path: ../record_use
 
 flutter:
   plugin:

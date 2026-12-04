@@ -36,19 +36,19 @@ void run({required TestRunnerCallback testRunner}) {
 
     // Looks for a constructor with given signature.
     // equivalently you can lookup a method with name <init>
-    final longCtor = longClass.constructorId('(J)V');
+    final longCtor = longClass.constructorId('java/lang/Long', '(J)V');
 
     // Note that the arguments are just passed as a list.
     // Allowed argument types are primitive types, JObject and its subclasses,
     // and raw JNI references (JObject). Strings will be automatically converted
     // to JNI strings.
     final long = longCtor(longClass, [176]);
-    final intValueMethod = longClass.instanceMethodId('intValue', '()I');
-    final intValue = intValueMethod(
-      long,
-      jint.type,
-      [],
+    final intValueMethod = longClass.instanceMethodId(
+      'java/lang/Long',
+      'intValue',
+      '()I',
     );
+    final intValue = intValueMethod(long, jint.type, []);
     expect(intValue, 176);
 
     // Release any JObject and JClass instances using `.release()` after use.
@@ -60,9 +60,11 @@ void run({required TestRunnerCallback testRunner}) {
 
   testRunner('call a static method using JClass APIs', () {
     final integerClass = JClass.forName('java/lang/Integer');
-    final result =
-        integerClass.staticMethodId('toHexString', '(I)Ljava/lang/String;')(
-            integerClass, JString.type, [JValueInt(31)]);
+    final result = integerClass.staticMethodId(
+      'java/lang/Integer',
+      'toHexString',
+      '(I)Ljava/lang/String;',
+    )(integerClass, JString.type, [JValueInt(31)]);
 
     // If the object is supposed to be a Java string you can call
     // [toDartString] on it.
@@ -79,9 +81,13 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('Call method with null argument, expect exception', () {
     final integerClass = JClass.forName('java/lang/Integer');
     expect(
-        () => integerClass.staticMethodId('parseInt', '(Ljava/lang/String;)I')(
-            integerClass, jint.type, [nullptr]),
-        throwsException);
+      () => integerClass.staticMethodId(
+        'java/lang/Integer',
+        'parseInt',
+        '(Ljava/lang/String;)I',
+      )(integerClass, jint.type, [nullptr]),
+      throwsException,
+    );
     integerClass.release();
   });
 
@@ -95,25 +101,27 @@ void run({required TestRunnerCallback testRunner}) {
 
   testRunner('Example for using methods', () {
     final longClass = JClass.forName('java/lang/Long');
-    final bitCountMethod = longClass.staticMethodId('bitCount', '(J)I');
+    final bitCountMethod = longClass.staticMethodId(
+      'java/lang/Long',
+      'bitCount',
+      '(J)I',
+    );
 
     final randomClass = JClass.forName('java/util/Random');
-    final random = randomClass.constructorId('()V').call(randomClass, []);
+    final random = randomClass
+        .constructorId('java/util/Random', '()V')
+        .call(randomClass, []);
 
-    final nextIntMethod = randomClass.instanceMethodId('nextInt', '(I)I');
+    final nextIntMethod = randomClass.instanceMethodId(
+      'java/util/Random',
+      'nextInt',
+      '(I)I',
+    );
 
     for (var i = 0; i < 100; i++) {
-      var r = nextIntMethod(
-        random,
-        jint.type,
-        [JValueInt(256 * 256)],
-      );
+      var r = nextIntMethod(random, jint.type, [JValueInt(256 * 256)]);
       var bits = 0;
-      final jbc = bitCountMethod(
-        longClass,
-        jint.type,
-        [r],
-      );
+      final jbc = bitCountMethod(longClass, jint.type, [r]);
       while (r != 0) {
         bits += r % 2;
         r = (r / 2).floor();
@@ -126,19 +134,18 @@ void run({required TestRunnerCallback testRunner}) {
 
   testRunner('Static method with multiple args', () {
     final shortClass = JShort.type.jClass;
-    final m = shortClass.staticMethodId('compare', '(SS)I').call(
-      shortClass,
-      jint.type,
-      [JValueShort(1234), JValueShort(1324)],
-    );
+    final m = shortClass
+        .staticMethodId('java/lang/Short', 'compare', '(SS)I')
+        .call(shortClass, jint.type, [JValueShort(1234), JValueShort(1324)]);
     expect(m, 1234 - 1324);
     shortClass.release();
   });
 
   testRunner('Get static field', () {
     final shortClass = JShort.type.jClass;
-    final maxLong =
-        shortClass.staticFieldId('MAX_VALUE', 'S').get(shortClass, jshort.type);
+    final maxLong = shortClass
+        .staticFieldId('java/lang/Short', 'MAX_VALUE', 'S')
+        .get(shortClass, jshort.type);
     expect(maxLong, 32767);
     shortClass.release();
   });
@@ -147,7 +154,11 @@ void run({required TestRunnerCallback testRunner}) {
     final longClass = JClass.forName('java/lang/Long');
     const n = 1223334444;
     final strFromJava = longClass
-        .staticMethodId('toOctalString', '(J)Ljava/lang/String;')
+        .staticMethodId(
+          'java/lang/Long',
+          'toOctalString',
+          '(J)Ljava/lang/String;',
+        )
         .call(longClass, JString.type, [n]);
     expect(strFromJava.toDartString(releaseOriginal: true), n.toRadixString(8));
     longClass.release();
@@ -155,8 +166,11 @@ void run({required TestRunnerCallback testRunner}) {
 
   testRunner('Passing strings in arguments', () {
     final byteClass = JByte.type.jClass;
-    final parseByte =
-        byteClass.staticMethodId('parseByte', '(Ljava/lang/String;)B');
+    final parseByte = byteClass.staticMethodId(
+      'java/lang/Byte',
+      'parseByte',
+      '(Ljava/lang/String;)B',
+    );
     final twelve = parseByte(byteClass, jbyte.type, ['12'.toJString()]);
     expect(twelve, 12);
     byteClass.release();
@@ -166,12 +180,13 @@ void run({required TestRunnerCallback testRunner}) {
   testRunner('use() method', () {
     final randomInt = JClass.forName('java/util/Random').use((randomClass) {
       return randomClass
-          .constructorId('()V')
-          .call(randomClass, []).use((random) {
-        return randomClass
-            .instanceMethodId('nextInt', '(I)I')
-            .call(random, jint.type, [JValueInt(15)]);
-      });
+          .constructorId('java/util/Random', '()V')
+          .call(randomClass, [])
+          .use((random) {
+            return randomClass
+                .instanceMethodId('java/util/Random', 'nextInt', '(I)I')
+                .call(random, jint.type, [JValueInt(15)]);
+          });
     });
     expect(randomInt, lessThan(15));
     const JObject? nullableJObject = null;
@@ -184,7 +199,7 @@ void run({required TestRunnerCallback testRunner}) {
     final objects = <JObject>[];
     using((arena) {
       final randomClass = JClass.forName('java/util/Random')..releasedBy(arena);
-      final constructor = randomClass.constructorId('()V');
+      final constructor = randomClass.constructorId('java/util/Random', '()V');
       for (var i = 0; i < 10; i++) {
         objects.add(constructor(randomClass, [])..releasedBy(arena));
       }
@@ -198,11 +213,11 @@ void run({required TestRunnerCallback testRunner}) {
     // Don't forget to escape $ in nested type names
     final proxyTypeClass = JClass.forName('java/net/Proxy\$Type');
     final ordinal = proxyTypeClass
-        .staticFieldId('HTTP', 'Ljava/net/Proxy\$Type;')
+        .staticFieldId('java/net/Proxy\$Type', 'HTTP', 'Ljava/net/Proxy\$Type;')
         .get(proxyTypeClass, JObject.type)
         .use(
           (http) => proxyTypeClass
-              .instanceMethodId('ordinal', '()I')
+              .instanceMethodId('java/lang/Enum', 'ordinal', '()I')
               .call(http, jint.type, []),
         );
     expect(ordinal, 1);
@@ -226,9 +241,11 @@ void run({required TestRunnerCallback testRunner}) {
     final receivePort = ReceivePort();
     await Isolate.spawn((sendPort) {
       final randomClass = JClass.forName('java/util/Random');
-      final random = randomClass.constructorId('()V').call(randomClass, []);
+      final random = randomClass
+          .constructorId('java/util/Random', '()V')
+          .call(randomClass, []);
       final result = randomClass
-          .instanceMethodId('nextInt', '(I)I')
+          .instanceMethodId('java/util/Random', 'nextInt', '(I)I')
           .call(random, jint.type, [256]);
       random.release();
       randomClass.release();
@@ -245,24 +262,22 @@ void run({required TestRunnerCallback testRunner}) {
   });
 
   testRunner('Methods rethrow exceptions in Java as JThrowable', () {
-    expect(
-      () {
-        final integerClass = JInteger.type.jClass;
-        return JClass.forName('java/lang/Integer')
-            .staticMethodId('parseInt', '(Ljava/lang/String;)I')
-            .call(integerClass, jint.type, ['X'.toJString()]);
-      },
-      throwsA(isA<JThrowable>()),
-    );
+    expect(() {
+      final integerClass = JInteger.type.jClass;
+      return JClass.forName('java/lang/Integer')
+          .staticMethodId(
+            'java/lang/Integer',
+            'parseInt',
+            '(Ljava/lang/String;)I',
+          )
+          .call(integerClass, jint.type, ['X'.toJString()]);
+    }, throwsA(isA<JThrowable>()));
   });
 
   testRunner('Passing long integer values to JNI', () {
     final longClass = JLong.type.jClass;
     final maxLongStr = longClass
-        .staticMethodId(
-      'toString',
-      '(J)Ljava/lang/String;',
-    )
+        .staticMethodId('java/lang/Long', 'toString', '(J)Ljava/lang/String;')
         .call(longClass, JString.type, [maxLongInJava]);
     expect(maxLongStr.toDartString(), '$maxLongInJava');
     longClass.release();
@@ -271,8 +286,9 @@ void run({required TestRunnerCallback testRunner}) {
 
   testRunner('Returning long integers from JNI', () {
     final longClass = JLong.type.jClass;
-    final maxLong =
-        longClass.staticFieldId('MAX_VALUE', 'J').get(longClass, jlong.type);
+    final maxLong = longClass
+        .staticFieldId('java/lang/Long', 'MAX_VALUE', 'J')
+        .get(longClass, jlong.type);
     expect(maxLong, maxLongInJava);
   });
 
@@ -299,8 +315,13 @@ void run({required TestRunnerCallback testRunner}) {
     final long = JLong(1);
     expect(
       () => long.as(JInteger.type, releaseOriginal: true),
-      throwsA(isA<CastError>().having(
-          (e) => e.toString(), 'toString()', contains('java/lang/Integer'))),
+      throwsA(
+        isA<CastError>().having(
+          (e) => e.toString(),
+          'toString()',
+          contains('java/lang/Integer'),
+        ),
+      ),
     );
   });
 
@@ -315,39 +336,36 @@ void run({required TestRunnerCallback testRunner}) {
     expect(() => JGlobalReference(nullptr), throwsA(isA<JNullError>()));
   });
 
-  testRunner(
-    'Dart finalizer releases unreleased JObject',
-    () async {
-      final arena = Arena();
-      try {
-        final weakRef = (() {
-          final str = 'finalizable-handle-test'.toJString();
-          final weakRef = makeWeakRef(str, arena);
-          expect(isJavaObjectCollected(weakRef), isFalse);
-          return weakRef;
-        })();
-        await doGCAndWaitForFinalizers();
-        expect(isJavaObjectCollected(weakRef), isTrue);
-      } finally {
-        arena.releaseAll();
-      }
-    },
-    skip: Platform.isAndroid,
-  );
+  testRunner('Dart finalizer releases unreleased JObject', () async {
+    final arena = Arena();
+    try {
+      final weakRef = (() {
+        final str = 'finalizable-handle-test'.toJString();
+        final weakRef = makeWeakRef(str, arena);
+        expect(isJavaObjectCollected(weakRef), isFalse);
+        return weakRef;
+      })();
+      await doGCAndWaitForFinalizers();
+      expect(isJavaObjectCollected(weakRef), isTrue);
+    } finally {
+      arena.releaseAll();
+    }
+  }, skip: Platform.isAndroid);
 
   testRunner(
-      'as(releaseOriginal: false) keeps original alive until both released',
-      () {
-    using((arena) {
-      final str = 'cast-keep-original'.toJString();
-      final weakRef = makeWeakRef(str, arena);
-      final obj = str.as(JObject.type, releaseOriginal: false);
-      str.release();
-      expect(isJavaObjectCollected(weakRef), isFalse);
-      obj.release();
-      expect(isJavaObjectCollected(weakRef), isTrue);
-    });
-  });
+    'as(releaseOriginal: false) keeps original alive until both released',
+    () {
+      using((arena) {
+        final str = 'cast-keep-original'.toJString();
+        final weakRef = makeWeakRef(str, arena);
+        final obj = str.as(JObject.type, releaseOriginal: false);
+        str.release();
+        expect(isJavaObjectCollected(weakRef), isFalse);
+        obj.release();
+        expect(isJavaObjectCollected(weakRef), isTrue);
+      });
+    },
+  );
 
   testRunner('as(releaseOriginal: true) releases original reference', () {
     using((arena) {
@@ -381,10 +399,7 @@ void run({required TestRunnerCallback testRunner}) {
       final str = 'use-exception-safety'.toJString();
       final weakRef = makeWeakRef(str, arena);
       expect(isJavaObjectCollected(weakRef), isFalse);
-      expect(
-        () => str.use((_) => throw StateError('boom')),
-        throwsStateError,
-      );
+      expect(() => str.use((_) => throw StateError('boom')), throwsStateError);
       expect(str.isReleased, isTrue);
       expect(isJavaObjectCollected(weakRef), isTrue);
     });

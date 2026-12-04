@@ -24,7 +24,7 @@ void run({required TestRunnerCallback testRunner}) {
       () {
         final stringClass = JClass.forName('java/lang/String');
         expect(
-          () => stringClass.constructorId('(I)V'),
+          () => stringClass.constructorId('java/lang/String', '(I)V'),
           throwsA(anyOf(isA<NoSuchMethodError>(), isA<JThrowable>())),
         );
         stringClass.release();
@@ -36,7 +36,11 @@ void run({required TestRunnerCallback testRunner}) {
       () {
         final stringClass = JClass.forName('java/lang/String');
         expect(
-          () => stringClass.instanceMethodId('nonExistentMethod', '()V'),
+          () => stringClass.instanceMethodId(
+            'java/lang/String',
+            'nonExistentMethod',
+            '()V',
+          ),
           throwsA(anyOf(isA<NoSuchMethodError>(), isA<JThrowable>())),
         );
         stringClass.release();
@@ -48,7 +52,11 @@ void run({required TestRunnerCallback testRunner}) {
       () {
         final stringClass = JClass.forName('java/lang/String');
         expect(
-          () => stringClass.staticMethodId('nonExistentStaticMethod', '()V'),
+          () => stringClass.staticMethodId(
+            'java/lang/String',
+            'nonExistentStaticMethod',
+            '()V',
+          ),
           throwsA(anyOf(isA<NoSuchMethodError>(), isA<JThrowable>())),
         );
         stringClass.release();
@@ -60,7 +68,11 @@ void run({required TestRunnerCallback testRunner}) {
       () {
         final stringClass = JClass.forName('java/lang/String');
         expect(
-          () => stringClass.instanceFieldId('nonExistentField', 'I'),
+          () => stringClass.instanceFieldId(
+            'java/lang/String',
+            'nonExistentField',
+            'I',
+          ),
           throwsA(anyOf(isA<NoSuchMethodError>(), isA<JThrowable>())),
         );
         stringClass.release();
@@ -72,8 +84,64 @@ void run({required TestRunnerCallback testRunner}) {
       () {
         final stringClass = JClass.forName('java/lang/String');
         expect(
-          () => stringClass.staticFieldId('nonExistentStaticField', 'I'),
+          () => stringClass.staticFieldId(
+            'java/lang/String',
+            'nonExistentStaticField',
+            'I',
+          ),
           throwsA(anyOf(isA<NoSuchMethodError>(), isA<JThrowable>())),
+        );
+        stringClass.release();
+      },
+    );
+
+    testRunner(
+      'Mismatched className triggers debug assert without leaking exceptions',
+      () {
+        final stringClass = JClass.forName('java/lang/String');
+        // Valid declaring superinterface succeeds.
+        expect(
+          () => stringClass.instanceMethodId(
+            'java/lang/CharSequence',
+            'length',
+            '()I',
+          ),
+          returnsNormally,
+        );
+        if (assertsEnabled) {
+          // Non-existent className fails cleanly with AssertionError.
+          expect(
+            () => stringClass.instanceMethodId(
+              'java/lang/NoSuchClass',
+              'length',
+              '()I',
+            ),
+            throwsA(isA<AssertionError>()),
+          );
+          // Unrelated class fails assignability check.
+          expect(
+            () => stringClass.instanceMethodId(
+              'java/lang/Integer',
+              'length',
+              '()I',
+            ),
+            throwsA(isA<AssertionError>()),
+          );
+          // Supertype that does not declare the member fails member check.
+          expect(
+            () => stringClass.instanceMethodId(
+              'java/lang/Object',
+              'length',
+              '()I',
+            ),
+            throwsA(isA<AssertionError>()),
+          );
+        }
+        // Subsequent lookup succeeds (no leaked pending JNI exception).
+        expect(
+          () =>
+              stringClass.instanceMethodId('java/lang/String', 'length', '()I'),
+          returnsNormally,
         );
         stringClass.release();
       },

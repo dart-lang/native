@@ -158,7 +158,8 @@ class PDFFileInfo {
     // Since java.io is not directly available, use package:jni API to
     // create a java.io.File object.
     final fileClass = JClass.forName("java/io/File");
-    final fileConstructor = fileClass.constructorId("(Ljava/lang/String;)V");
+    final fileConstructor =
+        fileClass.constructorId("java/io/File", "(Ljava/lang/String;)V");
     final inputFile =
         fileConstructor(fileClass, [filename.toJString()]) as File;
     // Static method call PDDocument.load -> PDDocument.
