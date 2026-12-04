@@ -54,7 +54,9 @@ GlobalVariableDeclaration parseGlobalVariableDeclaration(
     lineNumber: parseLineNumber(symbol.json),
     availability: parseAvailability(symbol.json),
     type: _parseVariableType(context, symbol.json, symbolgraph),
-    isConstant: info.constant || !info.setter,
+    // Stored variables have no explicit getter or setter, and are settable
+    // unless they're declared with `let`.
+    isConstant: info.constant || (info.getter && !info.setter),
     throws: info.throws,
     async: info.async,
   );

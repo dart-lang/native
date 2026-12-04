@@ -1,3 +1,8 @@
+## 0.3.2-wip
+
+- Fix a bug where the wrappers of stored global variables were generated
+  without a setter.
+
 ## 0.3.1
 
 - Documentation updates.
