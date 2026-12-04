@@ -46,15 +46,15 @@ FFIGEN_EXPORT int ColoredCircle_getColor(const ColoredCircle* self) {
 }
 
 FFIGEN_EXPORT double ColoredCircle_area(const ColoredCircle* self) {
-  return self->area();
+  return self->Circle::area();
 }
 
 FFIGEN_EXPORT double ColoredCircle_getX(const ColoredCircle* self) {
-  return self->getX();
+  return self->Circle::getX();
 }
 
 FFIGEN_EXPORT double ColoredCircle_getY(const ColoredCircle* self) {
-  return self->getY();
+  return self->Circle::getY();
 }
 
 FFIGEN_EXPORT int ColoredCircle_draw(const ColoredCircle* self) {
