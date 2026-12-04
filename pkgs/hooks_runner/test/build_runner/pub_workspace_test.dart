@@ -184,11 +184,11 @@ dependency_overrides:
       );
       expect(
         await builder.packagesWithBuildHooks(),
-        unorderedEquals(expectedBuildHooks),
+        equals(expectedBuildHooks),
       );
       expect(
         await builder.packagesWithLinkHooks(),
-        unorderedEquals(expectedLinkHooks),
+        equals(expectedLinkHooks),
       );
     }
   });
