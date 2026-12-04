@@ -23,7 +23,7 @@ on:
       - 'pkgs/jni_util/**'
       - 'pkgs/snippet_tool/**'
   pull_request:
-    branches: [main]
+    # No `branches:` to enable stacked PRs on GitHub.
     paths:
       - '.github/workflows/jnigen.yaml'
       - 'pkgs/jnigen/**'
@@ -102,7 +102,7 @@ jobs:
           channel: ${{ matrix.sdk }}
           cache: true
           cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
-      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         if: matrix.java-version != 'none'
         with:
           distribution: 'zulu'
@@ -112,9 +112,41 @@ jobs:
       - name: pub get in_app_java example
         run: flutter pub get
         working-directory: ./pkgs/jnigen/example/in_app_java
+      - name: pub get notification_plugin
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/notification_plugin
       - name: pub get notification_plugin example
         run: flutter pub get
         working-directory: ./pkgs/jnigen/example/notification_plugin/example
+      - name: pub get kotlin_plugin
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/kotlin_plugin
+      - name: pub get kotlin_plugin example
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/kotlin_plugin/example
+      - name: pub get maven_libs
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/maven_libs
+      - name: pub get maven_libs example
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/maven_libs/example
+      - name: pub get maven_libs_groovy
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/maven_libs_groovy
+      - name: pub get maven_libs_groovy example
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/maven_libs_groovy/example
+      - name: pub get pdfbox_plugin
+        if: matrix.java-version == '21'
+        run: dart pub get
+        working-directory: ./pkgs/jnigen/example/pdfbox_plugin
       - name: Run summarizer tests
         run: ./gradlew test
         working-directory: ./pkgs/jnigen/java
@@ -141,7 +173,7 @@ jobs:
         run: dart pub global run coverage:test_with_coverage -- -x bindings
       - name: Upload coverage
         if: ${{ matrix.sdk == 'stable' && matrix.java-version == 'none' }}
-        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./pkgs/jnigen/coverage/lcov.info
           flags: jnigen
@@ -278,6 +310,9 @@ jobs:
       - id: install
         name: Install dependencies
         run: flutter pub get && dart pub get --directory="../.."
+      - name: pub get legacy_android_test_runner
+        run: flutter pub get
+        working-directory: ./pkgs/jni/legacy_android_test_runner
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
       - name: Run lints
@@ -313,7 +348,7 @@ jobs:
           channel: 'stable'
           cache: true
           cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
-      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         if: matrix.java-version != 'none'
         with:
           distribution: 'zulu'
@@ -337,7 +372,7 @@ jobs:
         run: dart pub global run coverage:test_with_coverage
       - name: Upload coverage
         if: ${{ matrix.java-version == 'none' }}
-        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./pkgs/jni/coverage/lcov.info
           flags: jni
@@ -397,6 +432,37 @@ jobs:
           script: flutter test --timeout=1200s integration_test/on_device_jni_test.dart
           working-directory: ./pkgs/jni/example
 
+  test_jni_legacy_android:
+    needs: [analyze_jni]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ./pkgs/jni/legacy_android_test_runner
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: 'stable'
+          cache: true
+          cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
+      - run: flutter pub get
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run tests
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 26
+          arch: x86_64
+          script: flutter test --timeout=1200s integration_test/
+          working-directory: ./pkgs/jni/legacy_android_test_runner
+
   cross_compile_jni_arm64:
     needs: [analyze_jni]
     runs-on: ubuntu-24.04
@@ -438,7 +504,7 @@ jobs:
           channel: 'stable'
           cache: true
           cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
-      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: 'zulu'
           java-version: '17'
@@ -531,7 +597,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup clang
-        uses: egor-tensin/setup-clang@23bc15cd4207e45f1566447deb48f4ff3ef932cb
+        uses: egor-tensin/setup-clang@1a9382e1bb82834d70c537b7129e76637bb0cdc5
         with:
           version: latest
           platform: x64
@@ -540,7 +606,7 @@ jobs:
           channel: 'stable'
           cache: true
           cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
-      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: 'zulu'
           java-version: '17'

@@ -1,3 +1,17 @@
+## 0.20.0-wip
+
+- Add `trackDependencies` option to `CBuilder`, `CLinker`, and `CLibrary`
+  for disabling automatic dependency tracking.
+- Keep a tool found on the `PATH` through a symlink that renames it, instead
+  of resolving the symlink. A compiler in ccache's masquerade directory
+  (`/usr/lib64/ccache/clang` -> `ccache`, first on the `PATH` on Fedora) was
+  run as `ccache` without a compiler, failing every build
+  ([#3830](https://github.com/dart-lang/native/issues/3830)). This also
+  covers the multi-call `llvm` and `lld` binaries, which had a case of their
+  own. Symlinks that keep the name are still resolved. Tools looked for next
+  to such a kept tool (`llvm-ar`, `ld.lld`) are looked for next to the file
+  it links to when there are none beside it.
+
 ## 0.19.6
 
 - Decode `vswhere -utf8` output as streaming UTF-8, preserving localized

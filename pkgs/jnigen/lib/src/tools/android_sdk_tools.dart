@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:cli_util/cli_util.dart';
 import 'package:jni_util/jni_util.dart';
 import 'package:path/path.dart';
 import 'package:yaml/yaml.dart';
@@ -304,21 +305,23 @@ tasks.register("$_gradleGetSourcesTaskName") {
     } ?: project
     def projects = ([mainProject] + allprojects).unique()
 
+    def sourceArtifacts = []
     projects.each { project ->
       def config = project.configurations.findByName("releaseCompileClasspath")
       if (config == null) return
 
       // Find all dependency artifacts.
-      def componentIds = config.incoming.resolutionResult.allDependencies.collect { dependency ->
-        dependency.selected.id
-      }
+      def componentIds = config.incoming.resolutionResult.allDependencies
+        .findAll { it instanceof org.gradle.api.artifacts.result.ResolvedDependencyResult }
+        .collect { dependency ->
+          dependency.selected.id
+        }
       ArtifactResolutionResult result = dependencies.createArtifactResolutionQuery()
         .forComponents(componentIds)
         .withArtifacts(JvmLibrary, SourcesArtifact)
         .execute()
 
       // Find the sources in each artifact.
-      def sourceArtifacts = []
       result.resolvedComponents.each { ComponentArtifactsResult component ->
         Set<ArtifactResult> sources = component.getArtifacts(SourcesArtifact)
         sources.each { ArtifactResult artifactResult ->
@@ -327,11 +330,11 @@ tasks.register("$_gradleGetSourcesTaskName") {
           }
         }
       }
+    }
 
-      // Dedupe and print the absolute paths to all the sources.
-      sourceArtifacts.collect { file -> file.absolutePath }.unique().each { path ->
-        println path
-      }
+    // Dedupe and print the absolute paths to all the sources.
+    sourceArtifacts.collect { file -> file.absolutePath }.unique().each { path ->
+      println path
     }
   }
   System.err.println("$_leftOverStubWarning")
@@ -375,6 +378,7 @@ tasks.register<DefaultTask>("$_gradleGetSourcesTaskName") {
     } ?: project
     val projects = (listOf(mainProject) + allprojects).distinct()
 
+    val sourceArtifacts = mutableListOf<File>()
     projects.forEach { project ->
       val config = project.configurations.findByName("releaseCompileClasspath")
       if (config == null) return@forEach
@@ -386,23 +390,22 @@ tasks.register<DefaultTask>("$_gradleGetSourcesTaskName") {
           .map { dependency -> dependency.selected.id }
       val result = dependencies.createArtifactResolutionQuery()
         .forComponents(componentIds)
-        .withArtifacts(org.gradle.api.artifacts.result.JvmLibrary::class, org.gradle.api.artifacts.result.SourcesArtifact::class)
+        .withArtifacts(org.gradle.jvm.JvmLibrary::class.java, org.gradle.language.base.artifact.SourcesArtifact::class.java)
         .execute()
 
-      val sourceArtifacts = mutableListOf<File>()
       for (component in result.resolvedComponents) {
-        val sourcesArtifactsResult = component.getArtifacts(org.gradle.api.artifacts.result.SourcesArtifact::class)
+        val sourcesArtifactsResult = component.getArtifacts(org.gradle.language.base.artifact.SourcesArtifact::class.java)
         for (artifactResult in sourcesArtifactsResult) {
           if (artifactResult is org.gradle.api.artifacts.result.ResolvedArtifactResult) {
             sourceArtifacts.add(artifactResult.file)
           }
         }
       }
+    }
 
-      // Dedupe and print the absolute paths to all the sources.
-      sourceArtifacts.map { file -> file.absolutePath }.distinct().forEach {
-        path -> println(path)
-      }
+    // Dedupe and print the absolute paths to all the sources.
+    sourceArtifacts.map { file -> file.absolutePath }.distinct().forEach {
+      path -> println(path)
     }
   }
   System.err.println("$_leftOverStubWarning")
@@ -494,7 +497,9 @@ tasks.register<DefaultTask>("$_gradleGetSourcesTaskName") {
       origBuild.writeAsStringSync(
         script
             .replaceAll(_gradleGetClasspathStub, '')
-            .replaceAll(_gradleGetSourcesStub, ''),
+            .replaceAll(_gradleGetClasspathStubKt, '')
+            .replaceAll(_gradleGetSourcesStub, '')
+            .replaceAll(_gradleGetSourcesStubKt, ''),
       );
       if (File(buildGradleOld).existsSync()) {
         File(buildGradleOld).deleteSync();
@@ -561,14 +566,15 @@ ${procRes.stderr}
 
   static void _runFlutterConfigOnly(String androidProject) {
     final inAndroidProject = _inAndroidProject(androidProject);
-    log.info('Running "flutter build apk --config-only"$inAndroidProject...');
+    final flutter = flutterExecutable ?? 'flutter';
+    log.info('Running "$flutter build apk --config-only"$inAndroidProject...');
     var success = false;
     try {
       final result = Process.runSync(
-        'flutter',
+        flutter,
         ['build', 'apk', '--config-only'],
         workingDirectory: androidProject,
-        runInShell: true,
+        runInShell: Platform.isWindows,
         environment: javaEnvironment,
       );
       if (result.exitCode == 0) {
