@@ -13,6 +13,7 @@ import 'package:package_config/package_config.dart';
 
 import '../package_layout/package_layout.dart';
 import 'failure.dart';
+import 'hook_io.dart';
 import 'result.dart';
 
 /// The order in which packages' build hooks should be run.
@@ -63,7 +64,7 @@ class NativeAssetsBuildPlanner {
     );
   }
 
-  final _hasHookCache = <(String, Hook), bool>{};
+  final _hasHookCache = <(String, String), bool>{};
 
   /// Whether [packageName] contains a `hook/<hook>.dart` script.
   ///
@@ -71,7 +72,7 @@ class NativeAssetsBuildPlanner {
   Future<bool> hasHook(String packageName, Hook hook) async {
     final package = packageLayout.packageConfig[packageName];
     if (package == null || package.root.scheme != 'file') return false;
-    final key = (packageName, hook);
+    final key = (packageName, hook.scriptName);
     return _hasHookCache[key] ??= await fileSystem
         .file(package.root.resolve('hook/').resolve(hook.scriptName))
         .exists();
@@ -104,38 +105,14 @@ class NativeAssetsBuildPlanner {
   ) => _timeAsync(
     'BuildPlanner.packagesWithHook',
     arguments: {'hook': hook.toString()},
-    () async {
-      final result = <Package>[];
-      final watch = Stopwatch()..start();
-      var checkedCount = 0;
-      for (final packageName in dependencyGraph.vertices) {
-        final package = packageLayout.packageConfig[packageName];
-        if (package == null || package.root.scheme != 'file') {
-          continue;
-        }
-        final key = (packageName, hook);
-        var exists = _hasHookCache[key];
-        if (exists == null) {
-          checkedCount++;
-          exists = await fileSystem
-              .file(package.root.resolve('hook/').resolve(hook.scriptName))
-              .exists();
-          _hasHookCache[key] = exists;
-        }
-        if (exists) {
-          result.add(package);
-        }
-      }
-      result.sort((a, b) => a.name.compareTo(b.name));
-      watch.stop();
-      if (checkedCount > 0) {
-        logger.finest(
-          'Checking $checkedCount packages for hook/${hook.scriptName} '
-          'took ${watch.elapsedMilliseconds} ms.',
-        );
-      }
-      return result;
-    },
+    () => findPackagesWithHookScript(
+      packageLayout: packageLayout,
+      packageGraph: dependencyGraph,
+      fileSystem: fileSystem,
+      logger: logger,
+      scriptName: hook.scriptName,
+      cache: _hasHookCache,
+    ),
   );
 
   /// Plans in what order to run build hooks for [runPackageName].
