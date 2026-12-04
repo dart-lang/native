@@ -49,38 +49,35 @@ String formatCommandString({
   ].join(' ');
 }
 
-/// Creates a detached logger forwarding records to [logger] while appending
-/// output to `stdout.txt` and `stderr.txt` inside [buildDirUri].
-Future<Logger> createFileStreamingLogger({
+/// Runs [action] with a detached logger that forwards records to [logger] while
+/// streaming output to `stdout.txt` and `stderr.txt` inside [buildDirUri].
+///
+/// Both log sinks are flushed and closed before returning so writes stay in
+/// order and complete when [action] finishes.
+Future<T> withFileStreamingLogger<T>({
   required FileSystem fileSystemUntraced,
   required Logger logger,
   required Uri buildDirUri,
+  required Future<T> Function(Logger wrappedLogger) action,
 }) async {
-  final stdoutFile = fileSystemUntraced.file(
-    buildDirUri.resolve('stdout.txt'),
-  );
-  await stdoutFile.writeAsString('');
-  final stderrFile = fileSystemUntraced.file(
-    buildDirUri.resolve('stderr.txt'),
-  );
-  await stderrFile.writeAsString('');
-  final wrappedLogger = Logger.detached('')
-    ..level = Level.ALL
-    ..onRecord.listen((record) async {
-      logger.log(record.level, record.message);
-      if (record.level <= Level.INFO) {
-        await stdoutFile.writeAsString(
-          '${record.message}\n',
-          mode: FileMode.append,
-        );
-      } else {
-        await stderrFile.writeAsString(
-          '${record.message}\n',
-          mode: FileMode.append,
-        );
-      }
-    });
-  return wrappedLogger;
+  final stdoutSink = fileSystemUntraced
+      .file(buildDirUri.resolve('stdout.txt'))
+      .openWrite();
+  final stderrSink = fileSystemUntraced
+      .file(buildDirUri.resolve('stderr.txt'))
+      .openWrite();
+  final wrappedLogger = Logger.detached('')..level = Level.ALL;
+  final subscription = wrappedLogger.onRecord.listen((record) {
+    logger.log(record.level, record.message);
+    final sink = record.level <= Level.INFO ? stdoutSink : stderrSink;
+    sink.writeln(record.message);
+  });
+  try {
+    return await action(wrappedLogger);
+  } finally {
+    await subscription.cancel();
+    await (stdoutSink.close(), stderrSink.close()).wait;
+  }
 }
 
 /// Reads and JSON-decodes a hook's `output.json` object.
