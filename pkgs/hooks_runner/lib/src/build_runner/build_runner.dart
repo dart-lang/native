@@ -724,17 +724,21 @@ class NativeAssetsBuildRunner {
       '--config=${inputFile.toFilePath()}',
       if (resources != null) resources.toFilePath(),
     ];
-    final wrappedLogger = await _createFileStreamingLogger(buildDirUri);
     final workingDirectory = input.packageRoot;
-    final result = await runProcess(
-      filesystem: _fileSystem,
-      workingDirectory: workingDirectory,
-      executable: dartExecutable,
-      arguments: arguments,
-      logger: wrappedLogger,
-      includeParentEnvironment: false,
-      environment: environment,
-      task: _task,
+    final result = await withFileStreamingLogger(
+      fileSystemUntraced: _fileSystemUntraced,
+      logger: logger,
+      buildDirUri: buildDirUri,
+      action: (wrappedLogger) => runProcess(
+        filesystem: _fileSystem,
+        workingDirectory: workingDirectory,
+        executable: dartExecutable,
+        arguments: arguments,
+        logger: wrappedLogger,
+        includeParentEnvironment: false,
+        environment: environment,
+        task: _task,
+      ),
     );
 
     var deleteOutputIfExists = false;
@@ -799,13 +803,6 @@ class NativeAssetsBuildRunner {
       }
     }
   });
-
-  Future<Logger> _createFileStreamingLogger(Uri buildDirUri) =>
-      createFileStreamingLogger(
-        fileSystemUntraced: _fileSystemUntraced,
-        logger: logger,
-        buildDirUri: buildDirUri,
-      );
 
   Future<
     Result<
