@@ -51,7 +51,13 @@ enum Party { hook, shared, sdk }
 
 enum Hook { build, hook, link }
 
-const packages = ['hooks', 'code_assets', 'data_assets', 'web_assets'];
+const packages = [
+  'hooks',
+  'code_assets',
+  'data_assets',
+  'proguard_assets',
+  'web_assets',
+];
 
 void generateSharedDefinitions(Counts counts) {
   const hookOutputAssetOverride = {
@@ -153,6 +159,7 @@ void generateSharedDefinitions(Counts counts) {
                           '../shared/shared_definitions${package == 'hooks' ? '' : '.generated'}.schema.json#/definitions/${definitionName(hook, inputOrOutput)}',
                     },
                   if (package != 'data_assets' &&
+                      package != 'proguard_assets' &&
                       package != 'web_assets' &&
                       party != Party.shared)
                     {
