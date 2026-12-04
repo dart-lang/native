@@ -100,21 +100,30 @@ class NativeAssetsBuildRunner {
     _fileSystem = TracingFileSystem(fileSystem, _task);
   }
 
-  /// Checks whether any build hooks need to be run.
+  /// Checks whether any build hooks need to be run for [runPackageName].
+  ///
+  /// Only transitive dependencies of [runPackageName] are included (plus its
+  /// direct dev dependencies when [includeDevDependencies] is `true`).
   ///
   /// This method is invoked by launchers such as dartdev (for `dart run`) and
   /// flutter_tools (for `flutter run` and `flutter build`).
-  Future<List<String>> packagesWithBuildHooks() async {
+  Future<List<String>> packagesWithBuildHooks({
+    required String runPackageName,
+    required bool includeDevDependencies,
+  }) async {
     final planner = await _planner;
     final packagesWithHook = await planner.packagesWithHook(
       Hook.build,
-      runPackageName: packageLayout.runPackageName,
-      includeDevDependencies: packageLayout.includeDevDependencies,
+      runPackageName: runPackageName,
+      includeDevDependencies: includeDevDependencies,
     );
     return packagesWithHook.map((e) => e.name).toList();
   }
 
-  /// Checks whether any link hooks need to be run.
+  /// Checks whether any link hooks need to be run for [runPackageName].
+  ///
+  /// Only transitive dependencies of [runPackageName] are included (plus its
+  /// direct dev dependencies when [includeDevDependencies] is `true`).
   ///
   /// Since link hooks are invoked regardless of whether any build hook outputs
   /// assets for linking, packages may define only a `hook/link.dart` without a
@@ -122,12 +131,15 @@ class NativeAssetsBuildRunner {
   ///
   /// This method is invoked by launchers such as dartdev (for `dart build`) and
   /// flutter_tools (for `flutter run` and `flutter build`).
-  Future<List<String>> packagesWithLinkHooks() async {
+  Future<List<String>> packagesWithLinkHooks({
+    required String runPackageName,
+    required bool includeDevDependencies,
+  }) async {
     final planner = await _planner;
     final packagesWithHook = await planner.packagesWithHook(
       Hook.link,
-      runPackageName: packageLayout.runPackageName,
-      includeDevDependencies: packageLayout.includeDevDependencies,
+      runPackageName: runPackageName,
+      includeDevDependencies: includeDevDependencies,
     );
     return packagesWithHook.map((e) => e.name).toList();
   }
@@ -159,6 +171,9 @@ class NativeAssetsBuildRunner {
   /// [BuildInput] and [LinkInput]! For more info see:
   /// https://github.com/dart-lang/native/issues/1319
   ///
+  /// Only transitive dependencies of [runPackageName] are built (plus its
+  /// direct dev dependencies when [includeDevDependencies] is `true`).
+  ///
   /// The base protocol can be extended with [extensions]. See
   /// [ProtocolExtension] for more documentation.
   ///
@@ -174,8 +189,14 @@ class NativeAssetsBuildRunner {
   Future<Result<BuildResult, HooksRunnerFailure>> build({
     required List<ProtocolExtension> extensions,
     required bool linkingEnabled,
+    required String runPackageName,
+    required bool includeDevDependencies,
   }) async => _timeAsync('BuildRunner.build', () async {
-    final planResult = await _makePlan(hook: .build);
+    final planResult = await _makePlan(
+      hook: .build,
+      runPackageName: runPackageName,
+      includeDevDependencies: includeDevDependencies,
+    );
     if (planResult.isFailure) {
       return planResult.asFailure;
     }
@@ -289,6 +310,9 @@ class NativeAssetsBuildRunner {
   /// [BuildInput] and [LinkInput]! For more info see:
   /// https://github.com/dart-lang/native/issues/1319
   ///
+  /// Only transitive dependencies of [runPackageName] are linked (plus its
+  /// direct dev dependencies when [includeDevDependencies] is `true`).
+  ///
   /// The base protocol can be extended with [extensions]. See
   /// [ProtocolExtension] for more documentation.
   ///
@@ -306,8 +330,14 @@ class NativeAssetsBuildRunner {
     @Deprecated('Use recordUse instead') Uri? resourceIdentifiers,
     RecordUseConfig? recordUse,
     required BuildResult buildResult,
+    required String runPackageName,
+    required bool includeDevDependencies,
   }) async => _timeAsync('BuildRunner.link', () async {
-    final planResult = await _makePlan(hook: .link);
+    final planResult = await _makePlan(
+      hook: .link,
+      runPackageName: runPackageName,
+      includeDevDependencies: includeDevDependencies,
+    );
     if (planResult.isFailure) return planResult.asFailure;
     final (buildPlan, packageGraph) = planResult.success;
     if (buildPlan.isEmpty) {
@@ -1072,16 +1102,20 @@ ${compileResult.stdout}
   Future<
     Result<(BuildPlan plan, PackageGraph dependencyGraph), HooksRunnerFailure>
   >
-  _makePlan({required Hook hook}) async => _timeAsync('_makePlan', () async {
+  _makePlan({
+    required Hook hook,
+    required String runPackageName,
+    required bool includeDevDependencies,
+  }) async => _timeAsync('_makePlan', () async {
     final planner = await _planner;
     return switch (hook) {
       .build => await planner.makeBuildHookPlan(
-        runPackageName: packageLayout.runPackageName,
-        includeDevDependencies: packageLayout.includeDevDependencies,
+        runPackageName: runPackageName,
+        includeDevDependencies: includeDevDependencies,
       ),
       .link => await planner.makeLinkHookPlan(
-        runPackageName: packageLayout.runPackageName,
-        includeDevDependencies: packageLayout.includeDevDependencies,
+        runPackageName: runPackageName,
+        includeDevDependencies: includeDevDependencies,
       ),
     };
   });

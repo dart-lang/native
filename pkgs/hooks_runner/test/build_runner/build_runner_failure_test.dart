@@ -240,8 +240,6 @@ void main() async {
       final packageLayout = await PackageLayout.fromWorkingDirectory(
         const LocalFileSystem(),
         packageUri,
-        'simple_link',
-        includeDevDependencies: false,
       );
       final logMessages = <String>[];
       final testLogger = createCapturingLogger(
@@ -260,6 +258,8 @@ void main() async {
         final buildResult = await runner.build(
           extensions: [DataAssetsExtension()],
           linkingEnabled: true,
+          runPackageName: 'simple_link',
+          includeDevDependencies: false,
         );
         expect(buildResult.isFailure, isTrue);
         expect(buildResult.failure, HooksRunnerFailure.infra);
@@ -272,6 +272,8 @@ void main() async {
         final linkResult = await runner.link(
           extensions: [DataAssetsExtension()],
           buildResult: HookResult(),
+          runPackageName: 'simple_link',
+          includeDevDependencies: false,
         );
         expect(linkResult.isFailure, isTrue);
         expect(linkResult.failure, HooksRunnerFailure.infra);
