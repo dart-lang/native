@@ -26,8 +26,6 @@ void main() async {
       final packageLayout = await PackageLayout.fromWorkingDirectory(
         const LocalFileSystem(),
         packageUri,
-        packageName,
-        includeDevDependencies: false,
       );
       final buildRunner = NativeAssetsBuildRunner(
         logger: logger,
@@ -49,8 +47,18 @@ void main() async {
         linkModePreference: LinkModePreference.dynamic,
       );
 
-      await buildRunner.build(extensions: [extension], linkingEnabled: false);
-      await buildRunner.build(extensions: [extension], linkingEnabled: false);
+      await buildRunner.build(
+        extensions: [extension],
+        linkingEnabled: false,
+        runPackageName: packageName,
+        includeDevDependencies: false,
+      );
+      await buildRunner.build(
+        extensions: [extension],
+        linkingEnabled: false,
+        runPackageName: packageName,
+        includeDevDependencies: false,
+      );
     });
   });
 }

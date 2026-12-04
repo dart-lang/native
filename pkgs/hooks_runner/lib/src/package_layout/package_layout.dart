@@ -14,8 +14,6 @@ import '../build_runner/build_runner.dart';
 /// * [packageConfig] to know the list of all packages that may contain hooks.
 /// * [packageConfigUri] to be able to get a dependency graph with `pub` and to
 ///   know where to cache/share asset builds.
-/// * [runPackageName] to know which package build hooks to invoke and ignore.
-///   Only dependencies of the "run package" are built.
 ///
 /// The [NativeAssetsBuildRunner] builds assets in
 /// `.dart_tool/hooks_runner/`. The directory layout follows pub's
@@ -31,42 +29,22 @@ class PackageLayout {
 
   final Uri packageConfigUri;
 
-  /// Only assets of transitive dependencies of [runPackageName] are built.
-  final String runPackageName;
-
-  /// Include the dev dependencies of [runPackageName].
-  final bool includeDevDependencies;
-
-  PackageLayout._(
-    this.packageConfig,
-    this.packageConfigUri,
-    this.runPackageName, {
-    required this.includeDevDependencies,
-  });
+  PackageLayout._(this.packageConfig, this.packageConfigUri);
 
   factory PackageLayout.fromPackageConfig(
     FileSystem fileSystem,
     PackageConfig packageConfig,
     Uri packageConfigUri,
-    String runPackageName, {
-    required bool includeDevDependencies,
-  }) {
+  ) {
     assert(fileSystem.file(packageConfigUri).existsSync());
     packageConfigUri = packageConfigUri.normalizePath();
-    return PackageLayout._(
-      packageConfig,
-      packageConfigUri,
-      runPackageName,
-      includeDevDependencies: includeDevDependencies,
-    );
+    return PackageLayout._(packageConfig, packageConfigUri);
   }
 
   static Future<PackageLayout> fromWorkingDirectory(
     FileSystem fileSystem,
     Uri workingDirectory,
-    String runPackageName, {
-    required bool includeDevDependencies,
-  }) async {
+  ) async {
     workingDirectory = workingDirectory.normalizePath();
     final packageConfigUri = await findPackageConfig(
       fileSystem,
@@ -74,12 +52,7 @@ class PackageLayout {
     );
     assert(await fileSystem.file(packageConfigUri).exists());
     final packageConfig = await loadPackageConfigUri(packageConfigUri!);
-    return PackageLayout._(
-      packageConfig,
-      packageConfigUri,
-      runPackageName,
-      includeDevDependencies: includeDevDependencies,
-    );
+    return PackageLayout._(packageConfig, packageConfigUri);
   }
 
   static Future<Uri?> findPackageConfig(
