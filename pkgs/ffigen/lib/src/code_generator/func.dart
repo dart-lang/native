@@ -267,6 +267,7 @@ $dartReturnType $enclosingFuncName($dartArgDeclString) {
               '${context.libs.prefix(ffiImport)}.Pointer<'
               '${context.libs.prefix(ffiImport)}.NativeFunction<$cType>>',
           name: name,
+          nativeName: nativeFuncName,
         );
       }
     } else {
@@ -344,7 +345,7 @@ FFIGEN_EXPORT $returnTypeString $cppWrapperName($params) {
     if (recordUse) {
       visitor.visit(metaImport);
     }
-    if (loadFromNativeAsset && exposeSymbolAddress) {
+    if (loadFromNativeAsset && exposeSymbolAddress && !needsWrapper) {
       visitor.visit(selfImport);
     }
   }
