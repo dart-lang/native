@@ -143,4 +143,53 @@ dependency_overrides:
       );
     }
   });
+
+  test('packagesWithLinkHooks', timeout: longTimeout, () async {
+    const fileSystem = LocalFileSystem();
+    final packageUri = tempUri.resolve('no_hook/');
+    await makePubWorkspace([
+      // Some package that has no hooks and has no dependencies with hooks.
+      'no_hook',
+      // Packages with build hooks only.
+      'dart_app',
+      'native_add',
+      'native_subtract',
+      // A package with a link hook only (no build hook).
+      'no_asset_for_link',
+      // A link-only package depending on another link-only package.
+      'link_inverse_app',
+      'link_inverse_package',
+    ]);
+    for (final (runPackageName, expectedBuildHooks, expectedLinkHooks) in [
+      ('no_hook', <String>[], <String>[]),
+      ('dart_app', ['native_add', 'native_subtract'], <String>[]),
+      ('no_asset_for_link', <String>[], ['no_asset_for_link']),
+      (
+        'link_inverse_app',
+        <String>[],
+        ['link_inverse_app', 'link_inverse_package'],
+      ),
+    ]) {
+      final packageLayout = await PackageLayout.fromWorkingDirectory(
+        fileSystem,
+        packageUri,
+        runPackageName,
+        includeDevDependencies: false,
+      );
+      final builder = NativeAssetsBuildRunner(
+        logger: logger,
+        dartExecutable: dartExecutable,
+        fileSystem: fileSystem,
+        packageLayout: packageLayout,
+      );
+      expect(
+        await builder.packagesWithBuildHooks(),
+        unorderedEquals(expectedBuildHooks),
+      );
+      expect(
+        await builder.packagesWithLinkHooks(),
+        unorderedEquals(expectedLinkHooks),
+      );
+    }
+  });
 }

@@ -36,6 +36,7 @@ dependencies:
 dev_dependencies:
   build_runner: ^2.4.12
   dart_flutter_team_lints: ^3.5.2
+  io: ^1.0.5
   jni:
     path: ../jni
   json_serializable: ^6.8.0
