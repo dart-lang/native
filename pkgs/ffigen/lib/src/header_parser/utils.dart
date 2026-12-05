@@ -42,10 +42,6 @@ void logTuDiagnostics(
   );
   for (var i = 0; i < total; i++) {
     final diag = clang.clang_getDiagnostic(tu, i);
-    if (clang.clang_getDiagnosticSeverity(diag) >=
-        clang_types.CXDiagnosticSeverity.CXDiagnostic_Warning) {
-      context.hasSourceErrors = true;
-    }
     final cxstring = clang.clang_formatDiagnostic(
       diag,
       clang_types
@@ -56,7 +52,13 @@ void logTuDiagnostics(
               .CXDiagnosticDisplayOptions
               .CXDiagnostic_DisplayCategoryName,
     );
-    context.logger.log(logLevel, '    ${cxstring.toStringAndDispose()}');
+    final formatted = cxstring.toStringAndDispose();
+    if (clang.clang_getDiagnosticSeverity(diag) >=
+        clang_types.CXDiagnosticSeverity.CXDiagnostic_Warning) {
+      context.hasSourceErrors = true;
+      context.sourceErrors.add(formatted);
+    }
+    context.logger.log(logLevel, '    $formatted');
     clang.clang_disposeDiagnostic(diag);
   }
 }
