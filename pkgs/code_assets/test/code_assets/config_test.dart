@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// ignore_for_file: experimental_member_use
+
 import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
@@ -451,5 +453,126 @@ No value was provided for 'assets_from_linking.0.encoding.link_mode'."""),
         ),
       ),
     );
+  });
+
+  test('DoctorInput.config.code with DoctorCodeAssetExtension', () {
+    final inputBuilder = DoctorInputBuilder()
+      ..setupDoctor(
+        packageName: packageName,
+        packageRoot: packageRootUri,
+        outputFile: outFile,
+      )
+      ..addExtension(
+        DoctorCodeAssetExtension(
+          configs: [
+            DoctorCodeConfig(
+              targetOS: OS.macOS,
+              targetArchitecture: Architecture.arm64,
+              cCompiler: CCompilerConfig(
+                compiler: fakeClang,
+                linker: fakeLd,
+                archiver: fakeAr,
+              ),
+            ),
+            DoctorCodeConfig(
+              targetOS: OS.iOS,
+              targetArchitecture: Architecture.arm64,
+              iOS: DoctorIOSCodeConfig(targetSdk: IOSSdk.iPhoneOS),
+            ),
+            DoctorCodeConfig(
+              targetOS: OS.linux,
+              targetArchitecture: Architecture.x64,
+              cCompilerStatus: DoctorCCompilerStatus.providedAtBuild,
+            ),
+          ],
+        ),
+      );
+    final input = inputBuilder.build();
+    final configs = input.config.code!;
+    expect(configs, hasLength(3));
+    expect(configs[0], isA<CodeConfigBase>());
+    expect(configs[0].targetOS, OS.macOS);
+    expect(configs[0].targetArchitecture, Architecture.arm64);
+    expect(configs[0].cCompiler?.compiler, fakeClang);
+    expect(configs[0].cCompilerStatus, DoctorCCompilerStatus.provided);
+    expect(configs[1].targetOS, OS.iOS);
+    expect(configs[1].targetArchitecture, Architecture.arm64);
+    expect(configs[1].cCompiler, isNull);
+    expect(configs[1].cCompilerStatus, DoctorCCompilerStatus.notProvided);
+    expect(configs[1].iOS, isA<IOSCodeConfigBase>());
+    expect(configs[1].iOS.targetSdk, IOSSdk.iPhoneOS);
+    expect(configs[2].targetOS, OS.linux);
+    expect(configs[2].targetArchitecture, Architecture.x64);
+    expect(configs[2].cCompiler, isNull);
+    expect(configs[2].cCompilerStatus, DoctorCCompilerStatus.providedAtBuild);
+    expect(
+      DoctorCCompilerStatus.providedAtBuild.toString(),
+      'provided_at_build',
+    );
+    expect(
+      DoctorCCompilerStatus.fromString('future_status'),
+      DoctorCCompilerStatus.fromString('future_status'),
+    );
+    expect(
+      DoctorCCompilerStatus.fromString('future_status').hashCode,
+      DoctorCCompilerStatus.fromString('future_status').hashCode,
+    );
+    expect(
+      () => DoctorCodeConfig(
+        targetOS: OS.linux,
+        targetArchitecture: Architecture.x64,
+        cCompilerStatus: DoctorCCompilerStatus.provided,
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => DoctorCodeConfig(
+        targetOS: OS.linux,
+        targetArchitecture: Architecture.x64,
+        cCompiler: CCompilerConfig(
+          compiler: fakeClang,
+          linker: fakeLd,
+          archiver: fakeAr,
+        ),
+        cCompilerStatus: DoctorCCompilerStatus.providedAtBuild,
+      ),
+      throwsArgumentError,
+    );
+
+    final buildInputBuilder = BuildInputBuilder()
+      ..setupShared(
+        packageName: packageName,
+        packageRoot: packageRootUri,
+        outputFile: outFile,
+        outputDirectoryShared: outputDirectoryShared,
+      )
+      ..config.setupBuild(linkingEnabled: false)
+      ..addExtension(
+        CodeAssetExtension(
+          targetOS: OS.iOS,
+          targetArchitecture: Architecture.arm64,
+          linkModePreference: LinkModePreference.dynamic,
+          iOS: IOSCodeConfig(
+            targetSdk: IOSSdk.iPhoneOS,
+            deploymentVersion: AppleVersion(16),
+          ),
+        ),
+      );
+    final buildCodeConfig = buildInputBuilder.build().config.code;
+    expect(buildCodeConfig, isA<CodeConfigBase>());
+    expect(buildCodeConfig, isNot(isA<DoctorCodeConfig>()));
+    expect(buildCodeConfig.iOS, isA<IOSCodeConfigBase>());
+    expect(buildCodeConfig.iOS, isNot(isA<DoctorIOSCodeConfig>()));
+  });
+
+  test('DoctorInput.config.code is null when not configured', () {
+    final inputBuilder = DoctorInputBuilder()
+      ..setupDoctor(
+        packageName: packageName,
+        packageRoot: packageRootUri,
+        outputFile: outFile,
+      );
+    final input = inputBuilder.build();
+    expect(input.config.code, isNull);
   });
 }
