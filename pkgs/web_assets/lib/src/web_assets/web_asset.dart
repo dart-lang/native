@@ -101,10 +101,10 @@ final class WebUriAsset({
 
   @override
   bool operator ==(Object other) {
-    if (other is! WebUriAsset) {
-      return false;
-    }
-    return other.package == package &&
+    if (identical(this, other)) return true;
+
+    return other is WebUriAsset &&
+        other.package == package &&
         other.file.toFilePath() == file.toFilePath() &&
         other.name == name &&
         _listEquals(other.preload, preload) &&
@@ -165,12 +165,15 @@ final class PreloadHint({
   final FetchPriority priority = .auto,
 }) {
   @override
-  bool operator ==(Object other) =>
-      other is PreloadHint &&
-      other.type == type &&
-      other.mimeType == mimeType &&
-      other.mediaQuery == mediaQuery &&
-      other.priority == priority;
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+
+    return other is PreloadHint &&
+        other.type == type &&
+        other.mimeType == mimeType &&
+        other.mediaQuery == mediaQuery &&
+        other.priority == priority;
+  }
 
   @override
   int get hashCode => Object.hash(type, mimeType, mediaQuery, priority);
@@ -213,10 +216,13 @@ final class ModulePreloadHint({
   final FetchPriority priority = .auto,
 }) {
   @override
-  bool operator ==(Object other) =>
-      other is ModulePreloadHint &&
-      other.type == type &&
-      other.priority == priority;
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+
+    return other is ModulePreloadHint &&
+        other.type == type &&
+        other.priority == priority;
+  }
 
   @override
   int get hashCode => Object.hash(type, priority);
@@ -284,6 +290,7 @@ enum FetchPriority {
 }
 
 bool _listEquals<T>(List<T> a, List<T> b) {
+  if (identical(a, b)) return true;
   if (a.length != b.length) return false;
   for (var i = 0; i < a.length; i++) {
     if (a[i] != b[i]) return false;
