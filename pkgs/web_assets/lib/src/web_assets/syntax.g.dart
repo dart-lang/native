@@ -44,6 +44,516 @@ class AssetSyntax extends JsonObjectSyntax {
   String toString() => 'AssetSyntax($json)';
 }
 
+class AudioWorkletModulePreloadHintSyntax extends ModulePreloadHintSyntax {
+  AudioWorkletModulePreloadHintSyntax.fromJson(super.json, {super.path})
+    : super._fromJson();
+
+  AudioWorkletModulePreloadHintSyntax({
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'audioWorklet');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'AudioWorkletModulePreloadHintSyntax($json)';
+}
+
+extension AudioWorkletModulePreloadHintSyntaxExtension
+    on ModulePreloadHintSyntax {
+  bool get isAudioWorkletModulePreloadHint => as == 'audioWorklet';
+
+  AudioWorkletModulePreloadHintSyntax get asAudioWorkletModulePreloadHint =>
+      AudioWorkletModulePreloadHintSyntax.fromJson(json, path: path);
+}
+
+class FetchPreloadHintSyntax extends PreloadHintSyntax {
+  FetchPreloadHintSyntax.fromJson(super.json, {super.path}) : super._fromJson();
+
+  FetchPreloadHintSyntax({
+    required super.media,
+    required super.mimeType,
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'fetch');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'FetchPreloadHintSyntax($json)';
+}
+
+extension FetchPreloadHintSyntaxExtension on PreloadHintSyntax {
+  bool get isFetchPreloadHint => as == 'fetch';
+
+  FetchPreloadHintSyntax get asFetchPreloadHint =>
+      FetchPreloadHintSyntax.fromJson(json, path: path);
+}
+
+class FontPreloadHintSyntax extends PreloadHintSyntax {
+  FontPreloadHintSyntax.fromJson(super.json, {super.path}) : super._fromJson();
+
+  FontPreloadHintSyntax({
+    required super.media,
+    required super.mimeType,
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'font');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'FontPreloadHintSyntax($json)';
+}
+
+extension FontPreloadHintSyntaxExtension on PreloadHintSyntax {
+  bool get isFontPreloadHint => as == 'font';
+
+  FontPreloadHintSyntax get asFontPreloadHint =>
+      FontPreloadHintSyntax.fromJson(json, path: path);
+}
+
+class ImagePreloadHintSyntax extends PreloadHintSyntax {
+  ImagePreloadHintSyntax.fromJson(super.json, {super.path}) : super._fromJson();
+
+  ImagePreloadHintSyntax({
+    required super.media,
+    required super.mimeType,
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'image');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'ImagePreloadHintSyntax($json)';
+}
+
+extension ImagePreloadHintSyntaxExtension on PreloadHintSyntax {
+  bool get isImagePreloadHint => as == 'image';
+
+  ImagePreloadHintSyntax get asImagePreloadHint =>
+      ImagePreloadHintSyntax.fromJson(json, path: path);
+}
+
+class JsonModulePreloadHintSyntax extends ModulePreloadHintSyntax {
+  JsonModulePreloadHintSyntax.fromJson(super.json, {super.path})
+    : super._fromJson();
+
+  JsonModulePreloadHintSyntax({required super.priority, super.path = const []})
+    : super(as: 'json');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'JsonModulePreloadHintSyntax($json)';
+}
+
+extension JsonModulePreloadHintSyntaxExtension on ModulePreloadHintSyntax {
+  bool get isJsonModulePreloadHint => as == 'json';
+
+  JsonModulePreloadHintSyntax get asJsonModulePreloadHint =>
+      JsonModulePreloadHintSyntax.fromJson(json, path: path);
+}
+
+class ModulePreloadHintSyntax extends JsonObjectSyntax {
+  factory ModulePreloadHintSyntax.fromJson(
+    Map<String, Object?> json, {
+    List<Object> path = const [],
+  }) {
+    final result = ModulePreloadHintSyntax._fromJson(json, path: path);
+    if (result.isAudioWorkletModulePreloadHint) {
+      return result.asAudioWorkletModulePreloadHint;
+    }
+    if (result.isJsonModulePreloadHint) {
+      return result.asJsonModulePreloadHint;
+    }
+    if (result.isPaintWorkletModulePreloadHint) {
+      return result.asPaintWorkletModulePreloadHint;
+    }
+    if (result.isScriptModulePreloadHint) {
+      return result.asScriptModulePreloadHint;
+    }
+    if (result.isServiceWorkerModulePreloadHint) {
+      return result.asServiceWorkerModulePreloadHint;
+    }
+    if (result.isSharedWorkerModulePreloadHint) {
+      return result.asSharedWorkerModulePreloadHint;
+    }
+    if (result.isStyleModulePreloadHint) {
+      return result.asStyleModulePreloadHint;
+    }
+    if (result.isTextModulePreloadHint) {
+      return result.asTextModulePreloadHint;
+    }
+    if (result.isWorkerModulePreloadHint) {
+      return result.asWorkerModulePreloadHint;
+    }
+    _throwFormatException(
+      result.as,
+      [...path, 'as'],
+      expectedValues: {
+        'audioWorklet',
+        'json',
+        'paintWorklet',
+        'script',
+        'serviceWorker',
+        'sharedWorker',
+        'style',
+        'text',
+        'worker',
+      },
+    );
+  }
+
+  ModulePreloadHintSyntax._fromJson(super.json, {super.path = const []})
+    : super.fromJson();
+
+  ModulePreloadHintSyntax({
+    required String as,
+    required String? priority,
+    super.path = const [],
+  }) : super() {
+    _as = as;
+    _priority = priority;
+    json.sortOnKey();
+  }
+
+  String get as => _reader.get<String>('as');
+
+  set _as(String value) {
+    json.setOrRemove('as', value);
+  }
+
+  List<String> _validateAs() => _reader.validate<String>('as');
+
+  String? get priority => _reader.get<String?>('priority');
+
+  set _priority(String? value) {
+    json.setOrRemove('priority', value);
+  }
+
+  List<String> _validatePriority() => _reader.validate<String?>('priority');
+
+  @override
+  List<String> validate() => [
+    ...super.validate(),
+    ..._validateAs(),
+    ..._validatePriority(),
+  ];
+
+  @override
+  String toString() => 'ModulePreloadHintSyntax($json)';
+}
+
+class PaintWorkletModulePreloadHintSyntax extends ModulePreloadHintSyntax {
+  PaintWorkletModulePreloadHintSyntax.fromJson(super.json, {super.path})
+    : super._fromJson();
+
+  PaintWorkletModulePreloadHintSyntax({
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'paintWorklet');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'PaintWorkletModulePreloadHintSyntax($json)';
+}
+
+extension PaintWorkletModulePreloadHintSyntaxExtension
+    on ModulePreloadHintSyntax {
+  bool get isPaintWorkletModulePreloadHint => as == 'paintWorklet';
+
+  PaintWorkletModulePreloadHintSyntax get asPaintWorkletModulePreloadHint =>
+      PaintWorkletModulePreloadHintSyntax.fromJson(json, path: path);
+}
+
+class PreloadHintSyntax extends JsonObjectSyntax {
+  factory PreloadHintSyntax.fromJson(
+    Map<String, Object?> json, {
+    List<Object> path = const [],
+  }) {
+    final result = PreloadHintSyntax._fromJson(json, path: path);
+    if (result.isFetchPreloadHint) {
+      return result.asFetchPreloadHint;
+    }
+    if (result.isFontPreloadHint) {
+      return result.asFontPreloadHint;
+    }
+    if (result.isImagePreloadHint) {
+      return result.asImagePreloadHint;
+    }
+    if (result.isScriptPreloadHint) {
+      return result.asScriptPreloadHint;
+    }
+    if (result.isStylePreloadHint) {
+      return result.asStylePreloadHint;
+    }
+    if (result.isTrackPreloadHint) {
+      return result.asTrackPreloadHint;
+    }
+    _throwFormatException(
+      result.as,
+      [...path, 'as'],
+      expectedValues: {'fetch', 'font', 'image', 'script', 'style', 'track'},
+    );
+  }
+
+  PreloadHintSyntax._fromJson(super.json, {super.path = const []})
+    : super.fromJson();
+
+  PreloadHintSyntax({
+    required String as,
+    required String? media,
+    required String? mimeType,
+    required String? priority,
+    super.path = const [],
+  }) : super() {
+    _as = as;
+    _media = media;
+    _mimeType = mimeType;
+    _priority = priority;
+    json.sortOnKey();
+  }
+
+  String get as => _reader.get<String>('as');
+
+  set _as(String value) {
+    json.setOrRemove('as', value);
+  }
+
+  List<String> _validateAs() => _reader.validate<String>('as');
+
+  String? get media => _reader.get<String?>('media');
+
+  set _media(String? value) {
+    json.setOrRemove('media', value);
+  }
+
+  List<String> _validateMedia() => _reader.validate<String?>('media');
+
+  String? get mimeType => _reader.get<String?>('mimeType');
+
+  set _mimeType(String? value) {
+    json.setOrRemove('mimeType', value);
+  }
+
+  List<String> _validateMimeType() => _reader.validate<String?>('mimeType');
+
+  String? get priority => _reader.get<String?>('priority');
+
+  set _priority(String? value) {
+    json.setOrRemove('priority', value);
+  }
+
+  List<String> _validatePriority() => _reader.validate<String?>('priority');
+
+  @override
+  List<String> validate() => [
+    ...super.validate(),
+    ..._validateAs(),
+    ..._validateMedia(),
+    ..._validateMimeType(),
+    ..._validatePriority(),
+  ];
+
+  @override
+  String toString() => 'PreloadHintSyntax($json)';
+}
+
+class ScriptModulePreloadHintSyntax extends ModulePreloadHintSyntax {
+  ScriptModulePreloadHintSyntax.fromJson(super.json, {super.path})
+    : super._fromJson();
+
+  ScriptModulePreloadHintSyntax({
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'script');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'ScriptModulePreloadHintSyntax($json)';
+}
+
+extension ScriptModulePreloadHintSyntaxExtension on ModulePreloadHintSyntax {
+  bool get isScriptModulePreloadHint => as == 'script';
+
+  ScriptModulePreloadHintSyntax get asScriptModulePreloadHint =>
+      ScriptModulePreloadHintSyntax.fromJson(json, path: path);
+}
+
+class ScriptPreloadHintSyntax extends PreloadHintSyntax {
+  ScriptPreloadHintSyntax.fromJson(super.json, {super.path})
+    : super._fromJson();
+
+  ScriptPreloadHintSyntax({
+    required super.media,
+    required super.mimeType,
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'script');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'ScriptPreloadHintSyntax($json)';
+}
+
+extension ScriptPreloadHintSyntaxExtension on PreloadHintSyntax {
+  bool get isScriptPreloadHint => as == 'script';
+
+  ScriptPreloadHintSyntax get asScriptPreloadHint =>
+      ScriptPreloadHintSyntax.fromJson(json, path: path);
+}
+
+class ServiceWorkerModulePreloadHintSyntax extends ModulePreloadHintSyntax {
+  ServiceWorkerModulePreloadHintSyntax.fromJson(super.json, {super.path})
+    : super._fromJson();
+
+  ServiceWorkerModulePreloadHintSyntax({
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'serviceWorker');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'ServiceWorkerModulePreloadHintSyntax($json)';
+}
+
+extension ServiceWorkerModulePreloadHintSyntaxExtension
+    on ModulePreloadHintSyntax {
+  bool get isServiceWorkerModulePreloadHint => as == 'serviceWorker';
+
+  ServiceWorkerModulePreloadHintSyntax get asServiceWorkerModulePreloadHint =>
+      ServiceWorkerModulePreloadHintSyntax.fromJson(json, path: path);
+}
+
+class SharedWorkerModulePreloadHintSyntax extends ModulePreloadHintSyntax {
+  SharedWorkerModulePreloadHintSyntax.fromJson(super.json, {super.path})
+    : super._fromJson();
+
+  SharedWorkerModulePreloadHintSyntax({
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'sharedWorker');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'SharedWorkerModulePreloadHintSyntax($json)';
+}
+
+extension SharedWorkerModulePreloadHintSyntaxExtension
+    on ModulePreloadHintSyntax {
+  bool get isSharedWorkerModulePreloadHint => as == 'sharedWorker';
+
+  SharedWorkerModulePreloadHintSyntax get asSharedWorkerModulePreloadHint =>
+      SharedWorkerModulePreloadHintSyntax.fromJson(json, path: path);
+}
+
+class StyleModulePreloadHintSyntax extends ModulePreloadHintSyntax {
+  StyleModulePreloadHintSyntax.fromJson(super.json, {super.path})
+    : super._fromJson();
+
+  StyleModulePreloadHintSyntax({required super.priority, super.path = const []})
+    : super(as: 'style');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'StyleModulePreloadHintSyntax($json)';
+}
+
+extension StyleModulePreloadHintSyntaxExtension on ModulePreloadHintSyntax {
+  bool get isStyleModulePreloadHint => as == 'style';
+
+  StyleModulePreloadHintSyntax get asStyleModulePreloadHint =>
+      StyleModulePreloadHintSyntax.fromJson(json, path: path);
+}
+
+class StylePreloadHintSyntax extends PreloadHintSyntax {
+  StylePreloadHintSyntax.fromJson(super.json, {super.path}) : super._fromJson();
+
+  StylePreloadHintSyntax({
+    required super.media,
+    required super.mimeType,
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'style');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'StylePreloadHintSyntax($json)';
+}
+
+extension StylePreloadHintSyntaxExtension on PreloadHintSyntax {
+  bool get isStylePreloadHint => as == 'style';
+
+  StylePreloadHintSyntax get asStylePreloadHint =>
+      StylePreloadHintSyntax.fromJson(json, path: path);
+}
+
+class TextModulePreloadHintSyntax extends ModulePreloadHintSyntax {
+  TextModulePreloadHintSyntax.fromJson(super.json, {super.path})
+    : super._fromJson();
+
+  TextModulePreloadHintSyntax({required super.priority, super.path = const []})
+    : super(as: 'text');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'TextModulePreloadHintSyntax($json)';
+}
+
+extension TextModulePreloadHintSyntaxExtension on ModulePreloadHintSyntax {
+  bool get isTextModulePreloadHint => as == 'text';
+
+  TextModulePreloadHintSyntax get asTextModulePreloadHint =>
+      TextModulePreloadHintSyntax.fromJson(json, path: path);
+}
+
+class TrackPreloadHintSyntax extends PreloadHintSyntax {
+  TrackPreloadHintSyntax.fromJson(super.json, {super.path}) : super._fromJson();
+
+  TrackPreloadHintSyntax({
+    required super.media,
+    required super.mimeType,
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'track');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'TrackPreloadHintSyntax($json)';
+}
+
+extension TrackPreloadHintSyntaxExtension on PreloadHintSyntax {
+  bool get isTrackPreloadHint => as == 'track';
+
+  TrackPreloadHintSyntax get asTrackPreloadHint =>
+      TrackPreloadHintSyntax.fromJson(json, path: path);
+}
+
 class WebAssetsWebUriAssetSyntax extends AssetSyntax {
   static const typeValue = 'web_assets/web_uri';
 
@@ -106,13 +616,17 @@ class WebUriAssetEncodingSyntax extends JsonObjectSyntax {
 
   WebUriAssetEncodingSyntax({
     required Uri file,
+    required ModulePreloadHintSyntax? modulePreloadHint,
     required String name,
     required String package,
+    required List<PreloadHintSyntax>? preloadHints,
     super.path = const [],
   }) : super() {
     _file = file;
+    _modulePreloadHint = modulePreloadHint;
     _name = name;
     _package = package;
+    _preloadHints = preloadHints;
     json.sortOnKey();
   }
 
@@ -123,6 +637,29 @@ class WebUriAssetEncodingSyntax extends JsonObjectSyntax {
   }
 
   List<String> _validateFile() => _reader.validatePath('file');
+
+  ModulePreloadHintSyntax? get modulePreloadHint {
+    final jsonValue = _reader.optionalMap('modulePreloadHint');
+    if (jsonValue == null) return null;
+    return ModulePreloadHintSyntax.fromJson(
+      jsonValue,
+      path: [...path, 'modulePreloadHint'],
+    );
+  }
+
+  set _modulePreloadHint(ModulePreloadHintSyntax? value) {
+    json.setOrRemove('modulePreloadHint', value?.json);
+  }
+
+  List<String> _validateModulePreloadHint() {
+    final mapErrors = _reader.validate<Map<String, Object?>?>(
+      'modulePreloadHint',
+    );
+    if (mapErrors.isNotEmpty) {
+      return mapErrors;
+    }
+    return modulePreloadHint?.validate() ?? [];
+  }
 
   String get name => _reader.get<String>('name');
 
@@ -140,16 +677,75 @@ class WebUriAssetEncodingSyntax extends JsonObjectSyntax {
 
   List<String> _validatePackage() => _reader.validate<String>('package');
 
+  List<PreloadHintSyntax>? get preloadHints {
+    final jsonValue = _reader.optionalList('preloadHints');
+    if (jsonValue == null) return null;
+    return [
+      for (final (index, element) in jsonValue.indexed)
+        PreloadHintSyntax.fromJson(
+          element as Map<String, Object?>,
+          path: [...path, 'preloadHints', index],
+        ),
+    ];
+  }
+
+  set _preloadHints(List<PreloadHintSyntax>? value) {
+    if (value == null) {
+      json.remove('preloadHints');
+    } else {
+      json['preloadHints'] = [for (final item in value) item.json];
+    }
+  }
+
+  List<String> _validatePreloadHints() {
+    final listErrors = _reader.validateOptionalList<Map<String, Object?>>(
+      'preloadHints',
+    );
+    if (listErrors.isNotEmpty) {
+      return listErrors;
+    }
+    final elements = preloadHints;
+    if (elements == null) {
+      return [];
+    }
+    return [for (final element in elements) ...element.validate()];
+  }
+
   @override
   List<String> validate() => [
     ...super.validate(),
     ..._validateFile(),
+    ..._validateModulePreloadHint(),
     ..._validateName(),
     ..._validatePackage(),
+    ..._validatePreloadHints(),
   ];
 
   @override
   String toString() => 'WebUriAssetEncodingSyntax($json)';
+}
+
+class WorkerModulePreloadHintSyntax extends ModulePreloadHintSyntax {
+  WorkerModulePreloadHintSyntax.fromJson(super.json, {super.path})
+    : super._fromJson();
+
+  WorkerModulePreloadHintSyntax({
+    required super.priority,
+    super.path = const [],
+  }) : super(as: 'worker');
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'WorkerModulePreloadHintSyntax($json)';
+}
+
+extension WorkerModulePreloadHintSyntaxExtension on ModulePreloadHintSyntax {
+  bool get isWorkerModulePreloadHint => as == 'worker';
+
+  WorkerModulePreloadHintSyntax get asWorkerModulePreloadHint =>
+      WorkerModulePreloadHintSyntax.fromJson(json, path: path);
 }
 
 class JsonObjectSyntax {
