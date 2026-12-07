@@ -1,5 +1,11 @@
-## 2.1.0-wip
+## 3.0.0-wip
 
+- **Breaking change**: Move `runPackageName` and `includeDevDependencies` from
+  `PackageLayout` to `NativeAssetsBuildRunner.build`,
+  `NativeAssetsBuildRunner.link`,
+  `NativeAssetsBuildRunner.packagesWithBuildHooks`, and
+  `NativeAssetsBuildRunner.packagesWithLinkHooks`
+  ([#3748](https://github.com/dart-lang/native/issues/3748)).
 - Add `NativeAssetsBuildRunner.packagesWithLinkHooks` to allow callers to query
   transitive dependencies that define a `hook/link.dart` (including link-only
   packages without a `hook/build.dart`).

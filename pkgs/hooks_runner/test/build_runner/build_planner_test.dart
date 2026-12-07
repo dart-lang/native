@@ -24,8 +24,6 @@ void main() async {
       final packageLayout = await PackageLayout.fromWorkingDirectory(
         const LocalFileSystem(),
         nativeAddUri,
-        'native_add',
-        includeDevDependencies: false,
       );
       final nativeAssetsBuildPlanner =
           await NativeAssetsBuildPlanner.fromPackageConfigUri(
@@ -65,8 +63,6 @@ void main() async {
         final packageLayout = await PackageLayout.fromWorkingDirectory(
           const LocalFileSystem(),
           nativeAddUri,
-          runPackageName,
-          includeDevDependencies: false,
         );
         final nativeAssetsBuildPlanner =
             await NativeAssetsBuildPlanner.fromPackageConfigUri(
@@ -103,8 +99,6 @@ void main() async {
         final packageLayout = await PackageLayout.fromWorkingDirectory(
           const LocalFileSystem(),
           nativeAddUri,
-          runPackageName,
-          includeDevDependencies: includeDevDependencies,
         );
         final nativeAssetsBuildPlanner =
             await NativeAssetsBuildPlanner.fromPackageConfigUri(
