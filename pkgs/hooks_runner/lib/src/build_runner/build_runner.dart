@@ -167,7 +167,7 @@ class NativeAssetsBuildRunner {
     required List<ProtocolExtension> extensions,
     required bool linkingEnabled,
   }) async => _timeAsync('BuildRunner.build', () async {
-    final planResult = await _makePlan(hook: .build, buildResult: null);
+    final planResult = await _makePlan(hook: .build);
     if (planResult.isFailure) {
       return planResult.asFailure;
     }
@@ -193,7 +193,7 @@ class NativeAssetsBuildRunner {
     /// Key is packageName.
     final globalAssetsForBuild = <String, List<EncodedAsset>>{};
     for (final package in buildPlan) {
-      final dependencies = packageGraph!.neighborsOf(package.name).toSet();
+      final dependencies = packageGraph.neighborsOf(package.name).toSet();
       final assetsForBuild = <String, List<EncodedAsset>>{
         for (final entry in globalAssetsForBuild.entries)
           if (dependencies.contains(entry.key)) entry.key: entry.value,
@@ -295,7 +295,7 @@ class NativeAssetsBuildRunner {
     RecordUseConfig? recordUse,
     required BuildResult buildResult,
   }) async => _timeAsync('BuildRunner.link', () async {
-    final planResult = await _makePlan(hook: .link, buildResult: buildResult);
+    final planResult = await _makePlan(hook: .link);
     if (planResult.isFailure) return planResult.asFailure;
     final (buildPlan, packageGraph) = planResult.success;
     if (buildPlan.isEmpty) {
@@ -337,7 +337,7 @@ class NativeAssetsBuildRunner {
     final globalAssetsForLink = <String, Map<String, List<EncodedAsset>>>{};
     for (final package in buildPlan) {
       final dependencies = {
-        ...packageGraph!.inverseNeighborsOf(package.name),
+        ...packageGraph.inverseNeighborsOf(package.name),
         package.name,
       };
 
@@ -1024,19 +1024,22 @@ ${compileResult.stdout}
     errors.addAll(await validator(input, output));
 
     if (input is BuildInput) {
-      final planner = await _planner;
-      final packagesWithLink = (await planner.packagesWithHook(
-        .link,
-      )).map((p) => p.name);
-      for (final targetPackage
-          in (output as BuildOutput).assets.encodedAssetsForLinking.keys) {
-        if (!packagesWithLink.contains(targetPackage)) {
-          for (final asset
-              in output.assets.encodedAssetsForLinking[targetPackage]!) {
-            errors.add(
-              'Asset "$asset" is sent to package "$targetPackage" for'
-              ' linking, but that package does not have a link hook.',
-            );
+      final assetsForLinking =
+          (output as BuildOutput).assets.encodedAssetsForLinking;
+      if (assetsForLinking.isNotEmpty) {
+        final planner = await _planner;
+        final packagesWithLink = (await planner.packagesWithHook(
+          .link,
+        )).map((p) => p.name).toSet();
+        for (final MapEntry(key: targetPackage, value: assets)
+            in assetsForLinking.entries) {
+          if (!packagesWithLink.contains(targetPackage)) {
+            for (final asset in assets) {
+              errors.add(
+                'Asset "$asset" is sent to package "$targetPackage" for'
+                ' linking, but that package does not have a link hook.',
+              );
+            }
           }
         }
       }
@@ -1057,27 +1060,19 @@ ${compileResult.stdout}
   }();
 
   Future<
-    Result<(BuildPlan plan, PackageGraph? dependencyGraph), HooksRunnerFailure>
+    Result<(BuildPlan plan, PackageGraph dependencyGraph), HooksRunnerFailure>
   >
-  _makePlan({required Hook hook, BuildResult? buildResult}) async =>
-      _timeAsync('_makePlan', () async {
-        switch (hook) {
-          case .build:
-            final planner = await _planner;
-            final planResult = await planner.makeBuildHookPlan();
-            if (planResult.isFailure) {
-              return planResult.asFailure;
-            }
-            return Success((planResult.success, planner.packageGraph));
-          case .link:
-            final planner = await _planner;
-            final planResult = await planner.makeLinkHookPlan();
-            if (planResult.isFailure) {
-              return planResult.asFailure;
-            }
-            return Success((planResult.success, planner.packageGraph));
-        }
-      });
+  _makePlan({required Hook hook}) async => _timeAsync('_makePlan', () async {
+    final planner = await _planner;
+    final planResult = switch (hook) {
+      .build => await planner.makeBuildHookPlan(),
+      .link => await planner.makeLinkHookPlan(),
+    };
+    if (planResult.isFailure) {
+      return planResult.asFailure;
+    }
+    return Success((planResult.success, planner.packageGraph));
+  });
 
   Future<Result<HookInput, HooksRunnerFailure>> _readHookInputFromUri(
     Hook hook,

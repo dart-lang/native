@@ -85,24 +85,22 @@ class NativeAssetsBuildPlanner {
   List<Package>? _packagesWithLinkHook;
 
   Future<List<Package>> _runPackagesWithHook(Hook hook) async {
-    final packageNamesInDependencies = packageGraph.vertices.toSet();
     final result = <Package>[];
     final watch = Stopwatch()..start();
     var length = 0;
-    for (final package in packageLayout.packageConfig.packages) {
-      if (!packageNamesInDependencies.contains(package.name)) {
+    for (final packageName in packageGraph.vertices) {
+      final package = packageLayout.packageConfig[packageName];
+      if (package == null || package.root.scheme != 'file') {
         continue;
       }
-      final packageRoot = package.root;
-      if (packageRoot.scheme == 'file') {
-        length++;
-        if (await fileSystem
-            .file(packageRoot.resolve('hook/').resolve(hook.scriptName))
-            .exists()) {
-          result.add(package);
-        }
+      length++;
+      if (await fileSystem
+          .file(package.root.resolve('hook/').resolve(hook.scriptName))
+          .exists()) {
+        result.add(package);
       }
     }
+    result.sort((a, b) => a.name.compareTo(b.name));
     watch.stop();
     logger.finest(
       'Checking $length packages for hook/${hook.scriptName} '
@@ -169,27 +167,31 @@ class NativeAssetsBuildPlanner {
     if (cachedPlan != null) return Success(cachedPlan);
 
     final packagesWithNativeAssets = await packagesWithHook(hookType);
-    if (packagesWithNativeAssets.isEmpty) {
-      return const Success([]);
+    if (packagesWithNativeAssets.length <= 1) {
+      setCachedPlan(packagesWithNativeAssets);
+      return Success(packagesWithNativeAssets);
     }
 
     final packageMap = {
       for (final package in packagesWithNativeAssets) package.name: package,
     };
-    final packagesToProcess = packageMap.keys.toSet();
 
+    final components = packageGraph.computeStrongComponents(
+      roots: [packageLayout.runPackageName],
+    );
     final stronglyConnectedComponents = reverseOrder
-        ? packageGraph.computeStrongComponents().reversed
-        : packageGraph.computeStrongComponents();
+        ? components.reversed
+        : components;
 
     final result = <Package>[];
     for (final stronglyConnectedComponent in stronglyConnectedComponents) {
       final stronglyConnectedComponentWithNativeAssets = [
         for (final packageName in stronglyConnectedComponent)
-          if (packagesToProcess.contains(packageName)) packageName,
+          if (packageMap.containsKey(packageName)) packageName,
       ];
 
       if (stronglyConnectedComponentWithNativeAssets.length > 1) {
+        stronglyConnectedComponentWithNativeAssets.sort();
         logger.severe(
           'Cyclic dependency for ${hookType.name} hooks in the '
           'following packages: $stronglyConnectedComponentWithNativeAssets.',
@@ -271,12 +273,12 @@ class PackageGraph {
       if (name == runPackageName && includeDevDependencies) {
         final devDependencies =
             (package_['devDependencies'] as List<dynamic>?)
-                ?.whereType<String>()
-                .toList() ??
-            [];
-        dependencies.addAll(devDependencies);
+                ?.whereType<String>() ??
+            const [];
+        result[name] = {...dependencies, ...devDependencies}.toList();
+      } else {
+        result[name] = dependencies;
       }
-      result[name] = dependencies;
     }
     return PackageGraph(result);
   }
@@ -288,26 +290,31 @@ class PackageGraph {
 
   Iterable<String> get vertices => map.keys;
 
-  List<List<String>> computeStrongComponents() =>
-      graphs.stronglyConnectedComponents(vertices, neighborsOf);
+  List<List<String>> computeStrongComponents({Iterable<String>? roots}) =>
+      graphs.stronglyConnectedComponents(roots ?? vertices, neighborsOf);
 
   PackageGraph subGraph(String rootPackageName) {
-    if (!vertices.contains(rootPackageName)) {
+    if (!map.containsKey(rootPackageName)) {
       // Some downstream tooling requested a package that doesn't exist.
       // This will likely lead to an error, so avoid building native assets.
       return PackageGraph({});
     }
-    final subgraphVertices = [
-      ...graphs.transitiveClosure(vertices, neighborsOf)[rootPackageName]!,
-      rootPackageName,
-    ];
+    final visited = <String>{rootPackageName};
+    final stack = [rootPackageName];
+    while (stack.isNotEmpty) {
+      final current = stack.removeLast();
+      for (final neighbor in neighborsOf(current)) {
+        if (map.containsKey(neighbor) && visited.add(neighbor)) {
+          stack.add(neighbor);
+        }
+      }
+    }
     return PackageGraph({
-      for (final vertex in map.keys)
-        if (subgraphVertices.contains(vertex))
-          vertex: [
-            for (final neighbor in map[vertex]!)
-              if (subgraphVertices.contains(neighbor)) neighbor,
-          ],
+      for (final vertex in visited)
+        vertex: [
+          for (final neighbor in neighborsOf(vertex))
+            if (visited.contains(neighbor)) neighbor,
+        ],
     });
   }
 
