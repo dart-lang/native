@@ -20,6 +20,9 @@
   which was emitted with an extra `*`.
 - Add code generator support for C++ class pointers in struct fields (generating
   wrapper getters/setters) and global variables.
+- Include the Clang diagnostics in `HeaderParserException.message`, so they
+  are visible when the exception is caught or logging is quiet
+  (fixes [#3849](https://github.com/dart-lang/native/issues/3849)).
 
 ## 23.0.0
 

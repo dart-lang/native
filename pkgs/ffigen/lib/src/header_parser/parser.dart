@@ -86,6 +86,7 @@ List<Binding> parseToBindings(Context context) {
   context.logger.info('Input Headers: ${config.input.entryPoints}');
 
   final tuList = <Pointer<clang_types.CXTranslationUnitImpl>>[];
+  final diagnostics = <String>[];
 
   try {
     // Parse all translation units from entry points.
@@ -121,7 +122,7 @@ List<Binding> parseToBindings(Context context) {
         continue;
       }
 
-      logTuDiagnostics(tu, context, headerLocation);
+      diagnostics.addAll(logTuDiagnostics(tu, context, headerLocation));
       tuList.add(tu);
     }
 
@@ -141,7 +142,10 @@ List<Binding> parseToBindings(Context context) {
           'Skipped generating bindings due to errors in source files. See https://github.com/dart-lang/native/blob/main/pkgs/ffigen/doc/errors.md.',
         );
         throw HeaderParserException(
-          'Skipped generating bindings due to errors in source files.',
+          [
+            'Skipped generating bindings due to errors in source files.',
+            ...diagnostics,
+          ].join('\n'),
         );
       }
     }
