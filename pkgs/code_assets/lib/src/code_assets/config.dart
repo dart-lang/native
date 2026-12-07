@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:hooks/hooks.dart';
+import 'package:meta/meta.dart';
 
 import 'apple_version.dart';
 import 'architecture.dart';
@@ -37,6 +38,193 @@ extension HookConfigCodeConfig on HookConfig {
   bool get buildCodeAssets => buildAssetTypes.contains(CodeAssetType.type);
 }
 
+/// Extension to the [DoctorConfig] providing access to configuration specific
+/// to code assets.
+@experimental
+extension DoctorConfigCodeConfig on DoctorConfig {
+  /// Code asset specific configurations for `hook/doctor.dart`, or `null` if
+  /// code assets are not supported by the invoking SDK.
+  ///
+  /// Unlike `hook/build.dart` and `hook/link.dart`, which are invoked once per
+  /// target OS and architecture, `hook/doctor.dart` is invoked once for all
+  /// target OS and architecture combinations that the invoking SDK (`dart` or
+  /// `flutter`) can target.
+  List<DoctorCodeConfig>? get code {
+    final codeAssets = DoctorConfigSyntax.fromJson(
+      json,
+      path: path,
+    ).extensions?.codeAssets;
+    if (codeAssets == null) {
+      return null;
+    }
+    return [for (final c in codeAssets) DoctorCodeConfig._(c)];
+  }
+}
+
+/// The shared target and compiler configuration for [CodeAsset]s implemented by
+/// [CodeConfig] and [DoctorCodeConfig].
+///
+/// Allows toolchain-resolution logic to be shared between `hook/build.dart`,
+/// `hook/link.dart`, and `hook/doctor.dart`.
+@experimental
+abstract final class CodeConfigBase {
+  /// The architecture the code asset should be built for.
+  ///
+  /// The build and link hooks are invoked once per [targetArchitecture]. If the
+  /// invoker produces multi-architecture applications, the invoker is
+  /// responsible for combining the [CodeAsset]s for individual architectures
+  /// into a universal binary. So, the build and link hook implementations are
+  /// not responsible for providing universal binaries.
+  Architecture get targetArchitecture;
+
+  /// A compiler toolchain able to target [targetOS] with [targetArchitecture].
+  CCompilerConfig? get cCompiler;
+
+  /// The operating system being compiled for.
+  OS get targetOS;
+
+  /// Configuration provided when [targetOS] is [OS.iOS].
+  IOSCodeConfigBase get iOS;
+}
+
+/// Describes whether the invoking SDK provides a [CCompilerConfig] for a target
+/// in [DoctorCodeConfig].
+///
+/// Doctor hooks should check [DoctorCodeConfig.cCompilerStatus] before passing
+/// a [DoctorCodeConfig] as a [CodeConfigBase] into toolchain-resolution logic
+/// shared with `hook/build.dart` and `hook/link.dart`.
+@experimental
+final class DoctorCCompilerStatus {
+  /// The name of this status.
+  final String name;
+
+  const DoctorCCompilerStatus._(this.name);
+
+  /// The SDK does not set [CodeConfig.cCompiler] in build or link hooks.
+  ///
+  /// Hooks that compile C code should probe the host environment for a
+  /// toolchain (e.g. `dart doctor`).
+  static const notProvided = DoctorCCompilerStatus._('not_provided');
+
+  /// The SDK provided a [CCompilerConfig] in [DoctorCodeConfig.cCompiler].
+  static const provided = DoctorCCompilerStatus._('provided');
+
+  /// The SDK sets [CodeConfig.cCompiler] in build and link hooks, but does not
+  /// provide it in [DoctorCodeConfig].
+  ///
+  /// For example, `flutter doctor` can use this when a compiler is configured
+  /// by CMake at build time or when an SDK-managed toolchain is unavailable and
+  /// already validated by the SDK itself. Hooks should skip probing the host
+  /// C toolchain for targets with this status.
+  static const providedAtBuild = DoctorCCompilerStatus._('provided_at_build');
+
+  /// Known values for [DoctorCCompilerStatus].
+  static const values = [notProvided, provided, providedAtBuild];
+
+  /// Creates a [DoctorCCompilerStatus] from the given [name].
+  factory DoctorCCompilerStatus.fromString(String name) => values.firstWhere(
+    (e) => e.name == name,
+    orElse: () => DoctorCCompilerStatus._(name),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is DoctorCCompilerStatus && other.name == name;
+
+  @override
+  int get hashCode => name.hashCode;
+
+  @override
+  String toString() => name;
+}
+
+/// The configuration for [CodeAsset]s for a single target in
+/// [DoctorConfigCodeConfig.code].
+@experimental
+final class DoctorCodeConfig implements CodeConfigBase {
+  final DoctorCodeConfigSyntax _syntax;
+
+  DoctorCodeConfig._(this._syntax);
+
+  /// Constructs a new [DoctorCodeConfig].
+  ///
+  /// If [cCompilerStatus] is omitted, it defaults to
+  /// [DoctorCCompilerStatus.provided] when [cCompiler] is non-null, and
+  /// [DoctorCCompilerStatus.notProvided] otherwise.
+  ///
+  /// Throws an [ArgumentError] if [cCompilerStatus] is
+  /// [DoctorCCompilerStatus.provided] while [cCompiler] is `null`, or if
+  /// [cCompiler] is non-null with any other [cCompilerStatus].
+  DoctorCodeConfig({
+    required Architecture targetArchitecture,
+    required OS targetOS,
+    CCompilerConfig? cCompiler,
+    DoctorCCompilerStatus? cCompilerStatus,
+    DoctorIOSCodeConfig? iOS,
+  }) : _syntax = DoctorCodeConfigSyntax(
+         targetArchitecture: targetArchitecture.toSyntax(),
+         targetOs: targetOS.toSyntax(),
+         cCompiler: cCompiler?.toSyntax(),
+         cCompilerStatus: DoctorCCompilerStatusSyntax.fromJson(
+           _resolveCCompilerStatus(
+             cCompiler: cCompiler,
+             cCompilerStatus: cCompilerStatus,
+           ).name,
+         ),
+         iOS: iOS?.toSyntax(),
+       );
+
+  static DoctorCCompilerStatus _resolveCCompilerStatus({
+    required CCompilerConfig? cCompiler,
+    required DoctorCCompilerStatus? cCompilerStatus,
+  }) {
+    final resolved =
+        cCompilerStatus ??
+        (cCompiler != null
+            ? DoctorCCompilerStatus.provided
+            : DoctorCCompilerStatus.notProvided);
+    if (resolved == DoctorCCompilerStatus.provided && cCompiler == null) {
+      throw ArgumentError.value(
+        cCompilerStatus,
+        'cCompilerStatus',
+        'cCompiler must be provided when cCompilerStatus is provided.',
+      );
+    }
+    if (resolved != DoctorCCompilerStatus.provided && cCompiler != null) {
+      throw ArgumentError.value(
+        cCompilerStatus,
+        'cCompilerStatus',
+        'cCompiler must be null when cCompilerStatus is $resolved.',
+      );
+    }
+    return resolved;
+  }
+
+  /// Whether the invoking SDK provides [cCompiler] for this target.
+  DoctorCCompilerStatus get cCompilerStatus =>
+      DoctorCCompilerStatus.fromString(_syntax.cCompilerStatus.name);
+
+  @override
+  Architecture get targetArchitecture =>
+      ArchitectureSyntaxExtension.fromSyntax(_syntax.targetArchitecture);
+
+  @override
+  CCompilerConfig? get cCompiler => switch (_syntax.cCompiler) {
+    null => null,
+    final c => CCompilerConfigSyntaxExtension.fromSyntax(c),
+  };
+
+  @override
+  OS get targetOS => OSSyntaxExtension.fromSyntax(_syntax.targetOs);
+
+  /// Configuration provided when [DoctorCodeConfig.targetOS] is [OS.iOS].
+  @override
+  DoctorIOSCodeConfig get iOS => switch (_syntax.iOS) {
+    null => throw StateError('Cannot access iOSConfig if targetOS is not iOS.'),
+    final c => DoctorIOSCodeConfig._(c),
+  };
+}
+
 /// Extension to the [LinkInput] providing access to configuration specific to
 /// code assets as well as code asset inputs to the linker (only available if
 /// code assets are supported).
@@ -57,34 +245,37 @@ extension LinkInputCodeAssets on LinkInputAssets {
 /// The configuration for [CodeAsset]s in [HookConfig].
 ///
 /// Available via [HookConfigCodeConfig.code].
-final class CodeConfig {
+final class CodeConfig implements CodeConfigBase {
   final CodeConfigSyntax _syntax;
 
   CodeConfig._fromJson(Map<String, Object?> json, List<Object> path)
     : _syntax = ConfigSyntax.fromJson(json, path: path).extensions!.codeAssets!;
 
-  /// The architecture the code code asset should be built for.
+  /// The architecture the code asset should be built for.
   ///
   /// The build and link hooks are invoked once per [targetArchitecture]. If the
   /// invoker produces multi-architecture applications, the invoker is
   /// responsible for combining the [CodeAsset]s for individual architectures
   /// into a universal binary. So, the build and link hook implementations are
   /// not responsible for providing universal binaries.
+  @override
   Architecture get targetArchitecture =>
       ArchitectureSyntaxExtension.fromSyntax(_syntax.targetArchitecture);
 
-  /// The preferred link for [CodeAsset]s.
-  LinkModePreference get linkModePreference =>
-      LinkModePreferenceSyntaxExtension.fromSyntax(_syntax.linkModePreference);
-
   /// A compiler toolchain able to target [targetOS] with [targetArchitecture].
+  @override
   CCompilerConfig? get cCompiler => switch (_syntax.cCompiler) {
     null => null,
     final c => CCompilerConfigSyntaxExtension.fromSyntax(c),
   };
 
   /// The operating system being compiled for.
+  @override
   OS get targetOS => OSSyntaxExtension.fromSyntax(_syntax.targetOs);
+
+  /// The preferred link for [CodeAsset]s.
+  LinkModePreference get linkModePreference =>
+      LinkModePreferenceSyntaxExtension.fromSyntax(_syntax.linkModePreference);
 
   /// The compiler sanitizer to use, if any.
   ///
@@ -101,7 +292,8 @@ final class CodeConfig {
     final s => SanitizerSyntaxExtension.fromSyntax(s),
   };
 
-  /// Configuration provided when [CodeConfig.targetOS] is [OS.macOS].
+  /// Configuration provided when [CodeConfig.targetOS] is [OS.iOS].
+  @override
   IOSCodeConfig get iOS => switch (_syntax.iOS) {
     null => throw StateError('Cannot access iOSConfig if targetOS is not iOS.'),
     final c => IOSCodeConfig._(c),
@@ -124,14 +316,39 @@ final class CodeConfig {
   };
 }
 
+/// The shared iOS configuration for [CodeAsset]s implemented by [IOSCodeConfig]
+/// and [DoctorIOSCodeConfig].
+@experimental
+abstract final class IOSCodeConfigBase {
+  /// Whether to target device or simulator.
+  IOSSdk get targetSdk;
+}
+
+/// The configuration for [CodeAsset]s for target OS [OS.iOS] in
+/// [DoctorCodeConfig.iOS].
+@experimental
+final class DoctorIOSCodeConfig implements IOSCodeConfigBase {
+  final DoctorIOSCodeConfigSyntax _syntax;
+
+  DoctorIOSCodeConfig._(this._syntax);
+
+  @override
+  IOSSdk get targetSdk => IOSSdk.fromString(_syntax.targetSdk);
+
+  /// Constructs a new [DoctorIOSCodeConfig].
+  DoctorIOSCodeConfig({required IOSSdk targetSdk})
+    : _syntax = DoctorIOSCodeConfigSyntax(targetSdk: targetSdk.type);
+}
+
 /// The configuration for [CodeAsset]s for target OS [OS.iOS] in
 /// [CodeConfig.iOS].
-final class IOSCodeConfig {
+final class IOSCodeConfig implements IOSCodeConfigBase {
   final IOSCodeConfigSyntax _syntax;
 
   IOSCodeConfig._(this._syntax);
 
   /// Whether to target device or simulator.
+  @override
   IOSSdk get targetSdk => IOSSdk.fromString(_syntax.targetSdk);
 
   /// The major component of the lowest compatible iOS version.
@@ -349,6 +566,20 @@ extension CodeAssetBuildInputBuilder on HookConfigBuilder {
   }
 }
 
+/// Extension to initialize code specific configuration on doctor inputs.
+@experimental
+extension CodeAssetDoctorInputBuilder on DoctorConfigBuilder {
+  /// Sets up the code asset specific configuration for a doctor hook input.
+  void setupCode(List<DoctorCodeConfig> configs) {
+    final baseDoctorConfig = DoctorConfigSyntax.fromJson(json);
+    baseDoctorConfig.extensions ??= DoctorConfigExtensionsSyntax.fromJson({});
+    final doctorConfig = DoctorConfigSyntax.fromJson(baseDoctorConfig.json);
+    doctorConfig.extensions!.codeAssets = [
+      for (final c in configs) c.toSyntax(),
+    ];
+  }
+}
+
 /// The [CodeAsset]s in [BuildOutputAssets.encodedAssets].
 // TODO: Add access to assetsForBuild or assetsForLinking.
 extension BuildOutputCodeAssets on BuildOutputAssets {
@@ -374,6 +605,24 @@ extension MacOSCodeConfigSyntaxExtension on MacOSCodeConfig {
   /// Converts this [MacOSCodeConfig] to its corresponding
   /// [MacOSCodeConfigSyntax].
   MacOSCodeConfigSyntax toSyntax() => _syntax;
+}
+
+/// Extension methods for [DoctorCodeConfig] to convert to and from the syntax
+/// model.
+@experimental
+extension DoctorCodeConfigSyntaxExtension on DoctorCodeConfig {
+  /// Converts this [DoctorCodeConfig] to its corresponding
+  /// [DoctorCodeConfigSyntax].
+  DoctorCodeConfigSyntax toSyntax() => _syntax;
+}
+
+/// Extension methods for [DoctorIOSCodeConfig] to convert to and from the
+/// syntax model.
+@experimental
+extension DoctorIOSCodeConfigSyntaxExtension on DoctorIOSCodeConfig {
+  /// Converts this [DoctorIOSCodeConfig] to its corresponding
+  /// [DoctorIOSCodeConfigSyntax].
+  DoctorIOSCodeConfigSyntax toSyntax() => _syntax;
 }
 
 /// Extension methods for [IOSCodeConfig] to convert to and from the syntax
