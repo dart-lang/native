@@ -17,20 +17,24 @@ import 'syntax.g.dart';
 /// will bundle its contents with the final application.
 ///
 /// Embedders (such as Dart and Flutter web build tools) may relocate or rename
-/// bundled files—for example, adding content hashes to file names for
+/// bundled files—for example, adding content hashes (`<stem>.<hash><ext>`) for
 /// immutable HTTP caching. Neither [file]'s name nor [name] is guaranteed to be
 /// preserved in the resolved URI, and relative paths between separate
 /// [WebUriAsset]s (even within the same package) are not guaranteed to stay
-/// intact.
+/// intact. However, embedders should preserve [file]'s extension so static
+/// hosts can infer the HTTP `Content-Type` header for strict MIME checks (such
+/// as `.mjs` for `import()` and `.wasm` for
+/// `WebAssembly.instantiateStreaming`), unless the embedder serves the
+/// equivalent `Content-Type` explicitly.
 ///
 /// Because file names and relative paths may change, assets must not rely on
 /// relative URLs or static relative imports (such as `import './helper.mjs'` or
 /// `new URL('./module.wasm', import.meta.url)`) to reference other
 /// [WebUriAsset]s. For multi-file outputs, either bundle them into a single
 /// file in the hook, or emit each file as its own [WebUriAsset], resolve each
-/// URI by its [id] at runtime, and pass the resolved URIs into JavaScript (for
-/// example, via dynamic `import()` or a loader callback such as Emscripten's
-/// `locateFile`).
+/// URI by its [id] at runtime, and pass the resolved URIs into JavaScript to
+/// load via dynamic `import(uri)` or a callback like Emscripten's
+/// `locateFile`.
 final class WebUriAsset({
   /// The file to be bundled with the Dart or Flutter web application.
   ///
@@ -41,7 +45,9 @@ final class WebUriAsset({
   ///
   /// The file name and directory layout are not guaranteed to be preserved in
   /// the built web bundle; embedders may rename or relocate the file (for
-  /// example, to include content hashes).
+  /// example, `<stem>.<hash><ext>`). Embedders should preserve the file
+  /// extension for HTTP `Content-Type` inference unless they serve the
+  /// equivalent `Content-Type` explicitly.
   required final Uri file,
 
   /// The name of this asset, which must be unique for the package.
