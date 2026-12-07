@@ -8,6 +8,7 @@ public let globalCustomConstant = MyOtherClass()
 
 public var globalGetterVariable: Double { get { 123 } }
 public var globalSetterVariable: Double { get { 123 } set {} }
+public private(set) var globalPrivateSetterVariable = 1
 
 public func globalCustomFunction(label1 param1: Int, param2: MyOtherClass) -> MyOtherClass {
     return MyOtherClass()

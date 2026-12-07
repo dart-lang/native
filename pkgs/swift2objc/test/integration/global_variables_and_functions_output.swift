@@ -13,6 +13,9 @@ import Foundation
     get {
       MyOtherClassWrapper(globalCustomVariable)
     }
+    set {
+      globalCustomVariable = newValue.wrappedInstance
+    }
   }
 
   @objc static public var globalGetterVariableWrapper: Double {
@@ -30,6 +33,12 @@ import Foundation
     }
   }
 
+  @objc static public var globalPrivateSetterVariableWrapper: Int {
+    get {
+      globalPrivateSetterVariable
+    }
+  }
+
   @objc static public var globalRepresentableConstantWrapper: Int {
     get {
       globalRepresentableConstant
@@ -39,6 +48,9 @@ import Foundation
   @objc static public var globalRepresentableVariableWrapper: Int {
     get {
       globalRepresentableVariable
+    }
+    set {
+      globalRepresentableVariable = newValue
     }
   }
 
