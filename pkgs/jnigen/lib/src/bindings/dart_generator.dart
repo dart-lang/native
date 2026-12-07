@@ -384,8 +384,11 @@ class _ClassGenerator extends Visitor<ClassDecl, void> {
     String classRef, {
     required StringSink staticSink,
     required StringSink instanceSink,
+    required StringSink staticAccessorSink,
+    required StringSink instanceAccessorSink,
   }) {
     final instanceClassRef = '${node.finalName}.$classRef';
+
     final staticFieldGenerator = _FieldGenerator(
       config,
       resolver,
@@ -393,6 +396,7 @@ class _ClassGenerator extends Visitor<ClassDecl, void> {
       isTopLevel: node.isTopLevel,
       classRef: classRef,
     );
+
     final instanceFieldGenerator = _FieldGenerator(
       config,
       resolver,
@@ -400,14 +404,17 @@ class _ClassGenerator extends Visitor<ClassDecl, void> {
       isTopLevel: node.isTopLevel,
       classRef: instanceClassRef,
     );
+
     for (final field in node.fields) {
       field.accept(
           field.isStatic ? staticFieldGenerator : instanceFieldGenerator);
     }
+
     final staticMethodGenerator = _MethodGenerator(
       config,
       resolver,
       staticSink,
+      accessorSink: staticAccessorSink,
       mavenJavadocUrl: mavenJavadocUrl,
       isTopLevel: node.isTopLevel,
       classRef: classRef,
@@ -417,10 +424,12 @@ class _ClassGenerator extends Visitor<ClassDecl, void> {
       config,
       resolver,
       instanceSink,
+      accessorSink: instanceAccessorSink,
       mavenJavadocUrl: mavenJavadocUrl,
       isTopLevel: node.isTopLevel,
       classRef: instanceClassRef,
     );
+
     for (final method in node.methods) {
       method.accept(method.isStatic || method.isConstructor
           ? staticMethodGenerator
@@ -459,13 +468,19 @@ ${modifier}final $classRef = $_jni.JClass.forName(r'$internalName');
       // If the class is top-level, only generate its methods and fields.
       final classRef = writeClassRef(node);
       final sink = StringBuffer();
+      final accessorSink = StringBuffer();
+
       generateFieldsAndMethods(
         node,
         classRef,
         staticSink: s,
         instanceSink: sink,
+        staticAccessorSink: accessorSink,
+        instanceAccessorSink: accessorSink,
       );
+
       s.write(sink);
+      s.write(accessorSink);
       return;
     }
     // Docs.
@@ -508,6 +523,8 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
 ''');
 
     final instanceSink = StringBuffer();
+    final staticAccessorSink = StringBuffer();
+    final instanceAccessorSink = StringBuffer();
 
     // Fields and Methods
     generateFieldsAndMethods(
@@ -515,6 +532,8 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
       classRef,
       staticSink: s,
       instanceSink: instanceSink,
+      staticAccessorSink: staticAccessorSink,
+      instanceAccessorSink: instanceAccessorSink,
     );
 
     // Operators
@@ -626,6 +645,8 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
       s.writeln(customBody);
     }
 
+    s.write(staticAccessorSink);
+
     s.write('''
 }
 ''');
@@ -635,6 +656,7 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
       s.write('''
   extension $name\$\$Methods$typeParamsDef on $name$typeParamsCall {
     $instanceMethods
+    $instanceAccessorSink
   }
   ''');
     }
@@ -1221,6 +1243,7 @@ class _MethodGenerator extends Visitor<Method, void> {
   final JniGenerator config;
   final Resolver resolver;
   final StringSink s;
+  final StringSink accessorSink;
   final String? mavenJavadocUrl;
   final bool isTopLevel;
   final String classRef;
@@ -1229,6 +1252,7 @@ class _MethodGenerator extends Visitor<Method, void> {
     this.config,
     this.resolver,
     this.s, {
+    required this.accessorSink,
     required this.mavenJavadocUrl,
     required this.isTopLevel,
     required this.classRef,
@@ -1286,18 +1310,25 @@ class _MethodGenerator extends Visitor<Method, void> {
             ? 'staticMethod'
             : 'instanceMethod';
     final descriptor = node.descriptor;
-    s.write('''
+
+    accessorSink.write('''
 ${modifier}final _id_$idName = $classRef.${kind}Id(
 ''');
-    if (!node.isConstructor) s.writeln("    r'${node.name}',");
-    s.write('''
+
+    if (!node.isConstructor) {
+      accessorSink.writeln("    r'${node.name}',");
+    }
+
+    accessorSink.write('''
     r'$descriptor',
   );
 ''');
+
     final ffiSig = node.accept(const _MethodTypeSig(isFfi: true));
     final dartSig = node.accept(const _MethodTypeSig(isFfi: false));
     final methodName = node.accept(const _CallMethodName());
-    s.write('''
+
+    accessorSink.write('''
 
 ${modifier}final _$idName = $_protectedExtension
     .lookup<$_jni.NativeFunction<$ffiSig>>('$methodName')
