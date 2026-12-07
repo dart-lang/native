@@ -1,3 +1,12 @@
+## 1.1.3-wip
+
+- Merge classes from every `source_path` and `class_path` directory when a
+  package is split across several of them, instead of keeping only the first
+  directory's classes. When the same class appears in more than one location,
+  the first one listed is used, for directories and jars alike.
+- Log how many files each search path contributes, and warn when a search path
+  does not exist or contains none of the requested classes.
+
 ## 1.1.2
 
 - Use the `flutter` associated with the `dart` that's invoking JNIgen.
