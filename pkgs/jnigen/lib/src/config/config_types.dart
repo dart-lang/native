@@ -251,6 +251,16 @@ class DartOutput {
     }
   }
 
+  /// Creates a [DartOutput] writing all generated bindings into the single
+  /// `.dart` file at [path].
+  DartOutput.singleFile({required Uri path})
+      : this(path: path, structure: OutputStructure.singleFile);
+
+  /// Creates a [DartOutput] writing generated bindings into a package
+  /// structure rooted at the directory [path].
+  DartOutput.packageStructure({required Uri path})
+      : this(path: path, structure: OutputStructure.packageStructure);
+
   /// Path to write generated Dart bindings.
   ///
   /// When [structure] is [OutputStructure.packageStructure] (the default),

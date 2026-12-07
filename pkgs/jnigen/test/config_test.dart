@@ -101,6 +101,45 @@ void main() async {
     );
   });
 
+  group('DartOutput named constructors', () {
+    test('singleFile sets singleFile structure', () {
+      final output = DartOutput.singleFile(path: Uri.file('lib/foo.dart'));
+      expect(output.structure, OutputStructure.singleFile);
+      expect(output.path, Uri.file('lib/foo.dart'));
+    });
+
+    test('singleFile rejects a non-Dart path', () {
+      expect(
+        () => DartOutput.singleFile(path: Uri.directory('lib/')),
+        throwsA(isA<ConfigException>()),
+      );
+    });
+
+    test('packageStructure sets packageStructure', () {
+      final output =
+          DartOutput.packageStructure(path: Uri.directory('lib/'));
+      expect(output.structure, OutputStructure.packageStructure);
+      expect(output.path, Uri.directory('lib/'));
+    });
+
+    test('packageStructure rejects a file path', () {
+      expect(
+        () => DartOutput.packageStructure(path: Uri.file('lib/foo.dart')),
+        throwsA(isA<ConfigException>()),
+      );
+    });
+
+    test('default constructor still defaults to packageStructure', () {
+      // A `.dart` path without an explicit structure still throws, because
+      // the default is packageStructure; use `DartOutput.singleFile` for
+      // single-file output instead (see #3874).
+      expect(
+        () => DartOutput(path: Uri.file('lib/foo.dart')),
+        throwsA(isA<ConfigException>()),
+      );
+    });
+  });
+
   group('Test for config error checking', () {
     testForErrorChecking<ConfigException>(
       name: 'Invalid output structure',
