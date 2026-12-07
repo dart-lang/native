@@ -243,18 +243,47 @@ const _\$jniVersionCheck =
     $_jni.JniVersionCheck($jniMajorVersion, $jniMinorVersion);
 ''';
 
+  /// Builds the error message reported when `dart format` fails.
+  ///
+  /// The formatter's own output is included verbatim, so the actual failure
+  /// (for example a parse error caused by an SDK constraint older than
+  /// `^3.3.0`) is visible instead of being hidden behind a canned message.
+  @visibleForTesting
+  static String dartFormatFailureMessage(ProcessResult formatRes) {
+    final message = StringBuffer(
+      'Dart format completed with exit code ${formatRes.exitCode}.\n',
+    );
+    final stderr = formatRes.stderr.toString();
+    final stdout = formatRes.stdout.toString();
+    if (stderr.isNotEmpty) {
+      message.writeln('dart format stderr:');
+      message.writeln(stderr);
+    }
+    if (stdout.isNotEmpty) {
+      message.writeln('dart format stdout:');
+      message.writeln(stdout);
+    }
+    if (stderr.contains('inline-class')) {
+      message.writeln(
+        'Hint: the generated code uses `extension type`, which requires a '
+        'Dart SDK constraint of ^3.3.0 or later.',
+      );
+    }
+    message.write(
+      'This usually means there\'s a syntax error in bindings.\n'
+      'Please look at the generated files and report a bug: \n'
+      'https://github.com/dart-lang/native/issues/new?labels=package%3Ajnigen\n',
+    );
+    return message.toString();
+  }
+
   /// Run dart format command on [path].
   Future<void> _runDartFormat(String path) async {
     log.info('Running dart format...');
     final formatRes = await Process.run(dartExecutable, ['format', path]);
     // if negative exit code, likely due to an interrupt.
     if (formatRes.exitCode > 0) {
-      log.fatal(
-        'Dart format completed with exit code ${formatRes.exitCode} '
-        'This usually means there\'s a syntax error in bindings.\n'
-        'Please look at the generated files and report a bug: \n'
-        'https://github.com/dart-lang/native/issues/new?labels=package%3Ajnigen\n',
-      );
+      log.fatal(dartFormatFailureMessage(formatRes));
     }
   }
 

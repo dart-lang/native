@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:io';
+
 import 'package:jnigen/src/bindings/dart_generator.dart';
 import 'package:test/test.dart';
 
@@ -102,6 +104,44 @@ void main() async {
         escapeDartString('Hello\nWorld\t\$100'),
         r'Hello\nWorld\t\$100',
       );
+    });
+  });
+
+  group('dartFormatFailureMessage', () {
+    test('includes the formatter stderr verbatim', () {
+      final message = DartGenerator.dartFormatFailureMessage(
+        ProcessResult(
+          123,
+          1,
+          '',
+          'Could not format because the source could not be parsed.',
+        ),
+      );
+      expect(message, contains('exit code 1'));
+      expect(
+        message,
+        contains('Could not format because the source could not be parsed.'),
+      );
+      expect(message, isNot(contains('^3.3.0')));
+    });
+
+    test('hints at the Dart 3.3 SDK constraint for inline-class errors', () {
+      final message = DartGenerator.dartFormatFailureMessage(
+        ProcessResult(
+          123,
+          1,
+          '',
+          "Failed to parse: 'inline-class' is not a valid construct.",
+        ),
+      );
+      expect(message, contains('^3.3.0'));
+    });
+
+    test('includes stdout when present', () {
+      final message = DartGenerator.dartFormatFailureMessage(
+        ProcessResult(123, 1, 'Formatted 0 files.', 'Some error.'),
+      );
+      expect(message, contains('Formatted 0 files.'));
     });
   });
 }
