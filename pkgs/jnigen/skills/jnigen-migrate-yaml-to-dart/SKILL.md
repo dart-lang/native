@@ -215,7 +215,7 @@ Android platform stub resolution and Gradle classpath discovery map into `Androi
 | Legacy YAML Key | Type | Modern Dart API Equivalent | Notes |
 | :--- | :--- | :--- | :--- |
 | `android_sdk_config.versions` | `List<int>` | `AndroidSdk(versions: [34, 33])` | Android SDK API versions to search in decreasing preference order. |
-| `android_sdk_config.sdk_root` | `String` | `AndroidSdk(sdkRoot: Uri.directory('/path/to/android-sdk'))` | Custom Android SDK installation directory (`Uri`). If omitted, uses the `ANDROID_SDK_ROOT` environment variable. |
+| `android_sdk_config.sdk_root` | `String` | `AndroidSdk(sdkRoot: Uri.directory('/path/to/android-sdk'))` | Custom Android SDK installation directory (`Uri`). If omitted, uses the `ANDROID_HOME` environment variable, then `ANDROID_SDK_ROOT`. |
 | `android_sdk_config.add_gradle_deps` | `bool` | `AndroidSdk(addGradleDeps: true)` | Runs a Gradle stub to determine the actual compile classpath of the Android subproject. Requires `flutter pub get` beforehand. Defaults to `false`. |
 | `android_sdk_config.add_gradle_sources` | `bool` | `AndroidSdk(addGradleSources: true)` | Runs a Gradle stub to obtain source dependencies of the Android project. Defaults to `false`. |
 | `android_sdk_config.android_example` | `String` | `AndroidSdk(androidExample: packageRoot.resolve('example/'))` | Relative directory path (`Uri`) to the example application for Flutter plugin projects. Defaults to `.`. |
@@ -527,9 +527,9 @@ When using `androidSdk: AndroidSdk(addGradleDeps: true)`:
 
 ### 5. SDK Root Resolution on Android
 If `versions` is specified under `AndroidSdk(versions: [...])`, JNIgen looks for the Android SDK directory:
-- By default, it inspects the `ANDROID_SDK_ROOT` environment variable.
-- If the environment variable is not set and `sdkRoot` is omitted, JNIgen throws a `ConfigException`.
-- **Solution**: Either ensure `ANDROID_SDK_ROOT` is set, pass `sdkRoot: Uri.directory('/path/to/sdk')`, or omit `versions` when using `addGradleDeps: true` (Gradle will resolve the platform SDK automatically).
+- By default, it inspects the `ANDROID_HOME` environment variable, then `ANDROID_SDK_ROOT`.
+- If neither is set and `sdkRoot` is omitted, JNIgen throws an `SdkNotFoundException` when generating bindings.
+- **Solution**: Either ensure `ANDROID_HOME` is set, pass `sdkRoot: Uri.directory('/path/to/sdk')`, or omit `versions` when using `addGradleDeps: true` (Gradle will resolve the platform SDK automatically).
 
 ### 6. Lint Warnings in Generated Files
 Static analysis (`dart analyze`) might flag lints on generated code (such as `camel_case_types`, `non_constant_identifier_names`, `unused_element`).

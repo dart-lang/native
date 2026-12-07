@@ -34,15 +34,16 @@ class GradleException extends _AndroidToolsException {
 /// Utilities for locating Android SDK components and running Gradle stubs.
 class AndroidSdkTools {
   /// Locates and returns the Android SDK root directory from the
-  /// `ANDROID_SDK_ROOT` environment variable.
-  static Uri getAndroidSdkRoot() {
-    final envVar = Platform.environment['ANDROID_SDK_ROOT'];
-    if (envVar == null) {
-      throw SdkNotFoundException('Android SDK not found. Please set '
-          'ANDROID_SDK_ROOT environment variable or specify through command '
-          'line override.');
+  /// `ANDROID_HOME` environment variable, falling back to the deprecated
+  /// `ANDROID_SDK_ROOT`.
+  static Uri getAndroidSdkRoot({Map<String, String>? environment}) {
+    environment ??= Platform.environment;
+    for (final name in const ['ANDROID_HOME', 'ANDROID_SDK_ROOT']) {
+      final path = environment[name];
+      if (path != null && path.isNotEmpty) return Uri.directory(path);
     }
-    return Uri.directory(envVar);
+    throw SdkNotFoundException('Android SDK not found. Please set the '
+        'ANDROID_HOME environment variable or specify `sdkRoot`.');
   }
 
   static Future<String?> _getVersionDir(

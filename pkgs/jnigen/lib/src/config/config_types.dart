@@ -93,8 +93,8 @@ class MavenDownloads {
 /// A configuration is invalid if [versions] is unspecified or empty, and gradle
 /// options are also false. If [sdkRoot] is not specified but versions is
 /// specified, an attempt is made to find out SDK installation directory using
-/// environment variable `ANDROID_SDK_ROOT` if it's defined, else an error
-/// will be thrown.
+/// environment variable `ANDROID_HOME`, or `ANDROID_SDK_ROOT` if it's not set,
+/// else an error will be thrown.
 class AndroidSdk {
   AndroidSdk({
     this.versions,
@@ -103,10 +103,6 @@ class AndroidSdk {
     this.addGradleSources = false,
     Uri? androidExample,
   }) : androidExample = androidExample ?? Uri.directory('.') {
-    if (versions != null && sdkRoot == null) {
-      throw ConfigException('No SDK Root specified for finding Android SDK '
-          'from version priority list $versions');
-    }
     if (versions == null && !addGradleDeps && !addGradleSources) {
       throw ConfigException('Neither any SDK versions nor `addGradleDeps` '
           'is specified. Unable to find Android libraries.');
@@ -123,9 +119,9 @@ class AndroidSdk {
   /// Root of Android SDK installation.
   ///
   /// If `null`, JNIgen attempts to find the SDK directory using the
-  /// `ANDROID_SDK_ROOT` environment variable. If [versions] is specified and
-  /// [sdkRoot] remains `null` (and `ANDROID_SDK_ROOT` is unset), a
-  /// [ConfigException] is thrown.
+  /// `ANDROID_HOME` environment variable, then `ANDROID_SDK_ROOT`. If
+  /// [versions] is specified and neither is set, an exception is thrown when
+  /// bindings are generated.
   Uri? sdkRoot;
 
   /// Attempt to determine exact compile time dependencies by running a gradle
@@ -496,14 +492,6 @@ final class JniGenerator {
       return res;
     }
 
-    Uri? getSdkRoot() {
-      final root = prov.getPath(_Props.androidSdkRoot);
-      if (root != null) return root;
-      final envVar = Platform.environment['ANDROID_SDK_ROOT'];
-      if (envVar != null) return Uri.directory(envVar);
-      return null;
-    }
-
     Level logLevelFromString(String? levelName) {
       if (levelName == null) return Level.INFO;
       final level = _levels[levelName.toLowerCase()];
@@ -555,7 +543,7 @@ final class JniGenerator {
                     .getStringList(_Props.androidSdkVersions)
                     ?.map(int.parse)
                     .toList(),
-                sdkRoot: getSdkRoot(),
+                sdkRoot: prov.getPath(_Props.androidSdkRoot),
                 addGradleDeps: prov.getBool(_Props.addGradleDeps) ?? false,
                 addGradleSources:
                     prov.getBool(_Props.addGradleSources) ?? false,
