@@ -28,6 +28,7 @@ on:
       - 'pkgs/snippet_tool/**'
       - 'pkgs/swift2objc/**'
       - 'pkgs/test_case_selector/**'
+      - 'pkgs/web_assets/**'
       - 'pubspec.yaml'
       - 'tool/**'
   push:
@@ -51,6 +52,7 @@ on:
       - 'pkgs/snippet_tool/**'
       - 'pkgs/swift2objc/**'
       - 'pkgs/test_case_selector/**'
+      - 'pkgs/web_assets/**'
       - 'pubspec.yaml'
       - 'tool/**'
   schedule:
