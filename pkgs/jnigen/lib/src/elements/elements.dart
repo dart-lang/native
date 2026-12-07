@@ -369,7 +369,12 @@ class PrimitiveType extends ReferredType {
   final String ffiVarArgType;
 
   factory PrimitiveType.fromJson(Map<String, dynamic> json) {
-    return _primitives[json['name']]!;
+    final name = json['name'] as String?;
+    final primitive = name == null ? null : _primitives[name];
+    if (primitive == null) {
+      throw FormatException('Unknown primitive type: $name');
+    }
+    return primitive;
   }
 
   @override

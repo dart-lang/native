@@ -10,6 +10,7 @@ import com.sun.source.doctree.DocCommentTree;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import javax.lang.model.element.*;
 import javax.lang.model.type.*;
@@ -211,7 +212,7 @@ public class ElementBuilders {
         {
           u.kind = TypeUsage.Kind.PRIMITIVE;
           if (type instanceof PrimitiveType) {
-            u.type = new TypeUsage.PrimitiveType(type.toString());
+            u.type = new TypeUsage.PrimitiveType(type.getKind().name().toLowerCase(Locale.ROOT));
           } else {
             System.err.println("Unsupported type: " + type);
             // throw exception.
