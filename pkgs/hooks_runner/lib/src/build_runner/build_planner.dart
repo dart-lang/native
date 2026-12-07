@@ -323,7 +323,7 @@ class PackageGraph {
     Iterable<String> rootPackageNames, {
     required bool includeDevDependencies,
   }) {
-    final validRoots = rootPackageNames.where(map.containsKey).toList();
+    final validRoots = rootPackageNames.where(map.containsKey).toSet().toList();
     if (validRoots.isEmpty) {
       // Some downstream tooling requested a package that doesn't exist.
       // This will likely lead to an error, so avoid building native assets.

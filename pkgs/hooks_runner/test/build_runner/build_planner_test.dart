@@ -185,7 +185,7 @@ void main() async {
     expect(graph.roots, ['app1', 'app2']);
 
     final withoutDev = graph.subGraphFromRoots(
-      ['app1', 'app2', 'missing'],
+      ['app1', 'app2', 'app1', 'missing'],
       includeDevDependencies: false,
     );
     expect(withoutDev.roots, ['app1', 'app2']);
