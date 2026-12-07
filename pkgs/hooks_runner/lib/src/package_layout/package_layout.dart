@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:file/file.dart';
+import 'package:meta/meta.dart';
 import 'package:package_config/package_config.dart';
 
 import '../build_runner/build_runner.dart';
@@ -52,6 +53,37 @@ class PackageLayout {
     );
     assert(await fileSystem.file(packageConfigUri).exists());
     final packageConfig = await loadPackageConfigUri(packageConfigUri!);
+    return PackageLayout._(packageConfig, packageConfigUri);
+  }
+
+  /// Returns the [PackageLayout] for [workingDirectory], or `null` if no
+  /// `.dart_tool/package_config.json` with a sibling `package_graph.json` is
+  /// found in [workingDirectory] or any ancestor directory.
+  @experimental
+  static Future<PackageLayout?> tryFromWorkingDirectory(
+    FileSystem fileSystem,
+    Uri workingDirectory,
+  ) async {
+    workingDirectory = workingDirectory.normalizePath();
+    final packageConfigUri = await findPackageConfig(
+      fileSystem,
+      workingDirectory,
+    );
+    if (packageConfigUri == null) {
+      return null;
+    }
+    final packageGraphUri = packageConfigUri.resolve('package_graph.json');
+    if (!await fileSystem.file(packageGraphUri).exists()) {
+      return null;
+    }
+    final packageConfig = await loadPackageConfigUri(
+      packageConfigUri,
+      loader: (uri) async {
+        final file = fileSystem.file(uri);
+        if (!await file.exists()) return null;
+        return await file.readAsBytes();
+      },
+    );
     return PackageLayout._(packageConfig, packageConfigUri);
   }
 
