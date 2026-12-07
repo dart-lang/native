@@ -620,9 +620,13 @@ class NativeAssetsBuildRunner {
                 hookEnvironment,
                 outputFiles: _assetFiles(success, extensions),
               );
-              if (modifiedDuringBuild != null) {
+              if (modifiedDuringBuild.isNotEmpty) {
                 logger.severe(
-                  'File modified during build. Build must be rerun.',
+                  [
+                    'File modified during build. Build must be rerun.',
+                    for (final uri in modifiedDuringBuild)
+                      '- ${uri.toFilePath()}',
+                  ].join('\n'),
                 );
               }
               return Success((
@@ -940,8 +944,13 @@ class NativeAssetsBuildRunner {
         lastModifiedCutoffTime,
         environmentForCaching,
       );
-      if (modifiedDuringBuild != null) {
-        logger.severe('File modified during build. Build must be rerun.');
+      if (modifiedDuringBuild.isNotEmpty) {
+        logger.severe(
+          [
+            'File modified during build. Build must be rerun.',
+            for (final uri in modifiedDuringBuild) '- ${uri.toFilePath()}',
+          ].join('\n'),
+        );
       }
       return Success((kernelFile, dependenciesHashes, true));
     },

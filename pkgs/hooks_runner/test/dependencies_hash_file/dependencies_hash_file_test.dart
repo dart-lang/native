@@ -240,10 +240,13 @@ void main() async {
 
       // If a file is modified after the valid timestamp, it should be marked
       // as changed.
-      await hashes.updateHashes(
-        [tempFile.uri],
-        (await tempFile.lastModified()).subtract(const Duration(seconds: 1)),
-        environment,
+      expect(
+        await hashes.updateHashes(
+          [tempFile.uri, subFile.uri],
+          (await tempFile.lastModified()).subtract(const Duration(seconds: 1)),
+          environment,
+        ),
+        [tempFile.uri, subFile.uri],
       );
       expect(
         await hashes.findOutdatedDependency(environment),

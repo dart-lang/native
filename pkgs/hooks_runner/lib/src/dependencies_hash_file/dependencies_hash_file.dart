@@ -49,9 +49,8 @@ class DependenciesHashFile {
   ///
   /// Any file system entities that were modified after
   /// [fileSystemValidBeforeLastModified] will get a dummy hash so that they
-  /// will show up as outdated. If any such entity exists, its uri will be
-  /// returned.
-  Future<Uri?> updateHashes(
+  /// will show up as outdated. The uris of all such entities are returned.
+  Future<List<Uri>> updateHashes(
     List<Uri> fileSystemEntities,
     DateTime fileSystemValidBeforeLastModified,
     Map<String, String> environment, {
@@ -59,7 +58,7 @@ class DependenciesHashFile {
   }) => _timeAsync('DependenciesHashFile.updateHashes', () async {
     _reset();
 
-    Uri? modifiedAfterTimeStamp;
+    final modifiedAfterTimeStamp = <Uri>[];
     for (final uri in fileSystemEntities) {
       int hash;
       int? size;
@@ -67,7 +66,7 @@ class DependenciesHashFile {
       if ((await _fileSystem.fileSystemEntity(uri).lastModified(_fileSystem))
           .isAfter(fileSystemValidBeforeLastModified)) {
         hash = _hashLastModifiedAfterCutoff;
-        modifiedAfterTimeStamp = uri;
+        modifiedAfterTimeStamp.add(uri);
       } else {
         if (_isDirectoryPath(uri.path)) {
           hash = await _hashDirectory(uri);

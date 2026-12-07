@@ -8,6 +8,8 @@
 - Add `PUB_HOSTED_URL` and `PUB_CACHE` to the environment variables allowlist.
 - Return `HooksRunnerFailure.infra` instead of throwing an unhandled
   `TimeoutException` or `FileSystemException` when directory locking fails.
+- Include the paths of the files modified during a build in the
+  "File modified during build" error.
 
 ## 2.0.0
 

@@ -539,4 +539,42 @@ void main() async {
       });
     },
   );
+
+  test(
+    'files modified during build are named in the error',
+    timeout: longTimeout,
+    () async {
+      await inTempDir((tempUri) async {
+        await copyTestProjects(targetUri: tempUri);
+        final packageUri = tempUri.resolve('simple_data_asset/');
+        await runPubGet(workingDirectory: packageUri, logger: logger);
+
+        final future = DateTime.now().add(const Duration(hours: 1));
+        final hookFile = File.fromUri(packageUri.resolve('hook/build.dart'));
+        final assetFile = File.fromUri(
+          packageUri.resolve('assets/test_asset.txt'),
+        );
+        final spacedAssetFile = File.fromUri(
+          packageUri.resolve('assets/with space.txt'),
+        );
+        await spacedAssetFile.writeAsString('hello');
+        for (final file in [hookFile, assetFile, spacedAssetFile]) {
+          await file.setLastModified(future);
+        }
+
+        final logMessages = <String>[];
+        await buildDataAssets(packageUri, capturedLogs: logMessages);
+        final logs = logMessages.join('\n');
+        expect(
+          logs,
+          contains(
+            'File modified during build. Build must be rerun.\n'
+            '- ${hookFile.path}',
+          ),
+        );
+        expect(logs, contains('- ${assetFile.path}'));
+        expect(logs, contains('- ${spacedAssetFile.path}'));
+      });
+    },
+  );
 }
