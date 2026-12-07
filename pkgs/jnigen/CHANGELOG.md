@@ -1,8 +1,11 @@
+## 1.1.3-wip
+
+- `AndroidSdk(versions: ...)` no longer requires `sdkRoot`, and the SDK root
+  is now found through `ANDROID_HOME` as well as `ANDROID_SDK_ROOT`.
+
 ## 1.1.2
 
 - Use the `flutter` associated with the `dart` that's invoking JNIgen.
-- `AndroidSdk(versions: ...)` no longer requires `sdkRoot`, and the SDK root
-  is now found through `ANDROID_HOME` as well as `ANDROID_SDK_ROOT`.
 
 ## 1.1.1
 
