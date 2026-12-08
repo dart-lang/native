@@ -289,6 +289,7 @@ const slowTestPackages = [
   'pkgs/native_toolchain_c',
   'pkgs/objective_c',
   'pkgs/swift2objc',
+  'pkgs/swiftgen',
 ];
 
 /// Runs `dart analyze` to find static analysis issues.
@@ -375,6 +376,7 @@ class GenerateTask extends Task {
       'pkgs/web_assets',
       'pkgs/record_use',
       'pkgs/swift2objc',
+      'pkgs/swiftgen',
       'pkgs/objective_c',
     ];
     final fix = argResults['fix'] as bool;
@@ -414,26 +416,24 @@ class TestTask extends Task {
     required List<String> packages,
     required ArgResults argResults,
   }) async {
+    final allPackagesWithHook = _packagesWithBuildHooks(packages);
     if (argResults['fast'] as bool) {
       packages = packages
           .where((p) => !slowTestPackages.any((slow) => p.contains(slow)))
           .toList();
     }
-    // Run packages with build hooks separately from their own package
-    // directory, because running `dart test` from the workspace root does not
-    // run build hooks for workspace packages.
+    // Run packages with build hooks (directly or via dependencies) separately
+    // from their own package directory, because running `dart test` from the
+    // workspace root does not run build hooks for workspace packages.
     // TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this
     // workaround once `dart test` runs build hooks from the workspace root.
     final packagesWithHook = [
       for (final package in packages)
-        if (File.fromUri(
-          repositoryRoot.resolve('$package/hook/build.dart'),
-        ).existsSync())
-          package,
+        if (allPackagesWithHook.contains(package)) package,
     ];
     final packagesWithoutHook = [
       for (final package in packages)
-        if (!packagesWithHook.contains(package)) package,
+        if (!allPackagesWithHook.contains(package)) package,
     ];
     final testUris = getUriInPackage(packagesWithoutHook, 'test');
     final collectCoverage = coverageTask.shouldRun(argResults);
@@ -473,8 +473,63 @@ class TestTask extends Task {
           if (collectCoverage) '--coverage=$coveragePath',
           ...reporterArgs,
         ],
+        // Exit code 79 occurs when all tests are filtered out by `@TestOn`.
+        allowedExitCodes: const {0, 79},
       );
     }
+  }
+
+  /// Returns workspace package paths that have a build hook directly or
+  /// transitively through their workspace `dependencies` or `dev_dependencies`.
+  static Set<String> _packagesWithBuildHooks(List<String> packages) {
+    Set<String> keys(Object? section) => {
+      ...?(section as Map?)?.keys.cast<String>(),
+    };
+
+    final depsByName = <String, Set<String>>{};
+    final devDepsByName = <String, Set<String>>{};
+    final hasDirectHook = <String>{};
+    final pathToName = <String, String>{};
+
+    for (final package in packages) {
+      final pubspec =
+          loadYaml(
+                File.fromUri(
+                  repositoryRoot.resolve('$package/pubspec.yaml'),
+                ).readAsStringSync(),
+              )
+              as Map;
+      final name = pubspec['name'] as String;
+      pathToName[package] = name;
+      depsByName[name] = keys(pubspec['dependencies']);
+      devDepsByName[name] = keys(pubspec['dev_dependencies']);
+      if (File.fromUri(
+        repositoryRoot.resolve('$package/hook/build.dart'),
+      ).existsSync()) {
+        hasDirectHook.add(name);
+      }
+    }
+
+    bool dependsOnHook(String name, Set<String> visited) {
+      if (!visited.add(name)) return false;
+      if (hasDirectHook.contains(name)) return true;
+      return (depsByName[name] ?? const <String>{}).any(
+        (dep) => dependsOnHook(dep, visited),
+      );
+    }
+
+    bool packageHasHook(String name) {
+      final visited = <String>{};
+      return dependsOnHook(name, visited) ||
+          (devDepsByName[name] ?? const <String>{}).any(
+            (dep) => dependsOnHook(dep, visited),
+          );
+    }
+
+    return {
+      for (final MapEntry(key: package, value: name) in pathToName.entries)
+        if (packageHasHook(name)) package,
+    };
   }
 }
 
@@ -778,6 +833,7 @@ Future<void> _runProcess(
   String executable,
   List<String> arguments, {
   Uri? workingDirectory,
+  Set<int> allowedExitCodes = const {0},
 }) async {
   var commandString = '$executable ${arguments.join(' ')}';
   if (workingDirectory != null) {
@@ -795,7 +851,7 @@ Future<void> _runProcess(
   );
   final exitCode = await process.exitCode;
 
-  if (exitCode != 0) {
+  if (!allowedExitCodes.contains(exitCode)) {
     print('+$commandString failed with exitCode $exitCode.');
     exit(exitCode);
   }
