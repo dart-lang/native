@@ -23,7 +23,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu]
-        sdk: [dev, stable]
+        channel: [master, stable]
         package: [native_toolchain_c]
 
     runs-on: ${{ matrix.os }}-latest
@@ -39,15 +39,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
-          sdk: ${{ matrix.sdk }}
+          channel: ${{ matrix.channel }}
+          cache: true
 
       - uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
         with:
           ndk-version: r27
 
-      - run: dart pub get
+      - run: flutter pub get
 
       - name: Install native toolchains
         run: sudo apt-get update && sudo apt-get install gcc-i686-linux-gnu gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf gcc-riscv64-linux-gnu

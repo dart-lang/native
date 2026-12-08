@@ -29,9 +29,10 @@ void main() {
     testWidgets('JArray(LegacyFixture.type, length)', (tester) async {
       using((arena) {
         final f0 = LegacyFixture()..releasedBy(arena);
-        final f1 =
-            LegacyFixture.new$1(7, 'seven'.toJString()..releasedBy(arena))
-              ..releasedBy(arena);
+        final f1 = LegacyFixture.new$1(
+          7,
+          'seven'.toJString()..releasedBy(arena),
+        )..releasedBy(arena);
         final arr = JArray.withLength(LegacyFixture.type, 2)..releasedBy(arena);
         arr[0] = f0;
         arr[1] = f1;
@@ -45,8 +46,9 @@ void main() {
           Context.type,
           releaseOriginal: true,
         )..releasedBy(arena);
-        final pkg = LegacyFixture.getPackageName(ctx)!
-            .toDartString(releaseOriginal: true);
+        final pkg = LegacyFixture.getPackageName(
+          ctx,
+        )!.toDartString(releaseOriginal: true);
         expect(pkg, 'com.github.dart_lang.jni_legacy_android_test_runner');
       });
     });
@@ -92,8 +94,7 @@ void main() {
         expect(
           LegacyFixture.nullableEcho(
             'hi'.toJString()..releasedBy(arena),
-          )!
-              .toDartString(releaseOriginal: true),
+          )!.toDartString(releaseOriginal: true),
           'echo:hi',
         );
 
@@ -152,8 +153,7 @@ void main() {
 
         final echoed = LegacyFixture.identity<JString>(
           'ident'.toJString()..releasedBy(arena),
-        )!
-          ..releasedBy(arena);
+        )!..releasedBy(arena);
         expect(echoed.toDartString(), 'ident');
 
         final strBox = StringBox.new$1('abcdef'.toJString()..releasedBy(arena))
@@ -175,8 +175,7 @@ void main() {
         final list = LegacyFixture.makeList(
           'x'.toJString()..releasedBy(arena),
           'y'.toJString()..releasedBy(arena),
-        )!
-          ..releasedBy(arena);
+        )!..releasedBy(arena);
         final dartList = list.asDart();
         expect(dartList.length, 2);
         expect(dartList[0]!.toDartString(releaseOriginal: true), 'x');
@@ -185,8 +184,7 @@ void main() {
         final map = LegacyFixture.makeMap(
           'k'.toJString()..releasedBy(arena),
           42,
-        )!
-          ..releasedBy(arena);
+        )!..releasedBy(arena);
         final key = 'k'.toJString()..releasedBy(arena);
         final val = map.asDart()[key]!..releasedBy(arena);
         expect(val.intValue(), 42);
@@ -194,8 +192,7 @@ void main() {
         final set = LegacyFixture.makeSet(
           'a'.toJString()..releasedBy(arena),
           'b'.toJString()..releasedBy(arena),
-        )!
-          ..releasedBy(arena);
+        )!..releasedBy(arena);
         final dartSet = set.asDart();
         expect(dartSet.length, 2);
         expect(dartSet.contains('a'.toJString()..releasedBy(arena)), isTrue);
@@ -312,8 +309,7 @@ void main() {
         )..releasedBy(arena);
         final caught = LegacyFixture.invokeAndCatch(
           callback,
-        )!
-            .toDartString(releaseOriginal: true);
+        )!.toDartString(releaseOriginal: true);
         expect(caught, contains('caught:'));
         expect(caught, contains('dart-boom'));
       });

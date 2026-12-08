@@ -18,6 +18,7 @@ on:
       - 'pkgs/ffigen/**'
       - 'pkgs/hooks/**'
       - 'pkgs/hooks_runner/**'
+      - 'pkgs/jni/**'
       - 'pkgs/jni_util/**'
       - 'pkgs/json_syntax_generator/**'
       - 'pkgs/native_test_helpers/**'
@@ -42,6 +43,7 @@ on:
       - 'pkgs/ffigen/**'
       - 'pkgs/hooks/**'
       - 'pkgs/hooks_runner/**'
+      - 'pkgs/jni/**'
       - 'pkgs/jni_util/**'
       - 'pkgs/json_syntax_generator/**'
       - 'pkgs/native_test_helpers/**'
@@ -64,7 +66,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu, macos, windows]
-        sdk: [dev, stable]
+        channel: [master, stable]
 
     runs-on: ${{ matrix.os == 'ubuntu' && 'ubuntu-24.04' || format('{0}-latest', matrix.os) }}
 
@@ -77,9 +79,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
-          sdk: ${{ matrix.sdk }}
+          channel: ${{ matrix.channel }}
+          cache: true
 
       - uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
         with:
@@ -116,10 +119,21 @@ jobs:
             gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu libc6-dev-riscv64-cross
         if: ${{ matrix.os == 'windows' }}
 
-      - run: dart pub get
+      - name: Setup Java (Windows)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+        if: ${{ matrix.os == 'windows' }}
+
+      - name: Add JVM server DLL to PATH (Windows)
+        run: Add-Content $env:GITHUB_PATH "$env:JAVA_HOME\bin\server"
+        if: ${{ matrix.os == 'windows' }}
+
+      - run: flutter pub get
 
       - name: Run pub get, analysis, formatting, generators, tests, and examples.
-        run: dart tool/ci.dart --all --no-apitool ${{ matrix.sdk == 'stable' && '--no-format' || '' }}
+        run: dart tool/ci.dart --all --no-apitool ${{ matrix.channel == 'stable' && '--no-format' || '' }}
 
       - name: Upload coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

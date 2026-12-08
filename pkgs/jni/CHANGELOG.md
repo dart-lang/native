@@ -1,6 +1,8 @@
 ## 1.2.2-wip
 
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
+- Require Dart `>=3.10.0` and Flutter `>=3.38.0`.
+- Remove unused `plugin_platform_interface` dependency.
 
 ## 1.2.1
 

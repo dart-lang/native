@@ -1,3 +1,7 @@
+// Copyright (c) 2026, the Dart project authors.  Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
 import 'core_bindings.dart';
 import 'jarray.dart';
 import 'jobject.dart';
@@ -27,24 +31,17 @@ JObject _defaultJObjectConverter(Object o) =>
 JObject toJObject(
   Object dartObject, {
   JObject Function(Object) convertOther = _defaultJObjectConverter,
-}) =>
-    switch (dartObject) {
-      JObject() => dartObject,
-      bool() => dartObject.toJBoolean(),
-      int() => dartObject.toJLong(),
-      double() => dartObject.toJDouble(),
-      String() => dartObject.toJString(),
-      List<Object?>() => dartObject.toJList(
-          convertOther: convertOther,
-        ),
-      Set<Object?>() => dartObject.toJSet(
-          convertOther: convertOther,
-        ),
-      Map<Object?, Object?>() => dartObject.toJMap(
-          convertOther: convertOther,
-        ),
-      _ => convertOther(dartObject),
-    };
+}) => switch (dartObject) {
+  JObject() => dartObject,
+  bool() => dartObject.toJBoolean(),
+  int() => dartObject.toJLong(),
+  double() => dartObject.toJDouble(),
+  String() => dartObject.toJString(),
+  List<Object?>() => dartObject.toJList(convertOther: convertOther),
+  Set<Object?>() => dartObject.toJSet(convertOther: convertOther),
+  Map<Object?, Object?>() => dartObject.toJMap(convertOther: convertOther),
+  _ => convertOther(dartObject),
+};
 
 /// Converts a nullable Dart object to the corresponding Java object.
 ///
@@ -58,10 +55,7 @@ JObject? toNullableJObject(
     return null;
   }
 
-  return toJObject(
-    dartObject,
-    convertOther: convertOther,
-  );
+  return toJObject(dartObject, convertOther: convertOther);
 }
 
 extension DartIterableToJList on Iterable<Object?> {
@@ -70,13 +64,7 @@ extension DartIterableToJList on Iterable<Object?> {
   /// Elements are recursively converted to Java objects.
   JList<JObject?> toJList({
     JObject Function(Object) convertOther = _defaultJObjectConverter,
-  }) =>
-      map(
-        (o) => toNullableJObject(
-          o,
-          convertOther: convertOther,
-        ),
-      ).toJList();
+  }) => map((o) => toNullableJObject(o, convertOther: convertOther)).toJList();
 }
 
 extension DartListToJArray on List<Object?> {
@@ -85,16 +73,10 @@ extension DartListToJArray on List<Object?> {
   /// Elements are recursively converted to Java objects.
   JArray<JObject?> toJArray({
     JObject Function(Object) convertOther = _defaultJObjectConverter,
-  }) =>
-      JArray.of(
-        JObject.type,
-        map(
-          (o) => toNullableJObject(
-            o,
-            convertOther: convertOther,
-          ),
-        ),
-      );
+  }) => JArray.of(
+    JObject.type,
+    map((o) => toNullableJObject(o, convertOther: convertOther)),
+  );
 }
 
 extension DartIterableToJSet on Iterable<Object?> {
@@ -103,13 +85,7 @@ extension DartIterableToJSet on Iterable<Object?> {
   /// Elements are recursively converted to Java objects.
   JSet<JObject?> toJSet({
     JObject Function(Object) convertOther = _defaultJObjectConverter,
-  }) =>
-      map(
-        (o) => toNullableJObject(
-          o,
-          convertOther: convertOther,
-        ),
-      ).toJSet();
+  }) => map((o) => toNullableJObject(o, convertOther: convertOther)).toJSet();
 }
 
 extension DartMapToJMap on Map<Object?, Object?> {
@@ -118,19 +94,12 @@ extension DartMapToJMap on Map<Object?, Object?> {
   /// Keys and values are recursively converted to Java objects.
   JMap<JObject?, JObject?> toJMap({
     JObject Function(Object) convertOther = _defaultJObjectConverter,
-  }) =>
-      map(
-        (key, value) => MapEntry(
-          toNullableJObject(
-            key,
-            convertOther: convertOther,
-          ),
-          toNullableJObject(
-            value,
-            convertOther: convertOther,
-          ),
-        ),
-      ).toJMap();
+  }) => map(
+    (key, value) => MapEntry(
+      toNullableJObject(key, convertOther: convertOther),
+      toNullableJObject(value, convertOther: convertOther),
+    ),
+  ).toJMap();
 }
 
 Object _defaultDartConverter(JObject object) => object;
@@ -179,27 +148,19 @@ Object toDartObject(
   }
 
   if (javaObject.isA(JByte.type)) {
-    return (javaObject as JByte).toDartInt(
-      releaseOriginal: releaseOriginal,
-    );
+    return (javaObject as JByte).toDartInt(releaseOriginal: releaseOriginal);
   }
 
   if (javaObject.isA(JShort.type)) {
-    return (javaObject as JShort).toDartInt(
-      releaseOriginal: releaseOriginal,
-    );
+    return (javaObject as JShort).toDartInt(releaseOriginal: releaseOriginal);
   }
 
   if (javaObject.isA(JInteger.type)) {
-    return (javaObject as JInteger).toDartInt(
-      releaseOriginal: releaseOriginal,
-    );
+    return (javaObject as JInteger).toDartInt(releaseOriginal: releaseOriginal);
   }
 
   if (javaObject.isA(JLong.type)) {
-    return (javaObject as JLong).toDartInt(
-      releaseOriginal: releaseOriginal,
-    );
+    return (javaObject as JLong).toDartInt(releaseOriginal: releaseOriginal);
   }
 
   if (javaObject.isA(JFloat.type)) {

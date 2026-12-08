@@ -36,9 +36,10 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+    - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
       with:
-        sdk: stable
+        channel: stable
+        cache: true
 
     - uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
       with:
@@ -49,7 +50,7 @@ jobs:
       run: sudo apt-get update && sudo apt-get install clang-15 gcc-i686-linux-gnu gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf gcc-riscv64-linux-gnu
       if: ${{ matrix.os == 'ubuntu' }}
 
-    - run: dart pub get
+    - run: flutter pub get
 
     # Keep this list consistent with pkgs/hooks/example/build/download_asset/lib/src/hook_helpers/target_versions.dart
     - name: Build Linux host

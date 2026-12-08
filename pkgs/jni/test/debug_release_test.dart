@@ -1,3 +1,7 @@
+// Copyright (c) 2025, the Dart project authors.  Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
 import 'dart:io';
 import 'dart:isolate';
 
@@ -213,8 +217,7 @@ void main() {
     );
   });
 
-  test(
-      'Debug mode captures stack trace from another isolate'
+  test('Debug mode captures stack trace from another isolate'
       ' (cross-isolate release)', () async {
     Jni.captureStackTraceOnRelease = true;
     addTearDown(() {
@@ -225,8 +228,11 @@ void main() {
 
     s.release();
 
-    final (isReleased, doubleReleaseError, useAfterReleaseError) =
-        await Isolate.run(() {
+    final (
+      isReleased,
+      doubleReleaseError,
+      useAfterReleaseError,
+    ) = await Isolate.run(() {
       String? doubleReleaseError;
       String? useAfterReleaseError;
       try {

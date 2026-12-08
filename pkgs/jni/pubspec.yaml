@@ -16,8 +16,10 @@ topics:
   - jni
 
 environment:
-  sdk: '>=3.3.0 <4.0.0'
-  flutter: '>=3.35.6'
+  sdk: '>=3.10.0 <4.0.0'
+  flutter: '>=3.38.0'
+
+resolution: workspace
 
 dependencies:
   args: ^2.5.0
@@ -27,11 +29,9 @@ dependencies:
   meta: ^1.15.0
   package_config: '>=2.1.0 <4.0.0'
   path: ^1.9.0
-  plugin_platform_interface: ^2.1.8
 
 dev_dependencies:
   dart_flutter_team_lints: ^3.5.2
-  dart_style: ^3.1.2
   ffigen:
     path: ../ffigen
   jnigen:
@@ -51,18 +51,4 @@ flutter:
         ffiPlugin: true
         package: com.github.dart_lang.jni
         pluginClass: JniPlugin
-
-dependency_overrides:
-  code_assets:
-    path: ../code_assets
-  ffigen:
-    path: ../ffigen
-  hooks:
-    path: ../hooks
-  jni_util:
-    path: ../jni_util
-  native_toolchain_c:
-    path: ../native_toolchain_c
-  record_use:
-    path: ../record_use
 

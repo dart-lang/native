@@ -64,7 +64,7 @@ jobs:
           exclude-path: './pkgs/jnigen/test/large_java_test/java/*'
       - id: install
         name: pub get
-        run: dart pub get && dart pub get --directory="../.."
+        run: dart pub get && flutter pub get --directory="../.."
       - name: pub get android_test_runner
         run: flutter pub get
         working-directory: ./pkgs/jnigen/android_test_runner
@@ -232,7 +232,7 @@ jobs:
           working-directory: ./pkgs/jni_flutter
       - id: install
         name: Install dependencies
-        run: flutter pub get && dart pub get --directory="../.."
+        run: flutter pub get && flutter pub get --directory="../.."
       - name: pub get android_test_runner
         run: flutter pub get
         working-directory: ./pkgs/jni_flutter/android_test_runner
@@ -309,19 +309,22 @@ jobs:
           sudo apt-get install -y clang-format-20 build-essential cmake
       - id: install
         name: Install dependencies
-        run: flutter pub get && dart pub get --directory="../.."
+        run: flutter pub get --directory="../.."
+      - name: pub get example
+        run: flutter pub get
+        working-directory: ./pkgs/jni/example
       - name: pub get legacy_android_test_runner
         run: flutter pub get
         working-directory: ./pkgs/jni/legacy_android_test_runner
-      - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed .
-      - name: Run lints
+      - name: Run lints on example
         run: flutter analyze --fatal-infos
+        working-directory: ./pkgs/jni/example
+      - name: Run lints on legacy_android_test_runner
+        run: flutter analyze --fatal-infos
+        working-directory: ./pkgs/jni/legacy_android_test_runner
       - name: Check C code formatting using clang-format
         run: clang-format --dry-run -Werror dartjni.c dartjni.h third_party/*.c third_party/*.h
         working-directory: ./pkgs/jni/src
-      - name: Check snippets
-        run: dart run ../snippet_tool/bin/snippet_tool.dart --set-exit-if-changed .
       - name: verify that tool/generate_ide_files.dart generates a file
         run: |
           dart run tool/generate_ide_files.dart
@@ -356,28 +359,12 @@ jobs:
       - run: |
           sudo apt-get update -y
           sudo apt-get install -y ninja-build libgtk-3-dev libclang-dev
-      - run: dart pub get
+      - run: flutter pub get --directory="../.."
       - run: dart run jni:setup
-      - name: Get dependencies
-        run: dart pub get
       - name: Run tests
         run: dart test --test-randomize-ordering-seed random
       - name: Run tests without asserts
         run: dart test -c cli --test-randomize-ordering-seed random
-      - name: Install coverage
-        if: ${{ matrix.java-version == 'none' }}
-        run: dart pub global activate coverage
-      - name: Collect coverage
-        if: ${{ matrix.java-version == 'none' }}
-        run: dart pub global run coverage:test_with_coverage
-      - name: Upload coverage
-        if: ${{ matrix.java-version == 'none' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          files: ./pkgs/jni/coverage/lcov.info
-          flags: jni
-          token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: false
       - name: pub get example
         working-directory: ./pkgs/jni/example/
         run: flutter pub get
@@ -386,8 +373,6 @@ jobs:
         run: |
           dart run tool/jnigen.dart
           git diff --exit-code -- lib/src/plugin
-          dart run tool/generate_primitive_arrays.dart
-          git diff --exit-code -- lib/src/primitive_jarrays.dart
       - name: building the example project succeeds
         working-directory: ./pkgs/jni/example/
         run: flutter build apk
@@ -481,37 +466,9 @@ jobs:
       - run: |
           sudo apt-get update -y
           sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu ninja-build
-      - run: dart pub get
+      - run: flutter pub get --directory="../.."
       - name: Build package:jni for arm64 linux
         run: dart run jni:setup -v -m -DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc -m -DCMAKE_CXX_COMPILER=aarch64-linux-gnu-g++ -m -DCMAKE_SYSTEM_NAME=Linux -m -DCMAKE_SYSTEM_PROCESSOR=aarch64
-
-  ## Run tests for package:jni on windows, just to confirm it works.
-  ## Do not, for example, collect coverage or check formatting.
-  test_jni_windows_minimal:
-    needs: [analyze_jni]
-    runs-on: windows-latest
-    permissions:
-      contents: read
-    defaults:
-      run:
-        working-directory: ./pkgs/jni
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
-        with:
-          channel: 'stable'
-          cache: true
-          cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-      - run: Add-Content $env:GITHUB_PATH "$env:JAVA_HOME\bin\server"
-      - run: dart pub get
-      - run: dart run jni:setup
-      - run: dart test -x bindings --test-randomize-ordering-seed random
 
   # Not having Java installed on a Desktop will not fail Flutter build.
   test_no_jdk_fallback:
@@ -618,27 +575,6 @@ jobs:
         run: dart run jnigen:setup
       - name: Run tests
         run: dart test -x bindings --test-randomize-ordering-seed random
-
-  test_jni_macos_minimal:
-    needs: [analyze_jni]
-    runs-on: macos-latest
-    permissions:
-      contents: read
-    defaults:
-      run:
-        working-directory: ./pkgs/jni
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
-        with:
-          channel: 'stable'
-          cache: true
-          cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
-      - run: dart pub get
-      - run: dart run jni:setup
-      - run: dart test -x bindings --test-randomize-ordering-seed random
 
   test_jnigen_macos_minimal:
     needs: [analyze_jnigen]

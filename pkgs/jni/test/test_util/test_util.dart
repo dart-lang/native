@@ -10,15 +10,17 @@ import 'package:jni/jni.dart';
 import 'package:jni/src/build_util/build_util.dart';
 
 typedef TestCaseCallback = void Function();
-typedef TestRunnerCallback = void
-    Function(String description, TestCaseCallback test, {Object? skip});
+typedef TestRunnerCallback =
+    void Function(String description, TestCaseCallback test, {Object? skip});
 
 final currentDir = Directory.current.uri;
-final dllSuffix =
-    Platform.isWindows ? 'dll' : (Platform.isMacOS ? 'dylib' : 'so');
+final dllSuffix = Platform.isWindows
+    ? 'dll'
+    : (Platform.isMacOS ? 'dylib' : 'so');
 final dllPrefix = Platform.isWindows ? '' : 'lib';
-final dllPath =
-    currentDir.resolve('build/jni_libs/${dllPrefix}dartjni.$dllSuffix');
+final dllPath = currentDir.resolve(
+  'build/jni_libs/${dllPrefix}dartjni.$dllSuffix',
+);
 final srcPath = currentDir.resolve('src/');
 
 /// Fail if dartjni dll is stale.
@@ -28,7 +30,8 @@ void checkDylibIsUpToDate() {
     final cause = dllFile.existsSync()
         ? 'not up-to-date with source modifications'
         : 'not built';
-    var message = '\nFatal: dartjni.$dllSuffix is $cause. Please run '
+    var message =
+        '\nFatal: dartjni.$dllSuffix is $cause. Please run '
         '`dart run jni:setup` and try again.';
     if (stderr.supportsAnsiEscapes) {
       message = ansiRed + message + ansiDefault;
@@ -40,7 +43,9 @@ void checkDylibIsUpToDate() {
 
 void spawnJvm() {
   Jni.spawnIfNotExists(
-      dylibDir: 'build/jni_libs', jvmOptions: ['-Xmx128m', '-Xcheck:jni']);
+    dylibDir: 'build/jni_libs',
+    jvmOptions: ['-Xmx128m', '-Xcheck:jni'],
+  );
 }
 
 bool get assertsEnabled {
@@ -52,9 +57,11 @@ bool get assertsEnabled {
   return enabled;
 }
 
-final _executeInternalCommand = DynamicLibrary.process().lookupFunction<
-    Void Function(Pointer<Char>, Pointer<Void>),
-    void Function(Pointer<Char>, Pointer<Void>)>('Dart_ExecuteInternalCommand');
+final _executeInternalCommand = DynamicLibrary.process()
+    .lookupFunction<
+      Void Function(Pointer<Char>, Pointer<Void>),
+      void Function(Pointer<Char>, Pointer<Void>)
+    >('Dart_ExecuteInternalCommand');
 
 /// Triggers a synchronous Dart GC.
 ///
@@ -77,11 +84,15 @@ Future<void> doGCAndWaitForFinalizers() async {
 
 final _weakRefClass = JClass.forName('java/lang/ref/WeakReference');
 final _weakRefCtor = _weakRefClass.constructorId('(Ljava/lang/Object;)V');
-final _weakRefGet =
-    _weakRefClass.instanceMethodId('get', '()Ljava/lang/Object;');
+final _weakRefGet = _weakRefClass.instanceMethodId(
+  'get',
+  '()Ljava/lang/Object;',
+);
 final _runtimeClass = JClass.forName('java/lang/Runtime');
-final _runtimeGetter =
-    _runtimeClass.staticMethodId('getRuntime', '()Ljava/lang/Runtime;');
+final _runtimeGetter = _runtimeClass.staticMethodId(
+  'getRuntime',
+  '()Ljava/lang/Runtime;',
+);
 final _runtime = _runtimeGetter(_runtimeClass, JObject.type, []);
 final _runtimeGc = _runtimeClass.instanceMethodId('gc', '()V');
 

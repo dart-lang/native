@@ -33,11 +33,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
-          sdk: stable
+          channel: stable
+          cache: true
       - name: Install dependencies
-        run: dart pub get
+        run: flutter pub get
       - name: Install Homebrew LLVM
         run: brew install llvm
       - name: Log Clang version
@@ -57,11 +58,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
-          sdk: stable
+          channel: stable
+          cache: true
       - name: Install dependencies
-        run: dart pub get
+        run: flutter pub get
       - name: Run VM tests
         run: dart test
         working-directory: pkgs/ffigen/
@@ -78,11 +80,12 @@ jobs:
   #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
   #       with:
   #         persist-credentials: false
-  #     - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+  #     - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
   #       with:
-  #         sdk: stable
+  #         channel: stable
+  #         cache: true
   #     - name: Install dependencies
-  #       run: dart pub get
+  #       run: flutter pub get
   #       working-directory: .
   #     - name: Build dylibs
   #       run: dart test --name non_existent_test || true
@@ -116,7 +119,7 @@ jobs:
         with:
           channel: stable
       - name: Install dependencies
-        run: dart pub get
+        run: flutter pub get
       - name: Run VM tests
         run: dart test test_flutter/
         working-directory: pkgs/ffigen/
@@ -138,7 +141,7 @@ jobs:
         with:
           channel: stable
       - name: Install dependencies
-        run: flutter pub get --directory="pkgs/jni"
+        run: flutter pub get
       - name: Install libclang-18-dev
         if: matrix.os == 'ubuntu-24.04'
         run: sudo apt-get update && sudo apt-get install libclang-18-dev

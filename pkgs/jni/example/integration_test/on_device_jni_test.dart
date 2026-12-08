@@ -17,10 +17,16 @@ import '../../test/load_test.dart' as load_test;
 import '../../test/isolate_test.dart' as isolate_test;
 import '../../test/no_such_method_test.dart' as no_such_method_test;
 
-void integrationTestRunner(String description, void Function() testCallback,
-    {Object? skip}) {
-  testWidgets(description, (_) async => testCallback(),
-      skip: skip != null && skip != false);
+void integrationTestRunner(
+  String description,
+  void Function() testCallback, {
+  Object? skip,
+}) {
+  testWidgets(
+    description,
+    (_) async => testCallback(),
+    skip: skip != null && skip != false,
+  );
 }
 
 void main() {
