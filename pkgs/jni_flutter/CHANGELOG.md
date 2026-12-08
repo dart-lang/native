@@ -1,3 +1,12 @@
+## 1.1.0
+
+- Bump `package:jni` dependency to 1.2.1.
+
+## 1.0.4+1
+
+- Update Groovy Gradle property assignments to silence a warning.
+- Documentation updates.
+
 ## 1.0.3
 
 - Bump Kotlin version in examples.

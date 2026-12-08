@@ -1,3 +1,7 @@
+// Copyright (c) 2025, the Dart project authors. Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 import 'package:native_toolchain_c/native_toolchain_c.dart';
@@ -8,7 +12,7 @@ void main(List<String> args) async {
       final builder = CBuilder.library(
         name: 'add',
         assetName: 'add.g.dart',
-        sources: ['src/add.c'],
+        sources: ['src/add.c', 'src/add.h'],
       );
       await builder.run(input: input, output: output);
     }

@@ -2,7 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:jni/jni.dart';
 import 'package:test/test.dart';
@@ -67,5 +69,74 @@ void run({required TestRunnerCallback testRunner}) {
             .instanceMethodId('nextInt', '(I)I')
             .call(r, jint.type, [JValueInt(-1)]),
         throwsA(isA<JThrowable>()));
+  });
+
+  testRunner('Jni.throwException rejects nullptr with JNullError', () async {
+    await expectLater(
+      Isolate.run(() => Jni.throwException(nullptr)),
+      throwsA(isA<JNullError>()),
+    );
+    expect(() => Jni.throwException(nullptr), throwsA(isA<JNullError>()));
+  });
+
+  testRunner(
+    'Jni.throwException works on a fresh unattached isolate thread and on '
+    'java.lang.Error',
+    () async {
+      final errAddr = using((arena) {
+        final errClass = JClass.forName('java/lang/AssertionError')
+          ..releasedBy(arena);
+        final msg = 'boom'.toJString()..releasedBy(arena);
+        final err = errClass.constructorId('(Ljava/lang/Object;)V')(
+          errClass,
+          [msg],
+        )..releasedBy(arena);
+        return Jni.env.NewGlobalRef(err.reference.pointer).address;
+      });
+      var released = false;
+      addTearDown(() {
+        if (!released) {
+          Jni.env.DeleteGlobalRef(Pointer.fromAddress(errAddr));
+        }
+      });
+      final (message, stackTrace) = await Isolate.run(() {
+        try {
+          Jni.throwException(Pointer.fromAddress(errAddr));
+        } on JThrowable catch (e) {
+          e.release();
+          return (e.message, e.javaStackTrace);
+        }
+        throw StateError('Expected JThrowable');
+      });
+      released = true;
+      expect(message, allOf(contains('AssertionError'), contains('boom')));
+      expect(stackTrace, contains('AssertionError'));
+    },
+  );
+
+  testRunner('Jni.throwException caught JThrowable is collected after release',
+      () {
+    using((arena) {
+      final errClass = JClass.forName('java/lang/IllegalStateException')
+        ..releasedBy(arena);
+      final msg = 'throw-ref-test'.toJString()..releasedBy(arena);
+      final err = errClass.constructorId('(Ljava/lang/String;)V')(
+        errClass,
+        [msg],
+      );
+      final weakRef = makeWeakRef(err, arena);
+      final globalRef = Jni.env.NewGlobalRef(err.reference.pointer);
+      err.release();
+      late JThrowable caught;
+      try {
+        Jni.throwException(globalRef);
+        fail('Expected JThrowable');
+      } on JThrowable catch (e) {
+        caught = e;
+      }
+      expect(isJavaObjectCollected(weakRef), isFalse);
+      caught.release();
+      expect(isJavaObjectCollected(weakRef), isTrue);
+    });
   });
 }

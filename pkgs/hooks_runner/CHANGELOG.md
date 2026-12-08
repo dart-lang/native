@@ -1,3 +1,34 @@
+## 3.0.0-wip
+
+- **Breaking change**: Move `runPackageName` and `includeDevDependencies` from
+  `PackageLayout` to `NativeAssetsBuildRunner.build`,
+  `NativeAssetsBuildRunner.link`,
+  `NativeAssetsBuildRunner.packagesWithBuildHooks`, and
+  `NativeAssetsBuildRunner.packagesWithLinkHooks`
+  ([#3748](https://github.com/dart-lang/native/issues/3748)).
+- Add `NativeAssetsBuildRunner.packagesWithLinkHooks` to allow callers to query
+  transitive dependencies that define a `hook/link.dart` (including link-only
+  packages without a `hook/build.dart`).
+- Add `DEVELOPER_DIR`, `SDKROOT`, and `JAVA_HOME` to the environment variables
+  allowlist.
+- Add `PUB_HOSTED_URL` and `PUB_CACHE` to the environment variables allowlist.
+- Return `HooksRunnerFailure.infra` instead of throwing an unhandled
+  `TimeoutException` or `FileSystemException` when directory locking fails.
+
+## 2.0.0
+
+- Decode hook stdout and stderr as streaming UTF-8, fixing garbled non-ASCII
+  output on Windows and characters split across process output chunks.
+- **Breaking change**: Remove `KernelAssets` (and related `KernelAsset*`
+  classes) and `Target`.
+- Drop regular dependency on `package:code_assets`.
+- Track header dependencies in C build test projects.
+- Fail eagerly instead of waiting for timeout when running on a file system that
+  does not support process locks.
+- Add `PKG_CONFIG_PATH` to the environment variables allowlist.
+- Fix a race condition in `NativeAssetsBuildRunner.link` by writing
+  `recorded_uses.json` under the directory lock.
+
 ## 1.6.4
 
 - Use the path separator of the target platform in native_assets.yaml.

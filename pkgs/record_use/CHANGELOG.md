@@ -1,3 +1,9 @@
+## 1.1.2-wip
+
+- Track header dependencies in the native code test project.
+- Fix API documentation to note that factory constructors cannot be annotated
+  with `@RecordUse()`.
+
 ## 1.1.1
 
 - Fix quadratic deserialization performance and index corruption in

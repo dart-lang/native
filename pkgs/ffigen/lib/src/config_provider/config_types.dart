@@ -14,13 +14,18 @@ import 'package:quiver/pattern.dart' as quiver;
 import '../code_generator.dart';
 import 'config.dart';
 import 'path_finder.dart';
+import 'utils.dart';
 
 export 'package:pub_semver/pub_semver.dart' show Version;
 
 enum Language { c, objc }
 
+/// Configuration for generated comments.
 class CommentType {
+  /// The style of comments to parse.
   final CommentStyle style;
+
+  /// The length of comments to generate.
   final CommentLength length;
 
   const CommentType(this.style, this.length);
@@ -37,11 +42,35 @@ class CommentType {
       length = CommentLength.none;
 }
 
-enum CommentStyle { doxygen, any }
+/// The style of comments to parse from headers.
+enum CommentStyle {
+  /// Parse Doxygen-style comments.
+  doxygen,
 
-enum CommentLength { none, brief, full }
+  /// Match any comments.
+  any,
+}
 
-enum CompoundDependencies { full, opaque }
+/// The length of comments to generate.
+enum CommentLength {
+  /// Do not generate comments.
+  none,
+
+  /// Generate brief comments.
+  brief,
+
+  /// Generate full comments.
+  full,
+}
+
+/// How dependent structs or unions are generated.
+enum CompoundDependencies {
+  /// Generate the full definition.
+  full,
+
+  /// Generate as an opaque struct or union.
+  opaque,
+}
 
 /// Controls whether and how a `Typealias` (typedef) is included in generated
 /// code.
@@ -382,10 +411,41 @@ class YamlMemberIncluder {
 List<String> defaultCompilerOpts(
   Logger logger, {
   bool macIncludeStdLib = true,
+  bool cpp = false,
+  String? libclangDylibPath,
+}) {
+  final resourceDir = libclangDylibPath != null
+      ? findClangResourceDir(logger, libclangDylibPath)
+      : null;
+  return [
+    if (resourceDir != null) ...['-resource-dir', resourceDir],
+    if (cpp) ...[
+      '-x',
+      'c++',
+      '-std=c++17',
+      if (Platform.isMacOS) ...['-isysroot', macSdkPath],
+    ] else ...[
+      if (Platform.isMacOS && macIncludeStdLib)
+        ...getCStandardLibraryHeadersForMac(logger),
+      if (Platform.isMacOS) '-Wno-nullability-completeness',
+    ],
+  ];
+}
+
+/// Computes compiler options based on [config] and [logger].
+List<String> computeCompilerOpts({
+  required FfiGenerator config,
+  required Logger logger,
+  String? libclangDylibPath,
 }) => [
-  if (Platform.isMacOS && macIncludeStdLib)
-    ...getCStandardLibraryHeadersForMac(logger),
-  if (Platform.isMacOS) '-Wno-nullability-completeness',
+  if (config.input.appendCompilerOptions ||
+      config.input.compilerOptions == null)
+    ...defaultCompilerOpts(
+      logger,
+      cpp: config.cpp != null,
+      libclangDylibPath: libclangDylibPath,
+    ),
+  if (config.input.compilerOptions != null) ...config.input.compilerOptions!,
 ];
 
 /// Handles config for automatically added compiler options.
@@ -396,8 +456,12 @@ class CompilerOptsAuto {
     : macIncludeStdLib = macIncludeStdLib ?? true;
 
   /// Extracts compiler options based on OS and config.
-  List<String> extractCompilerOpts(Logger logger) {
-    return defaultCompilerOpts(logger, macIncludeStdLib: macIncludeStdLib);
+  List<String> extractCompilerOpts(Logger logger, {String? libclangDylibPath}) {
+    return defaultCompilerOpts(
+      logger,
+      macIncludeStdLib: macIncludeStdLib,
+      libclangDylibPath: libclangDylibPath,
+    );
   }
 }
 
@@ -490,7 +554,9 @@ class VarArgFunction {
   VarArgFunction({this.postfix = '', required this.types});
 }
 
+/// Struct byte alignment packing value override.
 class PackingValue {
+  /// The byte alignment packing value.
   int? value;
   PackingValue(this.value);
 }
@@ -526,7 +592,7 @@ class Declaration {
 /// versions, the API element is not generated at all.
 ///
 /// If all fields are `null`, no version based filtering is applied. If some
-/// fields are non-`null`, filtering is based on the the non-`null` fields.
+/// fields are non-`null`, filtering is based on the non-`null` fields.
 class ExternalVersions {
   /// Target version range for iOS.
   ///

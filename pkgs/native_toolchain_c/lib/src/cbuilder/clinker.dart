@@ -31,6 +31,7 @@ class CLinker extends CTool implements Linker {
     super.sources = const [],
     super.includes = const [],
     super.forcedIncludes = const [],
+    super.trackDependencies,
     super.frameworks = CTool.defaultFrameworks,
     super.libraries = const [],
     super.libraryDirectories = CTool.defaultLibraryDirectories,
@@ -87,9 +88,9 @@ class CLinker extends CTool implements Linker {
     logger ??= createDefaultLogger();
     processManager ??= const LocalProcessManager();
     fileSystem ??= const LocalFileSystem();
-    final effectiveLinkerOptions = linkerOptions ?? this.linkerOptions;
-    if (effectiveLinkerOptions != null &&
-        effectiveLinkerOptions.skipWholeLibrary) {
+    final effectiveLinkerOptions =
+        linkerOptions ?? this.linkerOptions ?? LinkerOptions.manual();
+    if (effectiveLinkerOptions.skipWholeLibrary) {
       logger.info('Skipping linking as no symbols are to be kept.');
       return;
     }
@@ -119,7 +120,7 @@ class CLinker extends CTool implements Linker {
     final task = RunCBuilder(
       input: input,
       codeConfig: input.config.code,
-      linkerOptions: linkerOptions ?? this.linkerOptions,
+      linkerOptions: effectiveLinkerOptions,
       logger: logger,
       processManager: processManager,
       fileSystem: fileSystem,
@@ -152,20 +153,22 @@ class CLinker extends CTool implements Linker {
         ),
       );
     }
-    final includeFiles = await Stream.fromIterable(includes)
-        .asyncExpand(
-          (include) => fileSystem!
-              .directory(include.toFilePath())
-              .list(recursive: true)
-              .where((entry) => entry is File)
-              .map((file) => file.uri),
-        )
-        .toList();
+    if (trackDependencies) {
+      final includeFiles = await Stream.fromIterable(includes)
+          .asyncExpand(
+            (include) => fileSystem!
+                .directory(include.toFilePath())
+                .list(recursive: true)
+                .where((entry) => entry is File)
+                .map((file) => file.uri),
+          )
+          .toList();
 
-    output.dependencies.addAll({
-      // Note: We use a Set here to deduplicate the dependencies.
-      ...resolvedSources,
-      ...includeFiles,
-    });
+      output.dependencies.addAll({
+        // Note: We use a Set here to deduplicate the dependencies.
+        ...resolvedSources,
+        ...includeFiles,
+      });
+    }
   }
 }

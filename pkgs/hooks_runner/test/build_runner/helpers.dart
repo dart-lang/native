@@ -73,20 +73,19 @@ Future<Result<BuildResult, HooksRunnerFailure>> build(
   int? targetIOSVersion,
   int? targetMacOSVersion,
   int? targetAndroidNdkApi,
-  Target? target,
+  OS? targetOS,
+  Architecture? targetArchitecture,
   bool linkingEnabled = false,
   required List<BuildAssetType> buildAssetTypes,
   Map<String, String>? hookEnvironment,
   UserDefines? userDefines,
 }) async {
-  final targetOS = target?.os ?? OS.current;
+  targetOS ??= OS.current;
   final runPackageName_ =
       runPackageName ?? packageUri.pathSegments.lastWhere((e) => e.isNotEmpty);
   final packageLayout = await PackageLayout.fromWorkingDirectory(
     const LocalFileSystem(),
     packageUri,
-    runPackageName_,
-    includeDevDependencies: false,
   );
   return await runWithLog(capturedLogs, () async {
     final result =
@@ -101,21 +100,21 @@ Future<Result<BuildResult, HooksRunnerFailure>> build(
           extensions: [
             if (buildAssetTypes.contains(BuildAssetType.code))
               CodeAssetExtension(
-                targetArchitecture:
-                    target?.architecture ?? Architecture.current,
-                targetOS: targetOS,
+                targetArchitecture: targetArchitecture ?? Architecture.current,
+                targetOS: targetOS!,
                 linkModePreference: linkModePreference,
                 cCompiler: cCompiler ?? dartCICompilerConfig,
                 iOS: targetOS == OS.iOS
                     ? IOSCodeConfig(
                         targetSdk: targetIOSSdk!,
-                        targetVersion: targetIOSVersion!,
+                        deploymentVersion: AppleVersion(targetIOSVersion!),
                       )
                     : null,
                 macOS: targetOS == OS.macOS
                     ? MacOSCodeConfig(
-                        targetVersion:
-                            targetMacOSVersion ?? defaultMacOSVersion,
+                        deploymentVersion: AppleVersion(
+                          targetMacOSVersion ?? defaultMacOSVersion,
+                        ),
                       )
                     : null,
                 android: targetOS == OS.android
@@ -126,6 +125,8 @@ Future<Result<BuildResult, HooksRunnerFailure>> build(
               DataAssetsExtension(),
           ],
           linkingEnabled: linkingEnabled,
+          runPackageName: runPackageName_,
+          includeDevDependencies: false,
         );
 
     if (result.isFailure) return result;
@@ -155,17 +156,16 @@ Future<Result<LinkResult, HooksRunnerFailure>> link(
   int? targetIOSVersion,
   int? targetMacOSVersion,
   int? targetAndroidNdkApi,
-  Target? target,
+  OS? targetOS,
+  Architecture? targetArchitecture,
   required List<BuildAssetType> buildAssetTypes,
 }) async {
-  final targetOS = target?.os ?? OS.current;
+  targetOS ??= OS.current;
   final runPackageName_ =
       runPackageName ?? packageUri.pathSegments.lastWhere((e) => e.isNotEmpty);
   final packageLayout = await PackageLayout.fromWorkingDirectory(
     const LocalFileSystem(),
     packageUri,
-    runPackageName_,
-    includeDevDependencies: false,
   );
   return await runWithLog(capturedLogs, () async {
     final result =
@@ -178,21 +178,21 @@ Future<Result<LinkResult, HooksRunnerFailure>> link(
           extensions: [
             if (buildAssetTypes.contains(BuildAssetType.code))
               CodeAssetExtension(
-                targetArchitecture:
-                    target?.architecture ?? Architecture.current,
-                targetOS: target?.os ?? OS.current,
+                targetArchitecture: targetArchitecture ?? Architecture.current,
+                targetOS: targetOS!,
                 linkModePreference: linkModePreference,
                 cCompiler: cCompiler ?? dartCICompilerConfig,
                 iOS: targetOS == OS.iOS
                     ? IOSCodeConfig(
                         targetSdk: targetIOSSdk!,
-                        targetVersion: targetIOSVersion!,
+                        deploymentVersion: AppleVersion(targetIOSVersion!),
                       )
                     : null,
                 macOS: targetOS == OS.macOS
                     ? MacOSCodeConfig(
-                        targetVersion:
-                            targetMacOSVersion ?? defaultMacOSVersion,
+                        deploymentVersion: AppleVersion(
+                          targetMacOSVersion ?? defaultMacOSVersion,
+                        ),
                       )
                     : null,
                 android: targetOS == OS.android
@@ -204,6 +204,8 @@ Future<Result<LinkResult, HooksRunnerFailure>> link(
           ],
           buildResult: buildResult,
           recordUse: recordUse,
+          runPackageName: runPackageName_,
+          includeDevDependencies: false,
         );
 
     if (result.isFailure) return result;
@@ -227,7 +229,8 @@ Future<(BuildResult?, LinkResult?)> buildAndLink(
   int? targetIOSVersion,
   int? targetMacOSVersion,
   int? targetAndroidNdkApi,
-  Target? target,
+  OS? targetOS,
+  Architecture? targetArchitecture,
   RecordUseConfig? recordUse,
   required List<BuildAssetType> buildAssetTypes,
 }) async => await runWithLog(capturedLogs, () async {
@@ -236,8 +239,6 @@ Future<(BuildResult?, LinkResult?)> buildAndLink(
   final packageLayout = await PackageLayout.fromWorkingDirectory(
     const LocalFileSystem(),
     packageUri,
-    runPackageName_,
-    includeDevDependencies: false,
   );
   final buildRunner = NativeAssetsBuildRunner(
     logger: logger,
@@ -245,24 +246,26 @@ Future<(BuildResult?, LinkResult?)> buildAndLink(
     fileSystem: const LocalFileSystem(),
     packageLayout: packageLayout,
   );
-  final targetOS = target?.os ?? OS.current;
+  targetOS ??= OS.current;
   final buildResult = await buildRunner.build(
     extensions: [
       if (buildAssetTypes.contains(BuildAssetType.code))
         CodeAssetExtension(
-          targetArchitecture: target?.architecture ?? Architecture.current,
-          targetOS: target?.os ?? OS.current,
+          targetArchitecture: targetArchitecture ?? Architecture.current,
+          targetOS: targetOS!,
           linkModePreference: linkModePreference,
           cCompiler: cCompiler ?? dartCICompilerConfig,
           iOS: targetOS == OS.iOS
               ? IOSCodeConfig(
                   targetSdk: targetIOSSdk!,
-                  targetVersion: targetIOSVersion!,
+                  deploymentVersion: AppleVersion(targetIOSVersion!),
                 )
               : null,
           macOS: targetOS == OS.macOS
               ? MacOSCodeConfig(
-                  targetVersion: targetMacOSVersion ?? defaultMacOSVersion,
+                  deploymentVersion: AppleVersion(
+                    targetMacOSVersion ?? defaultMacOSVersion,
+                  ),
                 )
               : null,
           android: targetOS == OS.android
@@ -272,6 +275,8 @@ Future<(BuildResult?, LinkResult?)> buildAndLink(
       if (buildAssetTypes.contains(BuildAssetType.data)) DataAssetsExtension(),
     ],
     linkingEnabled: true,
+    runPackageName: runPackageName_,
+    includeDevDependencies: false,
   );
 
   if (buildResult.isFailure) return (null, null);
@@ -286,19 +291,21 @@ Future<(BuildResult?, LinkResult?)> buildAndLink(
     extensions: [
       if (buildAssetTypes.contains(BuildAssetType.code))
         CodeAssetExtension(
-          targetArchitecture: target?.architecture ?? Architecture.current,
-          targetOS: target?.os ?? OS.current,
+          targetArchitecture: targetArchitecture ?? Architecture.current,
+          targetOS: targetOS!,
           linkModePreference: linkModePreference,
           cCompiler: cCompiler ?? dartCICompilerConfig,
           iOS: targetOS == OS.iOS
               ? IOSCodeConfig(
                   targetSdk: targetIOSSdk!,
-                  targetVersion: targetIOSVersion!,
+                  deploymentVersion: AppleVersion(targetIOSVersion!),
                 )
               : null,
           macOS: targetOS == OS.macOS
               ? MacOSCodeConfig(
-                  targetVersion: targetMacOSVersion ?? defaultMacOSVersion,
+                  deploymentVersion: AppleVersion(
+                    targetMacOSVersion ?? defaultMacOSVersion,
+                  ),
                 )
               : null,
           android: targetOS == OS.android
@@ -309,6 +316,8 @@ Future<(BuildResult?, LinkResult?)> buildAndLink(
     ],
     buildResult: buildResult.success,
     recordUse: recordUse,
+    runPackageName: runPackageName_,
+    includeDevDependencies: false,
   );
 
   if (linkResult.isFailure) return (buildResult.success, null);

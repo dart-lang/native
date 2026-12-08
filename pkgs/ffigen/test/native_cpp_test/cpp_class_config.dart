@@ -19,12 +19,6 @@ FfiGenerator getConfig([Uri? packageRoot]) {
         testDir.resolve('cpp_class_test.h'),
         testDir.resolve('finalizer_test_subject.h'),
       ],
-      compilerOptions: [
-        '-x',
-        'c++',
-        '-std=c++17',
-        if (Platform.isMacOS) ...['-isysroot', macSdkPath],
-      ],
     ),
     cpp: const Cpp(),
     visitors: [
@@ -33,6 +27,9 @@ FfiGenerator getConfig([Uri? packageRoot]) {
           const include = {'Animal', 'FinalizerTestSubject'};
           node.isIncluded = include.contains(node.originalName);
         },
+        func: (node) => node.isIncluded = true,
+        global: (node) => node.isIncluded = true,
+        struct: (node) => node.isIncluded = true,
       ),
     ],
   );

@@ -43,7 +43,6 @@ void main() {
                 .resolve('test/build_runner/build_process_helper.dart')
                 .toFilePath(),
             packageUri.toFilePath(),
-            Target.current.toString(),
           ],
           workingDirectory: packageUri,
           logger: logger,
@@ -79,11 +78,27 @@ void main() {
       isTrue,
     );
     expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('PKG_CONFIG_PATH'),
+      isTrue,
+    );
+    expect(
       NativeAssetsBuildRunner.includeHookEnvironmentVariable('HOME'),
       isTrue,
     );
     expect(
       NativeAssetsBuildRunner.includeHookEnvironmentVariable('ANDROID_HOME'),
+      isTrue,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('DEVELOPER_DIR'),
+      isTrue,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('SDKROOT'),
+      isTrue,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('JAVA_HOME'),
       isTrue,
     );
   });
@@ -103,6 +118,25 @@ void main() {
     expect(
       NativeAssetsBuildRunner.includeHookEnvironmentVariable('RUSTUP_HOME'),
       isTrue,
+    );
+  });
+
+  test('includeHookEnvironmentVariable allows specific pub variables', () {
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_CACHE'),
+      isTrue,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_HOSTED_URL'),
+      isTrue,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_TOKEN'),
+      isFalse,
+    );
+    expect(
+      NativeAssetsBuildRunner.includeHookEnvironmentVariable('PUB_ENVIRONMENT'),
+      isFalse,
     );
   });
 }

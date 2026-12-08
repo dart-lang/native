@@ -25,6 +25,7 @@ import 'writer.dart';
 /// The generated Dart code for this function (without `FfiNative`) is as
 /// follows.
 ///
+/// <!-- no-source-file -->
 /// ```dart
 /// int sum(int a, int b) {
 ///   return _sum(a, b);
@@ -39,6 +40,7 @@ import 'writer.dart';
 ///
 /// When using `Native`, the code is as follows.
 ///
+/// <!-- no-source-file -->
 /// ```dart
 /// @ffi.Native<ffi.Int32 Function(ffi.Int32 a, ffi.Int32 b)>('sum')
 /// external int sum(int a, int b);
@@ -54,6 +56,10 @@ class Func extends LookUpBinding with HasLocalScope {
   final ApiAvailability? apiAvailability;
   final bool isVariadic;
   List<VarArgFunction> varArgs = [];
+
+  /// Whether this function has C++ linkage, so it's bound through an
+  /// `extern "C"` wrapper named [cppWrapperName].
+  final bool hasCppLinkage;
 
   @override
   final bool loadFromNativeAsset;
@@ -89,6 +95,7 @@ class Func extends LookUpBinding with HasLocalScope {
     this.loadFromNativeAsset = false,
     this.apiAvailability,
     this.isVariadic = false,
+    this.hasCppLinkage = false,
   }) : functionType = FunctionType(
          returnType: returnType,
          parameters: parameters,
@@ -138,9 +145,19 @@ class Func extends LookUpBinding with HasLocalScope {
       loadFromNativeAsset: loadFromNativeAsset,
       apiAvailability: apiAvailability,
       isVariadic: isVariadic,
+      hasCppLinkage: hasCppLinkage,
     );
     cloned.isIncluded = isIncluded;
     return cloned;
+  }
+
+  // Uses [name], not [originalName], so that overloads get distinct wrappers.
+  String get cppWrapperName => 'ffigen_${Namer.cSafeName(name)}';
+
+  String get lookupSymbol {
+    if (useNameForLookup) return name;
+    if (hasCppLinkage) return cppWrapperName;
+    return originalName;
   }
 
   @override
@@ -175,7 +192,7 @@ class Func extends LookUpBinding with HasLocalScope {
     final ffiArgDeclString = functionType.dartTypeParameters
         .map((p) => '${p.type.getFfiDartType(context)} ${p.name},\n')
         .join('');
-    final lookupName = useNameForLookup ? name : originalName;
+    final lookupName = lookupSymbol;
 
     final String dartReturnType;
     final String dartArgDeclString;
@@ -291,6 +308,33 @@ late final $funcVarName = $funcPointerName.asFunction<$dartType>($isLeafString);
   }
 
   @override
+  String? toCppBindingString(Writer w) {
+    if (!hasCppLinkage) return null;
+    final context = w.context;
+    final parameters = functionType.dartTypeParameters;
+    final params = parameters
+        .map((p) => p.type.getExternCType(context, varName: p.name).trim())
+        .join(', ');
+    final callArgs = parameters
+        .map((p) => p.type.convertExternCTypeToNativeType(context, p.name))
+        .join(', ');
+    final returnType = functionType.returnType;
+    final returnTypeString = returnType.getExternCType(context).trim();
+    final callExpr = '$originalName($callArgs)';
+    final returnExpr = returnType.convertNativeTypeToExternCType(
+      context,
+      callExpr,
+    );
+    final body = returnType == voidType ? '$callExpr;' : 'return $returnExpr;';
+    return '''
+FFIGEN_EXPORT $returnTypeString $cppWrapperName($params) {
+  $body
+}
+
+''';
+  }
+
+  @override
   void visitChildren(Visitor visitor) {
     super.visitChildren(visitor);
     visitor.visit(funcVarSymbol);
@@ -309,10 +353,7 @@ late final $funcVarName = $funcPointerName.asFunction<$dartType>($isLeafString);
   void visit(Visitation visitation) => visitation.visitFunc(this);
 
   (String, String)? get recordUseMapping => recordUse
-      ? (
-          needsWrapper ? funcVarSymbol!.name : name,
-          useNameForLookup ? name : originalName,
-        )
+      ? (needsWrapper ? funcVarSymbol!.name : name, lookupSymbol)
       : null;
 }
 

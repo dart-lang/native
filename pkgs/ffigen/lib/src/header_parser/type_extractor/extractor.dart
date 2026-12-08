@@ -87,8 +87,13 @@ Type getCodeGenType(
           }
         }
         return PointerType(objCObjectType);
-      case clang_types.CXTypeKind.CXType_ObjCId:
       case clang_types.CXTypeKind.CXType_ObjCTypeParam:
+        final canonical = clang.clang_getCanonicalType(cxtype);
+        if (clang.clang_equalTypes(canonical, cxtype) == 0) {
+          return getCodeGenType(context, canonical);
+        }
+        return PointerType(objCObjectType);
+      case clang_types.CXTypeKind.CXType_ObjCId:
       case clang_types.CXTypeKind.CXType_ObjCClass:
         return PointerType(objCObjectType);
       case clang_types.CXTypeKind.CXType_ObjCSel:
@@ -184,7 +189,7 @@ Type getCodeGenType(
       final imported = context.config.importType(
         Declaration(usr: '', originalName: typeSpellKey),
       );
-      if (imported != null) return imported;
+      if (imported != null) return ImportedType.fromPublic(imported);
       if (cxTypeKindToImportedTypes.containsKey(typeSpellKey)) {
         return cxTypeKindToImportedTypes[typeSpellKey]!;
       } else {
@@ -205,23 +210,32 @@ Type? _createTypeFromCursor(
   final logger = context.logger;
   final config = context.config;
   final usr = cursor.usr();
-  final imported = context.config.importType(
-    Declaration(usr: usr, originalName: cursor.spelling()),
-  );
-  if (imported != null) return imported;
+  final imported = context.config.importType(cursor.declaration());
+  if (imported != null) return ImportedType.fromPublic(imported);
   switch (cxtype.kind) {
     case clang_types.CXTypeKind.CXType_Typedef:
       final spelling = clang.clang_getTypedefName(cxtype).toStringAndDispose();
-      if (config.objectiveC != null && spelling == strings.objcBOOL) {
-        // Objective C's BOOL type can be either bool or signed char, depending
-        // on the platform. We want to present a consistent API to the user, and
-        // those two types are ABI compatible, so just return bool regardless.
-        return BooleanType();
+      if (config.objectiveC != null) {
+        switch (spelling) {
+          case strings.objcBOOL:
+            // Objective C's BOOL type can be either bool or signed char,
+            // depending on the platform. We want to present a consistent API to
+            // the user, and those two types are ABI compatible, so just return
+            // bool regardless.
+            return BooleanType();
+          case strings.objcId:
+          case strings.objcClass:
+            return PointerType(objCObjectType);
+          case strings.objcSel:
+            return PointerType(objCSelType);
+        }
       }
       final importedTypedef = context.config.importType(
         Declaration(usr: usr, originalName: spelling),
       );
-      if (importedTypedef != null) return importedTypedef;
+      if (importedTypedef != null) {
+        return ImportedType.fromPublic(importedTypedef);
+      }
       // Get name from supported typedef name.
       if (suportedTypedefToSuportedNativeType.containsKey(spelling)) {
         logger.fine('  Type Mapped from supported typedef');
@@ -280,7 +294,6 @@ Type? _extractfromRecord(
   final config = context.config;
   logger.fine('${_padding}_extractfromRecord: ${cursor.completeStringRepr()}');
 
-  final declSpelling = cursor.spelling();
   final cursorKind = clang.clang_getCursorKind(cursor);
 
   final isClassOrStruct =
@@ -303,18 +316,13 @@ Type? _extractfromRecord(
     }
   }
 
-  if (isClassOrStruct) {
-    final imported = context.config.importType(
-      Declaration(usr: cursor.usr(), originalName: declSpelling),
-    );
-    if (imported != null) return imported;
-    return parseStructDeclaration(cursor, context);
-  } else if (cursorKind == clang_types.CXCursorKind.CXCursor_UnionDecl) {
-    final imported = context.config.importType(
-      Declaration(usr: cursor.usr(), originalName: declSpelling),
-    );
-    if (imported != null) return imported;
-    return parseUnionDeclaration(cursor, context);
+  final isUnion = cursorKind == clang_types.CXCursorKind.CXCursor_UnionDecl;
+  if (isClassOrStruct || isUnion) {
+    final imported = context.config.importType(cursor.declaration());
+    if (imported != null) return ImportedType.fromPublic(imported);
+    return isUnion
+        ? parseUnionDeclaration(cursor, context)
+        : parseStructDeclaration(cursor, context);
   }
 
   logger.fine(

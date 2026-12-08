@@ -1,3 +1,41 @@
+## 0.20.0-wip
+
+- Add `trackDependencies` option to `CBuilder`, `CLinker`, and `CLibrary`
+  for disabling automatic dependency tracking.
+- Keep a tool found on the `PATH` through a symlink that renames it, instead
+  of resolving the symlink. A compiler in ccache's masquerade directory
+  (`/usr/lib64/ccache/clang` -> `ccache`, first on the `PATH` on Fedora) was
+  run as `ccache` without a compiler, failing every build
+  ([#3830](https://github.com/dart-lang/native/issues/3830)). This also
+  covers the multi-call `llvm` and `lld` binaries, which had a case of their
+  own. Symlinks that keep the name are still resolved. Tools looked for next
+  to such a kept tool (`llvm-ar`, `ld.lld`) are looked for next to the file
+  it links to when there are none beside it.
+
+## 0.19.6
+
+- Decode `vswhere -utf8` output as streaming UTF-8, preserving localized
+  installation paths and JSON. Other tools still default to the system encoding.
+- Preserve minor and patch components of iOS and macOS deployment targets in
+  `CBuilder` and `CLinker`. Requires `package:code_assets` 2.2.0.
+- Support listing `.h` files in `CBuilder.sources` to track header changes as
+  build dependencies without passing them to the compiler.
+- Default `linkerOptions` to `LinkerOptions.manual()` in `CLinker.run` when omitted so static archives link all symbols by default.
+- Fix `LinkerOptions.treeshake` on Windows for thousands of symbols: no longer
+  pass an `/INCLUDE:` flag per symbol in addition to the generated
+  module-definition file, which exceeded the Windows command-line length limit.
+  The generated module-definition file also no longer names the DLL `MyDLL`.
+- Do not pass linker flags (`-Wl,-encryptable`, `-Wl,-z,max-page-size=16384`,
+  `-framework`, and C++ standard library link flags) when compiling object files
+  for static libraries (`-c`).
+- Fix `environmentFromBatchFile`, and with it finding the MSVC environment on
+  Windows, when the `NoDefaultCurrentDirectoryInExePath` environment variable
+  is set. The batch file was run by its bare file name, which cmd.exe then
+  doesn't look for in the working directory, so the environment came back
+  empty. It now runs as `.\<name>.bat`.
+- `environmentFromBatchFile` now throws a `ProcessException` if running the
+  batch file fails, instead of returning an empty environment.
+
 ## 0.19.5
 
 - Support `Architecture.arm64e` for macOS and iOS.

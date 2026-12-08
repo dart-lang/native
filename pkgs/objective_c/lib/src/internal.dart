@@ -287,8 +287,20 @@ abstract final class _ObjCReference<T extends NativeType>
     _isReleased.value = true;
   }
 
+  /// Manually releases the underlying reference.
+  ///
+  /// Throws a [DoubleReleaseError] if this reference has already been
+  /// released.
+  ///
+  /// See the [Objective-C Memory Management guide](https://pub.dev/documentation/ffigen/latest/topics/Objective-C%20Memory%20Management-topic.html).
   void release() => _release(r.objectRelease);
 
+  /// Releases the reference by adding it to the current autorelease pool.
+  ///
+  /// Throws a [DoubleReleaseError] if this reference has already been
+  /// released.
+  ///
+  /// See the [Objective-C Memory Management guide](https://pub.dev/documentation/ffigen/latest/topics/Objective-C%20Memory%20Management-topic.html).
   Pointer<T> autorelease() {
     _release(r.objectAutorelease);
     return _finalizable.ptr;
@@ -301,6 +313,10 @@ abstract final class _ObjCReference<T extends NativeType>
   @override
   int get hashCode => _finalizable.ptr.hashCode;
 
+  /// The raw pointer to the underlying Objective-C object or block.
+  ///
+  /// Throws a [UseAfterReleaseError] if this reference has already been
+  /// released.
   Pointer<T> get pointer {
     if (isReleased) {
       throw UseAfterReleaseError();
@@ -309,12 +325,22 @@ abstract final class _ObjCReference<T extends NativeType>
     return _finalizable.ptr;
   }
 
+  /// Retains the underlying reference and returns the raw pointer.
+  ///
+  /// The caller takes ownership of the retained reference (+1 retain count)
+  /// and is responsible for manually releasing it.
+  ///
+  /// See the [Objective-C Memory Management guide](https://pub.dev/documentation/ffigen/latest/topics/Objective-C%20Memory%20Management-topic.html).
   Pointer<T> retainAndReturnPointer() {
     final ptr = pointer;
     _retain(ptr);
     return ptr;
   }
 
+  /// Retains the underlying reference and adds it to the current autorelease
+  /// pool, returning the raw pointer.
+  ///
+  /// See the [Objective-C Memory Management guide](https://pub.dev/documentation/ffigen/latest/topics/Objective-C%20Memory%20Management-topic.html).
   Pointer<T> retainAndAutorelease() {
     final ptr = pointer;
     _retain(ptr);
@@ -341,6 +367,10 @@ class _ObjCRefHolder<T extends NativeType, Ref extends _ObjCReference<T>> {
   int get hashCode => ref.hashCode;
 }
 
+/// A reference to an Objective-C object.
+///
+/// This is an internal API for use by ffigen bindings and internal machinery.
+/// Do not use directly.
 @pragma('vm:deeply-immutable')
 final class ObjCObjectRef extends _ObjCReference<r.ObjCObjectImpl> {
   ObjCObjectRef(ObjectPtr ptr, {required super.retain, required super.release})
@@ -350,44 +380,16 @@ final class ObjCObjectRef extends _ObjCReference<r.ObjCObjectImpl> {
   void _retain(ObjectPtr ptr) => r.objectRetain(ptr);
 
   @override
-  bool _isValid(ObjectPtr ptr) => _isValidObject(ptr);
+  bool _isValid(ObjectPtr ptr) => c.isValidObject(ptr.cast());
 }
 
 /// Base class for all Objective-C objects.
+///
+/// For details on Objective-C runtime types and subtyping with Dart extension
+/// types, see the [Objective-C Runtime Types guide](https://pub.dev/documentation/ffigen/latest/topics/Objective-C%20Runtime%20Types-topic.html).
 class ObjCObject extends _ObjCRefHolder<r.ObjCObjectImpl, ObjCObjectRef> {
   ObjCObject(ObjectPtr ptr, {required bool retain, required bool release})
     : super(ObjCObjectRef(ptr, retain: retain, release: release));
-}
-
-// Returns whether the object is valid and live. The pointer must point to
-// readable memory, or be null. May (rarely) return false positives.
-bool _isValidObject(ObjectPtr ptr) {
-  if (ptr == nullptr) return false;
-  return _isValidClass(r.getObjectClass(ptr));
-}
-
-final _allClasses = <ObjectPtr>{};
-
-bool _isValidClass(ObjectPtr clazz, {bool forceReloadClasses = false}) {
-  if (!forceReloadClasses && _allClasses.contains(clazz)) return true;
-
-  // If the class is missing from the list, it either means we haven't created
-  // the set yet, or more classes have been loaded since we created the set, or
-  // the class is actually invalid. To rule out the first two cases, rebulid the
-  // set then try again. This is expensive, but only happens if asserts are
-  // enabled, and only happens more than O(1) times if there are actually
-  // invalid objects in use, which shouldn't happen in correct code.
-  final countPtr = calloc<UnsignedInt>();
-  final classList = r.copyClassList(countPtr);
-  final count = countPtr.value;
-  calloc.free(countPtr);
-  _allClasses.clear();
-  for (var i = 0; i < count; ++i) {
-    _allClasses.add(classList[i]);
-  }
-  calloc.free(classList);
-
-  return _allClasses.contains(clazz);
 }
 
 /// Base class for all Objective-C protocols.
@@ -395,6 +397,10 @@ bool _isValidClass(ObjectPtr clazz, {bool forceReloadClasses = false}) {
 // a protocol and an interface.
 typedef ObjCProtocol = ObjCObject;
 
+/// A reference to an Objective-C block.
+///
+/// This is an internal API for use by ffigen bindings and internal machinery.
+/// Do not use directly.
 @pragma('vm:deeply-immutable')
 final class ObjCBlockRef extends _ObjCReference<c.ObjCBlockImpl> {
   ObjCBlockRef(BlockPtr ptr, {required super.retain, required super.release})
@@ -410,22 +416,9 @@ final class ObjCBlockRef extends _ObjCReference<c.ObjCBlockImpl> {
 typedef BlockCallback = Void Function(ObjectPtr);
 typedef BlockCallbackPointer = Pointer<NativeFunction<BlockCallback>>;
 
-/// Only for use by FFIgen bindings.
-BlockPtr newBlockPort(
-  BlockPtr Function(int, ContextPtr) maker,
-  void Function(ObjectPtr) callback,
-  bool keepIsolateAlive,
-) {
-  _ensureDartAPI();
+void Function(ObjectPtr) _wrapPortCallback(void Function(ObjectPtr) callback) {
   final zone = Zone.current;
-  final port = RawReceivePort()..keepIsolateAlive = keepIsolateAlive;
-  port.handler = (int? argsRaw) {
-    if (argsRaw == null) {
-      port.close();
-      port.handler = null;
-      return;
-    }
-    final argsPtr = ObjectPtr.fromAddress(argsRaw);
+  return (ObjectPtr argsPtr) {
     final pool = r.autoreleasePoolPush();
     try {
       zone.runGuarded(() => callback(argsPtr));
@@ -434,8 +427,37 @@ BlockPtr newBlockPort(
       r.objectRelease(argsPtr);
     }
   };
+}
+
+/// Only for use by FFIgen bindings.
+BlockPtr newBlockPort(
+  BlockPtr Function(int, ContextPtr) maker,
+  void Function(ObjectPtr) callback,
+  bool keepIsolateAlive,
+) {
+  _ensureDartAPI();
+  final runCallback = _wrapPortCallback(callback);
+  final port = RawReceivePort()..keepIsolateAlive = keepIsolateAlive;
+  void close() {
+    port.close();
+    port.handler = null;
+  }
+
+  port.handler = (int? argsRaw) {
+    if (argsRaw == null) {
+      close();
+      return;
+    }
+    runCallback(ObjectPtr.fromAddress(argsRaw));
+  };
   final nativePort = port.sendPort.nativePort;
-  final blkPtr = maker(nativePort, objCContext);
+  final BlockPtr blkPtr;
+  try {
+    blkPtr = maker(nativePort, objCContext);
+  } catch (_) {
+    close();
+    rethrow;
+  }
   c.attachPortBlockFinalizer(blkPtr.cast(), nativePort);
   return blkPtr;
 }
@@ -447,24 +469,19 @@ BlockPtr newBlockingBlockPort(
   bool keepIsolateAlive,
 ) {
   _ensureDartAPI();
-  final zone = Zone.current;
-  void runCallback(ObjectPtr argsPtr) {
-    final pool = r.autoreleasePoolPush();
-    try {
-      zone.runGuarded(() => callback(argsPtr));
-    } finally {
-      r.autoreleasePoolPop(pool);
-      r.objectRelease(argsPtr);
-    }
-  }
-
+  final runCallback = _wrapPortCallback(callback);
   final direct = NativeCallable<BlockCallback>.isolateLocal(runCallback)
     ..keepIsolateAlive = false;
   final port = RawReceivePort()..keepIsolateAlive = keepIsolateAlive;
+  void close() {
+    port.close();
+    port.handler = null;
+    direct.close();
+  }
+
   port.handler = (List<dynamic>? argsRaw) {
     if (argsRaw == null) {
-      port.close();
-      direct.close();
+      close();
       return;
     }
     try {
@@ -474,7 +491,13 @@ BlockPtr newBlockingBlockPort(
     }
   };
   final nativePort = port.sendPort.nativePort;
-  final blkPtr = maker(nativePort, objCContext, direct.nativeFunction);
+  final BlockPtr blkPtr;
+  try {
+    blkPtr = maker(nativePort, objCContext, direct.nativeFunction);
+  } catch (_) {
+    close();
+    rethrow;
+  }
   c.attachPortBlockFinalizer(blkPtr.cast(), nativePort);
   return blkPtr;
 }
@@ -586,6 +609,4 @@ final ContextPtr objCContext = c.createContext();
 bool blockHasRegisteredClosure(BlockPtr block) =>
     _blockClosureRegistry.containsKey(block.ref.target.address);
 bool isValidBlock(BlockPtr block) => c.isValidBlock(block);
-bool isValidClass(ObjectPtr clazz, {bool forceReloadClasses = false}) =>
-    _isValidClass(clazz, forceReloadClasses: forceReloadClasses);
-bool isValidObject(ObjectPtr object) => _isValidObject(object);
+bool isValidObject(ObjectPtr object) => c.isValidObject(object.cast());
