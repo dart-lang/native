@@ -18,6 +18,7 @@ on:
       - 'pkgs/ffigen/**'
       - 'pkgs/hooks/**'
       - 'pkgs/hooks_runner/**'
+      - 'pkgs/jni/**'
       - 'pkgs/jni_util/**'
       - 'pkgs/json_syntax_generator/**'
       - 'pkgs/native_test_helpers/**'
@@ -41,6 +42,7 @@ on:
       - 'pkgs/ffigen/**'
       - 'pkgs/hooks/**'
       - 'pkgs/hooks_runner/**'
+      - 'pkgs/jni/**'
       - 'pkgs/jni_util/**'
       - 'pkgs/json_syntax_generator/**'
       - 'pkgs/native_test_helpers/**'
@@ -113,6 +115,17 @@ jobs:
             gcc-arm-linux-gnueabihf binutils-arm-linux-gnueabihf libc6-dev-armhf-cross
             gcc-i686-linux-gnu binutils-i686-linux-gnu libc6-dev-i386-cross
             gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu libc6-dev-riscv64-cross
+        if: ${{ matrix.os == 'windows' }}
+
+      - name: Setup Java (Windows)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+        if: ${{ matrix.os == 'windows' }}
+
+      - name: Add JVM server DLL to PATH (Windows)
+        run: Add-Content $env:GITHUB_PATH "$env:JAVA_HOME\bin\server"
         if: ${{ matrix.os == 'windows' }}
 
       - run: flutter pub get

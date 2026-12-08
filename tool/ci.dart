@@ -354,6 +354,7 @@ class PubTask extends Task {
 /// https://github.com/dart-lang/native/issues/90#issuecomment-3879193057
 const slowTestPackages = [
   'pkgs/hooks_runner',
+  'pkgs/jni',
   'pkgs/jni_util',
   'pkgs/native_toolchain_c',
   'pkgs/objective_c',
@@ -448,6 +449,7 @@ class GenerateTask extends Task {
       'pkgs/hooks/tool/generate_schemas.dart',
       'pkgs/hooks/tool/generate_syntax.dart',
       'pkgs/hooks/tool/normalize.dart',
+      'pkgs/jni/tool/generate_primitive_arrays.dart',
       if (Platform.isMacOS) 'pkgs/objective_c/tool/ffigen.dart',
       'pkgs/pub_formats/tool/generate.dart',
       'pkgs/record_use/tool/generate_syntax.dart',
@@ -456,6 +458,7 @@ class GenerateTask extends Task {
       'pkgs/hooks',
       'pkgs/code_assets',
       'pkgs/data_assets',
+      'pkgs/jni',
       'pkgs/jni_util',
       'pkgs/web_assets',
       'pkgs/record_use',
@@ -517,23 +520,28 @@ class TestTask extends Task {
       for (final package in packages)
         if (!package.usesFlutterRuntime) package.path,
     ];
-    // Run packages with build hooks separately from their own package
-    // directory, because running `dart test` from the workspace root does not
-    // run build hooks for workspace packages.
-    // TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this
+    // Run packages with build hooks or pre-test setup commands separately from
+    // their own package directory, because running `dart test` from the
+    // workspace root does not run build hooks for workspace packages and
+    // skips package-local `dart_test.yaml` configuration.
+    // TODO(https://github.com/dart-lang/sdk/issues/63713): Remove the hook
     // workaround once `dart test` runs build hooks from the workspace root.
-    final packagesWithHook = [
+    const preTestCommands = {
+      'pkgs/jni': ['run', 'jni:setup'],
+    };
+    final packagesRunFromPackageDir = [
       for (final package in dartPackages)
-        if (File.fromUri(
-          repositoryRoot.resolve('$package/hook/build.dart'),
-        ).existsSync())
+        if (preTestCommands.containsKey(package) ||
+            File.fromUri(
+              repositoryRoot.resolve('$package/hook/build.dart'),
+            ).existsSync())
           package,
     ];
-    final packagesWithoutHook = [
+    final packagesRunFromRoot = [
       for (final package in dartPackages)
-        if (!packagesWithHook.contains(package)) package,
+        if (!packagesRunFromPackageDir.contains(package)) package,
     ];
-    final testUris = getUriInPackage(packagesWithoutHook, 'test');
+    final testUris = getUriInPackage(packagesRunFromRoot, 'test');
     final collectCoverage = coverageTask.shouldRun(argResults);
     if (collectCoverage) {
       final coverageDir = Directory.fromUri(repositoryRoot.resolve('coverage'));
@@ -552,24 +560,25 @@ class TestTask extends Task {
       ]);
     }
 
-    for (final package in packagesWithHook) {
+    for (final package in packagesRunFromPackageDir) {
       if (!Directory.fromUri(
         repositoryRoot.resolve('$package/test/'),
       ).existsSync()) {
         continue;
       }
+      final packageDir = repositoryRoot.resolve('$package/');
+      final preTestCommand = preTestCommands[package];
+      if (preTestCommand != null) {
+        await _runProcess(workingDirectory: packageDir, 'dart', preTestCommand);
+      }
       final coveragePath = repositoryRoot
           .resolve('coverage/$package')
           .toFilePath();
-      await _runProcess(
-        workingDirectory: repositoryRoot.resolve('$package/'),
-        'dart',
-        [
-          'test',
-          if (collectCoverage) '--coverage=$coveragePath',
-          ...reporterArgs,
-        ],
-      );
+      await _runProcess(workingDirectory: packageDir, 'dart', [
+        'test',
+        if (collectCoverage) '--coverage=$coveragePath',
+        ...reporterArgs,
+      ]);
     }
 
     for (final package in flutterPackages) {

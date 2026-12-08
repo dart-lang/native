@@ -211,53 +211,45 @@ void run({required TestRunnerCallback testRunner}) {
     });
   });
 
-  testRunner(
-    'asUint8List(releaseOriginal: false) lifecycle',
-    () async {
-      final arena = Arena();
-      try {
-        final weakRef = (() {
-          final directBuffer = JByteBuffer.allocateDirect(4);
-          final weakRef = makeWeakRef(directBuffer, arena);
-          final list = directBuffer.asUint8List(releaseOriginal: false);
-          directBuffer.release();
-          expect(isJavaObjectCollected(weakRef), isFalse);
-          list[0] = 42;
-          expect(list[0], 42);
-          return weakRef;
-        })();
-        await doGCAndWaitForFinalizers();
-        expect(isJavaObjectCollected(weakRef), isTrue);
-      } finally {
-        arena.releaseAll();
-      }
-    },
-    skip: Platform.isAndroid,
-  );
+  testRunner('asUint8List(releaseOriginal: false) lifecycle', () async {
+    final arena = Arena();
+    try {
+      final weakRef = (() {
+        final directBuffer = JByteBuffer.allocateDirect(4);
+        final weakRef = makeWeakRef(directBuffer, arena);
+        final list = directBuffer.asUint8List(releaseOriginal: false);
+        directBuffer.release();
+        expect(isJavaObjectCollected(weakRef), isFalse);
+        list[0] = 42;
+        expect(list[0], 42);
+        return weakRef;
+      })();
+      await doGCAndWaitForFinalizers();
+      expect(isJavaObjectCollected(weakRef), isTrue);
+    } finally {
+      arena.releaseAll();
+    }
+  }, skip: Platform.isAndroid);
 
-  testRunner(
-    'asUint8List(releaseOriginal: true) lifecycle',
-    () async {
-      final arena = Arena();
-      try {
-        final weakRef = (() {
-          final directBuffer = JByteBuffer.allocateDirect(4);
-          final weakRef = makeWeakRef(directBuffer, arena);
-          final list = directBuffer.asUint8List(releaseOriginal: true);
-          expect(directBuffer.isReleased, isTrue);
-          expect(isJavaObjectCollected(weakRef), isFalse);
-          list[0] = 99;
-          expect(list[0], 99);
-          return weakRef;
-        })();
-        await doGCAndWaitForFinalizers();
-        expect(isJavaObjectCollected(weakRef), isTrue);
-      } finally {
-        arena.releaseAll();
-      }
-    },
-    skip: Platform.isAndroid,
-  );
+  testRunner('asUint8List(releaseOriginal: true) lifecycle', () async {
+    final arena = Arena();
+    try {
+      final weakRef = (() {
+        final directBuffer = JByteBuffer.allocateDirect(4);
+        final weakRef = makeWeakRef(directBuffer, arena);
+        final list = directBuffer.asUint8List(releaseOriginal: true);
+        expect(directBuffer.isReleased, isTrue);
+        expect(isJavaObjectCollected(weakRef), isFalse);
+        list[0] = 99;
+        expect(list[0], 99);
+        return weakRef;
+      })();
+      await doGCAndWaitForFinalizers();
+      expect(isJavaObjectCollected(weakRef), isTrue);
+    } finally {
+      arena.releaseAll();
+    }
+  }, skip: Platform.isAndroid);
 
   testRunner('fluent mutators do not leak global references', () {
     using((arena) {

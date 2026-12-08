@@ -68,7 +68,7 @@ jobs:
         with:
           channel: stable
       - name: Install dependencies
-        run: dart pub get && flutter pub get --directory="../jni"
+        run: dart pub get && flutter pub get --directory="../.."
       - name: Install libclang-18-dev
         run: sudo apt-get update && sudo apt-get install libclang-18-dev
       - name: Run VM tests
@@ -98,7 +98,7 @@ jobs:
         with:
           channel: stable
       - name: Install dependencies
-        run: dart pub get && flutter pub get --directory="../.." && flutter pub get --directory="../jni"
+        run: dart pub get && flutter pub get --directory="../.."
       - name: Install Homebrew LLVM
         if: matrix.clang == 'homebrew'
         run: brew install llvm
@@ -151,7 +151,7 @@ jobs:
         with:
           channel: stable
       - name: Install dependencies
-        run: dart pub get && flutter pub get --directory="../.." && flutter pub get --directory="../jni"
+        run: dart pub get && flutter pub get --directory="../.."
       - name: Install clang-format
         uses: ConorMacBride/install-package@3e7ad059e07782ee54fa35f827df52aae0626f30
         with:
@@ -223,7 +223,7 @@ jobs:
         with:
           channel: stable
       - name: Install dependencies
-        run: dart pub get && flutter pub get --directory="../jni"
+        run: dart pub get && flutter pub get --directory="../.."
       - name: Run VM tests
         run: dart test
       - name: Generate package:jni bindings

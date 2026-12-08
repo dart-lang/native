@@ -6,7 +6,7 @@
 
 import 'dart:io';
 
-import 'package:dart_style/dart_style.dart';
+import 'package:args/args.dart';
 
 class PrimitiveType {
   final String name;
@@ -54,15 +54,25 @@ class PrimitiveType {
   }
 }
 
-void main() {
-  final outputUri =
-      Platform.script.resolve('../lib/src/primitive_jarrays.dart');
+void main(List<String> args) {
+  final parser = ArgParser()
+    ..addFlag(
+      'set-exit-if-changed',
+      negatable: false,
+      help: 'Return a non-zero exit code if any files were changed.',
+    );
+  final argResults = parser.parse(args);
+  final setExitIfChanged = argResults['set-exit-if-changed'] as bool;
+
+  final outputUri = Platform.script.resolve(
+    '../lib/src/primitive_jarrays.dart',
+  );
   final outputFile = File.fromUri(outputUri);
   final s = StringBuffer();
   s.writeln('''
 // AUTO GENERATED. DO NOT EDIT!
 // 
-// To regenerate, run `dart run tool/generate_primtive_arrays.dart`
+// To regenerate, run `dart run tool/generate_primitive_arrays.dart`
 
 // coverage:ignore-file
 
@@ -199,8 +209,31 @@ extension ${arrayName}ToList on $arrayName {
 }
 
 ''');
-    final formatter = DartFormatter(
-        languageVersion: DartFormatter.latestShortStyleLanguageVersion);
-    outputFile.writeAsStringSync(formatter.format(s.toString()));
+  }
+  final oldOutputContent = outputFile.existsSync()
+      ? outputFile.readAsStringSync()
+      : '';
+  final output = s.toString();
+  if (oldOutputContent != output) {
+    outputFile.writeAsStringSync(output);
+  }
+
+  final formatResult = Process.runSync(Platform.executable, [
+    'format',
+    outputUri.toFilePath(),
+  ]);
+  if (formatResult.exitCode != 0) {
+    stderr.write(formatResult.stderr);
+    exit(formatResult.exitCode);
+  }
+
+  final newOutputContent = outputFile.readAsStringSync();
+  final newContentNormalized = newOutputContent.replaceAll('\r\n', '\n');
+  final oldContentNormalized = oldOutputContent.replaceAll('\r\n', '\n');
+  if (newContentNormalized != oldContentNormalized) {
+    print('Generated $outputUri');
+    if (setExitIfChanged) {
+      exit(1);
+    }
   }
 }

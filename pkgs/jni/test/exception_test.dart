@@ -30,8 +30,10 @@ void main() {
       stderr.writeln('cannot verify: HelperNotFoundError thrown');
     }
     if (!caught) {
-      stderr.writeln('Expected HelperNotFoundException\n'
-          'Read exception_test.dart for details.');
+      stderr.writeln(
+        'Expected HelperNotFoundException\n'
+        'Read exception_test.dart for details.',
+      );
       exit(1);
     }
   }
@@ -55,20 +57,22 @@ void run({required TestRunnerCallback testRunner}) {
     final r = newRandom(rc);
     r.release();
     expect(
-        () => rc
-            .instanceMethodId('nextInt', '(I)I')
-            .call(r, jint.type, [JValueInt(256)]),
-        throwsA(isA<UseAfterReleaseError>()));
+      () => rc.instanceMethodId('nextInt', '(I)I').call(r, jint.type, [
+        JValueInt(256),
+      ]),
+      throwsA(isA<UseAfterReleaseError>()),
+    );
   });
 
   testRunner('An exception in JNI throws JThrowable in Dart', () {
     final rc = JClass.forName('java/util/Random');
     final r = newRandom(rc);
     expect(
-        () => rc
-            .instanceMethodId('nextInt', '(I)I')
-            .call(r, jint.type, [JValueInt(-1)]),
-        throwsA(isA<JThrowable>()));
+      () => rc.instanceMethodId('nextInt', '(I)I').call(r, jint.type, [
+        JValueInt(-1),
+      ]),
+      throwsA(isA<JThrowable>()),
+    );
   });
 
   testRunner('Jni.throwException rejects nullptr with JNullError', () async {
@@ -87,10 +91,9 @@ void run({required TestRunnerCallback testRunner}) {
         final errClass = JClass.forName('java/lang/AssertionError')
           ..releasedBy(arena);
         final msg = 'boom'.toJString()..releasedBy(arena);
-        final err = errClass.constructorId('(Ljava/lang/Object;)V')(
-          errClass,
-          [msg],
-        )..releasedBy(arena);
+        final err = errClass.constructorId('(Ljava/lang/Object;)V')(errClass, [
+          msg,
+        ])..releasedBy(arena);
         return Jni.env.NewGlobalRef(err.reference.pointer).address;
       });
       var released = false;
@@ -114,29 +117,30 @@ void run({required TestRunnerCallback testRunner}) {
     },
   );
 
-  testRunner('Jni.throwException caught JThrowable is collected after release',
-      () {
-    using((arena) {
-      final errClass = JClass.forName('java/lang/IllegalStateException')
-        ..releasedBy(arena);
-      final msg = 'throw-ref-test'.toJString()..releasedBy(arena);
-      final err = errClass.constructorId('(Ljava/lang/String;)V')(
-        errClass,
-        [msg],
-      );
-      final weakRef = makeWeakRef(err, arena);
-      final globalRef = Jni.env.NewGlobalRef(err.reference.pointer);
-      err.release();
-      late JThrowable caught;
-      try {
-        Jni.throwException(globalRef);
-        fail('Expected JThrowable');
-      } on JThrowable catch (e) {
-        caught = e;
-      }
-      expect(isJavaObjectCollected(weakRef), isFalse);
-      caught.release();
-      expect(isJavaObjectCollected(weakRef), isTrue);
-    });
-  });
+  testRunner(
+    'Jni.throwException caught JThrowable is collected after release',
+    () {
+      using((arena) {
+        final errClass = JClass.forName('java/lang/IllegalStateException')
+          ..releasedBy(arena);
+        final msg = 'throw-ref-test'.toJString()..releasedBy(arena);
+        final err = errClass.constructorId('(Ljava/lang/String;)V')(errClass, [
+          msg,
+        ]);
+        final weakRef = makeWeakRef(err, arena);
+        final globalRef = Jni.env.NewGlobalRef(err.reference.pointer);
+        err.release();
+        late JThrowable caught;
+        try {
+          Jni.throwException(globalRef);
+          fail('Expected JThrowable');
+        } on JThrowable catch (e) {
+          caught = e;
+        }
+        expect(isJavaObjectCollected(weakRef), isFalse);
+        caught.release();
+        expect(isJavaObjectCollected(weakRef), isTrue);
+      });
+    },
+  );
 }

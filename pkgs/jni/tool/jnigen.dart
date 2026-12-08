@@ -38,9 +38,7 @@ base class _JniRenamer extends Visitor {
     final sig = _constructorAllowList[_currentClass?.originalName];
     if (sig == null) return;
     final params = <String>[];
-    m.accept(Visitor(
-      param: (p) => params.add(p.originalName),
-    ));
+    m.accept(Visitor(param: (p) => params.add(p.originalName)));
     m.isIncluded = params.length == 1 && params.first == sig;
   }
 }
