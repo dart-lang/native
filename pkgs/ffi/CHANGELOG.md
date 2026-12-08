@@ -2,6 +2,7 @@
 
 - Reject negative and overflowing 32-bit allocation sizes in `malloc` and
   `calloc`.
+- Declare code assets for internal `@Native` functions on POSIX platforms.
 
 ## 2.2.0
 
