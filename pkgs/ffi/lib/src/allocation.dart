@@ -33,21 +33,18 @@ external void posixFree(Pointer ptr);
 final Pointer<NativeFunction<PosixFreeNative>> posixFreePointer =
     Native.addressOf(posixFree);
 
-// Note that ole32.dll is the correct name in both 32-bit and 64-bit.
-final DynamicLibrary ole32lib = DynamicLibrary.open('ole32.dll');
-
 typedef WinCoTaskMemAllocNative = Pointer Function(Size);
 typedef WinCoTaskMemAlloc = Pointer Function(int);
-final WinCoTaskMemAlloc winCoTaskMemAlloc = ole32lib
-    .lookupFunction<WinCoTaskMemAllocNative, WinCoTaskMemAlloc>(
-      'CoTaskMemAlloc',
-    );
-
 typedef WinCoTaskMemFreeNative = Void Function(Pointer);
-typedef WinCoTaskMemFree = void Function(Pointer);
+
+@Native<WinCoTaskMemAllocNative>(symbol: 'CoTaskMemAlloc')
+external Pointer winCoTaskMemAlloc(int size);
+
+@Native<WinCoTaskMemFreeNative>(symbol: 'CoTaskMemFree')
+external void winCoTaskMemFree(Pointer ptr);
+
 final Pointer<NativeFunction<WinCoTaskMemFreeNative>> winCoTaskMemFreePointer =
-    ole32lib.lookup('CoTaskMemFree');
-final WinCoTaskMemFree winCoTaskMemFree = winCoTaskMemFreePointer.asFunction();
+    Native.addressOf(winCoTaskMemFree);
 
 /// Manages memory on the native heap.
 ///
