@@ -64,7 +64,7 @@ jobs:
           exclude-path: './pkgs/jnigen/test/large_java_test/java/*'
       - id: install
         name: pub get
-        run: dart pub get && dart pub get --directory="../.."
+        run: dart pub get && flutter pub get --directory="../.."
       - name: pub get android_test_runner
         run: flutter pub get
         working-directory: ./pkgs/jnigen/android_test_runner
@@ -200,7 +200,7 @@ jobs:
           working-directory: ./pkgs/jni_flutter
       - id: install
         name: Install dependencies
-        run: flutter pub get && dart pub get --directory="../.."
+        run: flutter pub get && flutter pub get --directory="../.."
       - name: pub get android_test_runner
         run: flutter pub get
         working-directory: ./pkgs/jni_flutter/android_test_runner
@@ -277,7 +277,7 @@ jobs:
           sudo apt-get install -y clang-format-20 build-essential cmake
       - id: install
         name: Install dependencies
-        run: flutter pub get && dart pub get --directory="../.."
+        run: flutter pub get && flutter pub get --directory="../.."
       - name: pub get legacy_android_test_runner
         run: flutter pub get
         working-directory: ./pkgs/jni/legacy_android_test_runner

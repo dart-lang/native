@@ -110,14 +110,16 @@ class WorkspacePackage {
 class Workspace {
   final List<WorkspacePackage> allPackages;
   final List<WorkspacePackage> packages;
+  final bool rootRequiresFlutterSdk;
 
-  Workspace(this.allPackages)
+  Workspace(this.allPackages, {required this.rootRequiresFlutterSdk})
     : packages = [
         for (final package in allPackages)
           if (package.isTopLevel) package,
       ];
 
   bool get requiresFlutterSdk =>
+      rootRequiresFlutterSdk ||
       allPackages.any((package) => package.requiresFlutterSdk);
 }
 
@@ -324,7 +326,7 @@ class PubTask extends Task {
     if (workspace.requiresFlutterSdk && !flutterEnabled) {
       stderr.writeln(
         'Cannot run workspace `pub get` with `--no-flutter` because the '
-        'workspace contains packages that require the Flutter SDK. '
+        'workspace requires the Flutter SDK. '
         'Pass `--flutter` or `--no-pub`.',
       );
       exit(1);
@@ -928,13 +930,17 @@ final Uri repositoryRoot = Platform.script.resolve('../');
 
 /// Loads all workspace packages from root `pubspec.yaml`.
 Workspace loadWorkspace() {
-  final pubspecYaml = loadYaml(
-    File.fromUri(repositoryRoot.resolve('pubspec.yaml')).readAsStringSync(),
-  );
-  final workspace = ((pubspecYaml as Map)['workspace'] as List).cast<String>();
+  final pubspec =
+      loadYaml(
+            File.fromUri(
+              repositoryRoot.resolve('pubspec.yaml'),
+            ).readAsStringSync(),
+          )
+          as Map;
+  final workspace = (pubspec['workspace'] as List).cast<String>();
   return Workspace([
     for (final packagePath in workspace) _loadWorkspacePackage(packagePath),
-  ]);
+  ], rootRequiresFlutterSdk: _requiresFlutterSdk(pubspec));
 }
 
 WorkspacePackage _loadWorkspacePackage(String packagePath) {
@@ -943,14 +949,17 @@ WorkspacePackage _loadWorkspacePackage(String packagePath) {
   );
   final pubspec = loadYaml(pubspecFile.readAsStringSync()) as Map;
   final usesFlutterRuntime = _hasFlutterSdkDependency(pubspec);
-  final environment = pubspec['environment'];
-  final hasFlutterEnvironment =
-      environment is Map && environment['flutter'] != null;
   return WorkspacePackage(
     path: packagePath,
-    requiresFlutterSdk: usesFlutterRuntime || hasFlutterEnvironment,
+    requiresFlutterSdk: _requiresFlutterSdk(pubspec),
     usesFlutterRuntime: usesFlutterRuntime,
   );
+}
+
+bool _requiresFlutterSdk(Map<dynamic, dynamic> pubspec) {
+  final environment = pubspec['environment'];
+  return _hasFlutterSdkDependency(pubspec) ||
+      (environment is Map && environment['flutter'] != null);
 }
 
 bool _hasFlutterSdkDependency(Map<dynamic, dynamic> pubspec) {

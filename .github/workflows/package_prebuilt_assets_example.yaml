@@ -43,9 +43,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
-          sdk: stable
+          channel: stable
+          cache: true
 
       - uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
         with:
@@ -56,7 +57,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install clang-15 gcc-i686-linux-gnu gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf gcc-riscv64-linux-gnu
         if: ${{ matrix.os == 'ubuntu' }}
 
-      - run: dart pub get
+      - run: flutter pub get
 
       # Keep this list consistent with pkgs/hooks/example/build/prebuilt_assets_example/lib/src/hook_helpers/targets.dart
       - name: Build Linux & Android targets
@@ -115,9 +116,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
-          sdk: stable
+          channel: stable
+          cache: true
 
       - name: Pull all prebuilt assets into prebuilt/ directory
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -130,7 +132,7 @@ jobs:
 
       - name: Install dependencies and run tests using bundled prebuilt assets
         run: |
-          dart pub get
+          flutter pub get
           dart test
 
       - name: Verify package with dart pub publish --dry-run

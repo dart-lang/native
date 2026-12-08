@@ -3,6 +3,7 @@ publish_to: none
 
 environment:
   sdk: '>=3.10.0 <4.0.0'
+  flutter: '>=3.38.0'
 
 workspace:
   - pkgs/code_assets

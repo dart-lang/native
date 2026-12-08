@@ -18,4 +18,4 @@ jobs:
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@40657d0d0732d6fd3809f5841380e7519e355b50 # main
     with:
       working-directory: pkgs/{package}
-      use-flutter: ${{ startsWith(github.ref_name, 'jni-') || startsWith(github.ref_name, 'jni_flutter-') }}
+      use-flutter: true

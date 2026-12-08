@@ -48,7 +48,7 @@ jobs:
           channel: master
       - id: install
         name: Install dependencies
-        run: dart pub get && dart pub get --directory="example" && dart pub get --directory="../.."
+        run: dart pub get && dart pub get --directory="example" && flutter pub get --directory="../.."
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
         if: always() && steps.install.outcome == 'success'
