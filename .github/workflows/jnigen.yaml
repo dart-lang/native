@@ -23,7 +23,7 @@ on:
       - 'pkgs/jni_util/**'
       - 'pkgs/snippet_tool/**'
   pull_request:
-    branches: [main]
+    # No `branches:` to enable stacked PRs on GitHub.
     paths:
       - '.github/workflows/jnigen.yaml'
       - 'pkgs/jnigen/**'
@@ -112,9 +112,41 @@ jobs:
       - name: pub get in_app_java example
         run: flutter pub get
         working-directory: ./pkgs/jnigen/example/in_app_java
+      - name: pub get notification_plugin
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/notification_plugin
       - name: pub get notification_plugin example
         run: flutter pub get
         working-directory: ./pkgs/jnigen/example/notification_plugin/example
+      - name: pub get kotlin_plugin
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/kotlin_plugin
+      - name: pub get kotlin_plugin example
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/kotlin_plugin/example
+      - name: pub get maven_libs
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/maven_libs
+      - name: pub get maven_libs example
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/maven_libs/example
+      - name: pub get maven_libs_groovy
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/maven_libs_groovy
+      - name: pub get maven_libs_groovy example
+        if: matrix.java-version == '21'
+        run: flutter pub get
+        working-directory: ./pkgs/jnigen/example/maven_libs_groovy/example
+      - name: pub get pdfbox_plugin
+        if: matrix.java-version == '21'
+        run: dart pub get
+        working-directory: ./pkgs/jnigen/example/pdfbox_plugin
       - name: Run summarizer tests
         run: ./gradlew test
         working-directory: ./pkgs/jnigen/java

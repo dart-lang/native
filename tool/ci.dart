@@ -353,6 +353,7 @@ class PubTask extends Task {
 ///
 /// https://github.com/dart-lang/native/issues/90#issuecomment-3879193057
 const slowTestPackages = [
+  'pkgs/ffigen',
   'pkgs/hooks_runner',
   'pkgs/jni',
   'pkgs/jni_util',
@@ -458,6 +459,7 @@ class GenerateTask extends Task {
       'pkgs/hooks',
       'pkgs/code_assets',
       'pkgs/data_assets',
+      'pkgs/ffigen',
       'pkgs/jni',
       'pkgs/jni_util',
       'pkgs/web_assets',
@@ -630,6 +632,7 @@ class ExampleTask extends Task {
       'pkgs/code_assets/example/sqlite_prebuilt/',
       'pkgs/code_assets/example/sqlite/',
       'pkgs/code_assets/example/stb_image/',
+      'pkgs/ffigen/example/add/',
       // TODO(https://github.com/dart-lang/sdk/issues/63372): Run this on ci
       // after dev/stable support it.
       // 'pkgs/hooks_runner/test_data/treeshaking_dylib_record_use/',

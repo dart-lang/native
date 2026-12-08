@@ -13,6 +13,7 @@ void main() async {
       classes: ['com.google.gson.Gson', 'okhttp3.OkHttpClient'],
       androidSdk: AndroidSdk(
         addGradleDeps: true,
+        addGradleSources: true,
         androidExample: packageRoot.resolve('example/'),
       ),
     ),
