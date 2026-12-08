@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
@@ -9,19 +10,21 @@ import 'package:args/args.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
+import 'check_licenses.dart' show isIgnoredPath;
+
 void main(List<String> arguments) async {
   final parser = makeArgParser();
 
   final argResults = parser.parse(arguments);
 
-  final packages = loadPackagesFromPubspec();
+  final workspace = loadWorkspace();
 
   if (argResults['help'] as bool) {
     print('A command-line tool for running CI checks on the CI or locally.');
     print('');
     print('Applies to the following packages:');
-    for (final package in packages) {
-      print('  - $package');
+    for (final package in workspace.packages) {
+      print('  - ${package.path}');
     }
     print('');
     print('Usage:');
@@ -36,7 +39,7 @@ void main(List<String> arguments) async {
   }
 
   for (final task in tasksToRun) {
-    await task.run(packages: packages, argResults: argResults);
+    await task.run(workspace: workspace, argResults: argResults);
   }
 }
 
@@ -64,11 +67,58 @@ ArgParser makeArgParser() {
       help:
           'Apply auto-fixes (e.g., dart fix, dart format) instead of just '
           'checking.',
+    )
+    ..addFlag(
+      'flutter',
+      defaultsTo: true,
+      help:
+          'Run Flutter tasks and use Flutter SDK commands when Flutter '
+          'packages are present. Pass --no-pub if using --no-flutter in a '
+          'workspace that requires the Flutter SDK.',
     );
   for (final task in tasks) {
     parser.addFlag(task.name, help: task.helpMessage);
   }
   return parser;
+}
+
+/// Metadata for a package in the repository.
+class WorkspacePackage {
+  final String path;
+
+  /// Whether resolving this package's dependencies requires the Flutter SDK
+  /// (declares `environment.flutter` or depends on `sdk: flutter`).
+  final bool requiresFlutterSdk;
+
+  /// Whether analyzing or testing this package requires the Flutter runtime
+  /// (depends on `sdk: flutter` in `dependencies` or `dev_dependencies`).
+  final bool usesFlutterRuntime;
+
+  const WorkspacePackage({
+    required this.path,
+    required this.requiresFlutterSdk,
+    required this.usesFlutterRuntime,
+  });
+
+  bool get isTopLevel =>
+      !path.contains('test_data') &&
+      !path.contains('example') &&
+      !path.contains('test_runner');
+}
+
+/// All packages configured in the root pub workspace.
+class Workspace {
+  final List<WorkspacePackage> allPackages;
+  final List<WorkspacePackage> packages;
+
+  Workspace(this.allPackages)
+    : packages = [
+        for (final package in allPackages)
+          if (package.isTopLevel) package,
+      ];
+
+  bool get requiresFlutterSdk =>
+      allPackages.any((package) => package.requiresFlutterSdk);
 }
 
 /// Represents a single CI task that can be run.
@@ -104,7 +154,7 @@ abstract class Task {
   }
 
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   });
 }
@@ -121,7 +171,7 @@ class WorkspaceTask extends Task {
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
     final packagesInRepository = _packagesInRepository();
@@ -187,18 +237,20 @@ class WorkspaceTask extends Task {
 
   Set<String> _packagesInRepository() {
     final packages = <String>{};
+    final repoRootPath = repositoryRoot.toFilePath();
     final rootDir = Directory.fromUri(repositoryRoot.resolve('pkgs'));
-    for (final entity in rootDir.listSync(recursive: true)) {
+    for (final entity in rootDir.listSync(
+      recursive: true,
+      followLinks: false,
+    )) {
       if (entity is File && entity.path.endsWith('pubspec.yaml')) {
-        final pathSegments = entity.path.split(Platform.pathSeparator);
-        if (pathSegments.contains('.dart_tool') ||
-            pathSegments.contains('ephemeral')) {
-          // Can contain generated or symlinked pubspecs.
+        if (isIgnoredPath(entity.path, rootPath: repoRootPath)) {
+          // Can contain generated, build output, or symlinked pubspecs.
           continue;
         }
         packages.add(
           Uri.file(
-            p.relative(entity.parent.path, from: repositoryRoot.toFilePath()),
+            p.relative(entity.parent.path, from: repoRootPath),
           ).toString(),
         );
       }
@@ -250,7 +302,7 @@ class WorkspaceTask extends Task {
   }
 }
 
-/// Fetches dependencies using `dart pub get`.
+/// Fetches dependencies using `dart pub get` or `flutter pub get`.
 ///
 /// This is a prerequisite for most other tasks.
 class PubTask extends Task {
@@ -258,22 +310,38 @@ class PubTask extends Task {
     : super(
         name: 'pub',
         helpMessage:
-            'Run `dart pub get` on the root and non-workspace packages.\n'
+            'Run `dart pub get` (or `flutter pub get` when Flutter packages '
+            'are in the workspace) on the root and non-workspace packages.\n'
             'Run `dart pub global activate coverage` and `dart_apitool`.',
       );
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
-    const paths = [
-      '.',
+    final flutterEnabled = _flutterEnabled(argResults);
+    if (workspace.requiresFlutterSdk && !flutterEnabled) {
+      stderr.writeln(
+        'Cannot run workspace `pub get` with `--no-flutter` because the '
+        'workspace contains packages that require the Flutter SDK. '
+        'Pass `--flutter` or `--no-pub`.',
+      );
+      exit(1);
+    }
+    const nonWorkspacePaths = [
       'pkgs/hooks_runner/test_data/native_add_version_skew/',
       'pkgs/hooks_runner/test_data/native_add_version_skew_2/',
     ];
     await _runMaybeParallel([
-      for (final path in paths)
+      () => workspace.requiresFlutterSdk
+          ? _runProcess(
+              'flutter',
+              ['pub', 'get'],
+              workingDirectory: repositoryRoot,
+            )
+          : _runProcess('dart', ['pub', 'get', '--directory', '.']),
+      for (final path in nonWorkspacePaths)
         () => _runProcess('dart', ['pub', 'get', '--directory', path]),
     ], argResults);
   }
@@ -290,31 +358,48 @@ const slowTestPackages = [
   'pkgs/swift2objc',
 ];
 
-/// Runs `dart analyze` to find static analysis issues.
+/// Runs `dart analyze` (and `flutter analyze` for Flutter packages) to find
+/// static analysis issues.
 class AnalyzeTask extends Task {
   const AnalyzeTask()
     : super(
         name: 'analyze',
-        helpMessage: 'Run `dart analyze` on the packages.',
+        helpMessage:
+            'Run `dart analyze` (and `flutter analyze` for Flutter packages) '
+            'on the packages.',
       );
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
-    final paths = [
-      ...packages,
+    final flutterEnabled = _flutterEnabled(argResults);
+    final dartPaths = [
+      for (final package in workspace.packages)
+        if (!package.usesFlutterRuntime) package.path,
       'tool',
       'pubspec.yaml',
     ];
+    final flutterPackages = [
+      if (flutterEnabled)
+        for (final package in workspace.packages)
+          if (package.usesFlutterRuntime) package,
+    ];
     if (argResults['fix'] as bool) {
       await _runMaybeParallel([
-        for (final path in paths)
+        for (final path in dartPaths)
           () => _runProcess('dart', ['fix', '--apply', path]),
       ], argResults);
     }
-    await _runProcess('dart', ['analyze', '--fatal-infos', ...paths]);
+    await _runProcess('dart', ['analyze', '--fatal-infos', ...dartPaths]);
+    for (final package in flutterPackages) {
+      await _runProcess(
+        workingDirectory: repositoryRoot.resolve('${package.path}/'),
+        'flutter',
+        ['analyze', '--no-pub', '--fatal-infos'],
+      );
+    }
   }
 }
 
@@ -325,14 +410,14 @@ class FormatTask extends Task {
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
     final fix = argResults['fix'] as bool;
     await _runProcess('dart', [
       'format',
       if (!fix) ...['--output=none', '--set-exit-if-changed'],
-      ...packages,
+      for (final package in workspace.packages) package.path,
       'tool',
     ]);
   }
@@ -347,7 +432,7 @@ class GenerateTask extends Task {
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
     final generators = [
@@ -398,7 +483,8 @@ class TestTask extends Task {
     : super(
         name: 'test',
         helpMessage:
-            'Run `dart test` on the packages.\n'
+            'Run `dart test` (and `flutter test` for Flutter packages) on the '
+            'packages.\n'
             'Implied by --coverage.',
       );
 
@@ -409,28 +495,40 @@ class TestTask extends Task {
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
+    var packages = workspace.packages;
     if (argResults['fast'] as bool) {
-      packages = packages
-          .where((p) => !slowTestPackages.any((slow) => p.contains(slow)))
-          .toList();
+      packages = [
+        for (final package in packages)
+          if (!slowTestPackages.any(package.path.contains)) package,
+      ];
     }
+    final flutterEnabled = _flutterEnabled(argResults);
+    final flutterPackages = [
+      if (flutterEnabled)
+        for (final package in packages)
+          if (package.usesFlutterRuntime) package,
+    ];
+    final dartPackages = [
+      for (final package in packages)
+        if (!package.usesFlutterRuntime) package.path,
+    ];
     // Run packages with build hooks separately from their own package
     // directory, because running `dart test` from the workspace root does not
     // run build hooks for workspace packages.
     // TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this
     // workaround once `dart test` runs build hooks from the workspace root.
     final packagesWithHook = [
-      for (final package in packages)
+      for (final package in dartPackages)
         if (File.fromUri(
           repositoryRoot.resolve('$package/hook/build.dart'),
         ).existsSync())
           package,
     ];
     final packagesWithoutHook = [
-      for (final package in packages)
+      for (final package in dartPackages)
         if (!packagesWithHook.contains(package)) package,
     ];
     final testUris = getUriInPackage(packagesWithoutHook, 'test');
@@ -441,9 +539,7 @@ class TestTask extends Task {
         coverageDir.deleteSync(recursive: true);
       }
     }
-    final reporterArgs = [
-      if (Platform.environment['GITHUB_ACTIONS'] != null) '--reporter=github',
-    ];
+    final reporterArgs = _reporterArgs();
 
     if (testUris.isNotEmpty) {
       await _runProcess('dart', [
@@ -473,6 +569,31 @@ class TestTask extends Task {
         ],
       );
     }
+
+    for (final package in flutterPackages) {
+      if (!Directory.fromUri(
+        repositoryRoot.resolve('${package.path}/test/'),
+      ).existsSync()) {
+        continue;
+      }
+      final coverageFile = _flutterCoverageFile(package.path);
+      if (collectCoverage) {
+        coverageFile.parent.createSync(recursive: true);
+      }
+      await _runProcess(
+        workingDirectory: repositoryRoot.resolve('${package.path}/'),
+        'flutter',
+        [
+          'test',
+          '--no-pub',
+          if (collectCoverage) ...[
+            '--coverage',
+            '--coverage-path=${coverageFile.path}',
+          ],
+          ...reporterArgs,
+        ],
+      );
+    }
   }
 }
 
@@ -488,7 +609,7 @@ class ExampleTask extends Task {
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
     const examplesWithTest = [
@@ -507,6 +628,11 @@ class ExampleTask extends Task {
       'pkgs/hooks/example/build/prebuilt_assets_example/',
       'pkgs/hooks/example/build/system_library/',
       'pkgs/hooks/example/build/use_dart_api/',
+    ];
+    final flutterExamples = [
+      for (final package in workspace.allPackages)
+        if (package.path.contains('example') && package.usesFlutterRuntime)
+          package.path,
     ];
     // Run sequentially because `dart test` in a pub workspace copies to the
     // shared `<workspace_root>/.dart_tool/native_assets.yaml`.
@@ -550,6 +676,25 @@ class ExampleTask extends Task {
         ['run', 'lib/main.dart'],
       );
     }
+
+    if (_flutterEnabled(argResults)) {
+      final reporterArgs = _reporterArgs();
+      for (final examplePath in flutterExamples) {
+        final exampleDir = repositoryRoot.resolve('$examplePath/');
+        await _runProcess(
+          workingDirectory: exampleDir,
+          'flutter',
+          ['analyze', '--no-pub', '--fatal-infos'],
+        );
+        if (Directory.fromUri(exampleDir.resolve('test/')).existsSync()) {
+          await _runProcess(
+            workingDirectory: exampleDir,
+            'flutter',
+            ['test', '--no-pub', ...reporterArgs],
+          );
+        }
+      }
+    }
   }
 }
 
@@ -567,30 +712,67 @@ class CoverageTask extends Task {
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
-    if (pubTask.shouldRun(argResults)) {
-      await _runProcess('dart', ['pub', 'global', 'activate', 'coverage']);
+    final dartPackages = [
+      for (final package in workspace.packages)
+        if (!package.usesFlutterRuntime) package.path,
+    ];
+    // Skip `format_coverage` if no pure-Dart coverage directory was produced.
+    final dartCoverageDir = Directory.fromUri(
+      repositoryRoot.resolve('coverage/pkgs'),
+    );
+    if (dartPackages.isNotEmpty && dartCoverageDir.existsSync()) {
+      if (pubTask.shouldRun(argResults)) {
+        await _runProcess('dart', ['pub', 'global', 'activate', 'coverage']);
+      }
+      // Don't rerun the tests here. Instead, rely on the TestTask producing
+      // coverage information, and only format here.
+      final libUris = getUriInPackage(dartPackages, 'lib');
+      await _runProcess('dart', [
+        'pub',
+        'global',
+        'run',
+        'coverage:format_coverage',
+        '--packages=.dart_tool/package_config.json',
+        for (final libUri in libUris) '--report-on=$libUri',
+        '--check-ignore',
+        '--ignore-files=**/*.g.dart',
+        '--lcov',
+        '-o',
+        './coverage/lcov.info',
+        '-i',
+        './coverage/pkgs/',
+      ]);
     }
-    // Don't rerun the tests here. Instead, rely on the TestTask producing
-    // coverage information, and only format here.
-    final libUris = getUriInPackage(packages, 'lib');
-    await _runProcess('dart', [
-      'pub',
-      'global',
-      'run',
-      'coverage:format_coverage',
-      '--packages=.dart_tool/package_config.json',
-      for (final libUri in libUris) '--report-on=$libUri',
-      '--check-ignore',
-      '--ignore-files=**/*.g.dart',
-      '--lcov',
-      '-o',
-      './coverage/lcov.info',
-      '-i',
-      './coverage/pkgs/',
-    ]);
+
+    if (!_flutterEnabled(argResults)) {
+      return;
+    }
+
+    final flutterLcovChunks = <String>[];
+    for (final package in workspace.packages) {
+      if (!package.usesFlutterRuntime) continue;
+      final flutterCoverageFile = _flutterCoverageFile(package.path);
+      if (!flutterCoverageFile.existsSync()) continue;
+      final rewritten = _rewriteFlutterLcov(
+        flutterCoverageFile.readAsStringSync(),
+        package.path,
+      );
+      if (rewritten.isNotEmpty) {
+        flutterLcovChunks.add(rewritten);
+      }
+    }
+
+    if (flutterLcovChunks.isNotEmpty) {
+      final lcovFile = File.fromUri(
+        repositoryRoot.resolve('coverage/lcov.info'),
+      );
+      lcovFile
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(flutterLcovChunks.join(), mode: FileMode.append);
+    }
   }
 }
 
@@ -612,9 +794,27 @@ class ApiToolTask extends Task {
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
+    final dartPackages = [
+      for (final package in workspace.packages)
+        if (!package.usesFlutterRuntime) package.path,
+    ];
+    final skippedFlutterPackages = [
+      for (final package in workspace.packages)
+        if (package.usesFlutterRuntime) package.path,
+    ];
+    if (skippedFlutterPackages.isNotEmpty) {
+      // dart_apitool runs on the pure Dart VM and cannot resolve `dart:ui`.
+      print(
+        'Skipping dart_apitool for Flutter packages: '
+        '${skippedFlutterPackages.join(', ')}',
+      );
+    }
+    if (dartPackages.isEmpty) {
+      return;
+    }
     if (pubTask.shouldRun(argResults)) {
       await _runProcess('dart', [
         'pub',
@@ -625,7 +825,7 @@ class ApiToolTask extends Task {
       ]);
     }
     await _runMaybeParallel([
-      for (final package in packages)
+      for (final package in dartPackages)
         () async {
           final outputFileName = '${package.replaceAll('/', '_')}_api.json';
           await _runProcess('dart', [
@@ -660,14 +860,14 @@ class LicenseTask extends Task {
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
     final fix = argResults['fix'] as bool;
     await _runProcess('dart', [
       'tool/check_licenses.dart',
       if (!fix) '--set-exit-if-changed',
-      ...packages,
+      for (final package in workspace.packages) package.path,
     ]);
   }
 }
@@ -682,16 +882,16 @@ class DependencyValidatorTask extends Task {
 
   @override
   Future<void> run({
-    required List<String> packages,
+    required Workspace workspace,
     required ArgResults argResults,
   }) async {
     await _runMaybeParallel([
-      for (final package in packages)
+      for (final package in workspace.packages)
         () => _runProcess('dart', [
           'run',
           'dependency_validator',
           '-C',
-          package,
+          package.path,
         ]),
     ], argResults);
   }
@@ -726,19 +926,92 @@ final tasks = [
 
 final Uri repositoryRoot = Platform.script.resolve('../');
 
-/// Load the root packages from the workspace. Omit nested test/example packages.
-List<String> loadPackagesFromPubspec() {
+/// Loads all workspace packages from root `pubspec.yaml`.
+Workspace loadWorkspace() {
   final pubspecYaml = loadYaml(
     File.fromUri(repositoryRoot.resolve('pubspec.yaml')).readAsStringSync(),
   );
   final workspace = ((pubspecYaml as Map)['workspace'] as List).cast<String>();
-  final packages = workspace
-      .where(
-        (package) =>
-            !package.contains('test_data') && !package.contains('example'),
-      )
-      .toList();
-  return packages;
+  return Workspace([
+    for (final packagePath in workspace) _loadWorkspacePackage(packagePath),
+  ]);
+}
+
+WorkspacePackage _loadWorkspacePackage(String packagePath) {
+  final pubspecFile = File.fromUri(
+    repositoryRoot.resolve('$packagePath/pubspec.yaml'),
+  );
+  final pubspec = loadYaml(pubspecFile.readAsStringSync()) as Map;
+  final usesFlutterRuntime = _hasFlutterSdkDependency(pubspec);
+  final environment = pubspec['environment'];
+  final hasFlutterEnvironment =
+      environment is Map && environment['flutter'] != null;
+  return WorkspacePackage(
+    path: packagePath,
+    requiresFlutterSdk: usesFlutterRuntime || hasFlutterEnvironment,
+    usesFlutterRuntime: usesFlutterRuntime,
+  );
+}
+
+bool _hasFlutterSdkDependency(Map<dynamic, dynamic> pubspec) {
+  for (final section in const ['dependencies', 'dev_dependencies']) {
+    final deps = pubspec[section];
+    if (deps is Map) {
+      for (final value in deps.values) {
+        if (value is Map && value['sdk'] == 'flutter') {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+bool _flutterEnabled(ArgResults argResults) => argResults['flutter'] as bool;
+
+List<String> _reporterArgs() => [
+  if (Platform.environment['GITHUB_ACTIONS'] != null) '--reporter=github',
+];
+
+File _flutterCoverageFile(String packagePath) {
+  final sanitized = packagePath.replaceAll(RegExp(r'[/\\]'), '_');
+  return File.fromUri(
+    repositoryRoot.resolve('coverage/flutter/$sanitized.lcov.info'),
+  );
+}
+
+/// Rewrites `SF:` source file paths in Flutter LCOV output to normalized
+/// absolute paths (matching `format_coverage`) and filters out `*.g.dart`.
+String _rewriteFlutterLcov(String lcov, String packagePath) {
+  final packageDirPath = repositoryRoot.resolve('$packagePath/').toFilePath();
+  final buffer = StringBuffer();
+  final recordLines = <String>[];
+  String? sourceFile;
+
+  for (final line in const LineSplitter().convert(lcov)) {
+    if (line.startsWith('SF:')) {
+      final rawPath = line.substring(3);
+      final normalizedPath = p.isAbsolute(rawPath)
+          ? p.normalize(rawPath)
+          : p.normalize(p.join(packageDirPath, rawPath));
+      sourceFile = normalizedPath;
+      recordLines.add('SF:$normalizedPath');
+    } else {
+      recordLines.add(line);
+    }
+
+    if (line == 'end_of_record') {
+      if (sourceFile == null || !sourceFile.endsWith('.g.dart')) {
+        for (final recordLine in recordLines) {
+          buffer.writeln(recordLine);
+        }
+      }
+      recordLines.clear();
+      sourceFile = null;
+    }
+  }
+
+  return buffer.toString();
 }
 
 List<String> getUriInPackage(List<String> packages, String subdir) {
@@ -781,15 +1054,29 @@ Future<void> _runProcess(
     commandString = 'cd ${workingDirectory.toFilePath()} && $commandString';
   }
   print('+$commandString');
-  final process = await Process.start(
-    executable,
-    arguments,
-    workingDirectory: workingDirectory?.toFilePath(),
-    // Support stderr and stdout directly to the output. This enables
-    // `dart test` and friends to replace the last line. Also those tools can
-    // detect properly if they run in an interactive terminal.
-    mode: ProcessStartMode.inheritStdio,
-  );
+  final Process process;
+  try {
+    process = await Process.start(
+      executable,
+      arguments,
+      workingDirectory: workingDirectory?.toFilePath(),
+      // On Windows, `flutter` is a `.bat` wrapper and requires a shell.
+      runInShell: Platform.isWindows && executable == 'flutter',
+      // Support stderr and stdout directly to the output. This enables
+      // `dart test` and friends to replace the last line. Also those tools can
+      // detect properly if they run in an interactive terminal.
+      mode: ProcessStartMode.inheritStdio,
+    );
+  } on ProcessException catch (e) {
+    if (executable == 'flutter') {
+      stderr.writeln(
+        'Failed to start `flutter` ($e). Ensure the Flutter SDK is installed '
+        'and on PATH, or pass `--no-flutter` to skip Flutter tasks.',
+      );
+      exit(1);
+    }
+    rethrow;
+  }
   final exitCode = await process.exitCode;
 
   if (exitCode != 0) {

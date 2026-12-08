@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:args/args.dart';
+import 'package:path/path.dart' as p;
 
 const _licenseHeader = '''
 // Copyright (c) 2026, the Dart project authors.  Please see the AUTHORS file
@@ -51,12 +52,16 @@ void main(List<String> arguments) async {
       continue;
     }
 
-    await for (final file in directory.list(recursive: true)) {
+    final rootPath = p.normalize(directory.absolute.path);
+    await for (final file in directory.list(
+      recursive: true,
+      followLinks: false,
+    )) {
       if (file is! File || !file.path.endsWith('.dart')) {
         continue;
       }
 
-      if (_isIgnored(file.path)) {
+      if (isIgnoredPath(file.absolute.path, rootPath: rootPath)) {
         continue;
       }
 
@@ -87,20 +92,28 @@ void main(List<String> arguments) async {
   }
 }
 
-bool _isIgnored(String filePath) {
-  final segments = filePath.split(RegExp(r'[/\\]'));
+const _ignoredDirectories = {
+  '.dart_tool',
+  '.git',
+  '.jj',
+  '.symlinks',
+  'ephemeral',
+};
+
+bool isIgnoredPath(String path, {required String rootPath}) {
+  final relativePath = p.isAbsolute(path)
+      ? p.relative(path, from: p.absolute(rootPath))
+      : path;
+  final segments = p.split(p.normalize(relativePath));
   for (var i = 0; i < segments.length; i++) {
     final segment = segments[i];
-    if (segment == '.dart_tool' || segment == '.git' || segment == '.jj') {
+    if (_ignoredDirectories.contains(segment)) {
       return true;
     }
     if (segment == 'build') {
       // Only ignore 'build' if it's a sibling of 'pubspec.yaml'.
-      final parentPath = segments.take(i).join(Platform.pathSeparator);
       final pubspec = File(
-        parentPath.isEmpty
-            ? 'pubspec.yaml'
-            : '$parentPath${Platform.pathSeparator}pubspec.yaml',
+        p.joinAll([rootPath, ...segments.take(i), 'pubspec.yaml']),
       );
       if (pubspec.existsSync()) {
         return true;
