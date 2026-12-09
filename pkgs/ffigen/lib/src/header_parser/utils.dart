@@ -26,7 +26,9 @@ typedef _CursorVisitorCallback =
     Int32 Function(clang_types.CXCursor, clang_types.CXCursor, Pointer<Void>);
 
 /// Logs the warnings/errors returned by clang for a translation unit.
-void logTuDiagnostics(
+///
+/// Returns the formatted diagnostic messages that were logged.
+List<String> logTuDiagnostics(
   Pointer<clang_types.CXTranslationUnitImpl> tu,
   Context context,
   String header, {
@@ -34,8 +36,9 @@ void logTuDiagnostics(
 }) {
   final total = clang.clang_getNumDiagnostics(tu);
   if (total == 0) {
-    return;
+    return const [];
   }
+  final diagnostics = <String>[];
   context.logger.log(
     logLevel,
     'Header $header: Total errors/warnings: $total.',
@@ -56,9 +59,12 @@ void logTuDiagnostics(
               .CXDiagnosticDisplayOptions
               .CXDiagnostic_DisplayCategoryName,
     );
-    context.logger.log(logLevel, '    ${cxstring.toStringAndDispose()}');
+    final message = cxstring.toStringAndDispose();
+    diagnostics.add(message);
+    context.logger.log(logLevel, '    $message');
     clang.clang_disposeDiagnostic(diag);
   }
+  return diagnostics;
 }
 
 extension CXSourceLocationExt on clang_types.CXSourceLocation {
