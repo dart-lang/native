@@ -23,7 +23,9 @@ const largeTestTag = 'large_test';
 const summarizerTestTag = 'summarizer_test';
 
 Directory getTempDir(String prefix) {
-  return _currentDirectory.createTempSync(prefix);
+  // A space is included in the directory name to exercise path handling for
+  // directories containing spaces (see dart-lang/native#3026).
+  return _currentDirectory.createTempSync('$prefix ');
 }
 
 Future<bool> isEmptyOrNotExistDir(String path) async {
@@ -124,7 +126,7 @@ Future<void> _generateTempBindings(
 Future<void> generateAndCompareBindings(JniGenerator config) async {
   final dartReferenceBindings = config.output.dart.path.toFilePath();
   final currentDir = Directory.current;
-  final tempDir = currentDir.createTempSync('jnigen_test_temp');
+  final tempDir = currentDir.createTempSync('jnigen test temp ');
   final singleFile = config.output.dart.structure == OutputStructure.singleFile;
   final tempLib = singleFile
       ? tempDir.uri.resolve('generated.dart')
@@ -139,7 +141,7 @@ Future<void> generateAndCompareBindings(JniGenerator config) async {
 
 Future<void> generateAndAnalyzeBindings(JniGenerator config,
     {Iterable<String> confirmExists = const []}) async {
-  final tempDir = Directory.current.createTempSync('jnigen_test_temp');
+  final tempDir = Directory.current.createTempSync('jnigen test temp ');
   try {
     await _generateTempBindings(config, tempDir);
     final analyzeResult =

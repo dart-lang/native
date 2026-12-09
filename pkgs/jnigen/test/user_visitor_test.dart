@@ -293,7 +293,7 @@ void main() {
 
   test('Use the renamed interface mixin in generated bindings', () async {
     final tempDirectory = Directory.systemTemp.createTempSync(
-      'jnigen_interface_mixin_test_',
+      'jnigen interface mixin test ',
     );
     addTearDown(() => tempDirectory.deleteSync(recursive: true));
 

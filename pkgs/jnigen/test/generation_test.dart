@@ -22,7 +22,7 @@ void expectBuildSummarizerTriggered(List<String> log, {bool triggered = true}) {
 
 void main() {
   test('Warn if non-jnigen-generated files exist in directory', () async {
-    final root = await Directory.current.createTemp();
+    final root = await Directory.current.createTemp('jnigen generation test ');
     final nonGenerated =
         await File.fromUri(root.uri.resolve('non_gen.dart')).create();
     await nonGenerated.writeAsString('void main() {}');
@@ -61,7 +61,7 @@ void main() {
 
   test('buildSummarizerIfNotExists is skipped if summarizerCommand is passed',
       () async {
-    final root = await Directory.current.createTemp();
+    final root = await Directory.current.createTemp('jnigen generation test ');
     final fakeSummarizer = File(join(root.path, 'fake_summarizer.dart'));
     const errorMessage = 'Custom summarizer error output';
     await fakeSummarizer.writeAsString('''
@@ -77,7 +77,8 @@ void main() {
     final config = JniGenerator(
       input: Input(
         classes: ['com.example.Test'],
-        summarizerCommand: '${Platform.executable} ${fakeSummarizer.path}',
+        // The temp directory contains a space, so the path must be quoted.
+        summarizerCommand: '${Platform.executable} "${fakeSummarizer.path}"',
       ),
       output: Output(
         dart: DartOutput(

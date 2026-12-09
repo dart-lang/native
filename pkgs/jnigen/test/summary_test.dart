@@ -282,7 +282,7 @@ void main() async {
       getSummaryGenerationConfig(sourcePath: [simplePackagePath]);
   final parsedFromSource = await getSummary(sourceConfig);
 
-  final targetDir = tempDir.createTempSync('compiled_classes_test_');
+  final targetDir = tempDir.createTempSync('compiled classes test ');
   await compileJavaFiles(simplePackageDir, targetDir);
   final classConfig = getSummaryGenerationConfig(classPath: [targetDir.path]);
   final parsedFromClasses = await getSummary(classConfig);

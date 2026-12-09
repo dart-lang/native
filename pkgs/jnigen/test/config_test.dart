@@ -120,7 +120,7 @@ void main() async {
     );
 
     test('Empty classes entry from YAML', () {
-      final dir = Directory.systemTemp.createTempSync('jnigen_config_test');
+      final dir = Directory.systemTemp.createTempSync('jnigen config test ');
       addTearDown(() => dir.deleteSync(recursive: true));
       final yaml = File(join(dir.path, 'jnigen.yaml'))..writeAsStringSync('''
 output:

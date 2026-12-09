@@ -386,6 +386,9 @@ final class Input {
   /// This should only be used if the system uses a prebuilt `ApiSummarizer.jar`
   /// file. If provided, building ApiSummarizer using Gradle is skipped and this
   /// command is used directly to invoke the summarizer.
+  ///
+  /// Arguments are split on whitespace; wrap paths containing spaces in
+  /// double quotes.
   final String? summarizerCommand;
 
   Input({

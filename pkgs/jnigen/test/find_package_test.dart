@@ -30,7 +30,7 @@ void main() {
   test(
       'findPackage falls back to Isolate.packageConfig when directory has no '
       'package_config', () async {
-    final tempDir = Directory.systemTemp.createTempSync('find_package_test_');
+    final tempDir = Directory.systemTemp.createTempSync('find package test ');
     try {
       // In tempDir, findPackageConfig(tempDir) returns null.
       expect(await findPackageConfig(tempDir), isNull);

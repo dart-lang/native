@@ -108,7 +108,7 @@ void main() async {
   final tempDir = getTempDir('jnigen_summary_tests_');
 
   group('Test summary generation from compiled JAR', () {
-    final targetDir = tempDir.createTempSync('compiled_jar_test_');
+    final targetDir = tempDir.createTempSync('compiled jar test ');
     final jarPath = join(targetDir.absolute.path, 'classes.jar');
     setUpAll(() async {
       await compileJavaFiles(simplePackageDir, targetDir);
@@ -120,7 +120,7 @@ void main() async {
   });
 
   group('Test summary generation from source JAR', () {
-    final targetDir = tempDir.createTempSync('source_jar_test_');
+    final targetDir = tempDir.createTempSync('source jar test ');
     final jarPath = join(targetDir.path, 'sources.jar');
     setUpAll(() async {
       await createJar(
@@ -136,14 +136,14 @@ void main() async {
   });
 
   group('Test summary generation from compiled classes in directory', () {
-    final targetDir = tempDir.createTempSync('compiled_classes_test_');
+    final targetDir = tempDir.createTempSync('compiled classes test ');
     setUpAll(() => compileJavaFiles(simplePackageDir, targetDir));
     testAllCases(classPath: [targetDir.path]);
   });
 
   group('Test unsupported class file version errors', () {
-    final sourceDir = tempDir.createTempSync('unsupported_classfile_source_');
-    final classesDir = tempDir.createTempSync('unsupported_classfile_classes_');
+    final sourceDir = tempDir.createTempSync('unsupported classfile source ');
+    final classesDir = tempDir.createTempSync('unsupported classfile classes ');
 
     setUpAll(() async {
       final packageDir = Directory(join(sourceDir.path, 'com', 'example'))
@@ -188,7 +188,7 @@ void main() async {
 
   // Test summary generation from combination of a source and class path
   group('Test summary generation from combination', () {
-    final targetDir = tempDir.createTempSync('combination_test_');
+    final targetDir = tempDir.createTempSync('combination test ');
     final classesJarPath = join(targetDir.path, 'classes.jar');
     final sourceFiles = javaFiles.toList();
     // Remove com/github/dart_lang/jnigen/pkg2/Example.java.

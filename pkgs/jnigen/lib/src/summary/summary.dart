@@ -13,6 +13,7 @@ import '../config/config.dart';
 import '../elements/elements.dart';
 import '../generate_bindings.dart';
 import '../logging/logging.dart';
+import '../util/string_util.dart';
 
 class SummaryParseException implements Exception {
   final String? stderr;
@@ -98,7 +99,7 @@ class SummarizerCommand {
   }
 
   Future<Process> runProcess() async {
-    final commandSplit = command.split(' ');
+    final commandSplit = splitCommandLine(command);
     final exec = commandSplit[0];
     final args = commandSplit.sublist(1);
 
