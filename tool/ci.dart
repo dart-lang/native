@@ -479,13 +479,11 @@ class TestTask extends Task {
     }
   }
 
+  // TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this
+  // workaround once `dart test` runs build hooks from the workspace root.
   /// Returns workspace package paths that have a build hook directly or
   /// transitively through their workspace `dependencies` or `dev_dependencies`.
   static Set<String> _packagesWithBuildHooks(List<String> packages) {
-    Set<String> keys(Object? section) => {
-      ...?(section as Map?)?.keys.cast<String>(),
-    };
-
     final depsByName = <String, Set<String>>{};
     final devDepsByName = <String, Set<String>>{};
     final hasDirectHook = <String>{};
@@ -501,8 +499,12 @@ class TestTask extends Task {
               as Map;
       final name = pubspec['name'] as String;
       pathToName[package] = name;
-      depsByName[name] = keys(pubspec['dependencies']);
-      devDepsByName[name] = keys(pubspec['dev_dependencies']);
+      depsByName[name] = {
+        ...?(pubspec['dependencies'] as Map?)?.keys.cast<String>(),
+      };
+      devDepsByName[name] = {
+        ...?(pubspec['dev_dependencies'] as Map?)?.keys.cast<String>(),
+      };
       if (File.fromUri(
         repositoryRoot.resolve('$package/hook/build.dart'),
       ).existsSync()) {
