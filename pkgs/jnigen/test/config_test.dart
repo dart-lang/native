@@ -22,6 +22,9 @@ final testLib = absolute(thirdParty, 'test_', 'bindings');
 void expectConfigsAreEqual(JniGenerator a, JniGenerator b) {
   expect(a.input.classes, equals(b.input.classes), reason: 'classes');
   expect(a.output.dart.path, equals(b.output.dart.path), reason: 'dartRoot');
+  expect(a.output.dart.packageExportFileName,
+      equals(b.output.dart.packageExportFileName),
+      reason: 'packageExportFileName');
   expect(a.output.symbols?.path, equals(b.output.symbols?.path),
       reason: 'symbolsRoot');
   expect(a.input.sourcePath, equals(b.input.sourcePath), reason: 'sourcePath');
@@ -101,6 +104,14 @@ void main() async {
     );
   });
 
+  test('package export file name can be configured', () {
+    final custom = parseYamlConfig(
+      overrides: ['-Doutput.dart.package_export_file_name=custom_exports.dart'],
+    );
+    expect(custom.output.dart.packageExportFileName, 'custom_exports.dart');
+    expect(config.output.dart.packageExportFileName, '_package.dart');
+  });
+
   group('Test for config error checking', () {
     testForErrorChecking<ConfigException>(
       name: 'Invalid output structure',
@@ -117,6 +128,10 @@ void main() async {
     testForErrorChecking<ConfigException>(
       name: 'Nested class specified',
       overrides: ['-Dclasses=com.android.Clock\$Clock'],
+    );
+    testForErrorChecking<ConfigException>(
+      name: 'Invalid package export file name',
+      overrides: ['-Doutput.dart.package_export_file_name=exports'],
     );
 
     test('Empty classes entry from YAML', () {

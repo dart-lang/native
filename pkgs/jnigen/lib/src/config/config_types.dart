@@ -240,6 +240,7 @@ class DartOutput {
   DartOutput({
     required this.path,
     this.structure = OutputStructure.packageStructure,
+    this.packageExportFileName = '_package.dart',
   }) {
     if (structure == OutputStructure.singleFile) {
       if (p.extension(path.toFilePath()) != '.dart') {
@@ -248,6 +249,12 @@ class DartOutput {
       }
     } else {
       _ensureIsDirectory('Dart output path', path);
+    }
+    if (!_isValidPackageExportFileName(packageExportFileName)) {
+      throw ConfigException(
+          'Package export file name must be a non-empty file name ending '
+          'in ".dart" without directory separators, got '
+          '"$packageExportFileName".');
     }
   }
 
@@ -261,7 +268,18 @@ class DartOutput {
 
   /// File structure of the generated Dart bindings.
   OutputStructure structure;
+
+  /// Name of the generated file that exports all bindings of a package.
+  ///
+  /// Only used when [structure] is [OutputStructure.packageStructure].
+  String packageExportFileName;
 }
+
+bool _isValidPackageExportFileName(String name) =>
+    name.length > '.dart'.length &&
+    name.endsWith('.dart') &&
+    !name.contains('/') &&
+    !name.contains('\\');
 
 /// Configuration for outputting generated symbols YAML file.
 class SymbolsOutput {
@@ -571,6 +589,10 @@ final class JniGenerator {
             prov.getString(_Props.outputStructure),
             OutputStructure.packageStructure,
           ),
+          packageExportFileName: prov.getString(
+                _Props.packageExportFileName,
+              ) ??
+              '_package.dart',
         ),
         symbols: prov.hasValue(_Props.symbolsOutputConfig)
             ? SymbolsOutput(
@@ -735,6 +757,8 @@ class _Props {
   static const symbolsOutputConfig = '$outputConfig.symbols';
   static const dartRoot = '$dartOutputConfig.path';
   static const outputStructure = '$dartOutputConfig.structure';
+  static const packageExportFileName =
+      '$dartOutputConfig.package_export_file_name';
   static const preamble = 'preamble';
   static const logLevel = 'log_level';
   static const generateStubs = 'generate_stubs';
