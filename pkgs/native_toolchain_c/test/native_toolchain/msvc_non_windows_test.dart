@@ -5,6 +5,8 @@
 @TestOn('!windows')
 library;
 
+import 'dart:io';
+
 import 'package:logging/logging.dart';
 import 'package:native_toolchain_c/src/native_toolchain/clang.dart';
 import 'package:native_toolchain_c/src/native_toolchain/msvc.dart';
@@ -14,6 +16,11 @@ import 'package:test/test.dart';
 import '../helpers.dart';
 
 void main() {
+  if (Platform.isWindows) {
+    // Avoid needing status files on Dart SDK CI.
+    return;
+  }
+
   for (final tool in [visualStudioX64, visualStudioArm64]) {
     test('${tool.name} resolves to nothing without warning', () async {
       final logs = <LogRecord>[];
