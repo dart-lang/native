@@ -100,6 +100,9 @@ class SummarizerCommand {
 
   Future<Process> runProcess() async {
     final commandSplit = splitCommandLine(command);
+    if (commandSplit.isEmpty) {
+      throw const FormatException('The summarizer command cannot be empty.');
+    }
     final exec = commandSplit[0];
     final args = commandSplit.sublist(1);
 

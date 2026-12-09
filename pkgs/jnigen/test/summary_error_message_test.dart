@@ -2,10 +2,35 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:jnigen/src/config/config.dart';
 import 'package:jnigen/src/summary/summary.dart';
 import 'package:test/test.dart';
 
 void main() {
+  group('getSummary', () {
+    test('empty summarizer command throws a descriptive error', () async {
+      final config = JniGenerator(
+        input: Input(
+          classes: const ['java.lang.Object'],
+          summarizerCommand: '  \t ',
+        ),
+        output: Output(
+          dart: DartOutput(
+            path: Uri.file('unused.dart'),
+            structure: OutputStructure.singleFile,
+          ),
+        ),
+      );
+
+      try {
+        await getSummary(config);
+        fail('Expected SummaryParseException');
+      } on SummaryParseException catch (e) {
+        expect(e.message, contains('summarizer command cannot be empty'));
+      }
+    });
+  });
+
   group('getActionableSummaryParseMessage', () {
     test('returns actionable message for unsupported classfile version', () {
       const stderr = '''

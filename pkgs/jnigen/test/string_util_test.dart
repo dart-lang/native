@@ -35,9 +35,57 @@ void main() {
       );
     });
 
+    test('splits on tabs', () {
+      expect(
+        splitCommandLine('java\t-jar\tsummarizer.jar'),
+        ['java', '-jar', 'summarizer.jar'],
+      );
+      expect(
+        splitCommandLine('java \t -jar  summarizer.jar'),
+        ['java', '-jar', 'summarizer.jar'],
+      );
+    });
+
+    test('tabs inside quotes do not separate arguments', () {
+      expect(
+        splitCommandLine('tool "arg\twith\ttabs" plain'),
+        ['tool', 'arg\twith\ttabs', 'plain'],
+      );
+    });
+
+    test('empty quoted argument produces an empty string', () {
+      expect(
+        splitCommandLine('tool "" plain'),
+        ['tool', '', 'plain'],
+      );
+    });
+
+    test('spaced executable path with Windows backslashes', () {
+      expect(
+        splitCommandLine(
+            '"C:\\Program Files\\Java\\bin\\java.exe" -jar summarizer.jar'),
+        ['C:\\Program Files\\Java\\bin\\java.exe', '-jar', 'summarizer.jar'],
+      );
+    });
+
+    test('quotes may appear in the middle of an argument', () {
+      expect(
+        splitCommandLine('tool pre"quoted value"post'),
+        ['tool', 'prequoted valuepost'],
+      );
+    });
+
+    test('unterminated quote treats the remainder as one argument', () {
+      expect(
+        splitCommandLine('tool "unterminated arg with spaces'),
+        ['tool', 'unterminated arg with spaces'],
+      );
+    });
+
     test('empty command produces no arguments', () {
       expect(splitCommandLine(''), isEmpty);
       expect(splitCommandLine('   '), isEmpty);
+      expect(splitCommandLine('\t \t'), isEmpty);
     });
   });
 }

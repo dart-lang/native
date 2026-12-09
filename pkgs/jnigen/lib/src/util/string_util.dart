@@ -14,9 +14,13 @@ extension StringUtil on String {
 
 /// Splits a command line into arguments.
 ///
-/// Whitespace separates arguments, except inside double-quoted sections,
-/// which allow arguments containing spaces (such as paths). The quote
-/// characters themselves are not included in the returned arguments.
+/// Arguments are separated by runs of spaces and tabs. A double quote (`"`)
+/// toggles quoting and is not included in the returned arguments; inside
+/// quotes, whitespace does not separate arguments. Quotes may appear
+/// anywhere in an argument. There is no escape character, so a `"` always
+/// toggles quoting — a `"` inside a quoted section ends it. An unterminated
+/// quote causes the remainder of the command to be treated as a single
+/// quoted argument.
 List<String> splitCommandLine(String command) {
   final args = <String>[];
   final buffer = StringBuffer();
@@ -36,7 +40,7 @@ List<String> splitCommandLine(String command) {
     if (char == '"') {
       inQuotes = !inQuotes;
       tokenStarted = true;
-    } else if (char == ' ' && !inQuotes) {
+    } else if ((char == ' ' || char == '\t') && !inQuotes) {
       flush();
     } else {
       buffer.write(char);
