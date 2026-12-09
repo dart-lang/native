@@ -588,8 +588,6 @@ void registerTests(String groupName, TestRunnerCallback test) {
           expect(inner.outerOnly!.toDartString(releaseOriginal: true), 'outer');
           expect(R630.identity(num)!.toDartInt(releaseOriginal: true), 42);
           expect(
-              R630$Inner.staticEcho(num)!.toDartInt(releaseOriginal: true), 42);
-          expect(
               R630$ShadowIface.of(num)!.toDartInt(releaseOriginal: true), 42);
           final iface = R630$ShadowIface<JString>.implement(
             $R630$ShadowIface<JString>(

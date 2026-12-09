@@ -151,6 +151,36 @@ void main() {
     expect((ctor.params.last.type as TypeVar).origin, same(ctorParam));
   });
 
+  // Java 16 and later allow static methods in inner classes.
+  for (final descriptor in [null, '(Ljava/lang/Object;)Ljava/lang/Object;']) {
+    final backend = descriptor == null ? 'Doclet' : 'ASM';
+    test('$backend static method of an inner class has no enclosing instance',
+        () async {
+      final outer = ClassDecl(
+          binaryName: 'Outer',
+          declKind: DeclKind.classKind,
+          typeParams: [TypeParam(name: 'T')]);
+      final methodParam = TypeParam(name: 'T');
+      final echo = Method(
+          name: 'echo',
+          descriptor: descriptor,
+          modifiers: {'public', 'static'},
+          returnType: TypeVar(name: 'T'),
+          typeParams: [methodParam],
+          params: [Param(name: 'value', type: TypeVar(name: 'T'))]);
+      final inner = ClassDecl(
+          binaryName: r'Outer$Inner',
+          outerClassBinaryName: 'Outer',
+          declKind: DeclKind.classKind,
+          methods: [echo]);
+      await rename(Classes({inner.binaryName: inner, outer.binaryName: outer}));
+
+      expect(echo.params.single.name, 'value');
+      expect((echo.params.single.type as TypeVar).origin, same(methodParam));
+      expect((echo.returnType as TypeVar).origin, same(methodParam));
+    });
+  }
+
   test('Each hidden enclosing type argument gets its own Object', () async {
     final outer = ClassDecl(
         binaryName: 'Outer',

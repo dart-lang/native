@@ -80,10 +80,6 @@ public class R630<T, S> {
       this(null, null);
     }
 
-    public static <T> T staticEcho(T value) {
-      return value;
-    }
-
     public Object getOuterValue() {
       return R630.this.value;
     }

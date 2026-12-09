@@ -11346,34 +11346,6 @@ extension type R630$Inner<$S extends jni$_.JObject?, $T extends jni$_.JObject?,
             _$$outerClass.pointer, _$number.pointer)
         .object<R630$Inner<$S, $T, $U>>();
   }
-
-  static final _id_staticEcho = _class.staticMethodId(
-    r'staticEcho',
-    r'(Ljava/lang/Object;)Ljava/lang/Object;',
-  );
-
-  static final _staticEcho = jni$_.ProtectedJniExtensions.lookup<
-              jni$_.NativeFunction<
-                  jni$_.JniResult Function(
-                      jni$_.Pointer<jni$_.Void>,
-                      jni$_.JMethodIDPtr,
-                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
-          'globalEnv_CallStaticObjectMethod')
-      .asFunction<
-          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
-              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
-
-  /// from: `static public T staticEcho(T object)`
-  /// The returned object must be released after use, by calling the [release] method.
-  static $T? staticEcho<$T extends jni$_.JObject?>(
-    $T? object,
-  ) {
-    final _$$classRef = _class.reference;
-    final _$object = object?.reference ?? jni$_.jNullReference;
-    return _staticEcho(
-            _$$classRef.pointer, _id_staticEcho.pointer, _$object.pointer)
-        .object<$T?>();
-  }
 }
 
 extension R630$Inner$$Methods<
