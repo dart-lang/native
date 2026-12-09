@@ -1,0 +1,154 @@
+// Gradle stub for listing dependencies in JNIgen. If found in
+// android/build.gradle, please delete the following tasks.
+allprojects { p ->
+  p.tasks.register("$_gradleCollectClasspathTaskName") {
+    ext.jnigenClasspath = []
+    def views = []
+    p.configurations.matching { it.name == "releaseCompileClasspath" }.configureEach { config ->
+      if (!config.canBeResolved) return
+      // Find all JARs.
+      def jarView = config.incoming.artifactView {
+        attributes {
+          attribute(org.gradle.api.attributes.Attribute.of("artifactType", String.class), "jar")
+        }
+        lenient = true
+      }
+      inputs.files(jarView.files)
+      views << jarView
+
+      // Also find all JARs stored in AARs.
+      def aarView = config.incoming.artifactView {
+        attributes {
+          attribute(org.gradle.api.attributes.Attribute.of("artifactType", String.class), "android-classes-jar")
+        }
+        lenient = true
+      }
+      inputs.files(aarView.files)
+      views << aarView
+    }
+
+    doLast {
+      ext.jnigenClasspath = views.collectMany { it.files.toList() }
+    }
+  }
+}
+
+tasks.register("$_gradleGetClasspathTaskName") {
+  dependsOn(allprojects.collect { p ->
+    p.tasks.named("$_gradleCollectClasspathTaskName")
+  })
+
+  // Find all the JARs and print their paths.
+  doLast {
+    try {
+      def cp = []
+
+      // JNIgen uses the first version of a class it finds, so the order we list
+      // the JARs in is important.
+      def mainProject = allprojects.find { p ->
+        p.plugins.hasPlugin("com.android.application")
+      } ?: project
+
+      // Start with the android bootClasspath. This contains things like java.*
+      // and android.*.
+      def android = mainProject.extensions.findByName("android")
+      if (android != null && android.hasProperty("bootClasspath")) {
+        cp.addAll(android.bootClasspath)
+      }
+
+      // Next, add the main project's JARs, followed by all the other project's
+      // JARs.
+      def projects = ([mainProject] + allprojects).unique()
+      projects.each { p ->
+        def collectTask = p.tasks.named("$_gradleCollectClasspathTaskName").get()
+        cp.addAll(collectTask.ext.jnigenClasspath)
+      }
+
+      // Dedupe and print the absolute paths to all the JARs.
+      cp.collect { file -> file.absolutePath }.unique().each { path ->
+        println path
+      }
+    } catch (Exception e) {
+      System.err.println("$_gradleCannotFindJars")
+      throw e
+    }
+  }
+  System.err.println("$_leftOverStubWarning")
+}
+
+// Gradle stub for fetching source dependencies in JNIgen. If found in
+// android/build.gradle, please delete the following tasks.
+allprojects { p ->
+  p.tasks.register("$_gradleCollectSourcesTaskName") {
+    ext.jnigenSources = []
+    p.configurations.matching { it.name == "releaseCompileClasspath" }.configureEach { config ->
+      if (!config.canBeResolved) return
+      // Find all JARs.
+      def jarView = config.incoming.artifactView {
+        attributes {
+          attribute(org.gradle.api.attributes.Attribute.of("artifactType", String.class), "jar")
+        }
+        lenient = true
+      }
+      inputs.files(jarView.files)
+    }
+
+    doLast {
+      def config = p.configurations.findByName("releaseCompileClasspath")
+      if (config == null || !config.canBeResolved) return
+
+      // Find all dependency artifacts.
+      def componentIds = config.incoming.resolutionResult.allDependencies
+        .findAll { it instanceof org.gradle.api.artifacts.result.ResolvedDependencyResult }
+        .collect { dependency ->
+          dependency.selected.id
+        }
+      if (componentIds.isEmpty()) return
+      ArtifactResolutionResult result = p.dependencies.createArtifactResolutionQuery()
+        .forComponents(componentIds)
+        .withArtifacts(JvmLibrary, SourcesArtifact)
+        .execute()
+
+      // Find the sources in each artifact.
+      def sourcesList = []
+      result.resolvedComponents.each { ComponentArtifactsResult component ->
+        Set<ArtifactResult> sources = component.getArtifacts(SourcesArtifact)
+        sources.each { ArtifactResult artifactResult ->
+          if (artifactResult instanceof ResolvedArtifactResult) {
+            sourcesList << artifactResult.file
+          }
+        }
+      }
+      ext.jnigenSources = sourcesList
+    }
+  }
+}
+
+tasks.register("$_gradleGetSourcesTaskName") {
+  dependsOn(allprojects.collect { p ->
+    p.tasks.named("$_gradleCollectSourcesTaskName")
+  })
+
+  // Find all the sources and print their paths.
+  doLast {
+    // JNIgen uses the first version of a class it finds, so the order we list
+    // the sources in is important. So list the main project's sources before
+    // the other projects.
+    def mainProject = allprojects.find { p ->
+      p.plugins.hasPlugin("com.android.application")
+    } ?: project
+    def projects = ([mainProject] + allprojects).unique()
+
+    def sourceArtifacts = []
+    projects.each { p ->
+      def collectTask = p.tasks.named("$_gradleCollectSourcesTaskName").get()
+      sourceArtifacts.addAll(collectTask.ext.jnigenSources)
+    }
+
+    // Dedupe and print the absolute paths to all the sources.
+    sourceArtifacts.collect { file -> file.absolutePath }.unique().each { path ->
+      println path
+    }
+  }
+  System.err.println("$_leftOverStubWarning")
+}
