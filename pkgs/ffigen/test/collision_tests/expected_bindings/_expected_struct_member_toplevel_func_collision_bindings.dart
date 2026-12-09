@@ -52,6 +52,16 @@ final class JniEnv extends ffi.Struct {
     ..ref.Other$1 = Other$1;
 }
 
+final class JniValue extends ffi.Union {
+  @ffi.Int()
+  external int FindClass;
+
+  @ffi.Int()
+  external int Version;
+
+  external ffi.Pointer<Other> Other$1;
+}
+
 final class Other extends ffi.Struct {
   @ffi.Int()
   external int x;

@@ -21,3 +21,10 @@ struct JniEnv {
   // field would shadow the type.
   struct Other *Other;
 };
+
+union JniValue {
+  // Unions get the same treatment as structs.
+  int FindClass;
+  int Version;
+  struct Other *Other;
+};

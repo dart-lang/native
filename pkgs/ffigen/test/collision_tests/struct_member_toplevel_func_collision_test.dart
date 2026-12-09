@@ -12,31 +12,44 @@ import '../test_utils.dart';
 
 void main() {
   group('struct_member_toplevel_func_collision_test', () {
-    test('struct member does not conflict with top-level function', () async {
+    test('DynamicLibraryBindings', () async {
       await _expectBindings(
-        header: 'struct_member_toplevel_func_collision.h',
+        style: const DynamicLibraryBindings(wrapperName: 'Bindings'),
         expected:
             '_expected_struct_member_toplevel_func_collision_bindings.dart',
+      );
+    });
+
+    test('NativeExternalBindings', () async {
+      // Here the functions and globals are top-level Dart declarations, rather
+      // than members of a wrapper class.
+      await _expectBindings(
+        style: const NativeExternalBindings(assetId: 'test'),
+        expected:
+            '_expected_struct_member_toplevel_func_collision_'
+            'native_bindings.dart',
       );
     });
   });
 }
 
 Future<void> _expectBindings({
-  required String header,
+  required BindingStyle style,
   required String expected,
 }) async {
+  const header = 'struct_member_toplevel_func_collision.h';
   final context = testContext(
     FfiGenerator(
       output: Output(
         dart: DartOutput(path: Uri.file('unused')),
-        style: const DynamicLibraryBindings(wrapperName: 'Bindings'),
+        style: style,
       ),
       visitors: [
         public_ast.Visitor(
           func: (node) => node.isIncluded = true,
           global: (node) => node.isIncluded = true,
           struct: (node) => node.isIncluded = true,
+          union: (node) => node.isIncluded = true,
         ),
       ],
       input: Input(
@@ -50,7 +63,7 @@ Future<void> _expectBindings({
   );
   final library = parser.parse(context);
 
-  await matchLibraryWithExpected(context, library, '${header}_output.dart', [
+  await matchLibraryWithExpected(context, library, '${expected}_output.dart', [
     'test',
     'collision_tests',
     'expected_bindings',

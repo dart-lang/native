@@ -3,6 +3,8 @@
 - Fix [a bug](https://github.com/dart-lang/native/issues/2850) where struct
   and union members were incorrectly renamed with a `$1` suffix when a
   top-level function or global variable in the same bindings had the same name.
+  This may rename such fields in existing generated bindings (eg
+  `FindClass$1` becomes `FindClass`).
 - Handle C++ diamond inheritance by qualifying inherited member calls with direct
   base class names (#3544).
 - Add `ffigen` to `executables` in `pubspec.yaml` and support running `ffigen`
