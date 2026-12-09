@@ -25,13 +25,39 @@ class Bindings {
     'FindClass',
   );
   late final _FindClass = _FindClassPtr.asFunction<void Function()>();
+
+  late final ffi.Pointer<ffi.Int> _Version = _lookup<ffi.Int>('Version');
+
+  int get Version => _Version.value;
+
+  set Version(int value) => _Version.value = value;
 }
 
 final class JniEnv extends ffi.Struct {
   external ffi.Pointer<ffi.NativeFunction<ffi.Void Function()>> FindClass;
 
+  @ffi.Int()
+  external int Version;
+
+  external ffi.Pointer<Other> Other$1;
+
   static ffi.Pointer<JniEnv> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<ffi.NativeFunction<ffi.Void Function()>> FindClass,
-  }) => $allocator<JniEnv>()..ref.FindClass = FindClass;
+    required int Version,
+    required ffi.Pointer<Other> Other$1,
+  }) => $allocator<JniEnv>()
+    ..ref.FindClass = FindClass
+    ..ref.Version = Version
+    ..ref.Other$1 = Other$1;
+}
+
+final class Other extends ffi.Struct {
+  @ffi.Int()
+  external int x;
+
+  static ffi.Pointer<Other> $allocate(
+    ffi.Allocator $allocator, {
+    required int x,
+  }) => $allocator<Other>()..ref.x = x;
 }

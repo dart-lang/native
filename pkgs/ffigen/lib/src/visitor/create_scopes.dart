@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../code_generator/binding.dart';
+import '../code_generator/compound.dart';
 import '../code_generator/cpp_class.dart';
 import '../code_generator/func_type.dart';
 import '../code_generator/objc_built_in_functions.dart';
@@ -11,17 +12,14 @@ import '../code_generator/objc_interface.dart';
 import '../code_generator/objc_methods.dart';
 import '../code_generator/objc_protocol.dart';
 import '../code_generator/scope.dart';
-import '../code_generator/type.dart';
 import '../context.dart';
 import 'ast.dart';
 
 // Visitation to create all the scopes.
 //
-// Container scopes (eg structs or classes) are parented to the root scope
-// (which holds types only), so they avoid type collisions without colliding
-// with top-level functions. Function local scopes are parented to the
-// topLevelScope. Some are parented to a non-root scope (eg ObjC interfaces
-// are parented to their supertype).
+// Most local scopes are parented to the root scope (eg functions or structs),
+// but some are parented to a non-root scope (eg ObjC interfaces are parented to
+// their supertype).
 //
 // We first do a pass with orderedPass = true, which ensures that supertypes are
 // visited before subtypes (but will miss some AST nodes), so that the parenting
@@ -44,11 +42,13 @@ class CreateScopesVisitation extends Visitation {
     Scope parentScope,
     String debugName, {
     Set<String> preUsedNames = const {},
+    bool inheritTypeNamesOnly = false,
   }) {
     if (!node.localScopeFilled) {
       node.localScope = parentScope.addChild(
         debugName,
         preUsedNames: preUsedNames,
+        inheritTypeNamesOnly: inheritTypeNamesOnly,
       );
     }
     return node.localScope;
@@ -57,8 +57,13 @@ class CreateScopesVisitation extends Visitation {
   void visitHasLocalScope(HasLocalScope node, String debugName) {
     createScope(
       node,
-      node is BindingType ? context.rootScope : context.topLevelScope,
+      context.rootScope,
       debugName,
+      // Struct and union fields only need to avoid shadowing the type names
+      // used in their declarations. Their generated code never refers to
+      // top-level functions or globals, so a field can share a name with one
+      // (https://github.com/dart-lang/native/issues/2850).
+      inheritTypeNamesOnly: node is Compound,
     );
     node.visitChildren(visitor);
   }

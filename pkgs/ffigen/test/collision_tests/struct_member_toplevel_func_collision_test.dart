@@ -13,45 +13,47 @@ import '../test_utils.dart';
 void main() {
   group('struct_member_toplevel_func_collision_test', () {
     test('struct member does not conflict with top-level function', () async {
-      final context = testContext(
-        FfiGenerator(
-          output: Output(
-            dart: DartOutput(path: Uri.file('unused')),
-            style: const DynamicLibraryBindings(wrapperName: 'Bindings'),
-          ),
-          visitors: [
-            public_ast.Visitor(
-              func: (node) => node.isIncluded = true,
-              struct: (node) => node.isIncluded = true,
-            ),
-          ],
-          input: Input(
-            entryPoints: [
-              Uri.file(
-                path.join(
-                  packagePathForTests,
-                  'test',
-                  'collision_tests',
-                  'struct_member_toplevel_func_collision.h',
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-      final library = parser.parse(context);
-
-      await matchLibraryWithExpected(
-        context,
-        library,
-        'struct_member_toplevel_func_collision_test_output.dart',
-        [
-          'test',
-          'collision_tests',
-          'expected_bindings',
-          '_expected_struct_member_toplevel_func_collision_bindings.dart',
-        ],
+      await _expectBindings(
+        header: 'struct_member_toplevel_func_collision.h',
+        expected:
+            '_expected_struct_member_toplevel_func_collision_bindings.dart',
       );
     });
   });
+}
+
+Future<void> _expectBindings({
+  required String header,
+  required String expected,
+}) async {
+  final context = testContext(
+    FfiGenerator(
+      output: Output(
+        dart: DartOutput(path: Uri.file('unused')),
+        style: const DynamicLibraryBindings(wrapperName: 'Bindings'),
+      ),
+      visitors: [
+        public_ast.Visitor(
+          func: (node) => node.isIncluded = true,
+          global: (node) => node.isIncluded = true,
+          struct: (node) => node.isIncluded = true,
+        ),
+      ],
+      input: Input(
+        entryPoints: [
+          Uri.file(
+            path.join(packagePathForTests, 'test', 'collision_tests', header),
+          ),
+        ],
+      ),
+    ),
+  );
+  final library = parser.parse(context);
+
+  await matchLibraryWithExpected(context, library, '${header}_output.dart', [
+    'test',
+    'collision_tests',
+    'expected_bindings',
+    expected,
+  ]);
 }

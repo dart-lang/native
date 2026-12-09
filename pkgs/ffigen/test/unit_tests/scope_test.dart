@@ -147,29 +147,50 @@ void main() {
       expect(childSymbol.name, 'bar\$2');
       expect(uncleSymbol.name, 'bar');
     });
-    test('sibling scopes', () {
+    test('inheritTypeNamesOnly', () {
       final root = Scope.createRoot('root');
-      final sibling1 = root.addChild('sibling1');
-      final sibling2 = root.addChild('sibling2');
+      final typesOnly = root.addChild('typesOnly', inheritTypeNamesOnly: true);
+      final grandchild = typesOnly.addChild('grandchild');
+      final normal = root.addChild('normal');
 
-      final rootSymbol = Symbol('foo', SymbolKind.field);
-      final s1Symbol = Symbol('foo', SymbolKind.field);
-      final s2Symbol = Symbol('foo', SymbolKind.field);
-      final s1Other = Symbol('bar', SymbolKind.field);
-      final s2Other = Symbol('bar', SymbolKind.field);
+      final rootType = Symbol('Foo', SymbolKind.klass);
+      final rootPrefix = Symbol('ffi', SymbolKind.lib);
+      final rootFunc = Symbol('bar', SymbolKind.method);
+      final rootGlobal = Symbol('baz', SymbolKind.field);
+      root
+        ..add(rootType)
+        ..add(rootPrefix)
+        ..add(rootFunc)
+        ..add(rootGlobal);
 
-      root.add(rootSymbol);
-      sibling1.add(s1Symbol);
-      sibling2.add(s2Symbol);
-      sibling1.add(s1Other);
-      sibling2.add(s2Other);
+      Symbol field(String name) => Symbol(name, SymbolKind.field);
+      final typesOnlyFields = [field('Foo'), field('ffi'), field('bar')];
+      final typesOnlyGlobal = field('baz');
+      final grandchildFields = [field('Foo'), field('bar')];
+      final normalFields = [field('Foo'), field('bar')];
+      typesOnlyFields.forEach(typesOnly.add);
+      typesOnly.add(typesOnlyGlobal);
+      grandchildFields.forEach(grandchild.add);
+      normalFields.forEach(normal.add);
 
       root.fillNames();
-      expect(rootSymbol.name, 'foo');
-      expect(s1Symbol.name, 'foo\$1');
-      expect(s2Symbol.name, 'foo\$1');
-      expect(s1Other.name, 'bar');
-      expect(s2Other.name, 'bar');
+
+      // Type names and import prefixes are still avoided...
+      expect(typesOnlyFields[0].name, 'Foo\$1');
+      expect(typesOnlyFields[1].name, 'ffi\$1');
+      // ...but functions and variables in the parent are not.
+      expect(typesOnlyFields[2].name, 'bar');
+      expect(typesOnlyGlobal.name, 'baz');
+      // Grandchildren inherit all names from the types-only scope itself, and
+      // the type names from further up.
+      expect(grandchildFields[0].name, 'Foo\$2');
+      expect(grandchildFields[1].name, 'bar\$1');
+      // Normal children are unaffected.
+      expect(normalFields[0].name, 'Foo\$1');
+      expect(normalFields[1].name, 'bar\$1');
+      // Parent names never change.
+      expect(rootType.name, 'Foo');
+      expect(rootFunc.name, 'bar');
     });
   });
 }
