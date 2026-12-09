@@ -83,24 +83,18 @@ class AndroidSdkTools {
       await _getFile(sdkRoot, 'platforms', versionOrder, 'android.jar');
 
   static const _gradleGetClasspathTaskName = 'getReleaseCompileClasspath';
+  static const _gradleCollectClasspathTaskName =
+      '_jnigenCollectReleaseCompileClasspath';
 
   static const _gradleGetClasspathStub = '''
 // Gradle stub for listing dependencies in JNIgen. If found in
-// android/build.gradle, please delete the following task.
-tasks.register("$_gradleGetClasspathTaskName") {
-  // Tell Gradle to complete the configuration phase of all subprojects (eg
-  // Flutter plugins) before continuing configuration of this project.
-  allprojects { project ->
-    if (project != rootProject) {
-      evaluationDependsOn(project.path)
-    }
-  }
-
-  // Fetch all the dependencies and extract the JARs.
-  allprojects { project ->
-    def config = project.configurations.findByName("releaseCompileClasspath")
-    if (config == null) return
-    try {
+// android/build.gradle, please delete the following tasks.
+allprojects { p ->
+  p.tasks.register("$_gradleCollectClasspathTaskName") {
+    ext.jnigenClasspath = []
+    def views = []
+    p.configurations.matching { it.name == "releaseCompileClasspath" }.configureEach { config ->
+      if (!config.canBeResolved) return
       // Find all JARs.
       def jarView = config.incoming.artifactView {
         attributes {
@@ -109,6 +103,7 @@ tasks.register("$_gradleGetClasspathTaskName") {
         lenient = true
       }
       inputs.files(jarView.files)
+      views << jarView
 
       // Also find all JARs stored in AARs.
       def aarView = config.incoming.artifactView {
@@ -118,8 +113,19 @@ tasks.register("$_gradleGetClasspathTaskName") {
         lenient = true
       }
       inputs.files(aarView.files)
-    } catch (Exception e) {}
+      views << aarView
+    }
+
+    doLast {
+      ext.jnigenClasspath = views.collectMany { it.files.toList() }
+    }
   }
+}
+
+tasks.register("$_gradleGetClasspathTaskName") {
+  dependsOn(allprojects.collect { p ->
+    p.tasks.named("$_gradleCollectClasspathTaskName")
+  })
 
   // Find all the JARs and print their paths.
   doLast {
@@ -128,8 +134,8 @@ tasks.register("$_gradleGetClasspathTaskName") {
 
       // JNIgen uses the first version of a class it finds, so the order we list
       // the JARs in is important.
-      def mainProject = allprojects.find { project ->
-        project.plugins.hasPlugin("com.android.application")
+      def mainProject = allprojects.find { p ->
+        p.plugins.hasPlugin("com.android.application")
       } ?: project
 
       // Start with the android bootClasspath. This contains things like java.*
@@ -142,26 +148,9 @@ tasks.register("$_gradleGetClasspathTaskName") {
       // Next, add the main project's JARs, followed by all the other project's
       // JARs.
       def projects = ([mainProject] + allprojects).unique()
-      projects.each { project ->
-        def config = project.configurations.findByName("releaseCompileClasspath")
-        if (config == null) return
-        try {
-          // Add all JARs.
-          cp += config.incoming.artifactView {
-            attributes {
-              attribute(org.gradle.api.attributes.Attribute.of("artifactType", String.class), "jar")
-            }
-            lenient = true
-          }.files
-
-          // Add all JARs that were contained in AARs.
-          cp += config.incoming.artifactView {
-            attributes {
-              attribute(org.gradle.api.attributes.Attribute.of("artifactType", String.class), "android-classes-jar")
-            }
-            lenient = true
-          }.files
-        } catch (Exception e) {}
+      projects.each { p ->
+        def collectTask = p.tasks.named("$_gradleCollectClasspathTaskName").get()
+        cp.addAll(collectTask.ext.jnigenClasspath)
       }
 
       // Dedupe and print the absolute paths to all the JARs.
@@ -267,23 +256,15 @@ tasks.register<DefaultTask>("$_gradleGetClasspathTaskName") {
 ''';
 
   static const _gradleGetSourcesTaskName = 'getSources';
+  static const _gradleCollectSourcesTaskName = '_jnigenCollectSources';
   static const _gradleGetSourcesStub = '''
 // Gradle stub for fetching source dependencies in JNIgen. If found in
-// android/build.gradle, please delete the following task.
-tasks.register("$_gradleGetSourcesTaskName") {
-  // Tell Gradle to complete the configuration phase of all subprojects (eg
-  // Flutter plugins) before continuing configuration of this project.
-  allprojects { project ->
-    if (project != rootProject) {
-      evaluationDependsOn(project.path)
-    }
-  }
-
-  // Fetch all the dependencies and extract the JARs.
-  allprojects { project ->
-    def config = project.configurations.findByName("releaseCompileClasspath")
-    if (config == null) return
-    try {
+// android/build.gradle, please delete the following tasks.
+allprojects { p ->
+  p.tasks.register("$_gradleCollectSourcesTaskName") {
+    ext.jnigenSources = []
+    p.configurations.matching { it.name == "releaseCompileClasspath" }.configureEach { config ->
+      if (!config.canBeResolved) return
       // Find all JARs.
       def jarView = config.incoming.artifactView {
         attributes {
@@ -292,23 +273,11 @@ tasks.register("$_gradleGetSourcesTaskName") {
         lenient = true
       }
       inputs.files(jarView.files)
-    } catch (Exception e) {}
-  }
+    }
 
-  // Find all the sources and print their paths.
-  doLast {
-    // JNIgen uses the first version of a class it finds, so the order we list
-    // the sources in is important. So list the main project's sources before
-    // the other projects.
-    def mainProject = allprojects.find { project ->
-      project.plugins.hasPlugin("com.android.application")
-    } ?: project
-    def projects = ([mainProject] + allprojects).unique()
-
-    def sourceArtifacts = []
-    projects.each { project ->
-      def config = project.configurations.findByName("releaseCompileClasspath")
-      if (config == null) return
+    doLast {
+      def config = p.configurations.findByName("releaseCompileClasspath")
+      if (config == null || !config.canBeResolved) return
 
       // Find all dependency artifacts.
       def componentIds = config.incoming.resolutionResult.allDependencies
@@ -316,20 +285,46 @@ tasks.register("$_gradleGetSourcesTaskName") {
         .collect { dependency ->
           dependency.selected.id
         }
-      ArtifactResolutionResult result = dependencies.createArtifactResolutionQuery()
+      if (componentIds.isEmpty()) return
+      ArtifactResolutionResult result = p.dependencies.createArtifactResolutionQuery()
         .forComponents(componentIds)
         .withArtifacts(JvmLibrary, SourcesArtifact)
         .execute()
 
       // Find the sources in each artifact.
+      def sourcesList = []
       result.resolvedComponents.each { ComponentArtifactsResult component ->
         Set<ArtifactResult> sources = component.getArtifacts(SourcesArtifact)
         sources.each { ArtifactResult artifactResult ->
           if (artifactResult instanceof ResolvedArtifactResult) {
-            sourceArtifacts << artifactResult.file
+            sourcesList << artifactResult.file
           }
         }
       }
+      ext.jnigenSources = sourcesList
+    }
+  }
+}
+
+tasks.register("$_gradleGetSourcesTaskName") {
+  dependsOn(allprojects.collect { p ->
+    p.tasks.named("$_gradleCollectSourcesTaskName")
+  })
+
+  // Find all the sources and print their paths.
+  doLast {
+    // JNIgen uses the first version of a class it finds, so the order we list
+    // the sources in is important. So list the main project's sources before
+    // the other projects.
+    def mainProject = allprojects.find { p ->
+      p.plugins.hasPlugin("com.android.application")
+    } ?: project
+    def projects = ([mainProject] + allprojects).unique()
+
+    def sourceArtifacts = []
+    projects.each { p ->
+      def collectTask = p.tasks.named("$_gradleCollectSourcesTaskName").get()
+      sourceArtifacts.addAll(collectTask.ext.jnigenSources)
     }
 
     // Dedupe and print the absolute paths to all the sources.
