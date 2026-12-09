@@ -275,11 +275,51 @@ class DartOutput {
   String packageExportFileName;
 }
 
-bool _isValidPackageExportFileName(String name) =>
-    name.length > '.dart'.length &&
-    name.endsWith('.dart') &&
-    !name.contains('/') &&
-    !name.contains('\\');
+/// Characters that are not allowed in the package export file name: directory
+/// separators, characters that are illegal in Windows file names, and
+/// characters with special meaning in URIs.
+final _invalidPackageExportFileNameChars = RegExp(
+  r'[<>:"|?*%#\/\\\x00-\x1f]',
+);
+
+/// Windows device names that cannot be used as file names, even with an
+/// extension.
+const _windowsReservedFileNames = {
+  'CON',
+  'PRN',
+  'AUX',
+  'NUL',
+  'COM1',
+  'COM2',
+  'COM3',
+  'COM4',
+  'COM5',
+  'COM6',
+  'COM7',
+  'COM8',
+  'COM9',
+  'LPT1',
+  'LPT2',
+  'LPT3',
+  'LPT4',
+  'LPT5',
+  'LPT6',
+  'LPT7',
+  'LPT8',
+  'LPT9',
+};
+
+bool _isValidPackageExportFileName(String name) {
+  if (name.length <= '.dart'.length || !name.endsWith('.dart')) {
+    return false;
+  }
+  if (_invalidPackageExportFileNameChars.hasMatch(name)) return false;
+  final baseName = p.basenameWithoutExtension(name);
+  // Windows strips trailing dots and spaces from file names, and reserves
+  // device names such as CON and NUL.
+  if (baseName.endsWith(' ') || baseName.endsWith('.')) return false;
+  return !_windowsReservedFileNames.contains(baseName.toUpperCase());
+}
 
 /// Configuration for outputting generated symbols YAML file.
 class SymbolsOutput {

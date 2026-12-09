@@ -375,18 +375,24 @@ void writePackageExportFiles(
   Set<String> fileClassNames,
 ) {
   final exportFileName = config.output.dart.packageExportFileName;
-  final dartFilePaths =
-      fileClassNames.map((name) => '${name.replaceAll('.', '/')}.dart').toSet();
+  // File systems on Windows and macOS are case-insensitive by default, so
+  // collisions are checked case-insensitively.
+  final dartFilePaths = fileClassNames
+      .map((name) => '${name.replaceAll('.', '/')}.dart'.toLowerCase())
+      .toSet();
   for (final package in packages.keys) {
-    final packagePath = package.replaceAll('.', '/');
-    if (dartFilePaths.contains('$packagePath/$exportFileName')) {
+    // Classes in the default (unnamed) Java package have an empty package
+    // name and are generated directly in the output root.
+    final packagePath =
+        package.isEmpty ? '' : '${package.replaceAll('.', '/')}/';
+    if (dartFilePaths.contains('$packagePath$exportFileName'.toLowerCase())) {
       throw StateError(
         'The package export file name "$exportFileName" conflicts with a '
         'generated Dart file in package "$package". Choose a different name '
         'using output.dart.package_export_file_name.',
       );
     }
-    final dirUri = root.resolve('$packagePath/');
+    final dirUri = packagePath.isEmpty ? root : root.resolve(packagePath);
     final exportFileUri = dirUri.resolve(exportFileName);
     final exportFile = File.fromUri(exportFileUri);
     exportFile.createSync(recursive: true);

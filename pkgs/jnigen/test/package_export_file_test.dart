@@ -40,6 +40,14 @@ void main() {
       ('windows path separator', r'sub\dir.dart'),
       ('only extension', '.dart'),
       ('empty', ''),
+      ('windows reserved name', 'con.dart'),
+      ('windows reserved name with caps', 'nul.dart'),
+      ('uri query character', 'a?b.dart'),
+      ('uri fragment character', 'a#b.dart'),
+      ('percent character', 'a%b.dart'),
+      ('illegal windows character', 'a<b.dart'),
+      ('trailing space in base name', 'foo .dart'),
+      ('trailing dot in base name', 'foo..dart'),
     ]) {
       test('$name is rejected', () {
         expect(
@@ -148,6 +156,55 @@ void main() {
       expect(
         File.fromUri(root.uri.resolve('com/example/exports.dart')).existsSync(),
         isTrue,
+      );
+    });
+
+    test('detects collisions case-insensitively', () {
+      expect(
+        () => writePackageExportFiles(
+          makeConfig(root.uri, packageExportFileName: 'FOO.dart'),
+          root.uri,
+          {
+            'com.example': {'Foo'}
+          },
+          {'com.example.Foo'},
+        ),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('writes export file for the default (unnamed) package at the root',
+        () {
+      writePackageExportFiles(
+        makeConfig(root.uri),
+        root.uri,
+        {
+          '': {'Foo'}
+        },
+        {'Foo'},
+      );
+
+      // The export file must be written inside the output root, not escape
+      // to the filesystem root.
+      final exportFile = File.fromUri(root.uri.resolve('_package.dart'));
+      expect(exportFile.existsSync(), isTrue);
+      expect(exportFile.readAsStringSync(), contains("export 'Foo.dart';"));
+    });
+
+    test('detects collisions in the default package', () {
+      // A class named `_package` in the default package produces
+      // `_package.dart` at the output root, colliding with the default
+      // export file name.
+      expect(
+        () => writePackageExportFiles(
+          makeConfig(root.uri),
+          root.uri,
+          {
+            '': {'_package'}
+          },
+          {'_package'},
+        ),
+        throwsA(isA<StateError>()),
       );
     });
   });
