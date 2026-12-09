@@ -378,4 +378,47 @@ void main() {
     expect(type, voidType);
     expect(remaining.length, 0);
   });
+
+  // Regression test for https://github.com/dart-lang/native/issues/3917:
+  // built-in declaration IDs must match real symbolgraph USRs, which never
+  // have trailing whitespace.
+  test('Built-in Foundation type identifier', () {
+    final nsDataDecl = builtInDeclarations.singleWhere(
+      (decl) => decl.name == 'NSData',
+    );
+    expect(nsDataDecl.id, 'c:objc(cs)NSData');
+
+    final fragments = Json(
+      jsonDecode('''
+      [
+        {
+          "kind": "typeIdentifier",
+          "spelling": "NSData",
+          "preciseIdentifier": "c:objc(cs)NSData"
+        }
+      ]
+      '''),
+    );
+
+    final (type, remaining) = parseType(
+      context,
+      parsedSymbols,
+      TokenList(fragments),
+    );
+
+    expect(type.sameAs(nsDataDecl.asDeclaredType), isTrue);
+    expect(remaining.length, 0);
+  });
+
+  test('Built-in declaration IDs have no surrounding whitespace', () {
+    for (final decl in builtInDeclarations) {
+      expect(
+        decl.id,
+        decl.id.trim(),
+        reason:
+            'Built-in declaration "${decl.name}" has surrounding '
+            'whitespace in its ID',
+      );
+    }
+  });
 }
