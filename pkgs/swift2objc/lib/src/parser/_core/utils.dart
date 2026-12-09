@@ -126,8 +126,9 @@ bool isObsoleted(Json symbolJson) {
   final availability = symbolJson['availability'];
   if (!availability.exists) return false;
   for (final entry in availability) {
-    final domain = entry['domain'];
-    final isWildcard = !domain.exists || domain.get<String>() == '*';
+    final domainJson = entry['domain'];
+    final domain = domainJson.exists ? domainJson.get<String>() : '*';
+    final isWildcard = domain == '*';
     // Wildcard entries apply to every platform, so `unavailable` or
     // `obsoleted` means the symbol cannot be used at all. Platform-specific
     // entries are preserved as availability info for the target platform.
@@ -136,9 +137,7 @@ bool isObsoleted(Json symbolJson) {
             entry['obsoleted'].exists)) {
       return true;
     }
-    if (!isWildcard &&
-        domain.get<String>() == 'Swift' &&
-        entry['obsoleted'].exists) {
+    if (domain == 'Swift' && entry['obsoleted'].exists) {
       return true;
     }
   }
