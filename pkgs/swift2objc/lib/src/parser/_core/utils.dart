@@ -97,7 +97,9 @@ List<AvailabilityInfo> parseAvailability(Json symbolJson) {
 }
 
 AvailabilityInfo _parseAvailabilityInfo(Json json) => AvailabilityInfo(
-  domain: json['domain'].get(),
+  // Symbolgraph omits `domain` for wildcard annotations such as
+  // `@available(*, unavailable)`; `*` is the wildcard domain.
+  domain: json['domain'].exists ? json['domain'].get<String>() : '*',
   unavailable: json['isUnconditionallyUnavailable'].get<bool?>() ?? false,
   introduced: _parseAvailabilityVersion(json['introduced']),
   deprecated: _parseAvailabilityVersion(json['deprecated']),
@@ -124,7 +126,19 @@ bool isObsoleted(Json symbolJson) {
   final availability = symbolJson['availability'];
   if (!availability.exists) return false;
   for (final entry in availability) {
-    if (entry['domain'].get<String>() == 'Swift' && entry['obsoleted'].exists) {
+    final domain = entry['domain'];
+    final isWildcard = !domain.exists || domain.get<String>() == '*';
+    // Wildcard entries apply to every platform, so `unavailable` or
+    // `obsoleted` means the symbol cannot be used at all. Platform-specific
+    // entries are preserved as availability info for the target platform.
+    if (isWildcard &&
+        (entry['isUnconditionallyUnavailable'].get<bool?>() == true ||
+            entry['obsoleted'].exists)) {
+      return true;
+    }
+    if (!isWildcard &&
+        domain.get<String>() == 'Swift' &&
+        entry['obsoleted'].exists) {
       return true;
     }
   }
