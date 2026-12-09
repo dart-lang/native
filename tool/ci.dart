@@ -292,6 +292,19 @@ const slowTestPackages = [
   'pkgs/swiftgen',
 ];
 
+/// Packages that have build hooks (directly or via dependencies) and must be
+/// tested from their own package directories.
+///
+/// Running `dart test` from the workspace root does not run build hooks for
+/// workspace packages.
+// TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this workaround
+// once `dart test` runs build hooks from the workspace root.
+const packagesWithBuildHooks = {
+  'pkgs/ffigen',
+  'pkgs/objective_c',
+  'pkgs/swiftgen',
+};
+
 /// Runs `dart analyze` to find static analysis issues.
 class AnalyzeTask extends Task {
   const AnalyzeTask()
@@ -416,24 +429,23 @@ class TestTask extends Task {
     required List<String> packages,
     required ArgResults argResults,
   }) async {
-    final allPackagesWithHook = _packagesWithBuildHooks(packages);
     if (argResults['fast'] as bool) {
       packages = packages
           .where((p) => !slowTestPackages.any((slow) => p.contains(slow)))
           .toList();
     }
-    // Run packages with build hooks (directly or via dependencies) separately
-    // from their own package directory, because running `dart test` from the
-    // workspace root does not run build hooks for workspace packages.
+    // Run packages with build hooks separately from their own package
+    // directory, because running `dart test` from the workspace root does not
+    // run build hooks for workspace packages.
     // TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this
     // workaround once `dart test` runs build hooks from the workspace root.
     final packagesWithHook = [
       for (final package in packages)
-        if (allPackagesWithHook.contains(package)) package,
+        if (packagesWithBuildHooks.contains(package)) package,
     ];
     final packagesWithoutHook = [
       for (final package in packages)
-        if (!allPackagesWithHook.contains(package)) package,
+        if (!packagesWithBuildHooks.contains(package)) package,
     ];
     final testUris = getUriInPackage(packagesWithoutHook, 'test');
     final collectCoverage = coverageTask.shouldRun(argResults);
@@ -477,61 +489,6 @@ class TestTask extends Task {
         allowedExitCodes: const {0, 79},
       );
     }
-  }
-
-  // TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this
-  // workaround once `dart test` runs build hooks from the workspace root.
-  /// Returns workspace package paths that have a build hook directly or
-  /// transitively through their workspace `dependencies` or `dev_dependencies`.
-  static Set<String> _packagesWithBuildHooks(List<String> packages) {
-    final depsByName = <String, Set<String>>{};
-    final devDepsByName = <String, Set<String>>{};
-    final hasDirectHook = <String>{};
-    final pathToName = <String, String>{};
-
-    for (final package in packages) {
-      final pubspec =
-          loadYaml(
-                File.fromUri(
-                  repositoryRoot.resolve('$package/pubspec.yaml'),
-                ).readAsStringSync(),
-              )
-              as Map;
-      final name = pubspec['name'] as String;
-      pathToName[package] = name;
-      depsByName[name] = {
-        ...?(pubspec['dependencies'] as Map?)?.keys.cast<String>(),
-      };
-      devDepsByName[name] = {
-        ...?(pubspec['dev_dependencies'] as Map?)?.keys.cast<String>(),
-      };
-      if (File.fromUri(
-        repositoryRoot.resolve('$package/hook/build.dart'),
-      ).existsSync()) {
-        hasDirectHook.add(name);
-      }
-    }
-
-    bool dependsOnHook(String name, Set<String> visited) {
-      if (!visited.add(name)) return false;
-      if (hasDirectHook.contains(name)) return true;
-      return (depsByName[name] ?? const <String>{}).any(
-        (dep) => dependsOnHook(dep, visited),
-      );
-    }
-
-    bool packageHasHook(String name) {
-      final visited = <String>{};
-      return dependsOnHook(name, visited) ||
-          (devDepsByName[name] ?? const <String>{}).any(
-            (dep) => dependsOnHook(dep, visited),
-          );
-    }
-
-    return {
-      for (final MapEntry(key: package, value: name) in pathToName.entries)
-        if (packageHasHook(name)) package,
-    };
   }
 }
 
