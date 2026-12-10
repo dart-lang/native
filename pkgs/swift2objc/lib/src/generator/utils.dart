@@ -52,7 +52,7 @@ String generateAnnotations(Declaration decl) {
 }
 
 List<String> generateAvailability(Declaration decl) =>
-    decl.availability.map(_generateAvailabilityInfo).toList();
+    decl.availability.map(_generateAvailabilityInfo).toList()..sort();
 
 String _generateAvailabilityInfo(AvailabilityInfo info) =>
     '@available(${_generateAvailabilityInfoList(info).join(', ')})';
