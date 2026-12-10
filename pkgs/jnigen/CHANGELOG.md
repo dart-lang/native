@@ -2,6 +2,9 @@
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
+- Fix a crash when a class inherits an interface method that uses the
+  interface's type parameter inside a wildcard, such as `List<? extends T>`
+  (#3955).
 
 ## 1.1.2
 
