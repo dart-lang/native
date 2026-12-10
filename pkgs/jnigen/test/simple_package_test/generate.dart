@@ -67,6 +67,8 @@ final javaFiles = [
   join(javaPrefix, 'pkg2', 'Example.java'),
   join(javaPrefix, 'regressions', 'R693.java'),
   join(javaPrefix, 'regressions', 'R2250.java'),
+  join(javaPrefix, 'regressions', 'R3955.java'),
+  join(javaPrefix, 'regressions', 'R3955Base.java'),
   join(javaPrefix, 'simple_package', 'Example.java'),
   join(javaPrefix, 'simple_package', 'Exceptions.java'),
   join(javaPrefix, 'simple_package', 'Fields.java'),

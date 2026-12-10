@@ -465,6 +465,20 @@ class _TypeMover extends TypeVisitor<void> {
   }
 
   @override
+  void visitWildcard(Wildcard node) {
+    if (node.extendsBound case final TypeVar bound) {
+      node.extendsBound = replaceTypeVar(bound);
+    } else {
+      node.extendsBound?.accept(this);
+    }
+    if (node.superBound case final TypeVar bound) {
+      node.superBound = replaceTypeVar(bound);
+    } else {
+      node.superBound?.accept(this);
+    }
+  }
+
+  @override
   void visitArrayType(ArrayType node) {
     if (node.elementType is TypeVar) {
       node.elementType = replaceTypeVar(node.elementType as TypeVar);
