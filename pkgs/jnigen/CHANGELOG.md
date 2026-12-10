@@ -2,8 +2,6 @@
 
 - Handle type parameters that shadow enclosing classes' type parameters
   without generating duplicate Dart declarations.
-- Fix a crash when a class inherits an interface method that uses the
-  interface's type parameter inside a wildcard, such as `List<? extends T>`.
 - Stop adding an enclosing-instance parameter to static methods of inner
   classes.
 - Bump required `package:jni` version to `1.3`.

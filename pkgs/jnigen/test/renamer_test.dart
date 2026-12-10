@@ -301,9 +301,8 @@ void main() {
 
   test('Moving an interface method replaces nested class type variables',
       () async {
-    ReferredType bound(Method method) =>
-        ((method.params.single.type as DeclaredType).params.single as Wildcard)
-            .extendsBound!;
+    ReferredType typeArgument(Method method) =>
+        (method.params.single.type as DeclaredType).params.single;
 
     final boxParam = TypeParam(name: 'T');
     final box = ClassDecl(
@@ -321,7 +320,7 @@ void main() {
                     name: 'items',
                     type: DeclaredType(
                         binaryName: 'java.util.List',
-                        params: [Wildcard(extendsBound: TypeVar(name: 'T'))])),
+                        params: [TypeVar(name: 'T')])),
               ]),
           Method(
               name: 'load',
@@ -351,7 +350,7 @@ void main() {
     await rename(
         Classes({'Box': box, 'RenamedBox': renamedBox, 'IntBox': intBox}));
 
-    expect((bound(box.methods.first) as TypeVar).origin, same(boxParam));
+    expect((typeArgument(box.methods.first) as TypeVar).origin, same(boxParam));
     expect(
         (box.methods.last.asyncReturnType as TypeVar).origin, same(boxParam));
 
@@ -359,14 +358,14 @@ void main() {
         renamedBox.methods.singleWhere((method) => method.name == 'putAll');
     final renamedLoad =
         renamedBox.methods.singleWhere((method) => method.name == 'load');
-    expect((bound(renamedPutAll) as TypeVar).origin, same(renamedParam));
+    expect((typeArgument(renamedPutAll) as TypeVar).origin, same(renamedParam));
     expect((renamedLoad.asyncReturnType as TypeVar).origin, same(renamedParam));
 
     final intPutAll =
         intBox.methods.singleWhere((method) => method.name == 'putAll');
     final intLoad =
         intBox.methods.singleWhere((method) => method.name == 'load');
-    expect(bound(intPutAll).name, 'java.lang.Integer');
+    expect(typeArgument(intPutAll).name, 'java.lang.Integer');
     expect(intLoad.asyncReturnType!.name, 'java.lang.Integer');
   });
 
