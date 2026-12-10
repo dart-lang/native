@@ -751,6 +751,13 @@ class Method with ClassMember, Annotated implements Element<Method> {
   @override
   late ClassDecl classDecl;
 
+  /// The class or interface that originally declares this method.
+  ///
+  /// Differs from [classDecl] when [Linker] clones an inherited superinterface
+  /// method onto a subtype without changing its JVM descriptor.
+  @JsonKey(includeFromJson: false)
+  late ClassDecl declaringClassDecl;
+
   /// Can be used to match with [KotlinFunction]'s descriptor.
   ///
   /// Can create a unique signature in combination with [name].
@@ -801,6 +808,7 @@ class Method with ClassMember, Annotated implements Element<Method> {
       case GenerationStage.linker:
         cloned.descriptor = descriptor;
         cloned.classDecl = classDecl;
+        cloned.declaringClassDecl = declaringClassDecl;
         for (final param in cloned.params) {
           param.method = cloned;
         }

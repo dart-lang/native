@@ -1,0 +1,27 @@
+{
+  "$schema": "../../doc/schema/hook/link_output.generated.schema.json",
+  "assets": [
+    {
+      "encoding": {
+        "file": "/private/var/folders/2y/mngq9h194yzglt4kzttzfq6800klzg/T/0s5bKi/jni/jni_0.pro",
+        "name": "jni_0.pro",
+        "package": "jni"
+      },
+      "type": "proguard_assets/proguard"
+    },
+    {
+      "encoding": {
+        "file": "/private/var/folders/2y/mngq9h194yzglt4kzttzfq6800klzg/T/0s5bKi/jni/jni_1.pro",
+        "name": "jni_1.pro",
+        "package": "jni"
+      },
+      "type": "proguard_assets/proguard"
+    }
+  ],
+  "dependencies": [
+    "/private/var/folders/2y/mngq9h194yzglt4kzttzfq6800klzg/T/0s5bKi/jni/jni_2.pro",
+    "/private/var/folders/2y/mngq9h194yzglt4kzttzfq6800klzg/T/0s5bKi/jni/jni_3.pro"
+  ],
+  "status": "success",
+  "timestamp": "2026-12-04 10:00:00.000"
+}

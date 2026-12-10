@@ -15,6 +15,7 @@ const generateFor = [
   'code_assets',
   'data_assets',
   'hooks_runner',
+  'proguard_assets',
   'web_assets',
 ];
 
@@ -23,6 +24,7 @@ final rootSchemas = loadSchemas([
   packageUri.resolve('../code_assets/doc/schema/'),
   packageUri.resolve('../data_assets/doc/schema/'),
   packageUri.resolve('../hooks_runner/doc/schema/'),
+  packageUri.resolve('../proguard_assets/doc/schema/'),
   packageUri.resolve('../web_assets/doc/schema/'),
 ]);
 
@@ -61,6 +63,7 @@ void main(List<String> args) {
         'Macos': 'MacOS',
         'CodeAssetsCodeAsset': 'NativeCodeAssetNew',
         'DataAssetsDataAsset': 'DataAssetNew',
+        'ProguardAssetsProguardAsset': 'ProguardAsset',
       },
       publicSetters: [
         'BuildOutput',

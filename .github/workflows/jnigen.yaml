@@ -17,19 +17,25 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/jnigen.yaml'
+      - 'pkgs/hooks/**'
       - 'pkgs/jnigen/**'
       - 'pkgs/jni/**'
       - 'pkgs/jni_flutter/**'
       - 'pkgs/jni_util/**'
+      - 'pkgs/proguard_assets/**'
+      - 'pkgs/record_use/**'
       - 'pkgs/snippet_tool/**'
   pull_request:
     # No `branches:` to enable stacked PRs on GitHub.
     paths:
       - '.github/workflows/jnigen.yaml'
+      - 'pkgs/hooks/**'
       - 'pkgs/jnigen/**'
       - 'pkgs/jni/**'
       - 'pkgs/jni_flutter/**'
       - 'pkgs/jni_util/**'
+      - 'pkgs/proguard_assets/**'
+      - 'pkgs/record_use/**'
       - 'pkgs/snippet_tool/**'
   schedule:
     - cron: '0 0 * * 0'
