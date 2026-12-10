@@ -143,7 +143,9 @@ List<Binding> parseToBindings(Context context) {
         throw HeaderParserException(
           [
             'Skipped generating bindings due to errors in source files:',
-            ...context.sourceErrors.map((e) => '  $e'),
+            ...context.sourceErrors.map(
+              (e) => '  ${e.replaceAll('\n', '\n  ')}',
+            ),
           ].join('\n'),
         );
       }
