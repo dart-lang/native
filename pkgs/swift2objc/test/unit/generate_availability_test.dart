@@ -2,11 +2,11 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:swift2objc/src/ast/_core/interfaces/availability.dart';
-import 'package:swift2objc/src/ast/_core/interfaces/declaration.dart';
 import 'package:swift2objc/src/ast/ast_node.dart';
+import 'package:swift2objc/src/ast/availability.dart';
+import 'package:swift2objc/src/ast/declaration.dart';
 import 'package:swift2objc/src/config.dart';
-import 'package:swift2objc/src/generator/_core/utils.dart';
+import 'package:swift2objc/src/generator/utils.dart';
 import 'package:test/test.dart';
 
 class _TestDeclaration extends AstNode implements Declaration {
