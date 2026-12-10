@@ -470,19 +470,24 @@ class GenerateTask extends Task {
     final fix = argResults['fix'] as bool;
     await _runMaybeParallel([
       for (final generator in generators)
-        () => _runProcess('dart', [
-          generator,
-          if (!fix) '--set-exit-if-changed',
-        ]),
+        if (_isInWorkspace(generator, workspace))
+          () => _runProcess('dart', [
+            generator,
+            if (!fix) '--set-exit-if-changed',
+          ]),
       () => _runProcess('dart', [
         'run',
         'snippet_tool',
         if (!fix) '--set-exit-if-changed',
-        ...snippetTargets,
+        for (final target in snippetTargets)
+          if (_isInWorkspace(target, workspace)) target,
       ]),
     ], argResults);
   }
 }
+
+bool _isInWorkspace(String path, Workspace workspace) => workspace.allPackages
+    .any((pkg) => path == pkg.path || path.startsWith('${pkg.path}/'));
 
 /// Runs the main test suite for all packages.
 class TestTask extends Task {

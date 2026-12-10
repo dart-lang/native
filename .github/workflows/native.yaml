@@ -143,3 +143,39 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
 
+  dart:
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [dev, stable]
+
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: .
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: ${{ matrix.sdk }}
+
+      - uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
+        with:
+          ndk-version: r27
+
+      - name: Install native toolchains
+        run: sudo apt-get update && sudo apt-get install clang-15 libclang-18-dev gcc-i686-linux-gnu gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf gcc-riscv64-linux-gnu
+
+      - name: Exclude Flutter packages from workspace
+        run: dart tool/strip_flutter_from_workspace.dart
+
+      - run: dart pub get
+
+      - name: Run pub get, analysis, formatting, generators, tests, and examples.
+        run: dart tool/ci.dart --all --no-apitool --no-coverage --no-flutter ${{ matrix.sdk == 'stable' && '--no-format' || '' }}
+
