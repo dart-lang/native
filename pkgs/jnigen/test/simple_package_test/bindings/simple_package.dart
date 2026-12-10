@@ -11087,6 +11087,269 @@ final class $R2250$Type$ extends jni$_.JType<R2250> {
   String get signature => r'Lcom/github/dart_lang/jnigen/regressions/R2250;';
 }
 
+/// from: `com.github.dart_lang.jnigen.regressions.R3955`
+extension type R3955._(jni$_.JObject _$this)
+    implements jni$_.JObject, R3955Base<jni$_.JString?> {
+  static final _class =
+      jni$_.JClass.forName(r'com/github/dart_lang/jnigen/regressions/R3955');
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<R3955> type = $R3955$Type$();
+}
+
+extension R3955$$Methods on R3955 {
+  static final _id_take = R3955._class.instanceMethodId(
+    r'take',
+    r'(Lcom/github/dart_lang/jnigen/regressions/R3955Base;)I',
+  );
+
+  static final _take = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_CallIntMethod')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public abstract int take(com.github.dart_lang.jnigen.regressions.R3955Base<? super java.lang.String> r3955Base)`
+  core$_.int take(
+    R3955Base<jni$_.JObject?>? r3955Base,
+  ) {
+    final _$$selfRef = reference;
+    final _$r3955Base = r3955Base?.reference ?? jni$_.jNullReference;
+    return _take(
+            _$$selfRef.nonNullPointer, _id_take.pointer, _$r3955Base.pointer)
+        .integer;
+  }
+
+  static final _id_takeAll = R3955._class.instanceMethodId(
+    r'takeAll',
+    r'([Lcom/github/dart_lang/jnigen/regressions/R3955Base;)I',
+  );
+
+  static final _takeAll = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_CallIntMethod')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public abstract int takeAll(com.github.dart_lang.jnigen.regressions.R3955Base[] r3955Bases)`
+  core$_.int takeAll(
+    jni$_.JArray<R3955Base<jni$_.JString?>?>? r3955Bases,
+  ) {
+    final _$$selfRef = reference;
+    final _$r3955Bases = r3955Bases?.reference ?? jni$_.jNullReference;
+    return _takeAll(_$$selfRef.nonNullPointer, _id_takeAll.pointer,
+            _$r3955Bases.pointer)
+        .integer;
+  }
+}
+
+final class $R3955$Type$ extends jni$_.JType<R3955> {
+  @jni$_.internal
+  const $R3955$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lcom/github/dart_lang/jnigen/regressions/R3955;';
+}
+
+/// from: `com.github.dart_lang.jnigen.regressions.R3955Base`
+extension type R3955Base<$T extends jni$_.JObject?>._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+      r'com/github/dart_lang/jnigen/regressions/R3955Base');
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<R3955Base> type = $R3955Base$Type$();
+
+  /// Maps a specific port to the implemented interface.
+  static final core$_.Map<core$_.int, $R3955Base> _$impls = {};
+  static jni$_.JObjectPtr _$invoke(
+    core$_.int port,
+    jni$_.JObjectPtr descriptor,
+    jni$_.JObjectPtr args,
+  ) {
+    return _$invokeMethod(
+      port,
+      jni$_.MethodInvocation.fromAddresses(
+        0,
+        descriptor.address,
+        args.address,
+      ),
+    );
+  }
+
+  static final jni$_.Pointer<
+          jni$_.NativeFunction<
+              jni$_.JObjectPtr Function(
+                  jni$_.Int64, jni$_.JObjectPtr, jni$_.JObjectPtr)>>
+      _$invokePointer = jni$_.Pointer.fromFunction(_$invoke);
+
+  static jni$_.Pointer<jni$_.Void> _$invokeMethod(
+    core$_.int $p,
+    jni$_.MethodInvocation $i,
+  ) {
+    try {
+      final $d = $i.methodDescriptor.toDartString(releaseOriginal: true);
+      final $a = $i.args;
+      if ($d == r'take(Lcom/github/dart_lang/jnigen/regressions/R3955Base;)I') {
+        final $r = _$impls[$p]!.take(
+          ($a![0] as R3955Base<jni$_.JObject?>?),
+        );
+        return $r.toJInteger().reference.toPointer();
+      }
+      if ($d ==
+          r'takeAll([Lcom/github/dart_lang/jnigen/regressions/R3955Base;)I') {
+        final $r = _$impls[$p]!.takeAll(
+          ($a![0] as jni$_.JArray<R3955Base?>?),
+        );
+        return $r.toJInteger().reference.toPointer();
+      }
+    } catch (e) {
+      return jni$_.ProtectedJniExtensions.newDartException(e);
+    }
+    return jni$_.nullptr;
+  }
+
+  static void implementIn<$T extends jni$_.JObject?>(
+    jni$_.JImplementer implementer,
+    $R3955Base<$T> $impl,
+  ) {
+    late final jni$_.RawReceivePort $p;
+    $p = jni$_.RawReceivePort(($m) {
+      if ($m == null) {
+        _$impls.remove($p.sendPort.nativePort);
+        $p.close();
+        return;
+      }
+      final $i = jni$_.MethodInvocation.fromMessage($m);
+      final $r = _$invokeMethod($p.sendPort.nativePort, $i);
+      $i.args?.release();
+      jni$_.ProtectedJniExtensions.returnResult($i.result, $r);
+    });
+    implementer.add(
+      r'com.github.dart_lang.jnigen.regressions.R3955Base',
+      $p,
+      _$invokePointer,
+      [],
+    );
+    final $a = $p.sendPort.nativePort;
+    _$impls[$a] = $impl;
+  }
+
+  factory R3955Base.implement(
+    $R3955Base<$T> $impl,
+  ) {
+    final $i = jni$_.JImplementer();
+    implementIn($i, $impl);
+    return $i.implement<R3955Base<$T>>();
+  }
+}
+
+extension R3955Base$$Methods<$T extends jni$_.JObject?> on R3955Base<$T> {
+  static final _id_take = R3955Base._class.instanceMethodId(
+    r'take',
+    r'(Lcom/github/dart_lang/jnigen/regressions/R3955Base;)I',
+  );
+
+  static final _take = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_CallIntMethod')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public abstract int take(com.github.dart_lang.jnigen.regressions.R3955Base<? super java.lang.String> r3955Base)`
+  core$_.int take(
+    R3955Base<jni$_.JObject?>? r3955Base,
+  ) {
+    final _$$selfRef = reference;
+    final _$r3955Base = r3955Base?.reference ?? jni$_.jNullReference;
+    return _take(
+            _$$selfRef.nonNullPointer, _id_take.pointer, _$r3955Base.pointer)
+        .integer;
+  }
+
+  static final _id_takeAll = R3955Base._class.instanceMethodId(
+    r'takeAll',
+    r'([Lcom/github/dart_lang/jnigen/regressions/R3955Base;)I',
+  );
+
+  static final _takeAll = jni$_.ProtectedJniExtensions.lookup<
+              jni$_.NativeFunction<
+                  jni$_.JniResult Function(
+                      jni$_.Pointer<jni$_.Void>,
+                      jni$_.JMethodIDPtr,
+                      jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>)>>(
+          'globalEnv_CallIntMethod')
+      .asFunction<
+          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
+
+  /// from: `public abstract int takeAll(com.github.dart_lang.jnigen.regressions.R3955Base[] r3955Bases)`
+  core$_.int takeAll(
+    jni$_.JArray<R3955Base<jni$_.JString?>?>? r3955Bases,
+  ) {
+    final _$$selfRef = reference;
+    final _$r3955Bases = r3955Bases?.reference ?? jni$_.jNullReference;
+    return _takeAll(_$$selfRef.nonNullPointer, _id_takeAll.pointer,
+            _$r3955Bases.pointer)
+        .integer;
+  }
+}
+
+abstract base mixin class $R3955Base<$T extends jni$_.JObject?> {
+  factory $R3955Base({
+    required core$_.int Function(R3955Base<jni$_.JObject?>? r3955Base) take,
+    required core$_.int Function(jni$_.JArray<R3955Base?>? r3955Bases) takeAll,
+  }) = _$R3955Base<$T>;
+
+  core$_.int take(R3955Base<jni$_.JObject?>? r3955Base);
+  core$_.int takeAll(jni$_.JArray<R3955Base?>? r3955Bases);
+}
+
+final class _$R3955Base<$T extends jni$_.JObject?> with $R3955Base<$T> {
+  _$R3955Base({
+    required core$_.int Function(R3955Base<jni$_.JObject?>? r3955Base) take,
+    required core$_.int Function(jni$_.JArray<R3955Base?>? r3955Bases) takeAll,
+  })  : _take = take,
+        _takeAll = takeAll;
+
+  final core$_.int Function(R3955Base<jni$_.JObject?>? r3955Base) _take;
+  final core$_.int Function(jni$_.JArray<R3955Base?>? r3955Bases) _takeAll;
+
+  core$_.int take(R3955Base<jni$_.JObject?>? r3955Base) {
+    return _take(r3955Base);
+  }
+
+  core$_.int takeAll(jni$_.JArray<R3955Base?>? r3955Bases) {
+    return _takeAll(r3955Bases);
+  }
+}
+
+final class $R3955Base$Type$ extends jni$_.JType<R3955Base> {
+  @jni$_.internal
+  const $R3955Base$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lcom/github/dart_lang/jnigen/regressions/R3955Base;';
+}
+
 /// from: `com.github.dart_lang.jnigen.regressions.R693$Child`
 extension type R693$Child._(jni$_.JObject _$this) implements R693<R693$Child?> {
   static final _class = jni$_.JClass.forName(
