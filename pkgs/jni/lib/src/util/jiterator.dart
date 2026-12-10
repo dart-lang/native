@@ -9,15 +9,21 @@ import '../jobject.dart';
 
 extension JIteratorToAdapter<E extends JObject?> on JIterator<E> {
   /// Wraps this [JIterator] in an adapter that implements an [Iterator].
-  Iterator<E> asDart() => JIteratorAdapter<E>(this);
+  ///
+  /// The caller retains ownership of this [JIterator] and is still responsible
+  /// for releasing it when done.
+  Iterator<E> asDart() => JIteratorAdapter<E>(this, releaseOnExhaustion: false);
 }
 
 @internal
 final class JIteratorAdapter<E extends JObject?> implements Iterator<E> {
   final JIterator<E?> _itr;
+  final bool _releaseOnExhaustion;
   E? _current;
+  bool _exhausted = false;
 
-  JIteratorAdapter(this._itr);
+  JIteratorAdapter(this._itr, {required bool releaseOnExhaustion})
+      : _releaseOnExhaustion = releaseOnExhaustion;
 
   @override
   E get current => _current as E;
@@ -25,7 +31,15 @@ final class JIteratorAdapter<E extends JObject?> implements Iterator<E> {
   @override
   @pragma('vm:prefer-inline')
   bool moveNext() {
+    if (_exhausted) {
+      return false;
+    }
     if (!_itr.hasNext()) {
+      _exhausted = true;
+      _current = null;
+      if (_releaseOnExhaustion) {
+        _itr.release();
+      }
       return false;
     }
     _current = _itr.next() as E;
