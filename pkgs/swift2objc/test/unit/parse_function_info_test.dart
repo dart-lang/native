@@ -740,5 +740,54 @@ void main() {
       expect(info.params[1].name, equals('rhs'));
       expect(info.params[1].internalName, isNull);
     });
+
+    test('Operator with borrowing and consuming parameters', () {
+      final json = Json(
+        jsonDecode('''
+        [
+          { "kind": "keyword", "spelling": "static" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "keyword", "spelling": "func" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "identifier", "spelling": "!=" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "text", "spelling": "(" },
+          { "kind": "internalParam", "spelling": "lhs" },
+          { "kind": "text", "spelling": ": " },
+          { "kind": "keyword", "spelling": "borrowing" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "typeIdentifier", "spelling": "Self" },
+          { "kind": "text", "spelling": ", " },
+          { "kind": "internalParam", "spelling": "rhs" },
+          { "kind": "text", "spelling": ": " },
+          { "kind": "keyword", "spelling": "consuming" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "typeIdentifier", "spelling": "Self" },
+          { "kind": "text", "spelling": ") -> " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "Bool",
+            "preciseIdentifier": "s:Sb"
+          }
+        ]
+        '''),
+      );
+
+      final info = parseFunctionInfo(
+        context,
+        json,
+        emptySymbolgraph,
+        isOperator: true,
+      );
+
+      final expectedParams = [
+        Parameter(name: 'lhs', type: selfType),
+        Parameter(name: 'rhs', type: selfType),
+      ];
+
+      expectEqualParams(info.params, expectedParams);
+      expect(info.throws, isFalse);
+      expect(info.async, isFalse);
+    });
   });
 }

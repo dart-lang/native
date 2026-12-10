@@ -45,6 +45,9 @@ import 'token_list.dart';
   ParsedSymbolgraph symbolgraph,
   TokenList fragments,
 ) {
+  if (fragments.isEmpty) {
+    throw Exception('Unexpected end of type fragments');
+  }
   final token = fragments[0];
   final parselet = _prefixParsets[_tokenId(token)];
   if (parselet == null) {
@@ -174,16 +177,30 @@ typedef PrefixParselet =
   return (TupleType(elements), currentFragments);
 }
 
+(ReferredType, TokenList) _ignorePrefixParselet(
+  Context context,
+  ParsedSymbolgraph symbolgraph,
+  Json token,
+  TokenList fragments,
+) {
+  if (fragments.isNotEmpty && _tokenId(fragments[0]) == 'text: ') {
+    fragments = fragments.slice(1);
+  }
+  return parseType(context, symbolgraph, fragments);
+}
+
 (ReferredType, TokenList) _inoutParselet(
   Context context,
   ParsedSymbolgraph symbolgraph,
   Json token,
   TokenList fragments,
 ) {
-  if (_tokenId(fragments[0]) == 'text: ') {
-    fragments = fragments.slice(1);
-  }
-  final (type, suffix) = parseType(context, symbolgraph, fragments);
+  final (type, suffix) = _ignorePrefixParselet(
+    context,
+    symbolgraph,
+    token,
+    fragments,
+  );
   return (InoutType(type), suffix);
 }
 
@@ -191,6 +208,8 @@ Map<String, PrefixParselet> _prefixParsets = {
   'typeIdentifier': _typeIdentifierParselet,
   'text: (': _tupleParselet,
   'keyword: inout': _inoutParselet,
+  'keyword: borrowing': _ignorePrefixParselet,
+  'keyword: consuming': _ignorePrefixParselet,
 };
 
 // ========================
