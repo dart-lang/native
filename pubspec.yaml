@@ -135,8 +135,8 @@ workspace:
   - pkgs/test_case_selector
   - pkgs/web_assets
   - pkgs/swift2objc
-  # - pkgs/swiftgen  # TODO
-  # - pkgs/swiftgen/example  # TODO
+  - pkgs/swiftgen
+  - pkgs/swiftgen/example
 
 # Used in tool/
 dev_dependencies:
