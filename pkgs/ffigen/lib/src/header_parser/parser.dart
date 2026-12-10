@@ -141,7 +141,12 @@ List<Binding> parseToBindings(Context context) {
           'Skipped generating bindings due to errors in source files. See https://github.com/dart-lang/native/blob/main/pkgs/ffigen/doc/errors.md.',
         );
         throw HeaderParserException(
-          'Skipped generating bindings due to errors in source files.',
+          [
+            'Skipped generating bindings due to errors in source files:',
+            ...context.sourceErrors.map(
+              (e) => '  ${e.replaceAll('\n', '\n  ')}',
+            ),
+          ].join('\n'),
         );
       }
     }

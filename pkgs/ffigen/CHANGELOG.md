@@ -20,6 +20,8 @@
   is logged for every such declaration.
 - Fix the C++ spelling of function pointer parameters in generated wrappers,
   which was emitted with an extra `*`.
+- Include the clang warnings/errors in the message of the
+  `HeaderParserException` thrown when the headers have errors.
 - Add code generator support for C++ class pointers in struct fields (generating
   wrapper getters/setters) and global variables.
 
