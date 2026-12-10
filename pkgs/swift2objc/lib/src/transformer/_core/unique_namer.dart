@@ -3,61 +3,11 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../../ast/_core/interfaces/compound_declaration.dart';
+import '../../ast/_core/shared/name_utils.dart';
+import '../../ast/declarations/compounds/enum_declaration.dart';
 
 class UniqueNamer {
   final Set<String> _usedNames;
-  final Map<String, String> operatorNames = {
-    '+': 'add',
-    '-': 'subtract',
-    '*': 'multiply',
-    '/': 'divide',
-    '%': 'modulo',
-
-    '==': 'equals',
-    '!=': 'notEquals',
-    '===': 'strictEquals',
-    '!==': 'strictNotEquals',
-
-    '<': 'lessThan',
-    '<=': 'lessThanOrEquals',
-    '>': 'greaterThan',
-    '>=': 'greaterThanOrEquals',
-
-    '!': 'not',
-    '&&': 'logicalAnd',
-    '||': 'logicalOr',
-
-    '&': 'and',
-    '|': 'or',
-    '^': 'xor',
-    '~': 'bitwiseNot',
-
-    '<<': 'shiftLeft',
-    '>>': 'shiftRight',
-
-    '=': 'assign',
-    '+=': 'addAssign',
-    '-=': 'subtractAssign',
-    '*=': 'multiplyAssign',
-    '/=': 'divideAssign',
-    '%=': 'moduloAssign',
-    '&=': 'andAssign',
-    '|=': 'orAssign',
-    '^=': 'xorAssign',
-    '<<=': 'shiftLeftAssign',
-    '>>=': 'shiftRightAssign',
-
-    '++': 'increment',
-    '--': 'decrement',
-
-    '??': 'nilCoalescing',
-    '?': 'question',
-
-    '...': 'closedRange',
-    '..<': 'halfOpenRange',
-
-    '.': 'dot',
-  };
 
   UniqueNamer([Iterable<String> usedNames = const <String>[]])
     : _usedNames = usedNames.toSet();
@@ -66,10 +16,15 @@ class UniqueNamer {
     : _usedNames = {
         ...compoundDeclaration.methods.map((method) => method.name),
         ...compoundDeclaration.properties.map((property) => property.name),
+        if (compoundDeclaration is EnumDeclaration)
+          ...compoundDeclaration.cases.map((c) => c.name),
+        ...compoundDeclaration.nestedDeclarations.map((d) => d.name),
       };
 
+  bool isUsed(String name) => _usedNames.contains(sanitizeIdentifier(name));
+
   String makeUnique(String name) {
-    final uniqueName = _sanitize(name);
+    final uniqueName = sanitizeIdentifier(name);
 
     if (!_usedNames.contains(uniqueName)) {
       _usedNames.add(uniqueName);
@@ -86,15 +41,5 @@ class UniqueNamer {
 
     _usedNames.add(candidateName);
     return candidateName;
-  }
-
-  String _sanitize(String name) {
-    if (name.isEmpty) return 'unnamed';
-
-    if (operatorNames.containsKey(name)) {
-      return operatorNames[name]!;
-    }
-
-    return RegExp(r'\W').hasMatch(name) ? 'operatorOverload' : name;
   }
 }

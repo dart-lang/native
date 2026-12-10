@@ -21,8 +21,8 @@ import Foundation
     return wrappedInstance.listVehicles()
   }
 
-  // This wrapper is a stub. To generate the full wrapper, add Garage.Door
-  // to your config's include function.
+  // This wrapper is a stub. To generate the full wrapper, set isIncluded = true
+  // for Garage.Door in your config's visitors.
   @objc public class DoorWrapper: NSObject {
     var wrappedInstance: Garage.Door
 
@@ -34,8 +34,8 @@ import Foundation
 
 }
 
-// This wrapper is a stub. To generate the full wrapper, add Vehicle
-// to your config's include function.
+// This wrapper is a stub. To generate the full wrapper, set isIncluded = true
+// for Vehicle in your config's visitors.
 @objc public class VehicleWrapper: NSObject {
   var wrappedInstance: Vehicle
 

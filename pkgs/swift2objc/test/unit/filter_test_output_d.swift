@@ -2,8 +2,8 @@
 
 import Foundation
 
-// This wrapper is a stub. To generate the full wrapper, add Dimensions
-// to your config's include function.
+// This wrapper is a stub. To generate the full wrapper, set isIncluded = true
+// for Dimensions in your config's visitors.
 @objc public class DimensionsWrapper: NSObject {
   var wrappedInstance: Dimensions
 
@@ -13,8 +13,8 @@ import Foundation
 
 }
 
-// This wrapper is a stub. To generate the full wrapper, add Engine
-// to your config's include function.
+// This wrapper is a stub. To generate the full wrapper, set isIncluded = true
+// for Engine in your config's visitors.
 @objc public class EngineWrapper: NSObject {
   var wrappedInstance: Engine
 

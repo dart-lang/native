@@ -7,7 +7,6 @@ import 'dart:io';
 import 'package:ffigen/ffigen.dart' as fg;
 import 'package:logging/logging.dart';
 import 'package:pub_semver/pub_semver.dart';
-import 'package:swift2objc/swift2objc.dart' as swift2objc;
 import 'package:swiftgen/swiftgen.dart';
 
 Future<void> main() async {
@@ -25,7 +24,15 @@ Future<void> main() async {
       ),
     ),
     inputs: const [SwiftModuleInput(module: 'AVFAudio')],
-    include: (swift2objc.Declaration d) => d.name == 'AVAudioPlayer',
+    visitors: [
+      Visitor(
+        swiftClass: (node) {
+          if (node.originalName == 'AVAudioPlayer') {
+            node.isIncluded = true;
+          }
+        },
+      ),
+    ],
     output: Output(
       swiftWrapperFile: SwiftWrapperFile(
         path: packageRoot.resolve('avf_audio_wrapper.swift'),
@@ -48,15 +55,6 @@ Future<void> main() async {
           macos: fg.Versions(min: Version(10, 14, 0)),
         ),
       ),
-      visitors: [
-        fg.Visitor(
-          objCInterface: (node) {
-            if (node.name == 'AVAudioPlayerWrapper') {
-              node.isIncluded = true;
-            }
-          },
-        ),
-      ],
     ),
   ).generate(logger: logger, tempDirectory: packageRoot.resolve('temp/'));
 

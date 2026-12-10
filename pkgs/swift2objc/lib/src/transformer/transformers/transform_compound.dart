@@ -5,12 +5,9 @@
 import '../../ast/_core/interfaces/compound_declaration.dart';
 import '../../ast/_core/interfaces/declaration.dart';
 import '../../ast/_core/interfaces/nestable_declaration.dart';
-import '../../ast/_core/shared/parameter.dart';
 import '../../ast/declarations/built_in/built_in_declaration.dart';
 import '../../ast/declarations/compounds/class_declaration.dart';
-import '../../ast/declarations/compounds/members/initializer_declaration.dart';
 import '../../ast/declarations/compounds/members/property_declaration.dart';
-import '../../ast/declarations/compounds/struct_declaration.dart';
 import '../../parser/_core/utils.dart';
 import '../_core/unique_namer.dart';
 import '../_core/utils.dart';
@@ -33,9 +30,18 @@ ClassDeclaration transformCompound(
     type: originalCompound.asDeclaredType,
   );
 
+  final desiredName = originalCompound.wrapperName;
+  final collides =
+      desiredName == originalCompound.name ||
+      parentNamer.isUsed(desiredName) ||
+      state.originalTopLevelNames.contains(desiredName);
+  final swiftWrapperName = parentNamer.makeUnique(
+    collides ? '${originalCompound.name}Wrapper' : desiredName,
+  );
+
   final transformedCompound = ClassDeclaration(
     id: originalCompound.id.addIdSuffix('wrapper'),
-    name: parentNamer.makeUnique('${originalCompound.name}Wrapper'),
+    name: swiftWrapperName,
     source: originalCompound.source,
     availability: originalCompound.availability,
     hasObjCAnnotation: true,
@@ -47,6 +53,7 @@ ClassDeclaration transformCompound(
   );
 
   state.map[originalCompound] = transformedCompound;
+  state.wrapperDartNames[transformedCompound] = desiredName;
 
   transformedCompound.nestedDeclarations = originalCompound.nestedDeclarations
       .map(
@@ -67,11 +74,17 @@ ClassDeclaration transformCompound(
 
   if (!isStub) {
     final (properties, initializers, methods) = transformMembers(
-      properties: originalCompound.properties,
-      initializers: _compoundInitializers(originalCompound),
-      methods: originalCompound.methods,
+      properties: originalCompound.properties
+          .where((p) => p.isIncluded)
+          .toList(),
+      initializers: originalCompound.initializers
+          .where((i) => i.isIncluded)
+          .toList(),
+      methods: originalCompound.methods.where((m) => m.isIncluded).toList(),
       wrappedInstance: wrappedCompoundInstance,
-      namer: parentNamer,
+      owningWrapper: transformedCompound,
+      memberNamer: compoundNamer,
+      globalNamer: state.globalNamer,
       state: state,
     );
 
@@ -81,39 +94,4 @@ ClassDeclaration transformCompound(
   }
 
   return transformedCompound;
-}
-
-List<InitializerDeclaration> _compoundInitializers(
-  CompoundDeclaration originalCompound,
-) {
-  final initializers = originalCompound.initializers;
-  if (originalCompound is! StructDeclaration || initializers.isNotEmpty) {
-    return initializers;
-  }
-  final storedProperties = originalCompound.properties
-      .where((prop) => !prop.isStatic && !prop.hasExplicitGetter)
-      .sortedById();
-
-  if (storedProperties.isEmpty) {
-    return initializers;
-  }
-
-  final implicitInit = InitializerDeclaration(
-    id: originalCompound.id.addIdSuffix('implicit_init'),
-    source: originalCompound.source,
-    availability: originalCompound.availability,
-    params: storedProperties
-        .map(
-          (prop) =>
-              Parameter(name: prop.name, internalName: null, type: prop.type),
-        )
-        .toList(),
-    hasObjCAnnotation: true,
-    isOverriding: false,
-    throws: false,
-    async: false,
-    isFailable: false,
-  );
-
-  return [implicitInit];
 }

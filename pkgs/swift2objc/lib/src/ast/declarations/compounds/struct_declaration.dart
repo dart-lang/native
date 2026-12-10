@@ -51,9 +51,19 @@ class StructDeclaration extends AstNode implements CompoundDeclaration {
   @override
   List<InnerNestableDeclaration> nestedDeclarations;
 
+  @override
+  String wrapperName;
+
+  @override
+  bool isIncluded;
+
+  @override
+  bool includeExtensions;
+
   StructDeclaration({
     required this.id,
     required this.name,
+    String? wrapperName,
     required this.source,
     this.lineNumber,
     required this.availability,
@@ -64,7 +74,9 @@ class StructDeclaration extends AstNode implements CompoundDeclaration {
     this.typeParams = const [],
     this.nestingParent,
     this.nestedDeclarations = const [],
-  });
+    this.isIncluded = false,
+    this.includeExtensions = true,
+  }) : wrapperName = wrapperName ?? '${name}Wrapper';
 
   @override
   void visit(Visitation visitation) => visitation.visitStructDeclaration(this);

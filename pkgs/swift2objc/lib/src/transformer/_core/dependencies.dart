@@ -5,6 +5,7 @@
 import '../../ast/_core/interfaces/compound_declaration.dart';
 import '../../ast/_core/interfaces/declaration.dart';
 import '../../ast/declarations/compounds/class_declaration.dart';
+import '../../ast/declarations/compounds/enum_declaration.dart';
 import '../../ast/declarations/compounds/extension_declaration.dart';
 import '../../ast/declarations/compounds/protocol_declaration.dart';
 import '../../ast/declarations/compounds/struct_declaration.dart';
@@ -12,34 +13,49 @@ import '../../ast/declarations/globals/globals.dart';
 import '../../ast/visitor.dart';
 
 class FindIncludesVisitation extends Visitation {
-  final bool Function(Declaration) filter;
   final includes = <Declaration>{};
-
-  FindIncludesVisitation(this.filter);
 
   @override
   void visitDeclaration(Declaration node) {
-    if (!node.isBuiltIn && filter(node)) {
+    // Only specific top-level / nested declaration types can be included.
+  }
+
+  @override
+  void visitGlobalFunctionDeclaration(GlobalFunctionDeclaration node) {
+    if (!node.isBuiltIn && node.isIncluded) {
       includes.add(node);
-      node.visitChildren(visitor);
+    }
+  }
+
+  @override
+  void visitGlobalVariableDeclaration(GlobalVariableDeclaration node) {
+    if (!node.isBuiltIn && node.isIncluded) {
+      includes.add(node);
     }
   }
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
-    if (includes.contains(node.extendedType.declaration)) {
+    if (node.isBuiltIn) return;
+    final target = node.extendedType.declaration;
+    final includedByTarget =
+        target is CompoundDeclaration &&
+        !target.isBuiltIn &&
+        target.isIncluded &&
+        target.includeExtensions;
+    if (node.isIncluded || includedByTarget) {
       includes.add(node);
-      node.visitChildren(visitor);
     }
   }
 
   @override
   void visitCompoundDeclaration(CompoundDeclaration node) {
-    visitDeclaration(node);
+    if (!node.isBuiltIn && node.isIncluded) {
+      includes.add(node);
+    }
 
-    // Visit the nested declarations even if this declaration is filtered. That
-    // way the nested declarations may pass the filter (in which case this
-    // declaration would be stubbed).
+    // Visit nested declarations even if this declaration is excluded, so
+    // nested declarations may be included independently (stubbing the parent).
     node.nestedDeclarations.forEach(visitor.visit);
   }
 }
@@ -48,13 +64,14 @@ class ListDeclsVisitation extends Visitation {
   final Set<Declaration> includes;
   final Set<Declaration> directTransitives;
   final topLevelDecls = <Declaration>{};
+  final extensionDecls = <ExtensionDeclaration>{};
   final stubDecls = <Declaration>{};
 
   ListDeclsVisitation(this.includes, this.directTransitives);
 
   @override
   void visitDeclaration(Declaration node) {
-    // Already did all the children visitiing in the other visitors.
+    // Already did all the children visiting in the other visitors.
   }
 
   @override
@@ -69,7 +86,7 @@ class ListDeclsVisitation extends Visitation {
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
-    topLevelDecls.add(node);
+    extensionDecls.add(node);
   }
 
   @override
@@ -89,19 +106,28 @@ class FindDirectTransitiveDepsVisitation extends Visitation {
 
   FindDirectTransitiveDepsVisitation(this.includes);
 
-  void _visitImpl(Declaration node, bool forceVisitChildren) {
-    directTransitives.add(node);
-    if (forceVisitChildren || includes.contains(node)) {
-      node.visitChildren(visitor);
-    }
+  void _visitIncludedCompoundMembers(CompoundDeclaration node) {
+    visitor.visitAll(node.properties.where((p) => p.isIncluded));
+    visitor.visitAll(node.methods.where((m) => m.isIncluded));
+    visitor.visitAll(node.initializers.where((i) => i.isIncluded));
+    visitor.visitAll(node.typeParams);
+    visitor.visitAll(node.nestedDeclarations);
   }
 
   @override
-  void visitDeclaration(Declaration node) => _visitImpl(node, true);
+  void visitDeclaration(Declaration node) {
+    directTransitives.add(node);
+    node.visitChildren(visitor);
+  }
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    _visitImpl(node, false);
+    directTransitives.add(node);
+    if (includes.contains(node)) {
+      _visitIncludedCompoundMembers(node);
+      visitor.visit(node.wrappedInstance);
+      visitor.visit(node.wrapperInitializer);
+    }
 
     // Always visit the super type, protocols, and nesting parent, regardless of
     // whether the node is directly included. This ensures that super types etc
@@ -114,7 +140,10 @@ class FindDirectTransitiveDepsVisitation extends Visitation {
 
   @override
   void visitProtocolDeclaration(ProtocolDeclaration node) {
-    _visitImpl(node, false);
+    directTransitives.add(node);
+    if (includes.contains(node)) {
+      _visitIncludedCompoundMembers(node);
+    }
 
     // See visitClassDeclaration.
     visitor.visitAll(node.conformedProtocols);
@@ -123,10 +152,37 @@ class FindDirectTransitiveDepsVisitation extends Visitation {
 
   @override
   void visitStructDeclaration(StructDeclaration node) {
-    _visitImpl(node, false);
+    directTransitives.add(node);
+    if (includes.contains(node)) {
+      _visitIncludedCompoundMembers(node);
+    }
 
     // See visitClassDeclaration.
     visitor.visitAll(node.conformedProtocols);
     visitor.visit(node.nestingParent);
+  }
+
+  @override
+  void visitEnumDeclaration(EnumDeclaration node) {
+    directTransitives.add(node);
+    if (includes.contains(node)) {
+      visitor.visitAll(node.cases.where((c) => c.isIncluded));
+      _visitIncludedCompoundMembers(node);
+    }
+
+    // See visitClassDeclaration.
+    visitor.visitAll(node.conformedProtocols);
+    visitor.visit(node.nestingParent);
+  }
+
+  @override
+  void visitExtensionDeclaration(ExtensionDeclaration node) {
+    directTransitives.add(node);
+    if (includes.contains(node)) {
+      visitor.visit(node.extendedType);
+      visitor.visitAll(node.properties.where((p) => p.isIncluded));
+      visitor.visitAll(node.methods.where((m) => m.isIncluded));
+      visitor.visitAll(node.initializers.where((i) => i.isIncluded));
+    }
   }
 }

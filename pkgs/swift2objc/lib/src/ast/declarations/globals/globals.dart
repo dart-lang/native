@@ -54,9 +54,14 @@ class GlobalFunctionDeclaration extends AstNode implements FunctionDeclaration {
   @override
   List<String> statements;
 
+  String wrapperName;
+
+  bool isIncluded;
+
   GlobalFunctionDeclaration({
     required this.id,
     required this.name,
+    String? wrapperName,
     required this.source,
     this.lineNumber,
     required this.availability,
@@ -66,7 +71,8 @@ class GlobalFunctionDeclaration extends AstNode implements FunctionDeclaration {
     this.statements = const [],
     this.throws = false,
     this.async = false,
-  });
+    this.isIncluded = false,
+  }) : wrapperName = wrapperName ?? '${name}Wrapper';
 
   @override
   void visit(Visitation visitation) =>
@@ -110,9 +116,14 @@ class GlobalVariableDeclaration extends AstNode implements VariableDeclaration {
   @override
   bool async;
 
+  String wrapperName;
+
+  bool isIncluded;
+
   GlobalVariableDeclaration({
     required this.id,
     required this.name,
+    String? wrapperName,
     required this.source,
     this.lineNumber,
     required this.availability,
@@ -120,7 +131,9 @@ class GlobalVariableDeclaration extends AstNode implements VariableDeclaration {
     required this.isConstant,
     required this.throws,
     required this.async,
-  }) : assert(!(throws && !isConstant));
+    this.isIncluded = false,
+  }) : wrapperName = wrapperName ?? '${name}Wrapper',
+       assert(!(throws && !isConstant));
 
   @override
   void visit(Visitation visitation) =>

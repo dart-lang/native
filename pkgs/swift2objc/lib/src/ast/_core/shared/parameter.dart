@@ -8,10 +8,16 @@ import 'referred_type.dart';
 /// Describes parameters of function-like entities (e.g methods).
 class Parameter extends AstNode {
   String name;
+  String wrapperName;
   String? internalName;
   ReferredType type;
 
-  Parameter({required this.name, this.internalName, required this.type});
+  Parameter({
+    required this.name,
+    String? wrapperName,
+    this.internalName,
+    required this.type,
+  }) : wrapperName = wrapperName ?? name;
 
   @override
   String toString() => '$name $internalName: $type';

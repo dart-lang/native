@@ -64,10 +64,15 @@ class InitializerDeclaration extends AstNode
   @override
   List<String> statements;
 
+  String wrapperName;
+
+  bool isIncluded;
+
   String get fullName => [name, for (final p in params) p.name].join(':');
 
   InitializerDeclaration({
     required this.id,
+    String? wrapperName,
     required this.source,
     this.lineNumber,
     required this.availability,
@@ -79,7 +84,8 @@ class InitializerDeclaration extends AstNode
     required this.async,
     required this.isFailable,
     this.isExtensionMember = false,
-  });
+    this.isIncluded = true,
+  }) : wrapperName = wrapperName ?? (async ? 'initWrapper' : 'init');
 
   @override
   void visit(Visitation visitation) =>

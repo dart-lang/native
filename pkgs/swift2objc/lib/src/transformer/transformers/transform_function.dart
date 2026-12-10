@@ -6,9 +6,11 @@ import '../../ast/_core/interfaces/function_declaration.dart';
 import '../../ast/_core/shared/parameter.dart';
 import '../../ast/_core/shared/referred_type.dart';
 import '../../ast/declarations/built_in/built_in_declaration.dart';
+import '../../ast/declarations/compounds/class_declaration.dart';
 import '../../ast/declarations/compounds/members/method_declaration.dart';
 import '../../ast/declarations/compounds/members/property_declaration.dart';
 import '../../ast/declarations/globals/globals.dart';
+import '../_core/objc_selector.dart';
 import '../_core/unique_namer.dart';
 import '../_core/utils.dart';
 import '../transform.dart';
@@ -25,9 +27,11 @@ MethodDeclaration? transformMethod(
   MethodDeclaration originalMethod,
   PropertyDeclaration wrappedClassInstance,
   UniqueNamer globalNamer,
-  TransformationState state,
-) {
-  if (disallowedMethods.contains(originalMethod.name)) {
+  TransformationState state, {
+  UniqueNamer? memberNamer,
+}) {
+  assert(!originalMethod.isOperator || memberNamer != null);
+  if (disallowedMethods.contains(originalMethod.wrapperName)) {
     return null;
   }
   if (originalMethod.isOperator &&
@@ -36,24 +40,26 @@ MethodDeclaration? transformMethod(
   }
 
   final wrapperMethodName = originalMethod.isOperator
-      ? globalNamer.makeUnique(originalMethod.name)
-      : originalMethod.name;
+      ? memberNamer!.makeUnique(originalMethod.wrapperName)
+      : originalMethod.wrapperName;
 
   return _transformFunction(
     originalMethod,
     globalNamer,
     state,
     wrapperMethodName: wrapperMethodName,
-    originalCallStatementGenerator: (arguments) {
+    originalCallStatementGenerator: (arguments, transformedParams) {
       final methodSource = originalMethod.isStatic
           ? wrappedClassInstance.type.swiftType
           : wrappedClassInstance.name;
 
       if (originalMethod.isOperator) {
-        final params = originalMethod.params;
-        return '${params[0].internalName ?? params[0].name}.wrappedInstance '
-            '${originalMethod.name} '
-            '${params[1].internalName ?? params[1].name}.wrappedInstance';
+        final lhs =
+            transformedParams[0].internalName ?? transformedParams[0].name;
+        final rhs =
+            transformedParams[1].internalName ?? transformedParams[1].name;
+        return '$lhs.wrappedInstance ${originalMethod.name} '
+            '$rhs.wrappedInstance';
       }
 
       return '$methodSource.${originalMethod.name}($arguments)';
@@ -63,47 +69,114 @@ MethodDeclaration? transformMethod(
 
 MethodDeclaration transformGlobalFunction(
   GlobalFunctionDeclaration globalFunction,
+  ClassDeclaration globalsWrapper,
   UniqueNamer globalNamer,
   TransformationState state,
 ) {
-  return _transformFunction(
+  final avoidsShadowing = state.originalTopLevelNames.contains(
+    globalFunction.wrapperName,
+  );
+  final wrapperMethodName = globalNamer.makeUnique(
+    avoidsShadowing
+        ? '${globalFunction.name}Wrapper'
+        : globalFunction.wrapperName,
+  );
+
+  final transformedMethod = _transformFunction(
     globalFunction,
     globalNamer,
     state,
-    wrapperMethodName: globalNamer.makeUnique('${globalFunction.name}Wrapper'),
-    originalCallStatementGenerator: (arguments) =>
+    wrapperMethodName: wrapperMethodName,
+    originalCallStatementGenerator: (arguments, _) =>
         '${globalFunction.name}($arguments)',
   );
+
+  if (avoidsShadowing) {
+    final selector = computeObjCMethodSelector(
+      baseName: wrapperMethodName,
+      params: transformedMethod.params,
+      throws: transformedMethod.throws,
+      async: transformedMethod.async,
+    );
+    state.recordMemberRename(
+      globalsWrapper,
+      selector,
+      globalFunction.wrapperName,
+    );
+  }
+
+  return transformedMethod;
 }
 
 // -------------------------- Core Implementation --------------------------
 
+List<Parameter> transformParams(
+  List<Parameter> originalParams,
+  UniqueNamer globalNamer,
+  TransformationState state,
+) {
+  final localParamNamer = UniqueNamer();
+  return [
+    for (var i = 0; i < originalParams.length; ++i)
+      _transformParam(
+        i,
+        originalParams[i],
+        localParamNamer,
+        globalNamer,
+        state,
+      ),
+  ];
+}
+
 Parameter _transformParam(
   int index,
   Parameter p,
+  UniqueNamer localParamNamer,
   UniqueNamer globalNamer,
   TransformationState state,
-) => Parameter(
-  name: p.name.isEmpty ? '_' : p.name,
-  internalName: p.name.isEmpty && p.internalName == null
-      ? 'arg$index'
-      : p.internalName,
-  type: transformReferredType(p.type, globalNamer, state),
-);
+) {
+  final externalLabel = p.wrapperName.isEmpty ? '_' : p.wrapperName;
+  String? internalName;
+  if (externalLabel == '_') {
+    internalName =
+        p.internalName ??
+        (p.name.isNotEmpty && p.name != '_' ? p.name : 'arg$index');
+  } else if (p.internalName != null && p.internalName != externalLabel) {
+    internalName = p.internalName;
+  }
+
+  final desiredLocal = internalName ?? externalLabel;
+  final uniqueLocal = localParamNamer.makeUnique(desiredLocal);
+  if (uniqueLocal != externalLabel) {
+    internalName = uniqueLocal;
+  } else {
+    internalName = null;
+  }
+
+  return Parameter(
+    name: externalLabel,
+    internalName: internalName,
+    type: transformReferredType(p.type, globalNamer, state),
+  );
+}
 
 MethodDeclaration _transformFunction(
   FunctionDeclaration originalFunction,
   UniqueNamer globalNamer,
   TransformationState state, {
   required String wrapperMethodName,
-  required String Function(String arguments) originalCallStatementGenerator,
+  required String Function(String arguments, List<Parameter> transformedParams)
+  originalCallStatementGenerator,
 }) {
-  final transformedParams = [
-    for (var i = 0; i < originalFunction.params.length; ++i)
-      _transformParam(i, originalFunction.params[i], globalNamer, state),
-  ];
+  final transformedParams = transformParams(
+    originalFunction.params,
+    globalNamer,
+    state,
+  );
 
-  final localNamer = UniqueNamer();
+  final localNamer = UniqueNamer(
+    transformedParams.map((p) => p.internalName ?? p.name),
+  );
   final resultName = localNamer.makeUnique('result');
 
   final (wrapperResult, type) = maybeWrapValue(
@@ -132,11 +205,8 @@ MethodDeclaration _transformFunction(
   transformedMethod.statements = _generateStatements(
     originalFunction,
     transformedMethod,
-    globalNamer,
-    localNamer,
     resultName,
     wrapperResult,
-    state,
     originalCallGenerator: originalCallStatementGenerator,
   );
 
@@ -144,7 +214,6 @@ MethodDeclaration _transformFunction(
 }
 
 String generateInvocationParams(
-  UniqueNamer localNamer,
   List<Parameter> originalParams,
   List<Parameter> transformedParams,
 ) {
@@ -155,9 +224,8 @@ String generateInvocationParams(
     final originalParam = originalParams[i];
     final transformedParam = transformedParams[i];
 
-    final transformedParamName = localNamer.makeUnique(
-      transformedParam.internalName ?? transformedParam.name,
-    );
+    final transformedParamName =
+        transformedParam.internalName ?? transformedParam.name;
 
     final (unwrappedParamValue, unwrappedType) = maybeUnwrapValue(
       transformedParam.type,
@@ -181,20 +249,20 @@ String generateInvocationParams(
 List<String> _generateStatements(
   FunctionDeclaration originalFunction,
   MethodDeclaration transformedMethod,
-  UniqueNamer globalNamer,
-  UniqueNamer localNamer,
   String resultName,
-  String wrappedResult,
-  TransformationState state, {
-  required String Function(String arguments) originalCallGenerator,
+  String wrappedResult, {
+  required String Function(String arguments, List<Parameter> transformedParams)
+  originalCallGenerator,
 }) {
   final arguments = generateInvocationParams(
-    localNamer,
     originalFunction.params,
     transformedMethod.params,
   );
 
-  var originalMethodCall = originalCallGenerator(arguments);
+  var originalMethodCall = originalCallGenerator(
+    arguments,
+    transformedMethod.params,
+  );
 
   if (transformedMethod.async) {
     originalMethodCall = 'await $originalMethodCall';

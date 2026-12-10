@@ -32,11 +32,25 @@ ClassDeclaration? transformGlobals(
   );
 
   final transformedProperties = globals.variables
-      .map((variable) => transformGlobalVariable(variable, globalNamer, state))
+      .map(
+        (variable) => transformGlobalVariable(
+          variable,
+          transformedGlobals,
+          globalNamer,
+          state,
+        ),
+      )
       .toList();
 
   final transformedMethods = globals.functions
-      .map((function) => transformGlobalFunction(function, globalNamer, state))
+      .map(
+        (function) => transformGlobalFunction(
+          function,
+          transformedGlobals,
+          globalNamer,
+          state,
+        ),
+      )
       .toList();
 
   transformedGlobals.properties = transformedProperties

@@ -56,9 +56,19 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
   @override
   List<InnerNestableDeclaration> nestedDeclarations;
 
+  @override
+  String wrapperName;
+
+  @override
+  bool isIncluded;
+
+  @override
+  bool includeExtensions;
+
   EnumDeclaration({
     required this.id,
     required this.name,
+    String? wrapperName,
     required this.source,
     required this.availability,
     this.lineNumber,
@@ -70,7 +80,9 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
     this.typeParams = const [],
     this.nestingParent,
     this.nestedDeclarations = const [],
-  });
+    this.isIncluded = false,
+    this.includeExtensions = true,
+  }) : wrapperName = wrapperName ?? '${name}Wrapper';
 
   @override
   void visit(Visitation visitation) => visitation.visitEnumDeclaration(this);
@@ -98,6 +110,8 @@ class EnumCaseDeclaration extends AstNode
   @override
   String name;
 
+  String wrapperName;
+
   @override
   InputConfig? source;
 
@@ -110,14 +124,22 @@ class EnumCaseDeclaration extends AstNode
   @override
   List<EnumCaseParam> params;
 
+  bool isIncluded;
+
   EnumCaseDeclaration({
     required this.id,
     required this.name,
+    String? wrapperName,
     required this.source,
     this.lineNumber,
     required this.availability,
     required this.params,
-  });
+    this.isIncluded = true,
+  }) : wrapperName = wrapperName ?? name;
+
+  @override
+  void visit(Visitation visitation) =>
+      visitation.visitEnumCaseDeclaration(this);
 
   @override
   void visitChildren(Visitor visitor) {
@@ -135,12 +157,16 @@ class EnumCaseParam extends AstNode implements Parameter {
   String name;
 
   @override
+  String wrapperName;
+
+  @override
   ReferredType type;
 
   @override
   covariant Null internalName;
 
-  EnumCaseParam({required this.name, required this.type});
+  EnumCaseParam({required this.name, String? wrapperName, required this.type})
+    : wrapperName = wrapperName ?? name;
 
   @override
   void visitChildren(Visitor visitor) {

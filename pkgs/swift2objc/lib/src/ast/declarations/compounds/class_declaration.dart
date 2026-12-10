@@ -74,9 +74,19 @@ class ClassDeclaration extends AstNode
   @override
   List<InnerNestableDeclaration> nestedDeclarations;
 
+  @override
+  String wrapperName;
+
+  @override
+  bool isIncluded;
+
+  @override
+  bool includeExtensions;
+
   ClassDeclaration({
     required this.id,
     required this.name,
+    String? wrapperName,
     required this.source,
     required this.availability,
     this.lineNumber,
@@ -93,7 +103,10 @@ class ClassDeclaration extends AstNode
     this.wrappedInstance,
     this.wrapperInitializer,
     this.initializers = const [],
-  }) : assert(
+    this.isIncluded = false,
+    this.includeExtensions = true,
+  }) : wrapperName = wrapperName ?? '${name}Wrapper',
+       assert(
          superClass == null ||
              superClass.declaration is ClassDeclaration ||
              superClass.sameAs(objectType),

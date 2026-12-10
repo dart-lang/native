@@ -65,9 +65,14 @@ class PropertyDeclaration extends AstNode
   @override
   bool isExtensionMember;
 
+  String wrapperName;
+
+  bool isIncluded;
+
   PropertyDeclaration({
     required this.id,
     required this.name,
+    String? wrapperName,
     required this.source,
     required this.availability,
     required this.type,
@@ -86,7 +91,9 @@ class PropertyDeclaration extends AstNode
     this.weak = false,
     this.lazy = false,
     this.mutating = false,
-  }) : assert(!(isConstant && hasSetter)),
+    this.isIncluded = true,
+  }) : wrapperName = wrapperName ?? name,
+       assert(!(isConstant && hasSetter)),
        assert(!(hasSetter && throws));
 
   @override
