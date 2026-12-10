@@ -3,14 +3,13 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:logging/logging.dart';
-import 'package:swift2objc/src/ast/_core/shared/referred_type.dart';
-import 'package:swift2objc/src/ast/declarations/built_in/built_in_declaration.dart';
+import 'package:swift2objc/src/ast/ast.dart';
 import 'package:swift2objc/src/config.dart';
 import 'package:swift2objc/src/context.dart';
-import 'package:swift2objc/src/parser/_core/json.dart';
-import 'package:swift2objc/src/parser/_core/parsed_symbolgraph.dart';
-import 'package:swift2objc/src/parser/_core/token_list.dart';
-import 'package:swift2objc/src/parser/parsers/parse_type.dart';
+import 'package:swift2objc/src/parser/json.dart';
+import 'package:swift2objc/src/parser/parse_type.dart';
+import 'package:swift2objc/src/parser/parsed_symbolgraph.dart';
+import 'package:swift2objc/src/parser/token_list.dart';
 import 'package:test/test.dart';
 
 void main() {
