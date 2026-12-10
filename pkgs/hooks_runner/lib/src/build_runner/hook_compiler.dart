@@ -124,7 +124,11 @@ final class HookCompiler {
         environmentForCaching,
       );
       if (modifiedDuringBuild != null) {
-        logger.severe('File modified during build. Build must be rerun.');
+        logger.severe(
+          'File modified during build: '
+          '${modifiedDuringBuild.toFilePath()}. '
+          'Build must be rerun.',
+        );
       }
       return Success((kernelFile, dependenciesHashes, true));
     },

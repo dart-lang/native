@@ -12,6 +12,8 @@
 - Add `DEVELOPER_DIR`, `SDKROOT`, and `JAVA_HOME` to the environment variables
   allowlist.
 - Add `PUB_HOSTED_URL` and `PUB_CACHE` to the environment variables allowlist.
+- Include the path of the modified file in the "File modified during build"
+  error ([#3852](https://github.com/dart-lang/native/issues/3852)).
 - Return `HooksRunnerFailure.infra` instead of throwing an unhandled
   `TimeoutException` or `FileSystemException` when directory locking fails.
 
