@@ -8,10 +8,9 @@ for building and bundling assets for Dart web applications.
 
 When a Dart application is built for the web, web assets are included as part
 of the generated bundle and their URI can be resolved at runtime. Essentially,
-these assets are files in a `web/` directory that can be contributed by
-packages.
+these assets are files whose URI can be resolved at runtime from the asset id.
 
-Data assets can be added in a build hook as follows:
+Web assets can be added in a build hook as follows:
 
 <!-- file://./example/api/web_assets_snippet.dart -->
 ```dart
@@ -44,14 +43,14 @@ For more documentation of hooks, refer to the API docs of
 
 **NOTE**: This package is currently experimental and published under the
 [labs.dart.dev](https://dart.dev/dart-team-packages) pub publisher in order to
-solicit feedback. 
+solicit feedback.
 
 For packages in the labs.dart.dev publisher we generally plan to either graduate
 the package into a supported publisher (dart.dev, tools.dart.dev) after a period
 of feedback and iteration, or discontinue the package. These packages have a
 much higher expected rate of API and breaking changes.
 
-Your feedback is valuable and will help us evolve this package. 
-For bugs, please file an issue in the 
+Your feedback is valuable and will help us evolve this package.
+For bugs, please file an issue in the
 [bug tracker](https://github.com/dart-lang/native/issues).
 

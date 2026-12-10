@@ -6,8 +6,10 @@ import 'package:hooks/hooks.dart';
 
 import 'syntax.g.dart';
 
-/// An asset bundled as data (String or bytes) with a Dart or Flutter
-/// web application.
+/// An asset that can be loaded from a URI at runtime.
+///
+/// Unlike data assets, which only allow resolving their content, web assets
+/// have a URI that can be passed to web APIs (like a `Worker` constructor).
 ///
 /// A web asset is accessible in a Dart or Flutter application. To retrieve an
 /// asset at runtime, the [id] is used. This enables access to the asset
@@ -22,9 +24,21 @@ final class WebUriAsset({
   /// [HookInput.outputDirectoryShared] or [HookInput.outputDirectory] for files
   /// emitted during a hook, and via [HookInput.packageRoot] for files which are
   /// part of the package.
+  ///
+  /// Note that a web URI asset resolves to the _content_ of the file as loaded
+  /// at build time. Tools may assign an opaque URI to each file at build time.
   required final Uri file,
 
   /// The name of this asset, which must be unique for the package.
+  ///
+  /// Note that this does not necessarily influence the URI to the asset at
+  /// runtime. Tools may assign opaque URIs to assets (and can, for example,
+  /// replace names with a content hash). For a package emitting two web assets
+  /// named `a.js` and `b.js`, a JavaScript `import './b.js'` statement is not
+  /// guaranteed to work. Consider rewriting such files to receive URIs to load
+  /// dynamically, or use tools like [import maps].
+  ///
+  /// [import maps]: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap
   required final String name,
 
   /// The package which contains this asset.
