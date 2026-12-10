@@ -289,7 +289,21 @@ const slowTestPackages = [
   'pkgs/native_toolchain_c',
   'pkgs/objective_c',
   'pkgs/swift2objc',
+  'pkgs/swiftgen',
 ];
+
+/// Packages that have build hooks (directly or via dependencies) and must be
+/// tested from their own package directories.
+///
+/// Running `dart test` from the workspace root does not run build hooks for
+/// workspace packages.
+// TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this workaround
+// once `dart test` runs build hooks from the workspace root.
+const packagesWithBuildHooks = {
+  'pkgs/ffigen',
+  'pkgs/objective_c',
+  'pkgs/swiftgen',
+};
 
 /// Runs `dart analyze` to find static analysis issues.
 class AnalyzeTask extends Task {
@@ -375,6 +389,7 @@ class GenerateTask extends Task {
       'pkgs/web_assets',
       'pkgs/record_use',
       'pkgs/swift2objc',
+      'pkgs/swiftgen',
       'pkgs/objective_c',
     ];
     final fix = argResults['fix'] as bool;
@@ -426,14 +441,11 @@ class TestTask extends Task {
     // workaround once `dart test` runs build hooks from the workspace root.
     final packagesWithHook = [
       for (final package in packages)
-        if (File.fromUri(
-          repositoryRoot.resolve('$package/hook/build.dart'),
-        ).existsSync())
-          package,
+        if (packagesWithBuildHooks.contains(package)) package,
     ];
     final packagesWithoutHook = [
       for (final package in packages)
-        if (!packagesWithHook.contains(package)) package,
+        if (!packagesWithBuildHooks.contains(package)) package,
     ];
     final testUris = getUriInPackage(packagesWithoutHook, 'test');
     final collectCoverage = coverageTask.shouldRun(argResults);
@@ -473,6 +485,8 @@ class TestTask extends Task {
           if (collectCoverage) '--coverage=$coveragePath',
           ...reporterArgs,
         ],
+        // Exit code 79 occurs when all tests are filtered out by `@TestOn`.
+        allowedExitCodes: const {0, 79},
       );
     }
   }
@@ -778,6 +792,7 @@ Future<void> _runProcess(
   String executable,
   List<String> arguments, {
   Uri? workingDirectory,
+  Set<int> allowedExitCodes = const {0},
 }) async {
   var commandString = '$executable ${arguments.join(' ')}';
   if (workingDirectory != null) {
@@ -795,7 +810,7 @@ Future<void> _runProcess(
   );
   final exitCode = await process.exitCode;
 
-  if (exitCode != 0) {
+  if (!allowedExitCodes.contains(exitCode)) {
     print('+$commandString failed with exitCode $exitCode.');
     exit(exitCode);
   }
