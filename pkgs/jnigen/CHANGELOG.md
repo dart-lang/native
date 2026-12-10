@@ -2,6 +2,11 @@
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
+- Handle type parameters that shadow enclosing classes' type parameters
+  without generating duplicate Dart declarations.
+- Stop adding an enclosing-instance parameter to static methods of inner
+  classes.
+- Bump required `package:jni` version to `1.3`.
 
 ## 1.1.2
 

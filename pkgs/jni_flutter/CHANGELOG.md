@@ -1,3 +1,7 @@
+## 1.1.1-wip
+
+- Bump the minimum `package:jni` version to 1.3.0-wip for the regenerated bindings.
+
 ## 1.1.0
 
 - Bump `package:jni` dependency to 1.2.1.

@@ -25,7 +25,7 @@ const String version = '1.1.3';
 @visibleForTesting
 const String jniMajorVersion = '1';
 @visibleForTesting
-const String jniMinorVersion = '2';
+const String jniMinorVersion = '3';
 
 // Import prefixes.
 const _jni = r'jni$_';
@@ -81,13 +81,19 @@ extension on DeclaredType {
   List<T> mapTypeParameters<T>(
     T Function(bool isNullable, ReferredType definedType) mapper,
   ) {
-    final result = <T>[];
-    final offset = classDecl.allTypeParams.length - params.length;
-    for (var i = 0; i < classDecl.allTypeParams.length; ++i) {
-      final param = i >= offset ? params[i - offset] : DeclaredType.object;
-      result.add(mapper(classDecl.allTypeParams[i].isNullable, param));
-    }
-    return result;
+    final visible = classDecl.allTypeParams;
+    // Java signatures can include arguments for shadowed outer parameters.
+    // The synthetic enclosing-instance argument already uses the visible ones.
+    final declarations = params.length > visible.length
+        ? classDecl.typeParamsIncludingShadowed
+        : visible;
+    final offset = declarations.length - params.length;
+    return [
+      for (final (i, param) in declarations.indexed)
+        if (visible.contains(param))
+          mapper(param.isNullable,
+              i < offset ? DeclaredType.object : params[i - offset]),
+    ];
   }
 }
 
@@ -487,7 +493,8 @@ ${modifier}final $classRef = $_jni.JClass.forName(r'$internalName');
         .accept(const _TypeParamDef())
         .join(', ')
         .encloseIfNotEmpty('<', '>');
-    final typeParams = node.allTypeParams.map((typeParam) => typeParam.name);
+    final typeParams =
+        node.allTypeParams.map((typeParam) => typeParam.finalName);
     final typeParamsCall = typeParams
         .map((typeParam) => '$_typeParamPrefix$typeParam')
         .join(', ')
@@ -882,7 +889,7 @@ class _TypeGenerator extends TypeVisitor<String> {
       }
     }
     final nullable = includeNullability && node.isNullable ? '?' : '';
-    return '$_typeParamPrefix${node.name}$nullable';
+    return '$_typeParamPrefix${node.origin.finalName}$nullable';
   }
 
   @override
@@ -1023,7 +1030,7 @@ class _TypeParamDef extends Visitor<TypeParam, String> {
     // TODO(https://github.com/dart-lang/native/issues/704): resolve the actual
     // type being extended, if any.
     final nullable = node.isNullable ? '?' : '';
-    return '$_typeParamPrefix${node.name} extends $_jObject$nullable';
+    return '$_typeParamPrefix${node.finalName} extends $_jObject$nullable';
   }
 }
 
@@ -1313,7 +1320,7 @@ ${modifier}final _$idName = $_protectedExtension
       ...node.params.accept(const _ParamCall()),
     ].join(', ');
     final typeParamsCall = node.classDecl.allTypeParams
-        .map((typeParam) => '$_typeParamPrefix${typeParam.name}')
+        .map((typeParam) => '$_typeParamPrefix${typeParam.finalName}')
         .join(', ')
         .encloseIfNotEmpty('<', '>');
     return '_$idName($params).object'
@@ -1396,7 +1403,7 @@ ${modifier}final _$idName = $_protectedExtension
     final String returnType;
     if (node.isConstructor) {
       final typeParamsCall = node.classDecl.allTypeParams
-          .map((typeParam) => '$_typeParamPrefix${typeParam.name}')
+          .map((typeParam) => '$_typeParamPrefix${typeParam.finalName}')
           .join(', ')
           .encloseIfNotEmpty('<', '>');
       returnType = '${node.classDecl.finalName}$typeParamsCall';
@@ -1500,8 +1507,9 @@ ${modifier}final _$idName = $_protectedExtension
 
   void _writeKotlinSignature(Method node) {
     final kotlinFunction = node.kotlinFunction!;
+    // Kotlin metadata indexes the original declarations, including hidden ones.
     final typeParams = [
-      ...node.classDecl.allTypeParams,
+      ...node.classDecl.typeParamsIncludingShadowed,
       ...node.typeParams,
     ];
 

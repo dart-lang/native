@@ -160,11 +160,6 @@ class _KotlinMethodProcessor extends Visitor<Method, void> {
           ? DeclaredType.object.clone()
           : continuationType.clone();
       node.asyncReturnType!.accept(_KotlinTypeProcessor(function.returnType));
-
-      if (!node.asyncReturnType!.isNullable) {
-        node.returnType.annotations ??= [];
-        node.returnType.annotations!.add(Annotation.nonNull);
-      }
     } else {
       node.returnType.accept(_KotlinTypeProcessor(function.returnType));
     }

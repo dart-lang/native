@@ -51,6 +51,23 @@ void _portContinuationIsolateEntry(
 
 void registerTests(String groupName, TestRunnerCallback test) {
   group(groupName, () {
+    test('suspend return type uses the method type parameter', () async {
+      final label = 'outer'.toJString();
+      final value = 42.toJInteger();
+      final outer = Shadow<JDouble, JString>(label);
+      final inner = Shadow$Inner<JString, JInteger>(outer, value);
+      try {
+        final result = await inner.echo<JInteger>(value);
+        expect(result.toDartInt(releaseOriginal: true), 42);
+        expect(outer.outer.toDartString(releaseOriginal: true), 'outer');
+      } finally {
+        inner.release();
+        outer.release();
+        value.release();
+        label.release();
+      }
+    });
+
     test('Suspend functions', () async {
       await using((arena) async {
         final suspendFun = SuspendFun()..releasedBy(arena);

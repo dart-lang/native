@@ -108,9 +108,6 @@ class _ClassLinker extends Visitor<ClassDecl, void> {
   final _Resolver resolve;
   final Set<ClassDecl> linked;
 
-  /// Keeps track of the [TypeParam]s that introduced each type variable.
-  final typeVarOrigin = <String, TypeParam>{};
-
   _ClassLinker(
     this.config,
     this.resolve,
@@ -127,16 +124,21 @@ class _ClassLinker extends Visitor<ClassDecl, void> {
         : resolve(node.outerClassBinaryName);
     node.outerClass?.accept(this);
 
-    // Add type params of outer classes to the nested classes.
+    // Only unshadowed outer type parameters are visible in a nested class.
     final allTypeParams = <TypeParam>[];
     if (!node.isStatic) {
-      allTypeParams.addAll(node.outerClass?.allTypeParams ?? []);
+      final declaredNames = node.typeParams.map((param) => param.name).toSet();
+      allTypeParams.addAll(
+        (node.outerClass?.allTypeParams ?? []).where(
+          (param) => !declaredNames.contains(param.name),
+        ),
+      );
     }
     allTypeParams.addAll(node.typeParams);
     node.allTypeParams = allTypeParams;
-    for (final typeParam in node.allTypeParams) {
-      typeVarOrigin[typeParam.name] = typeParam;
-    }
+    final typeVarOrigin = {
+      for (final typeParam in allTypeParams) typeParam.name: typeParam,
+    };
     final typeLinker = _TypeLinker(resolve, typeVarOrigin);
 
     node.superclass ??= DeclaredType.object;
@@ -145,7 +147,7 @@ class _ClassLinker extends Visitor<ClassDecl, void> {
     superclass.accept(this);
 
     final methodSignatures = <String>{};
-    final methodLinker = _MethodLinker(config, resolve, {...typeVarOrigin});
+    final methodLinker = _MethodLinker(config, resolve, typeVarOrigin);
     for (final method in node.methods) {
       method.classDecl = node;
       method.accept(methodLinker);
@@ -190,31 +192,34 @@ class _ClassLinker extends Visitor<ClassDecl, void> {
 }
 
 class _MethodLinker extends Visitor<Method, void> {
-  _MethodLinker(this.config, this.resolve, this.typeVarOrigin)
-      : typeLinker = _TypeLinker(resolve, typeVarOrigin);
+  _MethodLinker(this.config, this.resolve, this.classTypeVarOrigin);
 
   final JniGenerator config;
   final _Resolver resolve;
-  final Map<String, TypeParam> typeVarOrigin;
-  final _TypeLinker typeLinker;
+  final Map<String, TypeParam> classTypeVarOrigin;
 
   @override
   void visit(Method node) {
     final hasOuterClassArg = !node.classDecl.isStatic &&
         node.classDecl.isNested &&
-        (node.isConstructor || node.isStatic);
+        node.isConstructor;
     if (hasOuterClassArg) {
-      final outerClassTypeParamCount = node.classDecl.allTypeParams.length -
-          node.classDecl.typeParams.length;
+      final outerClass = node.classDecl.outerClass!;
+      final innerParamNames = {
+        for (final param in node.classDecl.typeParams) param.name,
+      };
       final outerClassTypeParams = [
-        for (final typeParam
-            in node.classDecl.allTypeParams.take(outerClassTypeParamCount)) ...[
-          TypeVar(name: typeParam.name)
-            ..annotations = [if (typeParam.hasNonNull) Annotation.nonNull],
-        ]
+        // For Outer<T, S>.Inner<T>, generate Outer<Object, S> so the hidden
+        // outer T still occupies its original slot.
+        for (final typeParam in outerClass.allTypeParams)
+          if (innerParamNames.contains(typeParam.name))
+            DeclaredType.object.clone()
+          else
+            TypeVar(name: typeParam.name)
+              ..annotations = [if (typeParam.hasNonNull) Annotation.nonNull],
       ];
       final outerClassType = DeclaredType(
-        binaryName: node.classDecl.outerClass!.binaryName,
+        binaryName: outerClass.binaryName,
         params: outerClassTypeParams,
         // `$outerClass` parameter must not be null.
         annotations: [Annotation.nonNull],
@@ -223,8 +228,8 @@ class _MethodLinker extends Visitor<Method, void> {
       final usedDoclet = node.descriptor == null;
       // For now the nullity of [node.descriptor] identifies if the doclet
       // backend was used and the method would potentially need "unnesting".
-      // Static methods and constructors of non-static nested classes take an
-      // instance of their outer class as the first parameter.
+      // Constructors of non-static nested classes take an instance of their
+      // outer class as the first parameter.
       //
       // This is not accounted for by the **doclet** summarizer, so we
       // manually add it as the first parameter.
@@ -236,12 +241,41 @@ class _MethodLinker extends Visitor<Method, void> {
         node.params.first = param;
       }
     }
-    for (final typeParam in node.typeParams) {
-      typeVarOrigin[typeParam.name] = typeParam;
-    }
+    // A method's type parameters shadow class parameters only for this method.
+    final typeVarOrigin = {
+      ...classTypeVarOrigin,
+      for (final typeParam in node.typeParams) typeParam.name: typeParam,
+    };
+    final typeLinker = _TypeLinker(resolve, typeVarOrigin);
     node.descriptor = node.accept(_MethodDescriptor(typeVarOrigin));
     node.returnType.accept(typeLinker);
 
+    final typeParamLinker = _TypeParamLinker(typeLinker);
+    final paramLinker = _ParamLinker(typeLinker);
+    for (final typeParam in node.typeParams) {
+      typeParam.accept(typeParamLinker);
+      typeParam.parent = node;
+    }
+    for (final (index, param) in node.params.indexed) {
+      if (hasOuterClassArg && index == 0) {
+        // The enclosing instance uses the class's type parameters.
+        param.accept(_ParamLinker(_TypeLinker(resolve, classTypeVarOrigin)));
+      } else {
+        param.accept(paramLinker);
+      }
+      param.method = node;
+    }
+    if (node.asyncReturnType case final asyncReturnType?) {
+      asyncReturnType.accept(typeLinker);
+      // A suspend return type can be a type variable. Its nullability depends
+      // on the declaration we just linked.
+      if (!asyncReturnType.isNullable) {
+        node.returnType.annotations = [
+          ...?node.returnType.annotations,
+          Annotation.nonNull
+        ];
+      }
+    }
     // If the type itself does not have nullability annotations, use the
     // parent's nullability annotations. Some annotations such as
     // `androidx.annotation.NonNull` only get applied to elements but not types.
@@ -252,17 +286,6 @@ class _MethodLinker extends Visitor<Method, void> {
         ...?node.annotations,
       ];
     }
-    final typeParamLinker = _TypeParamLinker(typeLinker);
-    final paramLinker = _ParamLinker(typeLinker);
-    for (final typeParam in node.typeParams) {
-      typeParam.accept(typeParamLinker);
-      typeParam.parent = node;
-    }
-    for (final param in node.params) {
-      param.accept(paramLinker);
-      param.method = node;
-    }
-    node.asyncReturnType?.accept(typeLinker);
     // Fill out operator overloadings.
     if (node.kotlinFunction?.isOperator ?? false) {
       if (Operator.values.asNameMap()[node.kotlinFunction!.name]
@@ -404,6 +427,11 @@ class _MethodMover extends Visitor<Method, void> {
       node.returnType = typeMover.replaceTypeVar(node.returnType as TypeVar);
     } else {
       node.returnType.accept(typeMover);
+    }
+    if (node.asyncReturnType case final TypeVar asyncReturnType) {
+      node.asyncReturnType = typeMover.replaceTypeVar(asyncReturnType);
+    } else {
+      node.asyncReturnType?.accept(typeMover);
     }
     for (final param in node.params) {
       if (param.type is TypeVar) {
