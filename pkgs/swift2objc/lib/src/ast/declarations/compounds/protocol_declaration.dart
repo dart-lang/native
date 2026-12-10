@@ -50,9 +50,19 @@ class ProtocolDeclaration extends AstNode implements CompoundDeclaration {
   @override
   List<InnerNestableDeclaration> nestedDeclarations;
 
+  @override
+  String wrapperName;
+
+  @override
+  bool isIncluded;
+
+  @override
+  bool includeExtensions;
+
   ProtocolDeclaration({
     required this.id,
     required this.name,
+    String? wrapperName,
     required this.source,
     this.lineNumber,
     required this.availability,
@@ -63,7 +73,9 @@ class ProtocolDeclaration extends AstNode implements CompoundDeclaration {
     required this.typeParams,
     this.nestingParent,
     this.nestedDeclarations = const [],
-  });
+    this.isIncluded = false,
+    this.includeExtensions = true,
+  }) : wrapperName = wrapperName ?? '${name}Wrapper';
 
   @override
   void visit(Visitation visitation) =>

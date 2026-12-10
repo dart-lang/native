@@ -7,6 +7,7 @@ import '../../../ast/_core/interfaces/compound_declaration.dart';
 import '../../../ast/_core/interfaces/declaration.dart';
 import '../../../ast/_core/interfaces/is_extension_member.dart';
 import '../../../ast/_core/interfaces/nestable_declaration.dart';
+import '../../../ast/_core/shared/parameter.dart';
 import '../../../ast/declarations/compounds/class_declaration.dart';
 import '../../../ast/declarations/compounds/extension_declaration.dart';
 import '../../../ast/declarations/compounds/members/initializer_declaration.dart';
@@ -180,6 +181,41 @@ List<Declaration> parseStructDeclaration(
       methods: [],
       initializers: [],
       nestedDeclarations: [],
+    ),
+    onExcessMembers: (structDecl, _) {
+      synthesizeImplicitStructInitializer(structDecl);
+    },
+  );
+}
+
+void synthesizeImplicitStructInitializer(StructDeclaration structDecl) {
+  if (structDecl.isBuiltIn || structDecl.initializers.isNotEmpty) {
+    return;
+  }
+  final storedProperties = structDecl.properties
+      .where((prop) => !prop.isStatic && !prop.hasExplicitGetter)
+      .sortedById();
+
+  if (storedProperties.isEmpty) {
+    return;
+  }
+
+  structDecl.initializers.add(
+    InitializerDeclaration(
+      id: structDecl.id.addIdSuffix('implicit_init'),
+      source: structDecl.source,
+      availability: structDecl.availability,
+      params: storedProperties
+          .map(
+            (prop) =>
+                Parameter(name: prop.name, internalName: null, type: prop.type),
+          )
+          .toList(),
+      hasObjCAnnotation: true,
+      isOverriding: false,
+      throws: false,
+      async: false,
+      isFailable: false,
     ),
   );
 }

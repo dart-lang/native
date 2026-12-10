@@ -5,9 +5,11 @@
 import '../../ast/_core/interfaces/declaration.dart';
 import '../../ast/_core/shared/parameter.dart';
 import '../../ast/_core/shared/referred_type.dart';
+import '../../ast/declarations/compounds/class_declaration.dart';
 import '../../ast/declarations/compounds/members/initializer_declaration.dart';
 import '../../ast/declarations/compounds/members/method_declaration.dart';
 import '../../ast/declarations/compounds/members/property_declaration.dart';
+import '../_core/objc_selector.dart';
 import '../_core/unique_namer.dart';
 import '../transform.dart';
 import 'transform_function.dart';
@@ -16,19 +18,16 @@ import 'transform_referred_type.dart';
 Declaration transformInitializer(
   InitializerDeclaration originalInitializer,
   PropertyDeclaration wrappedClassInstance,
+  ClassDeclaration owningWrapper,
   UniqueNamer globalNamer,
   TransformationState state, {
   bool isConvenience = false,
 }) {
-  final transformedParams = originalInitializer.params
-      .map(
-        (param) => Parameter(
-          name: param.name,
-          internalName: param.internalName,
-          type: transformReferredType(param.type, globalNamer, state),
-        ),
-      )
-      .toList();
+  final transformedParams = transformParams(
+    originalInitializer.params,
+    globalNamer,
+    state,
+  );
 
   if (originalInitializer.async) {
     final methodReturnType = transformReferredType(
@@ -39,7 +38,7 @@ Declaration transformInitializer(
 
     return MethodDeclaration(
       id: originalInitializer.id,
-      name: '${originalInitializer.name}Wrapper',
+      name: originalInitializer.wrapperName,
       source: originalInitializer.source,
       availability: originalInitializer.availability,
       returnType: originalInitializer.isFailable
@@ -80,6 +79,20 @@ Declaration transformInitializer(
     transformedInitializer,
     isConvenience: isConvenience,
   );
+
+  if (originalInitializer.wrapperName != 'init') {
+    final selector = computeObjCMethodSelector(
+      baseName: 'init',
+      params: transformedParams,
+      throws: originalInitializer.throws,
+      async: false,
+    );
+    state.recordMemberRename(
+      owningWrapper,
+      selector,
+      originalInitializer.wrapperName,
+    );
+  }
 
   return transformedInitializer;
 }
@@ -156,9 +169,10 @@ List<String> _generateMethodStatements(
   PropertyDeclaration wrappedClassInstance,
   List<Parameter> transformedParams,
 ) {
-  final localNamer = UniqueNamer();
+  final localNamer = UniqueNamer(
+    transformedParams.map((p) => p.internalName ?? p.name),
+  );
   final arguments = generateInvocationParams(
-    localNamer,
     originalInitializer.params,
     transformedParams,
   );

@@ -75,6 +75,15 @@ void main([List<String>? args]) {
           outputFile: Uri.file(actualOutputFile),
           tempDir: Directory(tempDir).uri,
           preamble: '// Test preamble text',
+          visitors: [
+            Visitor(
+              swiftClass: (node) => node.isIncluded = true,
+              struct: (node) => node.isIncluded = true,
+              enumClass: (node) => node.isIncluded = true,
+              func: (node) => node.isIncluded = true,
+              global: (node) => node.isIncluded = true,
+            ),
+          ],
         ).generate(logger: Logger.root);
 
         final actualOutput = await File(actualOutputFile).readAsString();

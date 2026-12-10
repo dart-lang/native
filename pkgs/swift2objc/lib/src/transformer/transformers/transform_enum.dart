@@ -10,7 +10,6 @@ import '../../ast/declarations/compounds/members/method_declaration.dart';
 import '../../ast/declarations/compounds/members/property_declaration.dart';
 import '../../parser/_core/utils.dart';
 import '../_core/unique_namer.dart';
-import '../_core/utils.dart';
 import '../transform.dart';
 import 'transform_compound.dart';
 import 'transform_function.dart';
@@ -23,17 +22,21 @@ ClassDeclaration transformEnum(
 ) {
   final wrapper = transformCompound(enumDecl, parentNamer, state);
 
-  // Transform enum cases to methods and properties. If the case has associated
-  // values it becomes a method, otherwise it becomes a property. For each case,
-  // first create a fake method/property, then transform the fake. Note that
-  // transforming a property may also generate a method instead of a property.
-  final cases = enumDecl.cases
-      .map((c) => _transformEnumCase(c, enumDecl, wrapper, parentNamer, state))
-      .nonNulls
-      .sortedById();
-  wrapper.methods.addAll(cases.removeWhereType<MethodDeclaration>());
-  wrapper.properties.addAll(cases.removeWhereType<PropertyDeclaration>());
-  assert(cases.isEmpty);
+  if (!wrapper.isStub) {
+    // Transform enum cases to methods and properties. If the case has
+    // associated values it becomes a method, otherwise it becomes a property.
+    // For each case, first create a fake method/property, then transform the
+    // fake. Note that transforming a property may also generate a method
+    // instead of a property.
+    final cases = enumDecl.cases
+        .where((c) => c.isIncluded)
+        .map((c) => _transformEnumCase(c, enumDecl, wrapper, state))
+        .nonNulls
+        .sortedById();
+    wrapper.methods.addAll(cases.removeWhereType<MethodDeclaration>());
+    wrapper.properties.addAll(cases.removeWhereType<PropertyDeclaration>());
+    assert(cases.isEmpty);
+  }
 
   return wrapper;
 }
@@ -42,7 +45,6 @@ Declaration? _transformEnumCase(
   EnumCaseDeclaration caseDecl,
   EnumDeclaration enumDecl,
   ClassDeclaration wrapper,
-  UniqueNamer parentNamer,
   TransformationState state,
 ) {
   if (caseDecl.params.isEmpty) {
@@ -50,6 +52,7 @@ Declaration? _transformEnumCase(
       PropertyDeclaration(
         id: caseDecl.id,
         name: caseDecl.name,
+        wrapperName: caseDecl.wrapperName,
         source: caseDecl.source,
         availability: caseDecl.availability,
         type: enumDecl.asDeclaredType,
@@ -58,7 +61,7 @@ Declaration? _transformEnumCase(
         isStatic: true,
       ),
       wrapper.wrappedInstance!,
-      parentNamer,
+      state.globalNamer,
       state,
     );
   } else {
@@ -66,16 +69,23 @@ Declaration? _transformEnumCase(
       MethodDeclaration(
         id: caseDecl.id,
         name: caseDecl.name,
+        wrapperName: caseDecl.wrapperName,
         source: caseDecl.source,
         availability: caseDecl.availability,
         returnType: enumDecl.asDeclaredType,
         params: caseDecl.params
-            .map((param) => Parameter(name: param.name, type: param.type))
+            .map(
+              (param) => Parameter(
+                name: param.name,
+                wrapperName: param.wrapperName,
+                type: param.type,
+              ),
+            )
             .toList(),
         isStatic: true,
       ),
       wrapper.wrappedInstance!,
-      parentNamer,
+      state.globalNamer,
       state,
     );
   }

@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import '../../ast/declarations/compounds/class_declaration.dart';
 import '../../ast/declarations/compounds/members/initializer_declaration.dart';
 import '../../ast/declarations/compounds/members/method_declaration.dart';
 import '../../ast/declarations/compounds/members/property_declaration.dart';
@@ -22,17 +23,27 @@ transformMembers({
   required List<InitializerDeclaration> initializers,
   required List<MethodDeclaration> methods,
   required PropertyDeclaration wrappedInstance,
-  required UniqueNamer namer,
+  required ClassDeclaration owningWrapper,
+  required UniqueNamer memberNamer,
+  required UniqueNamer globalNamer,
   required TransformationState state,
   bool initializersAreConvenience = false,
 }) {
   final transformedMethods = methods
-      .map((m) => transformMethod(m, wrappedInstance, namer, state))
+      .map(
+        (m) => transformMethod(
+          m,
+          wrappedInstance,
+          globalNamer,
+          state,
+          memberNamer: memberNamer,
+        ),
+      )
       .nonNulls
       .toList();
 
   final transformedProperties = properties
-      .map((p) => transformProperty(p, wrappedInstance, namer, state))
+      .map((p) => transformProperty(p, wrappedInstance, globalNamer, state))
       .nonNulls
       .toList();
 
@@ -41,7 +52,8 @@ transformMembers({
         (i) => transformInitializer(
           i,
           wrappedInstance,
-          namer,
+          owningWrapper,
+          globalNamer,
           state,
           isConvenience: initializersAreConvenience,
         ),

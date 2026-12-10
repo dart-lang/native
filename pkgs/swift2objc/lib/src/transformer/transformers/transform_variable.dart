@@ -5,9 +5,11 @@
 import '../../ast/_core/interfaces/declaration.dart';
 import '../../ast/_core/interfaces/variable_declaration.dart';
 import '../../ast/_core/shared/referred_type.dart';
+import '../../ast/declarations/compounds/class_declaration.dart';
 import '../../ast/declarations/compounds/members/method_declaration.dart';
 import '../../ast/declarations/compounds/members/property_declaration.dart';
 import '../../ast/declarations/globals/globals.dart';
+import '../_core/objc_selector.dart';
 import '../_core/unique_namer.dart';
 import '../_core/utils.dart';
 import '../transform.dart';
@@ -26,7 +28,7 @@ Declaration? transformProperty(
   UniqueNamer globalNamer,
   TransformationState state,
 ) {
-  if (disallowedMethods.contains(originalProperty.name)) {
+  if (disallowedMethods.contains(originalProperty.wrapperName)) {
     return null;
   }
 
@@ -39,25 +41,57 @@ Declaration? transformProperty(
     globalNamer,
     state,
     property: true,
-    wrapperPropertyName: originalProperty.name,
+    wrapperPropertyName: originalProperty.wrapperName,
     variableReferenceExpression: '$propertySource.${originalProperty.name}',
   );
 }
 
 Declaration transformGlobalVariable(
   GlobalVariableDeclaration globalVariable,
+  ClassDeclaration globalsWrapper,
   UniqueNamer globalNamer,
   TransformationState state,
 ) {
-  return _transformVariable(
+  final avoidsShadowing = state.originalTopLevelNames.contains(
+    globalVariable.wrapperName,
+  );
+  final wrapperPropertyName = globalNamer.makeUnique(
+    avoidsShadowing
+        ? '${globalVariable.name}Wrapper'
+        : globalVariable.wrapperName,
+  );
+
+  final transformed = _transformVariable(
     globalVariable,
     globalNamer,
     state,
-    wrapperPropertyName: globalNamer.makeUnique(
-      '${globalVariable.name}Wrapper',
-    ),
+    wrapperPropertyName: wrapperPropertyName,
     variableReferenceExpression: globalVariable.name,
   );
+
+  if (avoidsShadowing) {
+    if (transformed is MethodDeclaration) {
+      final selector = computeObjCMethodSelector(
+        baseName: wrapperPropertyName,
+        params: const [],
+        throws: transformed.throws,
+        async: transformed.async,
+      );
+      state.recordMemberRename(
+        globalsWrapper,
+        selector,
+        globalVariable.wrapperName,
+      );
+    } else if (transformed is PropertyDeclaration) {
+      state.recordMemberRename(
+        globalsWrapper,
+        wrapperPropertyName,
+        globalVariable.wrapperName,
+      );
+    }
+  }
+
+  return transformed;
 }
 
 // -------------------------- Core Implementation --------------------------

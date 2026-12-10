@@ -27,8 +27,18 @@ class SwiftGenerator {
   /// The input Swift APIs.
   final List<SwiftGenInput> inputs;
 
-  /// Determines whether a Swift API included in the generated bindings.
-  final bool Function(swift2objc.Declaration declaration) include;
+  /// AST visitors used to filter and rename Swift declarations (for
+  /// [SwiftFileInput] and [SwiftModuleInput]).
+  ///
+  /// Top-level and nested compound types, global functions, global variables,
+  /// and extensions are excluded (`isIncluded = false`) by default. Members of
+  /// included compounds and extensions are included (`isIncluded = true`) by
+  /// default.
+  ///
+  /// Wrapper classes and renames selected by these visitors are automatically
+  /// bridged into the FFIgen pass, so you do not need to duplicate filters in
+  /// [FfiGeneratorOptions.visitors].
+  final List<swift2objc.Visitor> visitors;
 
   /// Configuration for the output files.
   final Output output;
@@ -36,14 +46,12 @@ class SwiftGenerator {
   /// Configuration for the FFIgen pass.
   final FfiGeneratorOptions ffigen;
 
-  static bool _defaultInclude(swift2objc.Declaration _) => true;
-
   const SwiftGenerator({
     required this.target,
     required this.inputs,
-    this.include = _defaultInclude,
+    this.visitors = const [],
     required this.output,
-    required this.ffigen,
+    this.ffigen = const FfiGeneratorOptions(),
   });
 }
 
@@ -215,11 +223,21 @@ class SwiftModuleInput implements SwiftGenInput {
 }
 
 /// Selected options from [ffigen.FfiGenerator].
+///
+/// For [SwiftFileInput] and [SwiftModuleInput], filtering and renaming should
+/// be done via [SwiftGenerator.visitors] (which automatically bridges wrapper
+/// selections and renames into FFIgen). [FfiGeneratorOptions.visitors] is
+/// primarily intended for [ObjCCompatibleSwiftFileInput] (which bypasses
+/// `swift2objc`) or for optional Objective-C-level overrides.
 class FfiGeneratorOptions {
   /// [ffigen.FfiGenerator.objectiveC]
   final ffigen.ObjectiveC objectiveC;
 
   /// [ffigen.FfiGenerator.visitors]
+  ///
+  /// Primarily intended for [ObjCCompatibleSwiftFileInput]. When used alongside
+  /// [SwiftFileInput] or [SwiftModuleInput], these visitors run after the
+  /// auto-generated bridge visitor and may override its selections or renames.
   final List<ffigen.Visitor> visitors;
 
   const FfiGeneratorOptions({

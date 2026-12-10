@@ -7,22 +7,65 @@ import 'dart:io';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as path;
 
+import 'ast/_core/interfaces/declaration.dart';
 import 'config.dart';
 import 'context.dart';
 import 'generator/generator.dart';
 import 'parser/parser.dart';
+import 'public_ast/api_dumper.dart';
+import 'public_ast/public_ast_builder.dart';
+import 'result.dart';
 import 'transformer/transform.dart';
 import 'utils.dart';
 
 extension Swift2ObjCGeneratorMethod on Swift2ObjCGenerator {
-  /// Used to generate the wrapper swift file.
-  Future<void> generate({required Logger? logger}) => _generateWrapper(
+  /// Used to generate the wrapper swift file and return metadata about the
+  /// generated Objective-C wrapper declarations.
+  Future<Swift2ObjCResult> generate({required Logger? logger}) =>
+      _generateWrapper(
+        this,
+        Context(logger ?? (Logger.detached('dev/null')..level = Level.OFF)),
+      );
+
+  /// Parses the configured Swift inputs and dumps the public API AST in a
+  /// concise, greppable format.
+  Future<String> dumpApi({Logger? logger}) => _dumpApi(
     this,
     Context(logger ?? (Logger.detached('dev/null')..level = Level.OFF)),
   );
 }
 
-Future<void> _generateWrapper(
+Future<String> _dumpApi(Swift2ObjCGenerator config, Context context) async {
+  final (declarations, _) = await _parseInputs(config, context);
+  final publicNodes = buildPublicAst(declarations);
+  return ApiDumperVisitor.dump(publicNodes);
+}
+
+Future<Swift2ObjCResult> _generateWrapper(
+  Swift2ObjCGenerator config,
+  Context context,
+) async {
+  final (declarations, importedModuleNames) = await _parseInputs(
+    config,
+    context,
+  );
+  final publicNodes = buildPublicAst(declarations);
+  for (final visitor in config.visitors) {
+    visitor.visitAll(publicNodes);
+  }
+
+  final (transformedDeclarations, result) = transform(context, declarations);
+  final wrapperCode = generate(
+    transformedDeclarations,
+    importedModuleNames: importedModuleNames,
+    preamble: config.preamble,
+  );
+
+  File.fromUri(config.outputFile).writeAsStringSync(wrapperCode);
+  return result;
+}
+
+Future<(List<Declaration>, List<String>)> _parseInputs(
   Swift2ObjCGenerator config,
   Context context,
 ) async {
@@ -43,54 +86,45 @@ Future<void> _generateWrapper(
   }
   tempDir.createSync();
 
-  final sourceModules = <String?>[];
-  final mergedSymbolgraph = ParsedSymbolgraph();
+  try {
+    final sourceModules = <String?>[];
+    final mergedSymbolgraph = ParsedSymbolgraph();
 
-  final allInputConfigs = [...config.inputs, builtInInputConfig];
+    final allInputConfigs = [...config.inputs, builtInInputConfig];
 
-  for (final input in allInputConfigs) {
-    if (input is HasSymbolgraphCommand) {
-      await _generateSymbolgraphJson(
-        (input as HasSymbolgraphCommand).symbolgraphCommand(
-          await target(),
-          path.absolute((await sdkPath()).path),
-        ),
-        tempDir,
-      );
+    for (final input in allInputConfigs) {
+      if (input is HasSymbolgraphCommand) {
+        await _generateSymbolgraphJson(
+          (input as HasSymbolgraphCommand).symbolgraphCommand(
+            await target(),
+            path.absolute((await sdkPath()).path),
+          ),
+          tempDir,
+        );
+      }
+
+      final symbolgraphFileName = switch (input) {
+        FilesInputConfig() => '${input.tempModuleName}$symbolgraphFileSuffix',
+        ModuleInputConfig() => '${input.module}$symbolgraphFileSuffix',
+        JsonFileInputConfig() => path.absolute(input.jsonFile.path),
+      };
+      final symbolgraphJsonPath = path.join(tempDir.path, symbolgraphFileName);
+      final symbolgraphJson = readJsonFile(symbolgraphJsonPath);
+
+      sourceModules.add(switch (input) {
+        FilesInputConfig() => null,
+        ModuleInputConfig() => input.module,
+        JsonFileInputConfig() => parseModuleName(symbolgraphJson),
+      });
+      mergedSymbolgraph.merge(parseSymbolgraph(input, symbolgraphJson));
     }
 
-    final symbolgraphFileName = switch (input) {
-      FilesInputConfig() => '${input.tempModuleName}$symbolgraphFileSuffix',
-      ModuleInputConfig() => '${input.module}$symbolgraphFileSuffix',
-      JsonFileInputConfig() => path.absolute(input.jsonFile.path),
-    };
-    final symbolgraphJsonPath = path.join(tempDir.path, symbolgraphFileName);
-    final symbolgraphJson = readJsonFile(symbolgraphJsonPath);
-
-    sourceModules.add(switch (input) {
-      FilesInputConfig() => null,
-      ModuleInputConfig() => input.module,
-      JsonFileInputConfig() => parseModuleName(symbolgraphJson),
-    });
-    mergedSymbolgraph.merge(parseSymbolgraph(input, symbolgraphJson));
-  }
-
-  final declarations = parseDeclarations(context, mergedSymbolgraph);
-  final transformedDeclarations = transform(
-    context,
-    declarations,
-    filter: config.include,
-  );
-  final wrapperCode = generate(
-    transformedDeclarations,
-    importedModuleNames: sourceModules.nonNulls.toList(),
-    preamble: config.preamble,
-  );
-
-  File.fromUri(config.outputFile).writeAsStringSync(wrapperCode);
-
-  if (deleteTempDirWhenDone) {
-    tempDir.deleteSync(recursive: true);
+    final declarations = parseDeclarations(context, mergedSymbolgraph);
+    return (declarations, sourceModules.nonNulls.toList());
+  } finally {
+    if (deleteTempDirWhenDone) {
+      tempDir.deleteSync(recursive: true);
+    }
   }
 }
 

@@ -26,12 +26,19 @@ ExtensionDeclaration? transformExtension(
   final wrappedInstance = transformedTarget.wrappedInstance;
   if (wrappedInstance == null) return null;
 
+  final memberNamer = state.extensionNamers.putIfAbsent(
+    transformedTarget,
+    () => UniqueNamer.inCompound(transformedTarget),
+  );
+
   final (properties, initializers, methods) = transformMembers(
-    properties: extDecl.properties,
-    initializers: extDecl.initializers,
-    methods: extDecl.methods,
+    properties: extDecl.properties.where((p) => p.isIncluded).toList(),
+    initializers: extDecl.initializers.where((i) => i.isIncluded).toList(),
+    methods: extDecl.methods.where((m) => m.isIncluded).toList(),
     wrappedInstance: wrappedInstance,
-    namer: parentNamer,
+    owningWrapper: transformedTarget,
+    memberNamer: memberNamer,
+    globalNamer: state.globalNamer,
     state: state,
     initializersAreConvenience: true,
   );

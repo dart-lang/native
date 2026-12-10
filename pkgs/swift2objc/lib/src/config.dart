@@ -4,7 +4,7 @@
 
 import 'package:path/path.dart' as path;
 
-import 'ast/_core/interfaces/declaration.dart';
+import 'public_ast/public_visitor.dart';
 
 const defaultTempDirPrefix = 'swift2objc_temp_';
 const symbolgraphFileSuffix = '.symbols.json';
@@ -43,14 +43,13 @@ class Swift2ObjCGenerator {
   /// intermediate files after generating the wrapper.
   final Uri? tempDir;
 
-  /// Filter function to filter APIs
+  /// AST visitors used to filter and rename Swift declarations.
   ///
-  /// APIs can be filtered by name
-  ///
-  /// Includes all declarations by default
-  final bool Function(Declaration declaration) include;
-
-  static bool _defaultInclude(Declaration _) => true;
+  /// Top-level and nested compound types, global functions, global variables,
+  /// and extensions are excluded (`isIncluded = false`) by default. Members of
+  /// included compounds and extensions are included (`isIncluded = true`) by
+  /// default.
+  final List<Visitor> visitors;
 
   const Swift2ObjCGenerator({
     required this.inputs,
@@ -59,7 +58,7 @@ class Swift2ObjCGenerator {
     this.sdk,
     this.tempDir,
     this.preamble,
-    this.include = Swift2ObjCGenerator._defaultInclude,
+    this.visitors = const [],
   });
 }
 

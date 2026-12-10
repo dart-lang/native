@@ -8,6 +8,7 @@ import '../../../_core/interfaces/function_declaration.dart';
 import '../../../_core/interfaces/is_extension_member.dart';
 import '../../../_core/interfaces/objc_annotatable.dart';
 import '../../../_core/interfaces/overridable.dart';
+import '../../../_core/shared/name_utils.dart';
 import '../../../_core/shared/parameter.dart';
 import '../../../_core/shared/referred_type.dart';
 import '../../../ast_node.dart';
@@ -67,11 +68,16 @@ class MethodDeclaration extends AstNode
   @override
   bool isExtensionMember;
 
+  String wrapperName;
+
+  bool isIncluded;
+
   String get fullName => [name, for (final p in params) p.name].join(':');
 
   MethodDeclaration({
     required this.id,
     required this.name,
+    String? wrapperName,
     required this.source,
     required this.availability,
     required this.returnType,
@@ -87,7 +93,10 @@ class MethodDeclaration extends AstNode
     this.mutating = false,
     this.isOperator = false,
     this.isExtensionMember = false,
-  }) : assert(!isStatic || !isOverriding);
+    this.isIncluded = true,
+  }) : wrapperName =
+           wrapperName ?? (isOperator ? sanitizeIdentifier(name) : name),
+       assert(!isStatic || !isOverriding);
 
   @override
   void visit(Visitation visitation) => visitation.visitMethodDeclaration(this);

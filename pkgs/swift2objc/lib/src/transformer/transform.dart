@@ -15,9 +15,9 @@ import '../ast/declarations/typealias_declaration.dart';
 import '../ast/visitor.dart';
 import '../context.dart';
 import '../parser/_core/utils.dart';
+import '../result.dart';
 import '_core/dependencies.dart';
 import '_core/unique_namer.dart';
-import '_core/utils.dart';
 import 'transformers/transform_compound.dart';
 import 'transformers/transform_enum.dart';
 import 'transformers/transform_extension.dart';
@@ -34,23 +34,47 @@ class TransformationState {
   // Bindings that will be generated as stubs.
   final stubs = <Declaration>{};
 
-  late final UniqueNamer globalNamer;
+  UniqueNamer globalNamer = UniqueNamer();
+
+  // Names of all non-built-in top-level Swift declarations in the input.
+  final originalTopLevelNames = <String>{};
 
   // Map from tuple signature to generated wrapper class
   final tupleWrappers = <String, ClassDeclaration>{};
+
+  // Desired Dart name for generated wrapper classes (defaults to class.name).
+  final wrapperDartNames = <ClassDeclaration, String>{};
+
+  // Per-wrapper ObjC selector -> desired Dart member name overrides.
+  final memberRenames = <ClassDeclaration, Map<String, String>>{};
+
+  // Shared member namers for extensions targeting the same wrapper class.
+  final extensionNamers = <ClassDeclaration, UniqueNamer>{};
+
+  void recordMemberRename(
+    ClassDeclaration owner,
+    String objcSelector,
+    String dartName,
+  ) {
+    memberRenames.putIfAbsent(owner, () => {})[objcSelector] = dartName;
+  }
 }
 
-/// Transforms the given declarations into the desired ObjC wrapped declarations
-List<Declaration> transform(
+/// Transforms the given declarations into the desired ObjC wrapped
+/// declarations, along with metadata about the generated wrappers.
+(List<Declaration>, Swift2ObjCResult) transform(
   Context context,
-  List<Declaration> declarations, {
-  required bool Function(Declaration) filter,
-}) {
+  List<Declaration> declarations,
+) {
   final state = TransformationState();
+  state.originalTopLevelNames.addAll({
+    for (final d in declarations)
+      if (!d.isBuiltIn) d.name,
+  });
 
   final includes = visit(
     context,
-    FindIncludesVisitation(filter),
+    FindIncludesVisitation(),
     declarations,
   ).includes;
   final directTransitives = visit(
@@ -65,19 +89,14 @@ List<Declaration> transform(
     state.bindings,
   );
   final topLevelDecls = listDecls.topLevelDecls.toList();
+  final extensionDecls = listDecls.extensionDecls.toList();
   state.stubs.addAll(listDecls.stubDecls);
   state.bindings.addAll(listDecls.stubDecls);
 
-  // Collect extension declarations and add to bindings so they are visible
-  // during transformation.
-  final extensionDecls = declarations
-      .whereType<ExtensionDeclaration>()
-      .toList();
-  state.bindings.addAll(extensionDecls);
-
-  state.globalNamer = UniqueNamer(
-    state.bindings.map((declaration) => declaration.name),
-  );
+  state.globalNamer = UniqueNamer({
+    ...state.originalTopLevelNames,
+    ...state.bindings.map((declaration) => declaration.name),
+  });
 
   final globals = Globals(
     functions: topLevelDecls.removeWhereType<GlobalFunctionDeclaration>(),
@@ -98,14 +117,54 @@ List<Declaration> transform(
       .nonNulls
       .toList();
 
-  return [
-    ...[
-      ...transformedDeclarations,
-      ..._getPrimitiveWrapperClasses(state),
-      ...state.tupleWrappers.values,
-    ].sortedById(),
-    ...transformedExtensions.sortedById(),
-  ];
+  final allClassDeclarations = [
+    ...transformedDeclarations,
+    ..._getPrimitiveWrapperClasses(state),
+    ...state.tupleWrappers.values,
+  ].sortedById();
+  final sortedExtensions = transformedExtensions.sortedById();
+
+  final result = _buildResult(allClassDeclarations, sortedExtensions, state);
+  return ([...allClassDeclarations, ...sortedExtensions], result);
+}
+
+Swift2ObjCResult _buildResult(
+  List<Declaration> declarations,
+  List<ExtensionDeclaration> extensions,
+  TransformationState state,
+) {
+  final classes = <GeneratedWrapperClass>[];
+
+  void collectClasses(Declaration decl) {
+    if (decl is ClassDeclaration && decl.hasObjCAnnotation) {
+      classes.add(
+        GeneratedWrapperClass(
+          objCName: decl.name,
+          dartName: state.wrapperDartNames[decl] ?? decl.name,
+          isStub: decl.isStub,
+          memberRenames: Map.unmodifiable(
+            state.memberRenames[decl] ?? const {},
+          ),
+        ),
+      );
+      for (final nested in decl.nestedDeclarations) {
+        collectClasses(nested);
+      }
+    }
+  }
+
+  for (final decl in declarations) {
+    collectClasses(decl);
+  }
+
+  final extensionTargetObjCNames = {
+    for (final ext in extensions) ext.extendedType.declaration.name,
+  };
+
+  return Swift2ObjCResult(
+    classes: List.unmodifiable(classes),
+    extensionTargetObjCNames: Set.unmodifiable(extensionTargetObjCNames),
+  );
 }
 
 Declaration transformDeclaration(

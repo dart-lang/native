@@ -6,6 +6,7 @@ import 'package:swift2objc/src/ast/declarations/built_in/built_in_declaration.da
 import 'package:swift2objc/src/ast/declarations/compounds/members/initializer_declaration.dart';
 import 'package:swift2objc/src/ast/declarations/compounds/members/property_declaration.dart';
 import 'package:swift2objc/src/ast/declarations/compounds/struct_declaration.dart';
+import 'package:swift2objc/src/parser/parsers/declaration_parsers/parse_compound_declaration.dart';
 import 'package:swift2objc/src/transformer/_core/unique_namer.dart';
 import 'package:swift2objc/src/transformer/transform.dart';
 import 'package:swift2objc/src/transformer/transformers/transform_compound.dart';
@@ -44,6 +45,7 @@ void main() {
         initializers: [],
       );
 
+      synthesizeImplicitStructInitializer(struct);
       final state = TransformationState();
       final result = transformCompound(struct, UniqueNamer(), state);
 
@@ -86,6 +88,7 @@ void main() {
         ],
       );
 
+      synthesizeImplicitStructInitializer(struct);
       final state = TransformationState();
       final result = transformCompound(struct, UniqueNamer(), state);
 
@@ -121,6 +124,7 @@ void main() {
         initializers: [],
       );
 
+      synthesizeImplicitStructInitializer(struct);
       final state = TransformationState();
       final result = transformCompound(struct, UniqueNamer(), state);
 
@@ -159,6 +163,7 @@ void main() {
         initializers: [],
       );
 
+      synthesizeImplicitStructInitializer(struct);
       final state = TransformationState();
       final result = transformCompound(struct, UniqueNamer(), state);
 
