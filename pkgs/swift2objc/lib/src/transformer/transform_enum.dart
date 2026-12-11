@@ -72,6 +72,7 @@ Declaration? _transformEnumCase(
       wrapper.wrappedInstance!,
       parentNamer,
       state,
-    );
+      siblings: [],
+    ).singleOrNull;
   }
 }

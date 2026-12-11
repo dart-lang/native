@@ -31,8 +31,21 @@ ClassDeclaration? transformGlobals(
       .map((variable) => transformGlobalVariable(variable, globalNamer, state))
       .toList();
 
+  // The overloads generated for default param values mustn't clash with any
+  // of the other functions.
+  final siblings = <MemberSignature>[
+    for (final f in globals.functions) (name: f.name, params: f.params),
+  ];
+
   final transformedMethods = globals.functions
-      .map((function) => transformGlobalFunction(function, globalNamer, state))
+      .expand(
+        (function) => transformGlobalFunction(
+          function,
+          globalNamer,
+          state,
+          siblings: siblings,
+        ),
+      )
       .toList();
 
   transformedGlobals.properties = transformedProperties

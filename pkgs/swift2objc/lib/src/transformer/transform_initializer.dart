@@ -8,14 +8,45 @@ import 'transform_referred_type.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
 
-Declaration transformInitializer(
+/// Returns the wrappers for [originalInitializer]. There's more than one if it
+/// has default param values. See [overloadParamLists].
+List<Declaration> transformInitializer(
   InitializerDeclaration originalInitializer,
   PropertyDeclaration wrappedClassInstance,
   UniqueNamer globalNamer,
   TransformationState state, {
+  required List<MemberSignature> siblings,
   bool isConvenience = false,
 }) {
-  final transformedParams = originalInitializer.params
+  final paramLists = overloadParamLists(
+    'init',
+    originalInitializer.params,
+    siblings,
+  );
+  return [
+    for (final (i, params) in paramLists.indexed)
+      _transformInitializer(
+        originalInitializer,
+        params,
+        wrappedClassInstance,
+        globalNamer,
+        state,
+        id: overloadId(originalInitializer.id, i),
+        isConvenience: isConvenience,
+      ),
+  ];
+}
+
+Declaration _transformInitializer(
+  InitializerDeclaration originalInitializer,
+  List<Parameter> originalParams,
+  PropertyDeclaration wrappedClassInstance,
+  UniqueNamer globalNamer,
+  TransformationState state, {
+  required String id,
+  required bool isConvenience,
+}) {
+  final transformedParams = originalParams
       .map(
         (param) => Parameter(
           name: param.name,
@@ -33,7 +64,7 @@ Declaration transformInitializer(
     );
 
     return MethodDeclaration(
-      id: originalInitializer.id,
+      id: id,
       name: '${originalInitializer.name}Wrapper',
       source: originalInitializer.source,
       availability: originalInitializer.availability,
@@ -44,6 +75,7 @@ Declaration transformInitializer(
       hasObjCAnnotation: true,
       statements: _generateMethodStatements(
         originalInitializer,
+        originalParams,
         wrappedClassInstance,
         methodReturnType,
         transformedParams,
@@ -55,7 +87,7 @@ Declaration transformInitializer(
   }
 
   final transformedInitializer = InitializerDeclaration(
-    id: originalInitializer.id,
+    id: id,
     source: originalInitializer.source,
     availability: originalInitializer.availability,
     params: transformedParams,
@@ -71,6 +103,7 @@ Declaration transformInitializer(
 
   transformedInitializer.statements = _generateInitializerStatements(
     originalInitializer,
+    originalParams,
     wrappedClassInstance,
     transformedInitializer,
     isConvenience: isConvenience,
@@ -81,12 +114,14 @@ Declaration transformInitializer(
 
 List<String> _generateInitializerStatements(
   InitializerDeclaration originalInitializer,
+  List<Parameter> originalParams,
   PropertyDeclaration wrappedClassInstance,
   InitializerDeclaration transformedInitializer, {
   bool isConvenience = false,
 }) {
   final (instanceConstruction, localNamer) = _generateInstanceConstruction(
     originalInitializer,
+    originalParams,
     wrappedClassInstance,
     transformedInitializer.params,
   );
@@ -120,12 +155,14 @@ List<String> _generateInitializerStatements(
 
 List<String> _generateMethodStatements(
   InitializerDeclaration originalInitializer,
+  List<Parameter> originalParams,
   PropertyDeclaration wrappedClassInstance,
   ReferredType wrapperClass,
   List<Parameter> transformedParams,
 ) {
   final (instanceConstruction, localNamer) = _generateInstanceConstruction(
     originalInitializer,
+    originalParams,
     wrappedClassInstance,
     transformedParams,
   );
@@ -148,13 +185,14 @@ List<String> _generateMethodStatements(
 
 (String, UniqueNamer) _generateInstanceConstruction(
   InitializerDeclaration originalInitializer,
+  List<Parameter> originalParams,
   PropertyDeclaration wrappedClassInstance,
   List<Parameter> transformedParams,
 ) {
   final localNamer = UniqueNamer();
   final arguments = generateInvocationParams(
     localNamer,
-    originalInitializer.params,
+    originalParams,
     transformedParams,
   );
   var instanceConstruction =

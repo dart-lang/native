@@ -140,6 +140,10 @@ class EnumCaseParam extends AstNode implements Parameter {
   @override
   covariant Null internalName;
 
+  // Enum case wrappers always take every associated value.
+  @override
+  bool hasDefaultValue = false;
+
   EnumCaseParam({required this.name, required this.type});
 
   @override
