@@ -60,7 +60,7 @@ ClassDeclaration transformCompound(
   if (!isStub) {
     final (properties, initializers, methods) = transformMembers(
       properties: originalCompound.properties,
-      initializers: _compoundInitializers(originalCompound),
+      initializers: originalCompound.initializers,
       methods: originalCompound.methods,
       wrappedInstance: wrappedCompoundInstance,
       namer: parentNamer,
@@ -73,39 +73,4 @@ ClassDeclaration transformCompound(
   }
 
   return transformedCompound;
-}
-
-List<InitializerDeclaration> _compoundInitializers(
-  CompoundDeclaration originalCompound,
-) {
-  final initializers = originalCompound.initializers;
-  if (originalCompound is! StructDeclaration || initializers.isNotEmpty) {
-    return initializers;
-  }
-  final storedProperties = originalCompound.properties
-      .where((prop) => !prop.isStatic && !prop.hasExplicitGetter)
-      .sortedById();
-
-  if (storedProperties.isEmpty) {
-    return initializers;
-  }
-
-  final implicitInit = InitializerDeclaration(
-    id: originalCompound.id.addIdSuffix('implicit_init'),
-    source: originalCompound.source,
-    availability: originalCompound.availability,
-    params: storedProperties
-        .map(
-          (prop) =>
-              Parameter(name: prop.name, internalName: null, type: prop.type),
-        )
-        .toList(),
-    hasObjCAnnotation: true,
-    isOverriding: false,
-    throws: false,
-    async: false,
-    isFailable: false,
-  );
-
-  return [implicitInit];
 }

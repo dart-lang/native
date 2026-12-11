@@ -6,6 +6,7 @@ import '../ast/ast.dart';
 import '../context.dart';
 import '../parser/utils.dart';
 import 'dependencies.dart';
+import 'synthesize_implicit_struct_initializers.dart';
 import 'transform_compound.dart';
 import 'transform_enum.dart';
 import 'transform_extension.dart';
@@ -28,6 +29,15 @@ class TransformationState {
 
   // Map from tuple signature to generated wrapper class
   final tupleWrappers = <String, ClassDeclaration>{};
+}
+
+/// Runs pre-user AST normalization passes on parsed declarations.
+void preprocessDeclarations(Context context, List<Declaration> declarations) {
+  visit(
+    context,
+    SynthesizeImplicitStructInitializersVisitation(),
+    declarations,
+  );
 }
 
 /// Transforms the given declarations into the desired ObjC wrapped declarations

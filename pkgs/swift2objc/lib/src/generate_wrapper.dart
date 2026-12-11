@@ -76,6 +76,7 @@ Future<void> _generateWrapper(
   }
 
   final declarations = parseDeclarations(context, mergedSymbolgraph);
+  preprocessDeclarations(context, declarations);
   final transformedDeclarations = transform(
     context,
     declarations,
