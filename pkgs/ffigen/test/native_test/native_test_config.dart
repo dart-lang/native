@@ -24,7 +24,12 @@ FfiGenerator getConfig([Uri? packageRoot]) {
     ),
     visitors: [
       Visitor(
-        func: (node) => node.isIncluded = true,
+        func: (node) {
+          node.isIncluded = true;
+          if (node.name == 'funcWithEnum1') {
+            node.exposeSymbolAddress = true;
+          }
+        },
         struct: (node) => node.isIncluded = true,
         union: (node) => node.isIncluded = true,
         global: (node) => node.isIncluded = true,
