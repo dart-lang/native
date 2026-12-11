@@ -31,15 +31,6 @@ class TransformationState {
   final tupleWrappers = <String, ClassDeclaration>{};
 }
 
-/// Runs pre-user AST normalization passes on parsed declarations.
-void preprocessDeclarations(Context context, List<Declaration> declarations) {
-  visit(
-    context,
-    SynthesizeImplicitStructInitializersVisitation(),
-    declarations,
-  );
-}
-
 /// Transforms the given declarations into the desired ObjC wrapped declarations
 List<Declaration> transform(
   Context context,
@@ -48,6 +39,11 @@ List<Declaration> transform(
 }) {
   final state = TransformationState();
 
+  visit(
+    context,
+    SynthesizeImplicitStructInitializersVisitation(),
+    declarations,
+  );
   final includes = visit(
     context,
     FindIncludesVisitation(filter),
