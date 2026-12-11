@@ -18,6 +18,7 @@ import 'property_declaration.dart';
 import 'protocol_declaration.dart';
 import 'referred_type.dart';
 import 'struct_declaration.dart';
+import 'subscript_declaration.dart';
 import 'typealias_declaration.dart';
 import 'variable_declaration.dart';
 
@@ -84,6 +85,8 @@ abstract class Visitation {
   void visitBuiltInDeclaration(BuiltInDeclaration node) =>
       visitDeclaration(node);
   void visitInitializerDeclaration(InitializerDeclaration node) =>
+      visitDeclaration(node);
+  void visitSubscriptDeclaration(SubscriptDeclaration node) =>
       visitDeclaration(node);
   void visitFunctionDeclaration(FunctionDeclaration node) =>
       visitDeclaration(node);

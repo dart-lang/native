@@ -2,6 +2,9 @@
 
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
+- Added support for Swift subscripts. Non-representable subscripts (static,
+  throwing, async, or with multiple/optional parameters) are automatically
+  transformed into @objc methods.
 
 ## 0.3.1
 

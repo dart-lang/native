@@ -15,6 +15,7 @@ import 'objc_annotatable.dart';
 import 'property_declaration.dart';
 import 'protocol_declaration.dart';
 import 'referred_type.dart';
+import 'subscript_declaration.dart';
 
 /// Describes the declaration of a Swift class.
 class ClassDeclaration extends AstNode
@@ -39,6 +40,9 @@ class ClassDeclaration extends AstNode
 
   @override
   List<MethodDeclaration> methods;
+
+  @override
+  List<SubscriptDeclaration> subscripts;
 
   @override
   List<DeclaredType<ProtocolDeclaration>> conformedProtocols;
@@ -82,6 +86,7 @@ class ClassDeclaration extends AstNode
     this.lineNumber,
     this.properties = const [],
     this.methods = const [],
+    this.subscripts = const [],
     this.nestingParent,
     this.nestedDeclarations = const [],
     this.conformedProtocols = const [],
@@ -107,6 +112,7 @@ class ClassDeclaration extends AstNode
     super.visitChildren(visitor);
     visitor.visitAll(properties);
     visitor.visitAll(methods);
+    visitor.visitAll(subscripts);
     visitor.visitAll(conformedProtocols);
     visitor.visitAll(typeParams);
     visitor.visit(superClass);

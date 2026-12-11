@@ -8,6 +8,7 @@ import 'method_declaration.dart';
 import 'nestable_declaration.dart';
 import 'property_declaration.dart';
 import 'protocol_conformable.dart';
+import 'subscript_declaration.dart';
 import 'type_parameterizable.dart';
 
 /// An interface for the declaration of all compound Swift entities.
@@ -22,5 +23,6 @@ abstract interface class CompoundDeclaration
         InnerNestableDeclaration {
   abstract List<PropertyDeclaration> properties;
   abstract List<MethodDeclaration> methods;
+  abstract List<SubscriptDeclaration> subscripts;
   abstract List<InitializerDeclaration> initializers;
 }

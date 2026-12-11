@@ -63,11 +63,40 @@ MethodDeclaration parseMethodDeclaration(
   );
 }
 
+SubscriptDeclaration parseSubscriptDeclaration(
+  Context context,
+  ParsedSymbol symbol,
+  ParsedSymbolgraph symbolgraph, {
+  bool isStatic = false,
+}) {
+  final info = parseFunctionInfo(
+    context,
+    symbol.json['declarationFragments'],
+    symbolgraph,
+    isSubscript: true,
+  );
+  return SubscriptDeclaration(
+    id: parseSymbolId(symbol.json),
+    source: symbol.source,
+    lineNumber: parseLineNumber(symbol.json),
+    availability: parseAvailability(symbol.json),
+    returnType: _parseFunctionReturnType(context, symbol.json, symbolgraph),
+    params: info.params,
+    hasObjCAnnotation: parseSymbolHasObjcAnnotation(symbol.json),
+    isStatic: isStatic,
+    throws: info.throws,
+    async: info.async,
+    mutating: info.mutating,
+    hasSetter: info.hasSetter,
+  );
+}
+
 typedef ParsedFunctionInfo = ({
   List<Parameter> params,
   bool throws,
   bool async,
   bool mutating,
+  bool hasSetter,
 });
 
 ParsedFunctionInfo parseFunctionInfo(
@@ -76,6 +105,7 @@ ParsedFunctionInfo parseFunctionInfo(
   ParsedSymbolgraph symbolgraph, {
   bool isEnumCase = false,
   bool isOperator = false,
+  bool isSubscript = false,
 }) {
   // `declarationFragments` describes each part of the function declaration,
   // things like the `func` keyword, brackets, spaces, etc.
@@ -89,6 +119,13 @@ ParsedFunctionInfo parseFunctionInfo(
   //   annotations..., '->', returnType...
   // ]
   // Note: `internalParam` may or may not exist.
+  //
+  // Subscripts look the same, except the params usually have no external
+  // name, and effects come after the return type, inside the accessor block:
+  // [
+  //   'subscript', '(', internalParam, ': ', type..., ') -> ', returnType...,
+  //   ' { ', 'get', ' ', 'async', ' ', 'throws', ' ', 'set', ' }'
+  // ]
   //
   // The following loop attempts to extract parameters from this flat array
   // while making sure the parameter fragments have the expected order.
@@ -113,7 +150,10 @@ ParsedFunctionInfo parseFunctionInfo(
   while (true) {
     final keyword = maybeConsume('keyword');
     if (keyword != null) {
-      if (keyword == 'func' || keyword == 'init' || keyword == 'case') {
+      if (keyword == 'func' ||
+          keyword == 'init' ||
+          keyword == 'case' ||
+          keyword == 'subscript') {
         if (keyword == 'func' && isOperator) {
           final ws1 = maybeConsume('text');
           final op = maybeConsume('identifier');
@@ -158,7 +198,7 @@ ParsedFunctionInfo parseFunctionInfo(
           if (sep != ':') {
             throw malformedInitializerException;
           }
-        } else if (isOperator) {
+        } else if (isOperator || isSubscript) {
           internalParam = maybeConsume('internalParam');
           if (internalParam == null) {
             throw malformedInitializerException;
@@ -176,7 +216,9 @@ ParsedFunctionInfo parseFunctionInfo(
 
         parameters.add(
           Parameter(
-            name: isOperator ? (internalParam ?? '') : (externalParam ?? ''),
+            name: isOperator
+                ? (internalParam ?? '')
+                : (externalParam ?? (isSubscript ? '_' : '')),
             internalName: isOperator ? null : internalParam,
             type: type,
           ),
@@ -193,13 +235,22 @@ ParsedFunctionInfo parseFunctionInfo(
 
   // Parse annotations until we run out. The annotations are keywords separated
   // by whitespace tokens.
+  // For subscripts, the annotations are in the accessor block after the return
+  // type, so collect every remaining keyword.
   final annotations = <String>{};
-  while (true) {
-    final keyword = maybeConsume('keyword');
-    if (keyword == null) {
-      if (maybeConsume('text') != '') break;
-    } else {
-      annotations.add(keyword);
+  if (isSubscript) {
+    for (final token in tokens) {
+      final keyword = getSpellingForKind(token, 'keyword');
+      if (keyword != null) annotations.add(keyword);
+    }
+  } else {
+    while (true) {
+      final keyword = maybeConsume('keyword');
+      if (keyword == null) {
+        if (maybeConsume('text') != '') break;
+      } else {
+        annotations.add(keyword);
+      }
     }
   }
 
@@ -208,6 +259,7 @@ ParsedFunctionInfo parseFunctionInfo(
     throws: annotations.contains('throws'),
     async: annotations.contains('async'),
     mutating: prefixAnnotations.contains('mutating'),
+    hasSetter: annotations.contains('set'),
   );
 }
 

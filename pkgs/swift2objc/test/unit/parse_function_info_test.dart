@@ -741,4 +741,180 @@ void main() {
       expect(info.params[1].internalName, isNull);
     });
   });
+
+  group('Subscript', () {
+    ParsedFunctionInfo parseSubscript(String fragments) => parseFunctionInfo(
+      context,
+      Json(jsonDecode(fragments)),
+      emptySymbolgraph,
+      isSubscript: true,
+    );
+
+    test('Unlabelled param with getter and setter', () {
+      // subscript(index: Int) -> String { get set }
+      final info = parseSubscript('''
+        [
+          { "kind": "keyword", "spelling": "subscript" },
+          { "kind": "text", "spelling": "(" },
+          { "kind": "internalParam", "spelling": "index" },
+          { "kind": "text", "spelling": ": " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "Int",
+            "preciseIdentifier": "s:Si"
+          },
+          { "kind": "text", "spelling": ") -> " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "String",
+            "preciseIdentifier": "s:SS"
+          },
+          { "kind": "text", "spelling": " { " },
+          { "kind": "keyword", "spelling": "get" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "keyword", "spelling": "set" },
+          { "kind": "text", "spelling": " }" }
+        ]
+        ''');
+
+      expectEqualParams(info.params, [
+        Parameter(name: '_', internalName: 'index', type: intType),
+      ]);
+      expect(info.hasSetter, isTrue);
+      expect(info.throws, isFalse);
+      expect(info.async, isFalse);
+      expect(info.mutating, isFalse);
+    });
+
+    test('Multiple params, getter only', () {
+      // subscript(x: Int, y: Double) -> String { get }
+      final info = parseSubscript('''
+        [
+          { "kind": "keyword", "spelling": "subscript" },
+          { "kind": "text", "spelling": "(" },
+          { "kind": "internalParam", "spelling": "x" },
+          { "kind": "text", "spelling": ": " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "Int",
+            "preciseIdentifier": "s:Si"
+          },
+          { "kind": "text", "spelling": ", " },
+          { "kind": "internalParam", "spelling": "y" },
+          { "kind": "text", "spelling": ": " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "Double",
+            "preciseIdentifier": "s:Sd"
+          },
+          { "kind": "text", "spelling": ") -> " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "String",
+            "preciseIdentifier": "s:SS"
+          },
+          { "kind": "text", "spelling": " { " },
+          { "kind": "keyword", "spelling": "get" },
+          { "kind": "text", "spelling": " }" }
+        ]
+        ''');
+
+      expectEqualParams(info.params, [
+        Parameter(name: '_', internalName: 'x', type: intType),
+        Parameter(name: '_', internalName: 'y', type: doubleType),
+      ]);
+      expect(info.hasSetter, isFalse);
+    });
+
+    test('Labelled param with throwing getter', () {
+      // subscript(throwing index: Int) -> String { get throws }
+      final info = parseSubscript('''
+        [
+          { "kind": "keyword", "spelling": "subscript" },
+          { "kind": "text", "spelling": "(" },
+          { "kind": "externalParam", "spelling": "throwing" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "internalParam", "spelling": "index" },
+          { "kind": "text", "spelling": ": " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "Int",
+            "preciseIdentifier": "s:Si"
+          },
+          { "kind": "text", "spelling": ") -> " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "String",
+            "preciseIdentifier": "s:SS"
+          },
+          { "kind": "text", "spelling": " { " },
+          { "kind": "keyword", "spelling": "get" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "keyword", "spelling": "throws" },
+          { "kind": "text", "spelling": " }" }
+        ]
+        ''');
+
+      expectEqualParams(info.params, [
+        Parameter(name: 'throwing', internalName: 'index', type: intType),
+      ]);
+      expect(info.throws, isTrue);
+      expect(info.async, isFalse);
+      expect(info.hasSetter, isFalse);
+    });
+
+    test('Static, no params, async getter', () {
+      // static subscript() -> String { get async }
+      final info = parseSubscript('''
+        [
+          { "kind": "keyword", "spelling": "static" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "keyword", "spelling": "subscript" },
+          { "kind": "text", "spelling": "() -> " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "String",
+            "preciseIdentifier": "s:SS"
+          },
+          { "kind": "text", "spelling": " { " },
+          { "kind": "keyword", "spelling": "get" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "keyword", "spelling": "async" },
+          { "kind": "text", "spelling": " }" }
+        ]
+        ''');
+
+      expect(info.params, isEmpty);
+      expect(info.async, isTrue);
+      expect(info.throws, isFalse);
+      expect(info.hasSetter, isFalse);
+    });
+
+    test('Missing param name is malformed', () {
+      // subscript(Int) -> String { get }
+      expect(
+        () => parseSubscript('''
+          [
+            { "kind": "keyword", "spelling": "subscript" },
+            { "kind": "text", "spelling": "(" },
+            {
+              "kind": "typeIdentifier",
+              "spelling": "Int",
+              "preciseIdentifier": "s:Si"
+            },
+            { "kind": "text", "spelling": ") -> " },
+            {
+              "kind": "typeIdentifier",
+              "spelling": "String",
+              "preciseIdentifier": "s:SS"
+            },
+            { "kind": "text", "spelling": " { " },
+            { "kind": "keyword", "spelling": "get" },
+            { "kind": "text", "spelling": " }" }
+          ]
+          '''),
+        throwsA(isA<Exception>()),
+      );
+    });
+  });
 }

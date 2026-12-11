@@ -16,6 +16,7 @@ List<String> generateClass(ClassDeclaration declaration) {
       ..._generateClassProperties(declaration),
       ..._generateInitializers(declaration),
       ..._generateClassMethods(declaration),
+      ..._generateClassSubscripts(declaration),
       ..._generateNestedDeclarations(declaration),
     ].nonNulls.indent(),
     '}\n',
@@ -180,6 +181,40 @@ List<String> generateClassProperty(PropertyDeclaration property) {
     header.toString(),
     ...getterLines.indent(),
     if (property.hasSetter) ...setterLines.indent(),
+    '}\n',
+  ];
+}
+
+List<String> _generateClassSubscripts(ClassDeclaration declaration) => [
+  for (final subscript in declaration.subscripts)
+    ..._generateClassSubscript(subscript),
+];
+
+List<String> _generateClassSubscript(SubscriptDeclaration subscript) {
+  final header = StringBuffer();
+
+  if (subscript.hasObjCAnnotation) {
+    header.write('@objc ');
+  }
+
+  if (subscript.isStatic) {
+    header.write('static ');
+  }
+
+  final params = generateParameters(subscript.params);
+  header.write(
+    'public subscript($params) -> ${subscript.returnType.swiftType} {',
+  );
+
+  final getterLines = ['get {', ...subscript.statements.indent(), '}'];
+
+  final setterLines = ['set {', ...subscript.setterStatements.indent(), '}'];
+
+  return [
+    ...generateAvailability(subscript),
+    header.toString(),
+    ...getterLines.indent(),
+    if (subscript.hasSetter) ...setterLines.indent(),
     '}\n',
   ];
 }

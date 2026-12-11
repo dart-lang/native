@@ -110,6 +110,17 @@ List<Declaration> parseDeclaration(
     'swift.init' => [
       parseInitializerDeclaration(context, parsedSymbol, symbolgraph),
     ],
+    'swift.subscript' => [
+      parseSubscriptDeclaration(context, parsedSymbol, symbolgraph),
+    ],
+    'swift.type.subscript' => [
+      parseSubscriptDeclaration(
+        context,
+        parsedSymbol,
+        symbolgraph,
+        isStatic: true,
+      ),
+    ],
     'swift.func' => [
       parseGlobalFunctionDeclaration(context, parsedSymbol, symbolgraph),
     ],

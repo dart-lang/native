@@ -4,6 +4,7 @@
 
 import '../ast/ast.dart';
 import '../parser/utils.dart';
+import 'transform_function.dart';
 import 'transform_member.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
@@ -70,6 +71,24 @@ ClassDeclaration transformCompound(
     transformedCompound.properties = properties;
     transformedCompound.initializers = initializers;
     transformedCompound.methods = methods;
+
+    final transformedSubscripts = originalCompound.subscripts
+        .expand(
+          (s) => transformSubscript(
+            s,
+            wrappedCompoundInstance,
+            parentNamer,
+            state,
+          ),
+        )
+        .toList();
+
+    transformedCompound.subscripts = transformedSubscripts
+        .whereType<SubscriptDeclaration>()
+        .toList();
+    transformedCompound.methods.addAll(
+      transformedSubscripts.whereType<MethodDeclaration>(),
+    );
   }
 
   return transformedCompound;
