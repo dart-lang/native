@@ -108,11 +108,16 @@ void comparePaths(String path1, String path2) {
 }
 
 Future<void> _generateTempBindings(
-    JniGenerator config, Directory tempDir) async {
+  JniGenerator config,
+  Directory tempDir, {
+  String fileName = 'generated.dart',
+}) async {
   final singleFile = config.output.dart.structure == OutputStructure.singleFile;
+
   final tempLib = singleFile
-      ? tempDir.uri.resolve('generated.dart')
+      ? tempDir.uri.resolve(Uri.encodeComponent(fileName))
       : tempDir.uri.resolve('lib/');
+
   config.output.dart.path = tempLib;
   await config.generate();
 }
@@ -122,16 +127,49 @@ Future<void> _generateTempBindings(
 /// `dartReferenceBindings` can be directory or file depending on output
 /// configuration.
 Future<void> generateAndCompareBindings(JniGenerator config) async {
-  final dartReferenceBindings = config.output.dart.path.toFilePath();
+  final referenceUri = config.output.dart.path;
+  final dartReferenceBindings = referenceUri.toFilePath();
+
   final currentDir = Directory.current;
   final tempDir = currentDir.createTempSync('jnigen_test_temp');
+
   final singleFile = config.output.dart.structure == OutputStructure.singleFile;
+
+  final fileName =
+      singleFile ? referenceUri.pathSegments.last : 'generated.dart';
+
   final tempLib = singleFile
-      ? tempDir.uri.resolve('generated.dart')
+      ? tempDir.uri.resolve(Uri.encodeComponent(fileName))
       : tempDir.uri.resolve('lib/');
+
   try {
-    await _generateTempBindings(config, tempDir);
+    await _generateTempBindings(
+      config,
+      tempDir,
+      fileName: fileName,
+    );
+
     comparePaths(dartReferenceBindings, tempLib.toFilePath());
+
+    if (singleFile) {
+      final partFileName =
+          '${fileName.substring(0, fileName.length - '.dart'.length)}'
+          '.internal.dart';
+
+      final referencePart =
+          referenceUri.resolve(Uri.encodeComponent(partFileName));
+
+      final generatedPart =
+          tempDir.uri.resolve(Uri.encodeComponent(partFileName));
+
+      expect(File.fromUri(referencePart).existsSync(), isTrue);
+      expect(File.fromUri(generatedPart).existsSync(), isTrue);
+
+      comparePaths(
+        referencePart.toFilePath(),
+        generatedPart.toFilePath(),
+      );
+    }
   } finally {
     tempDir.deleteSync(recursive: true);
   }
