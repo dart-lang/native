@@ -2,13 +2,10 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:swift2objc/src/ast/declarations/built_in/built_in_declaration.dart';
-import 'package:swift2objc/src/ast/declarations/compounds/members/initializer_declaration.dart';
-import 'package:swift2objc/src/ast/declarations/compounds/members/property_declaration.dart';
-import 'package:swift2objc/src/ast/declarations/compounds/struct_declaration.dart';
-import 'package:swift2objc/src/transformer/_core/unique_namer.dart';
-import 'package:swift2objc/src/transformer/transform.dart';
-import 'package:swift2objc/src/transformer/transformers/transform_compound.dart';
+import 'package:swift2objc/src/ast/ast.dart';
+import 'package:swift2objc/src/transformer/transform_compound.dart';
+import 'package:swift2objc/src/transformer/transformer.dart';
+import 'package:swift2objc/src/transformer/unique_namer.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -11,7 +11,7 @@ import 'config.dart';
 import 'context.dart';
 import 'generator/generator.dart';
 import 'parser/parser.dart';
-import 'transformer/transform.dart';
+import 'transformer/transformer.dart';
 import 'utils.dart';
 
 extension Swift2ObjCGeneratorMethod on Swift2ObjCGenerator {

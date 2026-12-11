@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:cli_util/cli_util.dart';
 import 'package:jni_util/jni_util.dart';
@@ -69,351 +70,23 @@ class AndroidSdkTools {
     return null;
   }
 
-  static const _gradleCannotFindJars = 'Gradle stub cannot find JAR libraries.';
-
-  static const _leftOverStubWarning = 'If you are seeing this error in '
-      '`flutter build` output, it is likely that JNIgen left some stubs in '
-      'the build.gradle file. Please restore that file from your version '
-      'control system or manually remove the stub functions named '
-      '$_gradleGetClasspathTaskName and / or $_gradleGetSourcesTaskName.';
-
   /// Finds the path to `android.jar` in [sdkRoot] according to [versionOrder].
   static Future<Uri?> getAndroidJarPath(
           {required Uri sdkRoot, required List<int> versionOrder}) async =>
       await _getFile(sdkRoot, 'platforms', versionOrder, 'android.jar');
 
-  static const _gradleGetClasspathTaskName = 'getReleaseCompileClasspath';
-
-  static const _gradleGetClasspathStub = '''
-// Gradle stub for listing dependencies in JNIgen. If found in
-// android/build.gradle, please delete the following task.
-tasks.register("$_gradleGetClasspathTaskName") {
-  // Tell Gradle to complete the configuration phase of all subprojects (eg
-  // Flutter plugins) before continuing configuration of this project.
-  allprojects { project ->
-    if (project != rootProject) {
-      evaluationDependsOn(project.path)
-    }
-  }
-
-  // Fetch all the dependencies and extract the JARs.
-  allprojects { project ->
-    def config = project.configurations.findByName("releaseCompileClasspath")
-    if (config == null) return
-    try {
-      // Find all JARs.
-      def jarView = config.incoming.artifactView {
-        attributes {
-          attribute(org.gradle.api.attributes.Attribute.of("artifactType", String.class), "jar")
-        }
-        lenient = true
-      }
-      inputs.files(jarView.files)
-
-      // Also find all JARs stored in AARs.
-      def aarView = config.incoming.artifactView {
-        attributes {
-          attribute(org.gradle.api.attributes.Attribute.of("artifactType", String.class), "android-classes-jar")
-        }
-        lenient = true
-      }
-      inputs.files(aarView.files)
-    } catch (Exception e) {}
-  }
-
-  // Find all the JARs and print their paths.
-  doLast {
-    try {
-      def cp = []
-
-      // JNIgen uses the first version of a class it finds, so the order we list
-      // the JARs in is important.
-      def mainProject = allprojects.find { project ->
-        project.plugins.hasPlugin("com.android.application")
-      } ?: project
-
-      // Start with the android bootClasspath. This contains things like java.*
-      // and android.*.
-      def android = mainProject.extensions.findByName("android")
-      if (android != null && android.hasProperty("bootClasspath")) {
-        cp.addAll(android.bootClasspath)
-      }
-
-      // Next, add the main project's JARs, followed by all the other project's
-      // JARs.
-      def projects = ([mainProject] + allprojects).unique()
-      projects.each { project ->
-        def config = project.configurations.findByName("releaseCompileClasspath")
-        if (config == null) return
-        try {
-          // Add all JARs.
-          cp += config.incoming.artifactView {
-            attributes {
-              attribute(org.gradle.api.attributes.Attribute.of("artifactType", String.class), "jar")
-            }
-            lenient = true
-          }.files
-
-          // Add all JARs that were contained in AARs.
-          cp += config.incoming.artifactView {
-            attributes {
-              attribute(org.gradle.api.attributes.Attribute.of("artifactType", String.class), "android-classes-jar")
-            }
-            lenient = true
-          }.files
-        } catch (Exception e) {}
-      }
-
-      // Dedupe and print the absolute paths to all the JARs.
-      cp.collect { file -> file.absolutePath }.unique().each { path ->
-        println path
-      }
-    } catch (Exception e) {
-      System.err.println("$_gradleCannotFindJars")
-      throw e
-    }
-  }
-  System.err.println("$_leftOverStubWarning")
-}
-''';
-
-  static const _gradleGetClasspathStubKt = '''
-// Gradle stub for listing dependencies in JNIgen. If found in
-// android/build.gradle.kts, please delete the following task.
-tasks.register<DefaultTask>("$_gradleGetClasspathTaskName") {
-  // Tell Gradle to complete the configuration phase of all subprojects (eg
-  // Flutter plugins) before continuing configuration of this project.
-  allprojects {
-    if (this != rootProject) {
-      evaluationDependsOn(path)
-    }
-  }
-
-  // Fetch all the dependencies and extract the JARs.
-  allprojects {
-    val config = configurations.findByName("releaseCompileClasspath") ?: return@allprojects
-    try {
-      // Find all JARs.
-      val jarView = config.incoming.artifactView {
-        attributes {
-          attribute(org.gradle.api.attributes.Attribute.of("artifactType", String::class.java), "jar")
-        }
-        lenient(true)
-      }
-      inputs.files(jarView.files)
-
-      // Also find all JARs stored in AARs.
-      val aarView = config.incoming.artifactView {
-        attributes {
-          attribute(org.gradle.api.attributes.Attribute.of("artifactType", String::class.java), "android-classes-jar")
-        }
-        lenient(true)
-      }
-      inputs.files(aarView.files)
-    } catch (e: Exception) {}
-  }
-
-  // Find all the JARs and print their paths.
-  doLast {
-    try {
-      val cp = mutableListOf<File>()
-
-      // JNIgen uses the first version of a class it finds, so the order we list
-      // the JARs in is important.
-      val mainProject = allprojects.find { project ->
-        project.plugins.hasPlugin("com.android.application")
-      } ?: project
-
-      // Start with the android bootClasspath. This contains things like java.*
-      // and android.*.
-      val android = mainProject.extensions.findByName("android") as? com.android.build.gradle.BaseExtension
-      android?.bootClasspath?.let { file -> cp.addAll(file) }
-
-      // Next, add the main project's JARs, followed by all the other project's
-      // JARs.
-      val projects = (listOf(mainProject) + allprojects).distinct()
-      projects.forEach { project ->
-        val config = project.configurations.findByName("releaseCompileClasspath") ?: return@forEach
-        try {
-          // Add all JARs.
-          cp.addAll(config.incoming.artifactView {
-            attributes {
-              attribute(org.gradle.api.attributes.Attribute.of("artifactType", String::class.java), "jar")
-            }
-            lenient(true)
-          }.files)
-
-          // Add all JARs that were contained in AARs.
-          cp.addAll(config.incoming.artifactView {
-            attributes {
-              attribute(org.gradle.api.attributes.Attribute.of("artifactType", String::class.java), "android-classes-jar")
-            }
-            lenient(true)
-          }.files)
-        } catch (e: Exception) {}
-      }
-
-      // Dedupe and print the absolute paths to all the JARs.
-      cp.map { file -> file.absolutePath }.distinct().forEach {
-        path -> println(path)
-      }
-    } catch (e: Exception) {
-      System.err.println("$_gradleCannotFindJars")
-      throw e
-    }
-  }
-  System.err.println("$_leftOverStubWarning")
-}
-''';
-
-  static const _gradleGetSourcesTaskName = 'getSources';
-  static const _gradleGetSourcesStub = '''
-// Gradle stub for fetching source dependencies in JNIgen. If found in
-// android/build.gradle, please delete the following task.
-tasks.register("$_gradleGetSourcesTaskName") {
-  // Tell Gradle to complete the configuration phase of all subprojects (eg
-  // Flutter plugins) before continuing configuration of this project.
-  allprojects { project ->
-    if (project != rootProject) {
-      evaluationDependsOn(project.path)
-    }
-  }
-
-  // Fetch all the dependencies and extract the JARs.
-  allprojects { project ->
-    def config = project.configurations.findByName("releaseCompileClasspath")
-    if (config == null) return
-    try {
-      // Find all JARs.
-      def jarView = config.incoming.artifactView {
-        attributes {
-          attribute(org.gradle.api.attributes.Attribute.of("artifactType", String.class), "jar")
-        }
-        lenient = true
-      }
-      inputs.files(jarView.files)
-    } catch (Exception e) {}
-  }
-
-  // Find all the sources and print their paths.
-  doLast {
-    // JNIgen uses the first version of a class it finds, so the order we list
-    // the sources in is important. So list the main project's sources before
-    // the other projects.
-    def mainProject = allprojects.find { project ->
-      project.plugins.hasPlugin("com.android.application")
-    } ?: project
-    def projects = ([mainProject] + allprojects).unique()
-
-    projects.each { project ->
-      def config = project.configurations.findByName("releaseCompileClasspath")
-      if (config == null) return
-
-      // Find all dependency artifacts.
-      def componentIds = config.incoming.resolutionResult.allDependencies.collect { dependency ->
-        dependency.selected.id
-      }
-      ArtifactResolutionResult result = dependencies.createArtifactResolutionQuery()
-        .forComponents(componentIds)
-        .withArtifacts(JvmLibrary, SourcesArtifact)
-        .execute()
-
-      // Find the sources in each artifact.
-      def sourceArtifacts = []
-      result.resolvedComponents.each { ComponentArtifactsResult component ->
-        Set<ArtifactResult> sources = component.getArtifacts(SourcesArtifact)
-        sources.each { ArtifactResult artifactResult ->
-          if (artifactResult instanceof ResolvedArtifactResult) {
-            sourceArtifacts << artifactResult.file
-          }
-        }
-      }
-
-      // Dedupe and print the absolute paths to all the sources.
-      sourceArtifacts.collect { file -> file.absolutePath }.unique().each { path ->
-        println path
-      }
-    }
-  }
-  System.err.println("$_leftOverStubWarning")
-}
-''';
-
-  static const _gradleGetSourcesStubKt = '''
-// Gradle stub for fetching source dependencies in JNIgen. If found in
-// android/build.gradle.kts, please delete the following task.
-tasks.register<DefaultTask>("$_gradleGetSourcesTaskName") {
-  // Tell Gradle to complete the configuration phase of all subprojects (eg
-  // Flutter plugins) before continuing configuration of this project.
-  allprojects {
-    if (this != rootProject) {
-      evaluationDependsOn(path)
-    }
-  }
-
-  // Fetch all the dependencies and extract the JARs.
-  allprojects {
-    val config = configurations.findByName("releaseCompileClasspath") ?: return@allprojects
-    try {
-      // Find all JARs.
-      val jarView = config.incoming.artifactView {
-        attributes {
-          attribute(org.gradle.api.attributes.Attribute.of("artifactType", String::class.java), "jar")
-        }
-        lenient(true)
-      }
-      inputs.files(jarView.files)
-    } catch (e: Exception) {}
-  }
-
-  // Find all the sources and print their paths.
-  doLast {
-    // JNIgen uses the first version of a class it finds, so the order we list
-    // the sources in is important. So list the main project's sources before
-    // the other projects.
-    val mainProject = allprojects.find { project ->
-      project.plugins.hasPlugin("com.android.application")
-    } ?: project
-    val projects = (listOf(mainProject) + allprojects).distinct()
-
-    projects.forEach { project ->
-      val config = project.configurations.findByName("releaseCompileClasspath")
-      if (config == null) return@forEach
-
-      // Find all dependency artifacts.
-      val componentIds =
-        config.incoming.resolutionResult.allDependencies
-          .filterIsInstance<org.gradle.api.artifacts.result.ResolvedDependencyResult>()
-          .map { dependency -> dependency.selected.id }
-      val result = dependencies.createArtifactResolutionQuery()
-        .forComponents(componentIds)
-        .withArtifacts(org.gradle.api.artifacts.result.JvmLibrary::class, org.gradle.api.artifacts.result.SourcesArtifact::class)
-        .execute()
-
-      val sourceArtifacts = mutableListOf<File>()
-      for (component in result.resolvedComponents) {
-        val sourcesArtifactsResult = component.getArtifacts(org.gradle.api.artifacts.result.SourcesArtifact::class)
-        for (artifactResult in sourcesArtifactsResult) {
-          if (artifactResult is org.gradle.api.artifacts.result.ResolvedArtifactResult) {
-            sourceArtifacts.add(artifactResult.file)
-          }
-        }
-      }
-
-      // Dedupe and print the absolute paths to all the sources.
-      sourceArtifacts.map { file -> file.absolutePath }.distinct().forEach {
-        path -> println(path)
-      }
-    }
-  }
-  System.err.println("$_leftOverStubWarning")
-}
-''';
+  // Keep task names in sync with android_gradle_init.gradle.
+  static const _gradleGetClasspathTaskName =
+      '_jnigenGetReleaseCompileClasspath';
+  static const _gradleGetSourcesTaskName = '_jnigenGetSources';
+  static final _gradleInitScriptUri =
+      Uri.parse('package:jnigen/src/tools/android_gradle_init.gradle');
 
   /// Get release compile classpath used by Gradle for android build.
   ///
-  /// This function temporarily overwrites the build.gradle file by a stub with
-  /// function to list all dependency paths for release variant.
+  /// This function invokes Gradle with an `--init-script` that lists all
+  /// dependency paths for the release variant without modifying the project's
+  /// Gradle files.
   /// This function fails if no gradle build is attempted before.
   ///
   /// If current project is not directly buildable by gradle, eg: a plugin,
@@ -421,27 +94,33 @@ tasks.register<DefaultTask>("$_gradleGetSourcesTaskName") {
   static List<String> getGradleClasspaths({Uri? androidProject}) =>
       _runGradleStub(
         isSource: false,
-        androidProject: androidProject ?? Uri.directory('.'),
+        androidProject: androidProject,
       );
 
   /// Get source paths for all gradle dependencies.
   ///
-  /// This function temporarily overwrites the build.gradle file by a stub with
-  /// function to list all dependency paths for release variant.
+  /// This function invokes Gradle with an `--init-script` that lists all
+  /// source dependency paths for the release variant without modifying the
+  /// project's Gradle files.
   /// This function fails if no gradle build is attempted before.
-  static List<String> getGradleSources({Uri? androidProject}) {
-    return _runGradleStub(
-      isSource: true,
-      androidProject: androidProject ?? Uri.directory('.'),
-    );
-  }
-
-  static String _appendStub(String script, String stub) {
-    return script.contains(stub) ? script : script + stub;
-  }
+  static List<String> getGradleSources({Uri? androidProject}) => _runGradleStub(
+        isSource: true,
+        androidProject: androidProject,
+      );
 
   static String _inAndroidProject(String androidProject) =>
       (androidProject == '') ? '' : ' in $androidProject';
+
+  static String _resolveGradleInitScriptPath() {
+    final resolved = Isolate.resolvePackageUriSync(_gradleInitScriptUri);
+    if (resolved == null) {
+      throw StateError(
+        'Could not locate JNIgen Gradle init script ($_gradleInitScriptUri). '
+        'JNIgen must be run from source (e.g. `dart run jnigen`).',
+      );
+    }
+    return resolved.toFilePath();
+  }
 
   static List<String> _runGradleStub({
     required bool isSource,
@@ -458,59 +137,50 @@ tasks.register<DefaultTask>("$_gradleGetSourcesTaskName") {
     }
 
     final android = join(androidProjectPath, 'android');
-    var buildGradle = join(android, 'build.gradle');
-    final usesKotlinScript = !File.fromUri(Uri.file(buildGradle)).existsSync();
-    if (usesKotlinScript) {
-      // The Kotlin version of the script is injected to `app/build.gradle.kts`
-      // instead of `build.gradle`.
-      buildGradle = join(android, 'app', 'build.gradle.kts');
-    }
-    final String stubCode;
-    if (isSource) {
-      stubCode =
-          usesKotlinScript ? _gradleGetSourcesStubKt : _gradleGetSourcesStub;
-    } else {
-      stubCode = usesKotlinScript
-          ? _gradleGetClasspathStubKt
-          : _gradleGetClasspathStub;
-    }
-    final buildGradleOld = '$buildGradle.old';
-    final origBuild = File(buildGradle);
-    final script = origBuild.readAsStringSync();
-    origBuild.renameSync(buildGradleOld);
-    origBuild.createSync();
-    log.finer('Writing temporary gradle script with stub "$stubName"...');
-    origBuild.writeAsStringSync(_appendStub(script, stubCode));
-    log.info('Running gradle wrapper...');
+    final initScriptPath = _resolveGradleInitScriptPath();
     final gradleCommand = Platform.isWindows ? '.\\gradlew.bat' : './gradlew';
-    final taskPath = usesKotlinScript ? ':app:$stubName' : stubName;
-    ProcessResult procRes;
+    log.info('Running gradle wrapper...');
+    final ProcessResult procRes;
     try {
-      procRes = Process.runSync(gradleCommand, ['-q', taskPath],
-          workingDirectory: android,
-          runInShell: true,
-          environment: javaEnvironment);
-    } finally {
-      log.info('Restoring build scripts');
-      origBuild.writeAsStringSync(
-        script
-            .replaceAll(_gradleGetClasspathStub, '')
-            .replaceAll(_gradleGetSourcesStub, ''),
+      procRes = Process.runSync(
+        gradleCommand,
+        ['-q', '--init-script', initScriptPath, ':$stubName'],
+        workingDirectory: android,
+        runInShell: Platform.isWindows,
+        environment: javaEnvironment,
       );
-      if (File(buildGradleOld).existsSync()) {
-        File(buildGradleOld).deleteSync();
-      }
+    } on ProcessException catch (e) {
+      throw _gradleExecutionFailed(androidProjectPath, e);
     }
     if (procRes.exitCode != 0) {
-      final inAndroidProject = _inAndroidProject(androidProjectPath);
-      throw GradleException('''\n\nGradle execution failed.
+      throw _gradleExecutionFailed(androidProjectPath, procRes.stderr);
+    }
+    // Record both stdout and stderr of gradle.
+    final output = procRes.stdout as String;
+    log.writeSectionToFile('Gradle logs ($stubName)', procRes.stderr);
+    log.writeSectionToFile('Gradle output ($stubName)', output);
+    if (output.isEmpty) {
+      printError(procRes.stderr);
+      throw Exception('Gradle stub exited without output.');
+    }
+    final paths = output.trim().split(Platform.isWindows ? '\r\n' : '\n');
+    log.fine('Found ${paths.length} entries');
+    return paths;
+  }
+
+  static GradleException _gradleExecutionFailed(
+    String androidProjectPath,
+    Object? gradleOutput,
+  ) {
+    final inAndroidProject = _inAndroidProject(androidProjectPath);
+    return GradleException('''\n\nGradle execution failed.
 
 1. The most likely cause is that the Flutter metadata files are not yet cached.
 
 Run `flutter pub get`$inAndroidProject and try again.
 
-2. If the Gradle output says "./gradlew: not found", the Flutter Gradle wrapper
-  script is missing.
+2. If the Gradle output says "./gradlew: not found" or
+  "No such file or directory", the Flutter Gradle wrapper script is missing.
 
 Run `flutter build apk --config-only`$inAndroidProject and try again.
 
@@ -530,24 +200,10 @@ on macOS and `sudo update-alternatives --config java` on Ubuntu.
 GRADLE OUTPUT:
 --------------------------------------------------------------------------------
 
-${procRes.stderr}
+$gradleOutput
 
 --------------------------------------------------------------------------------
 ''');
-    }
-    // Record both stdout and stderr of gradle.
-    log.writeSectionToFile('Gradle logs ($stubName)', procRes.stderr);
-    log.writeSectionToFile('Gradle output ($stubName)', procRes.stdout);
-    final output = procRes.stdout as String;
-    if (output.isEmpty) {
-      printError(procRes.stderr);
-      throw Exception('Gradle stub exited without output.');
-    }
-    final paths = (procRes.stdout as String)
-        .trim()
-        .split(Platform.isWindows ? '\r\n' : '\n');
-    log.fine('Found ${paths.length} entries');
-    return paths;
   }
 
   static bool _isFlutterProject(String projectPath) {

@@ -26,8 +26,6 @@ void main() async {
       final packageLayout = await PackageLayout.fromWorkingDirectory(
         const LocalFileSystem(),
         packageUri,
-        'custom_os_arch',
-        includeDevDependencies: false,
       );
 
       final buildRunner = NativeAssetsBuildRunner(
@@ -47,6 +45,8 @@ void main() async {
           ),
         ],
         linkingEnabled: false,
+        runPackageName: 'custom_os_arch',
+        includeDevDependencies: false,
       );
 
       expect(result.isSuccess, isTrue);

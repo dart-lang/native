@@ -5,13 +5,11 @@
 import 'dart:convert';
 
 import 'package:logging/logging.dart';
-import 'package:swift2objc/src/ast/_core/shared/parameter.dart';
-import 'package:swift2objc/src/ast/_core/shared/referred_type.dart';
-import 'package:swift2objc/src/ast/declarations/built_in/built_in_declaration.dart';
+import 'package:swift2objc/src/ast/ast.dart';
 import 'package:swift2objc/src/context.dart';
-import 'package:swift2objc/src/parser/_core/json.dart';
-import 'package:swift2objc/src/parser/_core/parsed_symbolgraph.dart';
-import 'package:swift2objc/src/parser/parsers/declaration_parsers/parse_function_declaration.dart';
+import 'package:swift2objc/src/parser/json.dart';
+import 'package:swift2objc/src/parser/parse_function.dart';
+import 'package:swift2objc/src/parser/parsed_symbolgraph.dart';
 import 'package:test/test.dart';
 
 void main() {
