@@ -50,12 +50,12 @@ import Foundation
     wrappedInstance[index.wrappedInstance] = newValue
   }
 
-  @objc public func getValue(_ index: Int?) -> String {
-    return wrappedInstance[index]
+  @objc public func getValue(_ index: IntWrapper?) -> String {
+    return wrappedInstance[index?.wrappedInstance]
   }
 
-  @objc public func setValue(_ index: Int?, newValue: String) {
-    wrappedInstance[index] = newValue
+  @objc public func setValue(_ index: IntWrapper?, newValue: String) {
+    wrappedInstance[index?.wrappedInstance] = newValue
   }
 
   @objc public func getValue(throwing index: Int) throws -> String {
@@ -93,6 +93,15 @@ import Foundation
     set {
       wrappedInstance[index] = newValue
     }
+  }
+
+}
+
+@objc public class IntWrapper: NSObject {
+  @objc public var wrappedInstance: Int
+
+  @objc public init(_ wrappedInstance: Int) {
+    self.wrappedInstance = wrappedInstance
   }
 
 }

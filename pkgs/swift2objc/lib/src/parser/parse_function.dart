@@ -25,7 +25,7 @@ GlobalFunctionDeclaration parseGlobalFunctionDeclaration(
     name: parseSymbolName(symbol.json),
     source: symbol.source,
     availability: parseAvailability(symbol.json),
-    returnType: parseReturnType(context, symbol.json, symbolgraph),
+    returnType: _parseFunctionReturnType(context, symbol.json, symbolgraph),
     params: info.params,
     throws: info.throws,
     async: info.async,
@@ -51,7 +51,7 @@ MethodDeclaration parseMethodDeclaration(
     source: symbol.source,
     lineNumber: parseLineNumber(symbol.json),
     availability: parseAvailability(symbol.json),
-    returnType: parseReturnType(context, symbol.json, symbolgraph),
+    returnType: _parseFunctionReturnType(context, symbol.json, symbolgraph),
     params: info.params,
     hasObjCAnnotation: parseSymbolHasObjcAnnotation(symbol.json),
     isStatic: isStatic,
@@ -63,11 +63,40 @@ MethodDeclaration parseMethodDeclaration(
   );
 }
 
+SubscriptDeclaration parseSubscriptDeclaration(
+  Context context,
+  ParsedSymbol symbol,
+  ParsedSymbolgraph symbolgraph, {
+  bool isStatic = false,
+}) {
+  final info = parseFunctionInfo(
+    context,
+    symbol.json['declarationFragments'],
+    symbolgraph,
+    isSubscript: true,
+  );
+  return SubscriptDeclaration(
+    id: parseSymbolId(symbol.json),
+    source: symbol.source,
+    lineNumber: parseLineNumber(symbol.json),
+    availability: parseAvailability(symbol.json),
+    returnType: _parseFunctionReturnType(context, symbol.json, symbolgraph),
+    params: info.params,
+    hasObjCAnnotation: parseSymbolHasObjcAnnotation(symbol.json),
+    isStatic: isStatic,
+    throws: info.throws,
+    async: info.async,
+    mutating: info.mutating,
+    hasSetter: info.hasSetter,
+  );
+}
+
 typedef ParsedFunctionInfo = ({
   List<Parameter> params,
   bool throws,
   bool async,
   bool mutating,
+  bool hasSetter,
 });
 
 ParsedFunctionInfo parseFunctionInfo(
@@ -90,6 +119,13 @@ ParsedFunctionInfo parseFunctionInfo(
   //   annotations..., '->', returnType...
   // ]
   // Note: `internalParam` may or may not exist.
+  //
+  // Subscripts look the same, except the params usually have no external
+  // name, and effects come after the return type, inside the accessor block:
+  // [
+  //   'subscript', '(', internalParam, ': ', type..., ') -> ', returnType...,
+  //   ' { ', 'get', ' ', 'async', ' ', 'throws', ' ', 'set', ' }'
+  // ]
   //
   // The following loop attempts to extract parameters from this flat array
   // while making sure the parameter fragments have the expected order.
@@ -145,11 +181,6 @@ ParsedFunctionInfo parseFunctionInfo(
     // Parse parameters until we find a ')'.
     if (maybeConsume('text') == ')') {
       // Empty param list.
-      if (isSubscript &&
-          tokens.isNotEmpty &&
-          getSpellingForKind(tokens[0], 'text') == ']') {
-        maybeConsume('text');
-      }
     } else {
       while (true) {
         final externalParam = maybeConsume('externalParam');
@@ -167,16 +198,11 @@ ParsedFunctionInfo parseFunctionInfo(
           if (sep != ':') {
             throw malformedInitializerException;
           }
-        } else if (isOperator) {
+        } else if (isOperator || isSubscript) {
           internalParam = maybeConsume('internalParam');
           if (internalParam == null) {
             throw malformedInitializerException;
           }
-          if (maybeConsume('text') != ':') {
-            throw malformedInitializerException;
-          }
-        } else if (isSubscript) {
-          internalParam = maybeConsume('internalParam');
           if (maybeConsume('text') != ':') {
             throw malformedInitializerException;
           }
@@ -199,14 +225,7 @@ ParsedFunctionInfo parseFunctionInfo(
         );
 
         final end = maybeConsume('text');
-        if (end == ')') {
-          if (isSubscript &&
-              tokens.isNotEmpty &&
-              getSpellingForKind(tokens[0], 'text') == ']') {
-            maybeConsume('text');
-          }
-          break;
-        }
+        if (end == ')') break;
         if (end != ',') {
           throw malformedInitializerException;
         }
@@ -216,13 +235,13 @@ ParsedFunctionInfo parseFunctionInfo(
 
   // Parse annotations until we run out. The annotations are keywords separated
   // by whitespace tokens.
+  // For subscripts, the annotations are in the accessor block after the return
+  // type, so collect every remaining keyword.
   final annotations = <String>{};
   if (isSubscript) {
     for (final token in tokens) {
       final keyword = getSpellingForKind(token, 'keyword');
-      if (keyword != null) {
-        annotations.add(keyword);
-      }
+      if (keyword != null) annotations.add(keyword);
     }
   } else {
     while (true) {
@@ -240,5 +259,17 @@ ParsedFunctionInfo parseFunctionInfo(
     throws: annotations.contains('throws'),
     async: annotations.contains('async'),
     mutating: prefixAnnotations.contains('mutating'),
+    hasSetter: annotations.contains('set'),
   );
+}
+
+ReferredType _parseFunctionReturnType(
+  Context context,
+  Json symbolJson,
+  ParsedSymbolgraph symbolgraph,
+) {
+  final returnJson = TokenList(symbolJson['functionSignature']['returns']);
+  final (returnType, unparsed) = parseType(context, symbolgraph, returnJson);
+  assert(unparsed.isEmpty, '$returnJson\n\n$returnType\n\n$unparsed\n');
+  return returnType;
 }

@@ -10,7 +10,6 @@ import 'parse_compound.dart';
 import 'parse_enum.dart';
 import 'parse_function.dart';
 import 'parse_initializer.dart';
-import 'parse_subscript_declaration.dart';
 import 'parse_typealias.dart';
 import 'parse_variable.dart';
 import 'parsed_symbolgraph.dart';
@@ -112,12 +111,7 @@ List<Declaration> parseDeclaration(
       parseInitializerDeclaration(context, parsedSymbol, symbolgraph),
     ],
     'swift.subscript' => [
-      parseSubscriptDeclaration(
-        context,
-        parsedSymbol,
-        symbolgraph,
-        isStatic: false,
-      ),
+      parseSubscriptDeclaration(context, parsedSymbol, symbolgraph),
     ],
     'swift.type.subscript' => [
       parseSubscriptDeclaration(

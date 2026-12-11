@@ -5,18 +5,21 @@
 import '../config.dart';
 import 'ast_node.dart';
 import 'availability.dart';
-import 'can_async.dart';
-import 'can_throw.dart';
-import 'declaration.dart';
+import 'compound_memeber.dart';
+import 'function_declaration.dart';
 import 'objc_annotatable.dart';
 import 'parameter.dart';
-import 'property_declaration.dart';
 import 'referred_type.dart';
 
 /// Describes a subscript declaration for a Swift compound entity
 /// (e.g., class, struct).
+///
+/// A subscript is function-like (params, return type, throws, async), so it
+/// implements [FunctionDeclaration] and shares the function transformation
+/// path. Unlike a method it can have a setter, so [statements] holds the
+/// getter body and [setterStatements] holds the setter body.
 class SubscriptDeclaration extends AstNode
-    implements Declaration, ObjCAnnotatable, CanThrow, CanAsync {
+    implements FunctionDeclaration, ObjCAnnotatable, CompoundMemeber {
   @override
   String id;
 
@@ -35,9 +38,14 @@ class SubscriptDeclaration extends AstNode
   @override
   bool hasObjCAnnotation;
 
+  @override
   ReferredType returnType;
 
+  @override
   List<Parameter> params;
+
+  @override
+  List<GenericType> typeParams;
 
   @override
   bool throws;
@@ -45,15 +53,19 @@ class SubscriptDeclaration extends AstNode
   @override
   bool async;
 
+  @override
+  bool isStatic;
+
   bool mutating;
 
   bool hasSetter;
 
-  PropertyStatements? getter;
+  /// The getter body.
+  @override
+  List<String> statements;
 
-  PropertyStatements? setter;
-
-  bool isStatic;
+  /// The setter body. Only used if [hasSetter] is true.
+  List<String> setterStatements;
 
   SubscriptDeclaration({
     required this.id,
@@ -62,14 +74,15 @@ class SubscriptDeclaration extends AstNode
     required this.returnType,
     required this.params,
     this.lineNumber,
+    this.typeParams = const [],
     this.hasObjCAnnotation = false,
     this.throws = false,
     this.async = false,
+    this.isStatic = false,
     this.mutating = false,
     this.hasSetter = false,
-    this.getter,
-    this.setter,
-    this.isStatic = false,
+    this.statements = const [],
+    this.setterStatements = const [],
   });
 
   @override
@@ -80,6 +93,7 @@ class SubscriptDeclaration extends AstNode
   void visitChildren(Visitor visitor) {
     super.visitChildren(visitor);
     visitor.visitAll(params);
+    visitor.visitAll(typeParams);
     visitor.visit(returnType);
   }
 }

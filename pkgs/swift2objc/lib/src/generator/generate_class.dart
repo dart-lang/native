@@ -206,17 +206,9 @@ List<String> _generateClassSubscript(SubscriptDeclaration subscript) {
     'public subscript($params) -> ${subscript.returnType.swiftType} {',
   );
 
-  final getterLines = [
-    'get {',
-    ...(subscript.getter?.statements.indent() ?? <String>[]),
-    '}',
-  ];
+  final getterLines = ['get {', ...subscript.statements.indent(), '}'];
 
-  final setterLines = [
-    'set {',
-    ...(subscript.setter?.statements.indent() ?? <String>[]),
-    '}',
-  ];
+  final setterLines = ['set {', ...subscript.setterStatements.indent(), '}'];
 
   return [
     ...generateAvailability(subscript),

@@ -4,8 +4,8 @@
 
 import '../ast/ast.dart';
 import '../parser/utils.dart';
+import 'transform_function.dart';
 import 'transform_member.dart';
-import 'transform_subscript.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
 import 'utils.dart';
