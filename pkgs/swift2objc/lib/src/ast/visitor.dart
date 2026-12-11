@@ -3,23 +3,23 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../context.dart';
-import '_core/interfaces/compound_declaration.dart';
-import '_core/interfaces/declaration.dart';
-import '_core/interfaces/function_declaration.dart';
-import '_core/interfaces/variable_declaration.dart';
-import '_core/shared/referred_type.dart';
 import 'ast_node.dart';
-import 'declarations/built_in/built_in_declaration.dart';
-import 'declarations/compounds/class_declaration.dart';
-import 'declarations/compounds/enum_declaration.dart';
-import 'declarations/compounds/extension_declaration.dart';
-import 'declarations/compounds/members/initializer_declaration.dart';
-import 'declarations/compounds/members/method_declaration.dart';
-import 'declarations/compounds/members/property_declaration.dart';
-import 'declarations/compounds/protocol_declaration.dart';
-import 'declarations/compounds/struct_declaration.dart';
-import 'declarations/globals/globals.dart';
-import 'declarations/typealias_declaration.dart';
+import 'built_in_declaration.dart';
+import 'class_declaration.dart';
+import 'compound_declaration.dart';
+import 'declaration.dart';
+import 'enum_declaration.dart';
+import 'extension_declaration.dart';
+import 'function_declaration.dart';
+import 'globals.dart';
+import 'initializer_declaration.dart';
+import 'method_declaration.dart';
+import 'property_declaration.dart';
+import 'protocol_declaration.dart';
+import 'referred_type.dart';
+import 'struct_declaration.dart';
+import 'typealias_declaration.dart';
+import 'variable_declaration.dart';
 
 /// Wrapper around [Visitation] to be used by callers.
 ///
