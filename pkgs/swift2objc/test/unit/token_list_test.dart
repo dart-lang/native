@@ -4,8 +4,8 @@
 
 import 'dart:convert';
 
-import 'package:swift2objc/src/parser/_core/json.dart';
-import 'package:swift2objc/src/parser/_core/token_list.dart';
+import 'package:swift2objc/src/parser/json.dart';
+import 'package:swift2objc/src/parser/token_list.dart';
 import 'package:test/test.dart';
 
 void main() {

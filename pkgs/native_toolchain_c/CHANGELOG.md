@@ -11,6 +11,9 @@
   own. Symlinks that keep the name are still resolved. Tools looked for next
   to such a kept tool (`llvm-ar`, `ld.lld`) are looked for next to the file
   it links to when there are none beside it.
+- Don't look for Visual Studio on hosts other than Windows. Resolving clang
+  on other hosts, such as Linux, warned that no Visual Studio installation
+  was found.
 
 ## 0.19.6
 
