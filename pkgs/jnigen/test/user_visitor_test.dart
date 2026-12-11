@@ -337,6 +337,9 @@ void main() {
     await classes.accept(DartGenerator(config));
 
     final content = File.fromUri(output).readAsStringSync();
+    final internalContent = File.fromUri(
+      output.resolve('bindings.internal.dart'),
+    ).readAsStringSync();
 
     expect(
       content,
@@ -344,7 +347,19 @@ void main() {
     );
     expect(
       content,
+      contains("part 'bindings.internal.dart';"),
+    );
+    expect(
+      internalContent,
+      contains("part of 'bindings.dart';"),
+    );
+    expect(
+      internalContent,
       contains('final class _FooInterface with FooInterface'),
+    );
+    expect(
+      content,
+      isNot(contains('final class _FooInterface with FooInterface')),
     );
     expect(
       content,
