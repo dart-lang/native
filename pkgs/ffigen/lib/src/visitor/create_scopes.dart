@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../code_generator/binding.dart';
+import '../code_generator/compound.dart';
 import '../code_generator/cpp_class.dart';
 import '../code_generator/func_type.dart';
 import '../code_generator/objc_built_in_functions.dart';
@@ -41,18 +42,30 @@ class CreateScopesVisitation extends Visitation {
     Scope parentScope,
     String debugName, {
     Set<String> preUsedNames = const {},
+    bool inheritTypeNamesOnly = false,
   }) {
     if (!node.localScopeFilled) {
       node.localScope = parentScope.addChild(
         debugName,
         preUsedNames: preUsedNames,
+        inheritTypeNamesOnly: inheritTypeNamesOnly,
       );
     }
     return node.localScope;
   }
 
   void visitHasLocalScope(HasLocalScope node, String debugName) {
-    createScope(node, context.rootScope, debugName);
+    createScope(
+      node,
+      context.rootScope,
+      debugName,
+      // Struct and union fields, and C++ class members, only need to avoid
+      // shadowing the type names used in their declarations. Their generated
+      // code never refers to public top-level functions or globals, so a
+      // member can share a name with one
+      // (https://github.com/dart-lang/native/issues/2850).
+      inheritTypeNamesOnly: node is Compound || node is CppClass,
+    );
     node.visitChildren(visitor);
   }
 
@@ -105,6 +118,8 @@ class CreateScopesVisitation extends Visitation {
   void visitObjCCategory(ObjCCategory node) {
     if (!bindings.contains(node)) return;
     node.visitChildren(visitor, typeGraphOnly: orderedPass);
+    // No inheritTypeNamesOnly here: the category inherits its interface's
+    // names, and the root interface scope already skips top-level functions.
     visitObjCMethods(
       node,
       node.parent,
@@ -128,6 +143,9 @@ class CreateScopesVisitation extends Visitation {
         node.superType?.localScope ?? context.rootScope,
         node.originalName,
         preUsedNames: objCReservedFields,
+        // Only the root of the hierarchy skips top-level functions and globals.
+        // Subclasses must still avoid all of their supertype's names.
+        inheritTypeNamesOnly: node.superType == null,
       ),
     );
   }
@@ -145,6 +163,7 @@ class CreateScopesVisitation extends Visitation {
         context.rootScope,
         node.originalName,
         preUsedNames: objCReservedFields,
+        inheritTypeNamesOnly: true,
       ),
     );
   }
