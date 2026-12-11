@@ -45,13 +45,6 @@ extension FfiGenGenerator on FfiGenerator {
   /// If provided, uses [logger] to output logs. Otherwise, uses a default
   /// logger that streams [Level.WARNING] to stdout and higher levels to stderr.
   Future<void> generate({Logger? logger, Uri? libclangDylib}) async {
-    if (objectiveC != null && !Platform.isMacOS) {
-      throw UnsupportedError(
-        'Objective-C bindings can only be generated on macOS, but the current '
-        'host is ${Platform.operatingSystem}.',
-      );
-    }
-
     logger ??= createDefaultLogger();
     final context = Context(logger, this, libclangDylib: libclangDylib);
 
