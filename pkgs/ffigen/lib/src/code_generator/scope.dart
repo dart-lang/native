@@ -37,9 +37,10 @@ class Scope {
   /// Create a new [Scope] as a child of this one.
   ///
   /// If [inheritTypeNamesOnly] is true, names in this child only avoid the
-  /// type-like names (classes, typedefs, import prefixes) of its ancestors,
-  /// rather than all their names. This is for scopes whose generated code
-  /// never refers to ancestor functions or variables, such as struct fields.
+  /// type-like names (classes, typedefs, import prefixes) and private
+  /// (`_`-prefixed) helper names of its ancestors, rather than all their names.
+  /// This is for scopes whose generated code never refers to ancestor public
+  /// functions or variables, such as struct fields.
   ///
   /// [fillNames] must not have been called yet.
   Scope addChild(
@@ -153,7 +154,10 @@ class Scope {
 class Namer {
   final Set<String> _used;
 
-  /// The subset of [_used] that are type-like names (see [SymbolKind.isType]).
+  /// The subset of [_used] that are type-like names (see [SymbolKind.isType])
+  /// or private names. Private names are kept because generated code often
+  /// refers to private top-level helpers (eg ObjC selectors) from inside
+  /// classes.
   final Set<String> _typeNames;
 
   Namer(this._used, {Set<String>? typeNames}) : _typeNames = typeNames ?? {};
@@ -174,7 +178,7 @@ class Namer {
   bool isUsed(String name) => _used.contains(name);
   void markUsed(String name, [SymbolKind kind = SymbolKind.field]) {
     _used.add(name);
-    if (kind.isType) _typeNames.add(name);
+    if (kind.isType || name.startsWith('_')) _typeNames.add(name);
   }
 
   /// Returns a version of [name] that can safely be used in C code. Not
