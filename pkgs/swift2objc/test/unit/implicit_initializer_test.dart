@@ -6,14 +6,11 @@ import 'package:logging/logging.dart';
 import 'package:swift2objc/src/ast/ast.dart';
 import 'package:swift2objc/src/config.dart';
 import 'package:swift2objc/src/context.dart';
-import 'package:swift2objc/src/transformer/synthesize_implicit_struct_initializers.dart';
-import 'package:swift2objc/src/transformer/transform_compound.dart';
 import 'package:swift2objc/src/transformer/transformer.dart';
-import 'package:swift2objc/src/transformer/unique_namer.dart';
 import 'package:test/test.dart';
 
 void main() {
-  final context = Context(Logger.detached('dev/null')..level = Level.OFF);
+  final context = Context(Logger.root);
 
   group('Implicit Initializer Generation', () {
     test('generates implicit init for struct with stored properties', () {
@@ -47,11 +44,9 @@ void main() {
         initializers: [],
       );
 
-      visit(context, SynthesizeImplicitStructInitializersVisitation(), [
-        struct,
-      ]);
-      final state = TransformationState();
-      final result = transformCompound(struct, UniqueNamer(), state);
+      final result =
+          transform(context, [struct], filter: (_) => true).single
+              as ClassDeclaration;
 
       expect(result.initializers.length, equals(1));
       expect(result.initializers.first.params.length, equals(2));
@@ -92,11 +87,9 @@ void main() {
         ],
       );
 
-      visit(context, SynthesizeImplicitStructInitializersVisitation(), [
-        struct,
-      ]);
-      final state = TransformationState();
-      final result = transformCompound(struct, UniqueNamer(), state);
+      final result =
+          transform(context, [struct], filter: (_) => true).single
+              as ClassDeclaration;
 
       expect(result.initializers.length, equals(1));
       expect(result.initializers.first.params, isEmpty);
@@ -131,11 +124,9 @@ void main() {
         initializers: [],
       );
 
-      visit(context, SynthesizeImplicitStructInitializersVisitation(), [
-        struct,
-      ]);
-      final state = TransformationState();
-      final result = transformCompound(struct, UniqueNamer(), state);
+      final result =
+          transform(context, [struct], filter: (_) => true).single
+              as ClassDeclaration;
 
       expect(result.initializers.length, equals(1));
       expect(result.initializers.first.params.length, equals(1));
@@ -172,11 +163,9 @@ void main() {
         initializers: [],
       );
 
-      visit(context, SynthesizeImplicitStructInitializersVisitation(), [
-        struct,
-      ]);
-      final state = TransformationState();
-      final result = transformCompound(struct, UniqueNamer(), state);
+      final result =
+          transform(context, [struct], filter: (_) => true).single
+              as ClassDeclaration;
 
       expect(result.initializers.length, equals(1));
       expect(result.initializers.first.params.length, equals(1));
@@ -202,13 +191,13 @@ void main() {
         ],
       );
 
-      visit(context, SynthesizeImplicitStructInitializersVisitation(), [
-        struct,
-      ]);
+      final result =
+          transform(context, [struct], filter: (_) => true).single
+              as ClassDeclaration;
 
-      expect(struct.initializers.length, equals(1));
-      expect(struct.initializers.first.id, equals('TestStruct-implicit_init'));
-      expect(struct.initializers.first.params.map((p) => p.name), ['x']);
+      expect(result.initializers.length, equals(1));
+      expect(result.initializers.first.id, equals('TestStruct-implicit_init'));
+      expect(result.initializers.first.params.map((p) => p.name), ['x']);
     });
 
     test('skips built-in structs', () {
@@ -230,10 +219,9 @@ void main() {
         ],
       );
 
-      visit(context, SynthesizeImplicitStructInitializersVisitation(), [
-        struct,
-      ]);
+      final result = transform(context, [struct], filter: (_) => true);
 
+      expect(result, isEmpty);
       expect(struct.initializers, isEmpty);
     });
 
@@ -278,18 +266,20 @@ void main() {
       );
       nestedStruct.nestingParent = outerStruct;
 
-      visit(context, SynthesizeImplicitStructInitializersVisitation(), [
-        outerStruct,
-      ]);
+      final outerResult =
+          transform(context, [outerStruct], filter: (_) => true).single
+              as ClassDeclaration;
 
-      expect(outerStruct.initializers.length, equals(1));
-      expect(outerStruct.initializers.first.id, equals('Outer::init'));
-      expect(nestedStruct.initializers.length, equals(1));
+      expect(outerResult.initializers.length, equals(1));
+      expect(outerResult.initializers.first.id, equals('Outer::init'));
+      final innerResult =
+          outerResult.nestedDeclarations.single as ClassDeclaration;
+      expect(innerResult.initializers.length, equals(1));
       expect(
-        nestedStruct.initializers.first.id,
+        innerResult.initializers.first.id,
         equals('Outer::Inner-implicit_init'),
       );
-      expect(nestedStruct.initializers.first.params.map((p) => p.name), [
+      expect(innerResult.initializers.first.params.map((p) => p.name), [
         'value',
       ]);
     });
@@ -325,11 +315,11 @@ void main() {
           ],
         );
 
-        visit(context, SynthesizeImplicitStructInitializersVisitation(), [
-          struct,
-        ]);
+        final result =
+            transform(context, [struct], filter: (_) => true).single
+                as ClassDeclaration;
 
-        expect(struct.initializers, isEmpty);
+        expect(result.initializers, isEmpty);
       },
     );
   });
