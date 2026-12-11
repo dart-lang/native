@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:ffigen/src/code_generator.dart';
 import 'package:ffigen/src/config_provider/config.dart';
@@ -10,6 +11,7 @@ import 'package:ffigen/src/config_provider/public_ast.dart' as public_ast;
 import 'package:ffigen/src/context.dart';
 import 'package:ffigen/src/header_parser/parser.dart';
 import 'package:meta/meta.dart';
+import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
@@ -472,6 +474,91 @@ void main() {
         );
       }
     });
+
+    withAndWithoutNative(
+      'wrapped func and global with symbol address exposed',
+      (loadFromNativeAsset) {
+        final nativeContext = makeContext(
+          output: Output(
+            dart: DartOutput(path: Uri.file('unused')),
+            style: loadFromNativeAsset
+                ? const NativeExternalBindings(assetId: 'test')
+                : const DynamicLibraryBindings(wrapperName: 'Bindings'),
+          ),
+        );
+        final enumClass = EnumClass(
+          context: nativeContext,
+          name: 'MyEnum',
+          enumConstants: [
+            EnumConstant(name: 'ok', value: 0),
+            EnumConstant(name: 'nok', value: 1),
+          ],
+        );
+        final library = Library(
+          context: nativeContext,
+          bindings: transformBindings([
+            enumClass,
+            Func(
+              loadFromNativeAsset: loadFromNativeAsset,
+              name: 'funcWithEnum',
+              returnType: enumClass,
+              parameters: [
+                Parameter(
+                  name: 'ptr',
+                  type: PointerType(NativeType(SupportedNativeType.int16)),
+                  objCConsumed: false,
+                ),
+              ],
+              isLeaf: true,
+              exposeSymbolAddress: true,
+            ),
+            Func(
+              loadFromNativeAsset: loadFromNativeAsset,
+              name: 'unwrappedFunc',
+              returnType: intType,
+              exposeSymbolAddress: true,
+            ),
+            Global(
+              loadFromNativeAsset: loadFromNativeAsset,
+              name: 'globalWithEnum',
+              type: enumClass,
+              constant: true,
+              exposeSymbolAddress: true,
+            ),
+          ], nativeContext),
+        );
+        final output = library.generate();
+        final outFile = File(
+          path.join(nativeContext.tmpDir, 'symbol_address_wrapper_test.dart'),
+        )..writeAsStringSync(output);
+        try {
+          expectNoAnalysisErrors(outFile.path);
+        } finally {
+          if (outFile.existsSync()) outFile.deleteSync();
+        }
+        if (loadFromNativeAsset) {
+          expect(output, contains('const addresses = _SymbolAddresses();'));
+          expect(output, contains('ffi.Native.addressOf(_funcWithEnum)'));
+          expect(output, contains('ffi.Native.addressOf(_globalWithEnum)'));
+          expect(output, contains('ffi.Native.addressOf(self.unwrappedFunc)'));
+          expect(output, isNot(contains('self.funcWithEnum')));
+          expect(output, isNot(contains('self.globalWithEnum')));
+        } else {
+          expect(
+            output,
+            contains('late final addresses = _SymbolAddresses(this);'),
+          );
+          expect(
+            output,
+            contains('get funcWithEnum => _library._funcWithEnumPtr;'),
+          );
+          expect(
+            output,
+            contains('get globalWithEnum => _library._globalWithEnum;'),
+          );
+        }
+      },
+    );
 
     test('Global.isConst', () {
       final g1 = Global(

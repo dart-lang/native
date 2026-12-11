@@ -156,6 +156,7 @@ void main() {
       expect(enum1, isA<Enum1>());
       expect(enum1.value, isA<int>());
       expect(result, enum1);
+      expect(addresses.funcWithEnum1, isNot(nullptr));
     });
 
     test('Enum1 fromValue and fromValueOrNull', () {

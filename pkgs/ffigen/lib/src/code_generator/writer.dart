@@ -474,8 +474,12 @@ class SymbolAddressWriter {
     _addresses.add(_SymbolAddressUnit(type, name, ptrName, false));
   }
 
-  void addNativeSymbol({required String type, required String name}) {
-    _addresses.add(_SymbolAddressUnit(type, name, '', true));
+  void addNativeSymbol({
+    required String type,
+    required String name,
+    String? nativeName,
+  }) {
+    _addresses.add(_SymbolAddressUnit(type, name, nativeName ?? name, true));
   }
 
   /// Adds a symbol whose address is in the top-level pointer [ptrName].
@@ -521,9 +525,13 @@ class SymbolAddressWriter {
       if (address.native) {
         // For native fields and functions, we can use Native.addressOf to look
         // up their address.
-        // The name of address getter shadows the actual element in the library,
-        // so we need to use a self-import.
-        final arg = '${context.libs.prefix(selfImport)}.${address.name}';
+        // Public native declarations are shadowed by the getter on this class,
+        // so we reference them via the self-import. Private declarations
+        // (generated for wrapped functions/globals) cannot be accessed through
+        // an import prefix and don't shadow a differently-named public getter.
+        final arg = address.ptrName.startsWith('_')
+            ? address.ptrName
+            : '${context.libs.prefix(selfImport)}.${address.ptrName}';
         sb.writeln('${context.libs.prefix(ffiImport)}.Native.addressOf($arg);');
       } else if (address.topLevel) {
         sb.writeln('${address.ptrName};');

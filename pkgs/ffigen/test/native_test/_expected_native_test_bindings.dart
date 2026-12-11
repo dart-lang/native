@@ -72,6 +72,14 @@ external StructWithEnums getStructWithEnums();
 @ffi.Native<ffi.Array<ffi.Int>>()
 external ffi.Array<ffi.Int> globalArray;
 
+const addresses = _SymbolAddresses();
+
+class _SymbolAddresses {
+  const _SymbolAddresses();
+  ffi.Pointer<ffi.NativeFunction<ffi.UnsignedInt Function(ffi.UnsignedInt)>>
+  get funcWithEnum1 => ffi.Native.addressOf(_funcWithEnum1);
+}
+
 enum Enum1 {
   enum1Value1(0),
   enum1Value2(1),
