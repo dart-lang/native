@@ -6,6 +6,12 @@ public class OuterClass {
   public class InnerClass {
     public static func makeOuter() -> OuterClass { return OuterClass(); }
     public static func makeInner() -> InnerClass { return InnerClass(); }
+
+    public class InnermostClass {
+      public static func makeInnermost() -> InnermostClass {
+        return InnermostClass();
+      }
+    }
   }
 
   public struct InnerStruct {
@@ -15,6 +21,10 @@ public class OuterClass {
 
   public func makeOther() -> OuterStruct.InnerClass {
     return OuterStruct.InnerClass();
+  }
+
+  public func makeInnermost() -> InnerClass.InnermostClass {
+    return InnerClass.InnermostClass();
   }
 }
 

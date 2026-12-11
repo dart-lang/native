@@ -4,7 +4,6 @@
 
 import 'ast_node.dart';
 import 'declaration.dart';
-import 'nestable_declaration.dart';
 import 'objc_annotatable.dart';
 import 'typealias_declaration.dart';
 
@@ -36,14 +35,11 @@ class DeclaredType<T extends Declaration> extends AstNode
   final String id;
 
   String get name {
-    final decl = declaration;
-    final parent = decl is InnerNestableDeclaration ? decl.nestingParent : null;
-    final nesting = parent != null ? '${parent.name}.' : '';
     final genericTypeParams = typeParams.join(', ');
     final typeParamsSuffix = genericTypeParams.isEmpty
         ? ''
         : '<$genericTypeParams>';
-    return '$nesting${declaration.name}$typeParamsSuffix';
+    return '${declaration.fullName}$typeParamsSuffix';
   }
 
   final T declaration;
