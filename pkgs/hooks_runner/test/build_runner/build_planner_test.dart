@@ -24,8 +24,6 @@ void main() async {
       final packageLayout = await PackageLayout.fromWorkingDirectory(
         const LocalFileSystem(),
         nativeAddUri,
-        'native_add',
-        includeDevDependencies: false,
       );
       final nativeAssetsBuildPlanner =
           await NativeAssetsBuildPlanner.fromPackageConfigUri(
@@ -39,11 +37,16 @@ void main() async {
           );
       final packagesWithHook = await nativeAssetsBuildPlanner.packagesWithHook(
         .build,
+        runPackageName: 'native_add',
+        includeDevDependencies: false,
       );
       expect(packagesWithHook.length, 1);
-      final buildPlan = await nativeAssetsBuildPlanner.makeBuildHookPlan();
-      expect(buildPlan.success.length, 1);
-      expect(buildPlan.success.single.name, 'native_add');
+      final (buildPlan, _) = (await nativeAssetsBuildPlanner.makeBuildHookPlan(
+        runPackageName: 'native_add',
+        includeDevDependencies: false,
+      )).success;
+      expect(buildPlan.length, 1);
+      expect(buildPlan.single.name, 'native_add');
     });
   });
 
@@ -60,8 +63,6 @@ void main() async {
         final packageLayout = await PackageLayout.fromWorkingDirectory(
           const LocalFileSystem(),
           nativeAddUri,
-          runPackageName,
-          includeDevDependencies: false,
         );
         final nativeAssetsBuildPlanner =
             await NativeAssetsBuildPlanner.fromPackageConfigUri(
@@ -73,8 +74,14 @@ void main() async {
               packageLayout: packageLayout,
               fileSystem: const LocalFileSystem(),
             );
-        final buildPlan = await nativeAssetsBuildPlanner.makeBuildHookPlan();
-        expect(buildPlan.success.length, 0);
+        final (
+          buildPlan,
+          _,
+        ) = (await nativeAssetsBuildPlanner.makeBuildHookPlan(
+          runPackageName: runPackageName,
+          includeDevDependencies: false,
+        )).success;
+        expect(buildPlan.length, 0);
       });
     });
   }
@@ -92,8 +99,6 @@ void main() async {
         final packageLayout = await PackageLayout.fromWorkingDirectory(
           const LocalFileSystem(),
           nativeAddUri,
-          runPackageName,
-          includeDevDependencies: includeDevDependencies,
         );
         final nativeAssetsBuildPlanner =
             await NativeAssetsBuildPlanner.fromPackageConfigUri(
@@ -105,9 +110,48 @@ void main() async {
               packageLayout: packageLayout,
               fileSystem: const LocalFileSystem(),
             );
-        final buildPlan = await nativeAssetsBuildPlanner.makeBuildHookPlan();
-        expect(buildPlan.success.length, includeDevDependencies ? 1 : 0);
+        final (
+          buildPlan,
+          _,
+        ) = (await nativeAssetsBuildPlanner.makeBuildHookPlan(
+          runPackageName: runPackageName,
+          includeDevDependencies: includeDevDependencies,
+        )).success;
+        expect(buildPlan.length, includeDevDependencies ? 1 : 0);
       });
     });
   }
+
+  test('PackageGraph.subGraph handles devDeps, duplicates, and cycles', () {
+    final graph = PackageGraph(
+      {
+        'app': ['a'],
+        'a': ['b'],
+        'b': ['a'],
+        'dev': ['dev_dep'],
+        'dev_dep': [],
+        'dev_of_dev': [],
+        'unrelated': [],
+      },
+      devDependencies: {
+        'app': ['a', 'dev'],
+        'dev': ['dev_of_dev'],
+      },
+    );
+
+    final withoutDev = graph.subGraph('app', includeDevDependencies: false);
+    expect(withoutDev.vertices, unorderedEquals(['app', 'a', 'b']));
+    expect(withoutDev.neighborsOf('app'), ['a']);
+
+    final withDev = graph.subGraph('app', includeDevDependencies: true);
+    expect(
+      withDev.vertices,
+      unorderedEquals(['app', 'a', 'b', 'dev', 'dev_dep']),
+    );
+    expect(withDev.neighborsOf('app'), ['a', 'dev']);
+    expect(withDev.neighborsOf('dev'), ['dev_dep']);
+
+    final missing = graph.subGraph('missing', includeDevDependencies: true);
+    expect(missing.vertices, isEmpty);
+  });
 }

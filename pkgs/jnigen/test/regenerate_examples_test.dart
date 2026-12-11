@@ -7,54 +7,70 @@ library;
 
 import 'dart:io';
 
+import 'package:io/io.dart';
 import 'package:jni_util/jni_util.dart' as jni_util;
-import 'package:jnigen/tools.dart';
 import 'package:path/path.dart' hide equals;
 import 'package:test/test.dart';
 
 import 'test_util/test_util.dart';
 
-void testDartApiExample(
-    {required String exampleName,
-    required String generatorScriptPath,
-    required String outputPath,
-    bool isLargeTest = false}) {
+void _copyPathSync(String from, String to) {
+  switch (FileSystemEntity.typeSync(from)) {
+    case FileSystemEntityType.directory:
+      copyPathSync(from, to);
+    case FileSystemEntityType.file:
+      File(from).copySync(to);
+    default:
+      throw StateError('Expected file or directory at $from');
+  }
+}
+
+void testDartApiExample({
+  required String exampleName,
+  required String generatorScriptPath,
+  required String outputPath,
+  bool isLargeTest = false,
+}) {
   test(
     'Generate and compare bindings for $exampleName',
     timeout: const Timeout.factor(10),
     () async {
       final examplePath = join('example', exampleName);
-      try {
-        final generatorResult = await Process.run(
-            Platform.resolvedExecutable, ['run', generatorScriptPath],
-            workingDirectory: examplePath,
-            environment: jni_util.javaEnvironment);
-        if ((generatorResult.stderr as String)
-            .contains('Gradle execution failed.')) {
-          stderr.writeln('Skip: $exampleName');
-          return;
+      final targetPath = join(examplePath, outputPath);
+
+      final tempDir = getTempDir('jnigen_example_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+
+      final backupPath = join(tempDir.path, 'backup_${basename(outputPath)}');
+      _copyPathSync(targetPath, backupPath);
+      addTearDown(() {
+        final targetDir = Directory(targetPath);
+        if (targetDir.existsSync()) {
+          targetDir.deleteSync(recursive: true);
         }
-        final processResults = await Process.run(
-          'git',
-          [
-            'diff',
-            '--exit-code',
-            ignoreVersionLineFlag,
-            outputPath,
-          ],
-          workingDirectory: examplePath,
+        _copyPathSync(backupPath, targetPath);
+      });
+
+      final generatorResult = await Process.run(
+        Platform.resolvedExecutable,
+        ['run', generatorScriptPath],
+        workingDirectory: examplePath,
+        environment: jni_util.javaEnvironment,
+      );
+      if (generatorResult.exitCode != 0) {
+        fail(
+          'Generator script ($generatorScriptPath) failed for $exampleName '
+          'with exit code ${generatorResult.exitCode}.\n'
+          'stdout:\n${generatorResult.stdout}\n'
+          'stderr:\n${generatorResult.stderr}',
         );
-        if (processResults.exitCode == 1) {
-          fail('The checked-in bindings of $exampleName are out of date. Run '
-              'the generator script ($generatorScriptPath) and commit the '
-              'changes.\n\n${processResults.stdout}');
-        } else if (processResults.exitCode != 0) {
-          throw Exception(
-              'Invocation of "git diff" failed:\n${processResults.stderr}');
-        }
-      } on GradleException catch (_) {
-        stderr.writeln('Skip: $exampleName');
       }
+
+      // Copy the backup before calling comparePaths because comparePaths runs
+      // `dart format` in place on its first argument when a diff is found.
+      final beforePath = join(tempDir.path, 'before_${basename(outputPath)}');
+      _copyPathSync(backupPath, beforePath);
+      comparePaths(beforePath, targetPath);
     },
     tags: isLargeTest ? largeTestTag : null,
   );

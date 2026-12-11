@@ -322,6 +322,12 @@ class VisualStudioResolver implements ToolResolver {
 
   @override
   Future<List<ToolInstance>> resolve(ToolResolvingContext context) async {
+    // Visual Studio only exists on Windows. The clang resolver also looks for
+    // the clang that comes with Visual Studio, so without this every build
+    // on other hosts warned that no Visual Studio installation was found.
+    if (OS.current != OS.windows) {
+      return [];
+    }
     final vswhereInstances = await vswhere.defaultResolver!.resolve(context);
     final logger = context.logger;
     final pkgArchSuffix = _pkgArchSuffix;
