@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:ffi';
+import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:logging/logging.dart';
@@ -44,10 +45,18 @@ class HeaderParserException implements Exception {
 }
 
 /// Main entrypoint for header_parser.
-Library parse(Context context) => Library.fromContext(
-  bindings: transformBindings(parseToBindings(context), context),
-  context: context,
-);
+Library parse(Context context) {
+  if (context.config.objectiveC != null && !Platform.isMacOS) {
+    throw UnsupportedError(
+      'Objective-C bindings can only be generated on macOS, but the current '
+      'host is ${Platform.operatingSystem}.',
+    );
+  }
+  return Library.fromContext(
+    bindings: transformBindings(parseToBindings(context), context),
+    context: context,
+  );
+}
 
 // =============================================================================
 //           BELOW FUNCTIONS ARE MEANT FOR INTERNAL USE AND TESTING

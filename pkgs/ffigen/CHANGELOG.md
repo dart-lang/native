@@ -22,6 +22,9 @@
   which was emitted with an extra `*`.
 - Add code generator support for C++ class pointers in struct fields (generating
   wrapper getters/setters) and global variables.
+- Throw a clear `UnsupportedError` when generating Objective-C bindings on a
+  non-macOS host, instead of crashing with a `ProcessException` from `xcrun`
+  (#3856).
 
 ## 23.0.0
 
