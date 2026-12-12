@@ -36,6 +36,19 @@ class JClass extends JObject {
     return JStaticFieldId._(this, name, signature);
   }
 
+  static final _class = JClass.forName('java/lang/Class');
+
+  static final _getNameId =
+      _class.instanceMethodId(r'getName', r'()Ljava/lang/String;');
+
+  /// The binary name of this class, as returned by Java's `Class.getName()`.
+  ///
+  /// For example, `java.lang.String`, `java.util.Map$Entry` or `[I`.
+  String get name {
+    return _getNameId(this, JString.type, [])
+        .toDartString(releaseOriginal: true);
+  }
+
   static const JType<JClass> type = $JClass$Type$();
 }
 

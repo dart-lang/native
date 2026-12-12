@@ -98,6 +98,15 @@ class JObject {
     return Jni.env.IsInstanceOf(reference.pointer, jclass.reference.pointer);
   }
 
+  /// Whether this object and [other] refer to the same Java object.
+  ///
+  /// This compares identity, like Java's `==` operator, while `==` on
+  /// [JObject] calls Java's `equals`. Two different references can point to
+  /// the same object, so comparing [reference] pointers is not enough.
+  bool isSameObject(JObject other) {
+    return Jni.env.IsSameObject(reference.pointer, other.reference.pointer);
+  }
+
   /// Casts this object to another [type].
   ///
   /// If [releaseOriginal] is `true`, the casted object will be released.

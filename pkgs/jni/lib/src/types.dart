@@ -7,11 +7,13 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'package:meta/meta.dart' show internal;
 
+import 'core_bindings.dart';
 import 'errors.dart';
 import 'jni.dart';
 import 'jobject.dart';
 import 'jreference.dart';
 import 'jvalues.dart';
+import 'lang/jstring.dart';
 import 'third_party/generated_bindings.dart';
 
 part 'jclass.dart';
