@@ -404,4 +404,35 @@ void run({required TestRunnerCallback testRunner}) {
       expect(isJavaObjectCollected(weakRef), isTrue);
     });
   });
+
+  testRunner('isSameObject compares identity, not equals()', () {
+    using((arena) {
+      final a = 'same'.toJString()..releasedBy(arena);
+      final b = 'same'.toJString()..releasedBy(arena);
+      // Two global references to the same object.
+      final a2 = JObject.fromReference(
+        JGlobalReference(Jni.env.NewGlobalRef(a.reference.pointer)),
+      )..releasedBy(arena);
+
+      expect(a == b, isTrue); // Java equals()
+      expect(a.isSameObject(b), isFalse);
+      expect(a.reference.pointer == a2.reference.pointer, isFalse);
+      expect(a.isSameObject(a2), isTrue);
+    });
+  });
+
+  testRunner('JClass.name returns the binary class name', () {
+    using((arena) {
+      expect(
+        (JClass.forName('java/lang/String')..releasedBy(arena)).name,
+        'java.lang.String',
+      );
+      expect(
+        (JClass.forName(r'java/util/Map$Entry')..releasedBy(arena)).name,
+        r'java.util.Map$Entry',
+      );
+      final str = 'x'.toJString()..releasedBy(arena);
+      expect((str.jClass..releasedBy(arena)).name, 'java.lang.String');
+    });
+  });
 }
