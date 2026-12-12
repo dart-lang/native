@@ -1,6 +1,8 @@
 ## 1.2.2-wip
 
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
+- Remove the `package` attribute from the Android manifest to fix a build
+  warning with newer Android Gradle Plugin versions.
 
 ## 1.2.1
 
