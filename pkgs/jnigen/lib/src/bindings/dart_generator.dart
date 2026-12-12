@@ -174,7 +174,7 @@ String dartFormatErrorMessage(int exitCode, String stdout, String stderr) {
   if (output.isNotEmpty) {
     message.writeln(output);
   }
-  if (stderr.contains('inline-class')) {
+  if (output.contains('inline-class')) {
     message.writeln(
       'The generated bindings use extension types, which require a Dart SDK '
       'constraint of at least ^3.3.0. Check the `environment: sdk:` '

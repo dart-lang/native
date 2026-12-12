@@ -129,5 +129,16 @@ void main() async {
       expect(message, contains('^3.3.0'));
       expect(message, isNot(contains('report a bug')));
     });
+
+    test('finds the extension type error in stdout too', () {
+      final message = dartFormatErrorMessage(
+        65,
+        'line 1, column 11 of bindings.dart: '
+            "This requires the 'inline-class' language feature to be enabled.",
+        '',
+      );
+      expect(message, contains('^3.3.0'));
+      expect(message, isNot(contains('report a bug')));
+    });
   });
 }
