@@ -104,4 +104,41 @@ void main() async {
       );
     });
   });
+
+  group('dartFormatErrorMessage', () {
+    test('includes the output of dart format', () {
+      final message = dartFormatErrorMessage(
+        65,
+        'Formatted no files in 0.00 seconds.',
+        "line 1, column 19 of bindings.dart: Expected to find ')'.",
+      );
+      expect(message, contains('exit code 65'));
+      expect(message, contains('Formatted no files'));
+      expect(message, contains("Expected to find ')'."));
+      expect(message, contains('report a bug'));
+    });
+
+    test('suggests a newer SDK constraint for extension types', () {
+      final message = dartFormatErrorMessage(
+        65,
+        '',
+        'line 1, column 11 of bindings.dart: '
+            "This requires the 'inline-class' language feature to be enabled.",
+      );
+      expect(message, contains("'inline-class'"));
+      expect(message, contains('^3.3.0'));
+      expect(message, isNot(contains('report a bug')));
+    });
+
+    test('finds the extension type error in stdout too', () {
+      final message = dartFormatErrorMessage(
+        65,
+        'line 1, column 11 of bindings.dart: '
+            "This requires the 'inline-class' language feature to be enabled.",
+        '',
+      );
+      expect(message, contains('^3.3.0'));
+      expect(message, isNot(contains('report a bug')));
+    });
+  });
 }

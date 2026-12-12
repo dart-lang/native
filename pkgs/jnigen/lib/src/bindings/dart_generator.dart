@@ -162,6 +162,35 @@ String escapeDartString(String value) {
   return result.toString();
 }
 
+/// The error reported when `dart format` fails on the generated bindings.
+///
+/// Includes the output of `dart format` itself, because it names the actual
+/// cause, which is often not a bug in JNIgen.
+@visibleForTesting
+String dartFormatErrorMessage(int exitCode, String stdout, String stderr) {
+  final message = StringBuffer()
+    ..writeln('Dart format completed with exit code $exitCode.');
+  final output = '${stdout.trim()}\n${stderr.trim()}'.trim();
+  if (output.isNotEmpty) {
+    message.writeln(output);
+  }
+  if (output.contains('inline-class')) {
+    message.writeln(
+      'The generated bindings use extension types, which require a Dart SDK '
+      'constraint of at least ^3.3.0. Check the `environment: sdk:` '
+      'constraint in your pubspec.yaml.',
+    );
+  } else {
+    message
+      ..writeln("This usually means there's a syntax error in bindings.")
+      ..writeln('Please look at the generated files and report a bug:')
+      ..writeln(
+        'https://github.com/dart-lang/native/issues/new?labels=package%3Ajnigen',
+      );
+  }
+  return message.toString();
+}
+
 /// **Naming Convention**
 ///
 /// Let's take the following code as an example:
@@ -250,10 +279,11 @@ const _\$jniVersionCheck =
     // if negative exit code, likely due to an interrupt.
     if (formatRes.exitCode > 0) {
       log.fatal(
-        'Dart format completed with exit code ${formatRes.exitCode} '
-        'This usually means there\'s a syntax error in bindings.\n'
-        'Please look at the generated files and report a bug: \n'
-        'https://github.com/dart-lang/native/issues/new?labels=package%3Ajnigen\n',
+        dartFormatErrorMessage(
+          formatRes.exitCode,
+          formatRes.stdout as String,
+          formatRes.stderr as String,
+        ),
       );
     }
   }
