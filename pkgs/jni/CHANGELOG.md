@@ -1,4 +1,4 @@
-## 1.2.2-wip
+## 1.3.0-wip
 
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
 - Add `JObject.isSameObject` (JNI `IsSameObject`) and `JClass.name`.

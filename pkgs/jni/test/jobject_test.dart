@@ -409,15 +409,31 @@ void run({required TestRunnerCallback testRunner}) {
     using((arena) {
       final a = 'same'.toJString()..releasedBy(arena);
       final b = 'same'.toJString()..releasedBy(arena);
-      // Two global references to the same object.
-      final a2 = JObject.fromReference(
-        JGlobalReference(Jni.env.NewGlobalRef(a.reference.pointer)),
-      )..releasedBy(arena);
+      // A second global reference to the same object.
+      final a2 = a.as(JObject.type)..releasedBy(arena);
 
       expect(a == b, isTrue); // Java equals()
       expect(a.isSameObject(b), isFalse);
-      expect(a.reference.pointer == a2.reference.pointer, isFalse);
+      expect(a.isSameObject(a), isTrue);
       expect(a.isSameObject(a2), isTrue);
+      expect(a.isSameObject(null), isFalse);
+    });
+  });
+
+  testRunner('isSameObject throws on released objects', () {
+    using((arena) {
+      final live = 'live'.toJString()..releasedBy(arena);
+      final released = 'released'.toJString()..release();
+      final released2 = 'released2'.toJString()..release();
+
+      expect(() => released.isSameObject(live),
+          throwsA(isA<UseAfterReleaseError>()));
+      expect(() => live.isSameObject(released),
+          throwsA(isA<UseAfterReleaseError>()));
+      expect(() => released.isSameObject(released2),
+          throwsA(isA<UseAfterReleaseError>()));
+      expect(() => released.isSameObject(null),
+          throwsA(isA<UseAfterReleaseError>()));
     });
   });
 
@@ -431,8 +447,18 @@ void run({required TestRunnerCallback testRunner}) {
         (JClass.forName(r'java/util/Map$Entry')..releasedBy(arena)).name,
         r'java.util.Map$Entry',
       );
+      expect((JClass.forName('[I')..releasedBy(arena)).name, '[I');
+      expect(
+        (JClass.forName('[Ljava/lang/String;')..releasedBy(arena)).name,
+        '[Ljava.lang.String;',
+      );
       final str = 'x'.toJString()..releasedBy(arena);
       expect((str.jClass..releasedBy(arena)).name, 'java.lang.String');
     });
+  });
+
+  testRunner('JClass.name throws on a released class', () {
+    final cls = JClass.forName('java/lang/String')..release();
+    expect(() => cls.name, throwsA(isA<UseAfterReleaseError>()));
   });
 }
