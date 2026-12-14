@@ -162,23 +162,35 @@ String escapeDartString(String value) {
   return result.toString();
 }
 
+/// Thrown when `dart format` fails on the generated bindings.
+class DartFormatException implements Exception {
+  DartFormatException(ProcessResult result)
+      : message = _dartFormatErrorMessage(result);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 /// The error reported when `dart format` fails on the generated bindings.
 ///
 /// Includes the output of `dart format` itself, because it names the actual
 /// cause, which is often not a bug in JNIgen.
-@visibleForTesting
-String dartFormatErrorMessage(int exitCode, String stdout, String stderr) {
+String _dartFormatErrorMessage(ProcessResult result) {
   final message = StringBuffer()
-    ..writeln('Dart format completed with exit code $exitCode.');
+    ..writeln('Dart format completed with exit code ${result.exitCode}.');
+  final stdout = result.stdout as String;
+  final stderr = result.stderr as String;
   final output = '${stdout.trim()}\n${stderr.trim()}'.trim();
   if (output.isNotEmpty) {
     message.writeln(output);
   }
-  if (output.contains('inline-class')) {
+  if (output.contains("'inline-class'")) {
     message.writeln(
-      'The generated bindings use extension types, which require a Dart SDK '
-      'constraint of at least ^3.3.0. Check the `environment: sdk:` '
-      'constraint in your pubspec.yaml.',
+      'The generated bindings use extension types, which require a minimum '
+      'Dart SDK version of 3.3.0 (for example `sdk: ^3.3.0`). Check the '
+      '`environment: sdk:` constraint in your pubspec.yaml.',
     );
   } else {
     message
@@ -278,13 +290,7 @@ const _\$jniVersionCheck =
     final formatRes = await Process.run(dartExecutable, ['format', path]);
     // if negative exit code, likely due to an interrupt.
     if (formatRes.exitCode > 0) {
-      log.fatal(
-        dartFormatErrorMessage(
-          formatRes.exitCode,
-          formatRes.stdout as String,
-          formatRes.stderr as String,
-        ),
-      );
+      throw DartFormatException(formatRes);
     }
   }
 
