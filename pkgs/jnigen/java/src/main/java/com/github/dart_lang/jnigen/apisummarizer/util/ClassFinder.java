@@ -99,8 +99,7 @@ public class ClassFinder {
         // perform opposite operation (resolve) to get full paths.
         var fullPaths =
             resultPaths.get().stream().map(searchPath::resolve).collect(Collectors.toList());
-        classes.putIfAbsent(className, new ArrayList<>());
-        classes.get(className).addAll(mapper.apply(fullPaths));
+        classes.computeIfAbsent(className, k -> new ArrayList<>()).addAll(mapper.apply(fullPaths));
         found += fullPaths.size();
       }
     }
@@ -122,8 +121,7 @@ public class ClassFinder {
       var resultPaths = findClassAndChildren(entryNames, fqn, jarSeparator, suffix);
       if (resultPaths.isPresent()) {
         var jarEntries = resultPaths.get().stream().map(jar::getEntry).collect(Collectors.toList());
-        classes.putIfAbsent(fqn, new ArrayList<>());
-        classes.get(fqn).addAll(mapper.apply(jar, jarEntries));
+        classes.computeIfAbsent(fqn, k -> new ArrayList<>()).addAll(mapper.apply(jar, jarEntries));
         found += jarEntries.size();
       }
     }
