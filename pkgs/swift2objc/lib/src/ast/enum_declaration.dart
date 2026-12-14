@@ -120,6 +120,10 @@ class EnumCaseDeclaration extends AstNode
   });
 
   @override
+  void visit(Visitation visitation) =>
+      visitation.visitEnumCaseDeclaration(this);
+
+  @override
   void visitChildren(Visitor visitor) {
     super.visitChildren(visitor);
     visitor.visitAll(params);
