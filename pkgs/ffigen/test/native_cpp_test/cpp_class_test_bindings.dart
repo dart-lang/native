@@ -7,6 +7,27 @@ library;
 
 import 'dart:ffi' as ffi;
 
+@ffi.Native<ffi.Pointer<ffi.Void> Function()>(
+  symbol: 'ffigen_aliasedAnimalByValue',
+  isLeaf: true,
+)
+external ffi.Pointer<ffi.Void> _aliasedAnimalByValueAddress();
+
+late final ffi.Pointer<ffi.Void> _aliasedAnimalByValue =
+    _aliasedAnimalByValueAddress();
+
+Animal get aliasedAnimalByValue => Animal.fromPointer(_aliasedAnimalByValue);
+
+@ffi.Native<ffi.Pointer<ffi.Void> Function()>(
+  symbol: 'ffigen_animalByValue',
+  isLeaf: true,
+)
+external ffi.Pointer<ffi.Void> _animalByValueAddress();
+
+late final ffi.Pointer<ffi.Void> _animalByValue = _animalByValueAddress();
+
+Animal get animalByValue => Animal.fromPointer(_animalByValue);
+
 @ffi.Native<
   ffi.Pointer<ffi.Void> Function(
     ffi.Pointer<
@@ -84,6 +105,27 @@ void applyTransform(
   return _applyTransform(transform, animal._ptr, value);
 }
 
+@ffi.Native<ffi.Pointer<ffi.Void> Function()>(
+  symbol: 'ffigen_cAnimalByValue',
+  isLeaf: true,
+)
+external ffi.Pointer<ffi.Void> _cAnimalByValueAddress();
+
+late final ffi.Pointer<ffi.Void> _cAnimalByValue = _cAnimalByValueAddress();
+
+Animal get cAnimalByValue => Animal.fromPointer(_cAnimalByValue);
+
+@ffi.Native<ffi.Pointer<ffi.Void> Function()>(
+  symbol: 'ffigen_constAnimalByValue',
+  isLeaf: true,
+)
+external ffi.Pointer<ffi.Void> _constAnimalByValueAddress();
+
+late final ffi.Pointer<ffi.Void> _constAnimalByValue =
+    _constAnimalByValueAddress();
+
+Animal get constAnimalByValue => Animal.fromPointer(_constAnimalByValue);
+
 @ffi.Native<AnimalOwner Function(ffi.Pointer<ffi.Void>, ffi.Int)>(
   symbol: 'createAnimalOwner',
 )
@@ -110,6 +152,9 @@ external int _getAgeFromPointer(ffi.Pointer<ffi.Void> animal);
 int getAgeFromPointer(Animal animal) {
   return _getAgeFromPointer(animal._ptr);
 }
+
+@ffi.Native<ffi.Int Function()>()
+external int getAnimalByValueAge();
 
 @ffi.Native<ffi.Int Function(ffi.Pointer<AnimalOwner>)>()
 external int getAnimalOwnerAge(ffi.Pointer<AnimalOwner> owner);

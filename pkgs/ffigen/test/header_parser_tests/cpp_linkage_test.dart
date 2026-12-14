@@ -14,6 +14,7 @@ import 'package:test/test.dart';
 import '../test_utils.dart';
 
 final _header = Uri.file(absPath('test/native_cpp_test/cpp_extern_c_test.h'));
+final _classHeader = Uri.file(absPath('test/native_cpp_test/cpp_class_test.h'));
 
 const _cLinkageFuncs = {'add', 'deep', 'reset'};
 const _cppLinkageFuncs = {'outside', 'nestedCpp', 'applyTwice'};
@@ -91,7 +92,12 @@ void main() {
     });
 
     group('globals holding a C++ class by value', () {
-      const byValueGlobals = {'gauge', 'constGauge', 'aliasedGauge', 'cGauge'};
+      const byValueGlobals = {
+        'animalByValue',
+        'constAnimalByValue',
+        'aliasedAnimalByValue',
+        'cAnimalByValue',
+      };
 
       for (final style in const <BindingStyle>[
         NativeExternalBindings(assetId: 'test'),
@@ -104,7 +110,7 @@ void main() {
                 dart: DartOutput(path: Uri.file('unused')),
                 style: style,
               ),
-              input: Input(entryPoints: [_header]),
+              input: Input(entryPoints: [_classHeader]),
               cpp: const Cpp(),
               visitors: [
                 Visitor(
@@ -122,7 +128,7 @@ void main() {
             expect(output, contains('ffi.Pointer<ffi.Void> _$name ='));
             expect(
               output,
-              contains('Gauge get $name => Gauge.fromPointer(_$name);'),
+              contains('Animal get $name => Animal.fromPointer(_$name);'),
             );
             // Assigning to it would need C++ copy assignment.
             expect(output, isNot(contains('set $name(')));
