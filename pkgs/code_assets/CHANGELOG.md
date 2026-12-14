@@ -1,7 +1,8 @@
 ## 2.3.0-wip
 
-- Extract experimental `CodeConfigBase` and `IOSCodeConfigBase` interfaces from
-  `CodeConfig` and `IOSCodeConfig`.
+- Add experimental `CodeConfigBase`, `IOSCodeConfigBase`,
+  `DoctorCCompilerStatus`, `DoctorCodeAssetExtension`, `DoctorCodeConfig`, and
+  `DoctorIOSCodeConfig` for `hook/doctor.dart`.
 
 ## 2.2.0
 
