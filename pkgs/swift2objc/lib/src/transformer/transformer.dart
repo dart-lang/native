@@ -6,6 +6,7 @@ import '../ast/ast.dart';
 import '../context.dart';
 import '../parser/utils.dart';
 import 'dependencies.dart';
+import 'synthesize_implicit_struct_initializers.dart';
 import 'transform_compound.dart';
 import 'transform_enum.dart';
 import 'transform_extension.dart';
@@ -38,6 +39,11 @@ List<Declaration> transform(
 }) {
   final state = TransformationState();
 
+  visit(
+    context,
+    SynthesizeImplicitStructInitializersVisitation(),
+    declarations,
+  );
   final includes = visit(
     context,
     FindIncludesVisitation(filter),
