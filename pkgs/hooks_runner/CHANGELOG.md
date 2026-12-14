@@ -26,6 +26,8 @@
 - Read `package_config.json` through the provided `FileSystem` in
   `PackageLayout.fromWorkingDirectory`, and throw a `StateError` when
   `package_config.json` or a sibling `package_graph.json` is missing.
+- Add experimental support for running `hook/doctor.dart` hooks across the
+  dependency graph (`DoctorHookRunner`, `DoctorResult`, `PackageDoctorResult`).
 
 ## 2.0.0
 
