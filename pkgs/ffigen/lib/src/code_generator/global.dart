@@ -38,14 +38,21 @@ class Global extends LookUpBinding with HasLocalScope {
 
   /// Whether this variable has C++ linkage, so it's accessed through the
   /// pointer returned by an `extern "C"` accessor named [cppWrapperName].
-  ///
-  /// A C++ class held by value is always accessed this way, whatever its
-  /// linkage, since `@Native` fields can't hold one.
   final bool hasCppLinkage;
 
   bool isIncluded = false;
 
   bool get isConst => constantValue != null && !exposeSymbolAddress;
+
+  /// Whether this variable holds a C++ class by value.
+  bool get _isCppClass => type.typealiasType is CppClass;
+
+  /// Whether this variable is accessed through the pointer returned by an
+  /// `extern "C"` accessor named [cppWrapperName].
+  ///
+  /// A C++ class held by value is always accessed this way, whatever its
+  /// linkage, since `@Native` fields can't hold one.
+  bool get _useCppAccessor => hasCppLinkage || _isCppClass;
 
   Global({
     super.usr,
@@ -85,7 +92,7 @@ class Global extends LookUpBinding with HasLocalScope {
     final ffiDartType = type.getFfiDartType(context);
 
     // Whether the variable is accessed through a Pointer rather than `@Native`.
-    final viaPointer = !loadFromNativeAsset || hasCppLinkage;
+    final viaPointer = !loadFromNativeAsset || _useCppAccessor;
 
     // Removing pointer reference for ConstantArray cType since we always wrap
     // globals with pointer below. A C++ class held by value is opaque, so the
@@ -166,7 +173,7 @@ class Global extends LookUpBinding with HasLocalScope {
     } else {
       final pointerName = context.rootScope.addPrivate('_$globalVarName');
 
-      if (hasCppLinkage) {
+      if (_useCppAccessor) {
         final accessorType = '$ptrType Function()';
         if (loadFromNativeAsset) {
           final accessorName = context.rootScope.addPrivate(
@@ -252,7 +259,7 @@ class Global extends LookUpBinding with HasLocalScope {
 
   @override
   String? toCppBindingString(Writer w) {
-    if (!hasCppLinkage || isConst) return null;
+    if (!_useCppAccessor || isConst) return null;
     // decltype keeps const and array types exact without respelling them.
     return '''
 FFIGEN_EXPORT decltype(&$originalName) $cppWrapperName() {
@@ -269,7 +276,7 @@ FFIGEN_EXPORT decltype(&$originalName) $cppWrapperName() {
     visitor.visit(type);
     visitor.visit(ffiImport);
     // The self import is for `Native.addressOf`, which C++ accessors don't use.
-    if (loadFromNativeAsset && exposeSymbolAddress && !hasCppLinkage) {
+    if (loadFromNativeAsset && exposeSymbolAddress && !_useCppAccessor) {
       visitor.visit(selfImport);
     }
   }

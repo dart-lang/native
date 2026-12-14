@@ -90,9 +90,7 @@ Binding? parseVarDeclaration(
     constant: cType.isConstQualified,
     constantValue: constantValue,
     loadFromNativeAsset: nativeOutputStyle,
-    // `@Native` fields can't hold a C++ class by value, so it's always read
-    // through an accessor, which returns the object's address.
-    hasCppLinkage: useCppWrapper || type.typealiasType is CppClass,
+    hasCppLinkage: useCppWrapper,
   );
   bindingsIndex.addGlobalVarToSeen(usr, global);
 
