@@ -357,8 +357,16 @@ void main() {
 
     test('const, aliased and extern "C" globals of an Animal by value', () {
       expect(constAnimalByValue.getAge(), 8);
+      // The config includes `AnimalAlias`, so the getter is typed with its
+      // Dart typedef.
+      expect(aliasedAnimalByValue, isA<DartAnimalAlias>());
       expect(aliasedAnimalByValue.getAge(), 9);
       expect(cAnimalByValue.getAge(), 10);
+    });
+
+    test('Symbol address of a global Animal by value', () {
+      // The address is the object itself, not a pointer to it.
+      expect(Animal.fromPointer(addresses.cAnimalByValue).getAge(), 10);
     });
 
     @pragma('vm:never-inline')

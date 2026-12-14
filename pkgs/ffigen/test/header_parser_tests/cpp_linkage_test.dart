@@ -99,42 +99,52 @@ void main() {
         'cAnimalByValue',
       };
 
-      for (final style in const <BindingStyle>[
-        NativeExternalBindings(assetId: 'test'),
-        DynamicLibraryBindings(wrapperName: 'Bindings'),
-      ]) {
-        test('are read in place with ${style.runtimeType}', () {
-          final output = _parse(
-            FfiGenerator(
-              output: Output(
-                dart: DartOutput(path: Uri.file('unused')),
-                style: style,
-              ),
-              input: Input(entryPoints: [_classHeader]),
-              cpp: const Cpp(),
-              visitors: [
-                Visitor(
-                  global: (node) => node.isIncluded = byValueGlobals.contains(
-                    node.originalName,
-                  ),
-                ),
-              ],
+      late cg.Library library;
+
+      setUpAll(() {
+        library = _parse(
+          FfiGenerator(
+            output: Output(
+              dart: DartOutput(path: Uri.file('unused')),
+              // The goldens in native_cpp_test cover `NativeExternalBindings`.
+              style: const DynamicLibraryBindings(wrapperName: 'Bindings'),
             ),
-          ).generate();
-          for (final name in byValueGlobals) {
-            // Even with C linkage, the accessor gives the object's address,
-            // and the getter wraps it without taking ownership.
-            expect(output, contains("'ffigen_$name'"));
-            expect(output, contains('ffi.Pointer<ffi.Void> _$name ='));
-            expect(
-              output,
-              contains('Animal get $name => Animal.fromPointer(_$name);'),
-            );
-            // Assigning to it would need C++ copy assignment.
-            expect(output, isNot(contains('set $name(')));
-          }
-        });
-      }
+            input: Input(entryPoints: [_classHeader]),
+            cpp: const Cpp(),
+            visitors: [
+              Visitor(
+                global: (node) => node.isIncluded = byValueGlobals.contains(
+                  node.originalName,
+                ),
+              ),
+            ],
+          ),
+        );
+      });
+
+      test('keep their own linkage', () {
+        final linkage = _globalLinkage(library);
+        expect(linkage['cAnimalByValue'], isFalse);
+        for (final name in byValueGlobals.difference({'cAnimalByValue'})) {
+          expect(linkage[name], isTrue, reason: name);
+        }
+      });
+
+      test('are read in place', () {
+        final output = library.generate();
+        for (final name in byValueGlobals) {
+          // Even with C linkage, the accessor gives the object's address, and
+          // the getter wraps it without taking ownership.
+          expect(output, contains("'ffigen_$name'"));
+          expect(output, contains('ffi.Pointer<ffi.Void> _$name ='));
+          expect(
+            output,
+            contains('Animal get $name => Animal.fromPointer(_$name);'),
+          );
+          // Assigning to it would need C++ copy assignment.
+          expect(output, isNot(contains('set $name(')));
+        }
+      });
     });
 
     group('without C++ support', () {

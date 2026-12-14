@@ -16,7 +16,8 @@ external ffi.Pointer<ffi.Void> _aliasedAnimalByValueAddress();
 late final ffi.Pointer<ffi.Void> _aliasedAnimalByValue =
     _aliasedAnimalByValueAddress();
 
-Animal get aliasedAnimalByValue => Animal.fromPointer(_aliasedAnimalByValue);
+DartAnimalAlias get aliasedAnimalByValue =>
+    Animal.fromPointer(_aliasedAnimalByValue);
 
 @ffi.Native<ffi.Pointer<ffi.Void> Function()>(
   symbol: 'ffigen_animalByValue',
@@ -185,6 +186,13 @@ external void setAnimalOwnerAge(ffi.Pointer<AnimalOwner> owner, int age);
 
 @ffi.Native<ffi.Void Function(ffi.Int)>()
 external void setGlobalAnimalAge(int age);
+
+const addresses = _SymbolAddresses();
+
+class _SymbolAddresses {
+  const _SymbolAddresses();
+  ffi.Pointer<ffi.Void> get cAnimalByValue => _cAnimalByValue;
+}
 
 class Animal implements ffi.Finalizable {
   ffi.Pointer<ffi.Void> _ptr;
@@ -449,6 +457,9 @@ external void _Animal_resetDestructorCount();
 
 @ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Void>)>(symbol: 'Animal_delete')
 external void _Animal_delete(ffi.Pointer<ffi.Void> self);
+
+typedef AnimalAlias = ffi.Pointer<ffi.Void>;
+typedef DartAnimalAlias = Animal;
 
 final class AnimalOwner extends ffi.Struct {
   external ffi.Pointer<ffi.Void> _animal;
