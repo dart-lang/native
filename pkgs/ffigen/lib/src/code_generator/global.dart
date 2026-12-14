@@ -94,14 +94,20 @@ class Global extends LookUpBinding with HasLocalScope {
     // Whether the variable is accessed through a Pointer rather than `@Native`.
     final viaPointer = !loadFromNativeAsset || _useCppAccessor;
 
-    // Removing pointer reference for ConstantArray cType since we always wrap
-    // globals with pointer below. A C++ class held by value is opaque, so the
-    // pointer below points at the object itself.
-    final cType = (type is ConstantArray && viaPointer)
-        ? (type as ConstantArray).child.getCType(context)
-        : type.typealiasType is CppClass
-        ? '${context.libs.prefix(ffiImport)}.Void'
-        : type.getCType(context);
+    final baseTypealiasType = type.typealiasType;
+
+    final String cType;
+    if (type case ConstantArray(:final child) when viaPointer) {
+      // Removing pointer reference for ConstantArray cType since we always wrap
+      // globals with pointer below.
+      cType = child.getCType(context);
+    } else if (baseTypealiasType is CppClass) {
+      // A C++ class held by value is opaque, so the pointer below points at the
+      // object itself.
+      cType = '${context.libs.prefix(ffiImport)}.Void';
+    } else {
+      cType = type.getCType(context);
+    }
 
     final ptrType = '${context.libs.prefix(ffiImport)}.Pointer<$cType>';
 
@@ -208,7 +214,6 @@ class Global extends LookUpBinding with HasLocalScope {
           "$lookupFn<$cType>('$originalName');\n\n",
         );
       }
-      final baseTypealiasType = type.typealiasType;
       if (baseTypealiasType is Compound) {
         if (baseTypealiasType.isOpaque) {
           s.write('$ptrType get $globalVarName => $pointerName;\n\n');
