@@ -1,4 +1,4 @@
-## 1.1.3-wip
+## 1.2.0-wip
 
 - Add `DartOutput.singleFile` and `DartOutput.packageStructure` named
   constructors, so a single `.dart` output file no longer needs an explicit

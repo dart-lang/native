@@ -256,8 +256,9 @@ class DartOutput {
   DartOutput.singleFile(Uri path)
       : this(path: path, structure: OutputStructure.singleFile);
 
-  /// Generates Dart bindings into one file per package under the directory at
-  /// [path], which must end with a trailing slash (`/`).
+  /// Generates Dart bindings with one file per class in a directory
+  /// hierarchy matching the Java packages under [path], which must end with
+  /// a trailing slash (`/`).
   DartOutput.packageStructure(Uri path)
       : this(path: path, structure: OutputStructure.packageStructure);
 
