@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:developer';
 import 'dart:io' show Platform;
 
@@ -59,6 +60,7 @@ final class HookCompiler {
     required Uri scriptUri,
     required TimelineTask task,
     String failureHeader = 'Building native assets',
+    Duration? timeout,
   }) => timeAsync(
     task,
     '_compileHookForPackageCached',
@@ -106,6 +108,7 @@ final class HookCompiler {
         depFile: depFile,
         task: task,
         failureHeader: failureHeader,
+        timeout: timeout,
       );
       if (compileResult.isFailure) {
         return compileResult.asFailure;
@@ -147,6 +150,7 @@ final class HookCompiler {
     required File depFile,
     required TimelineTask task,
     required String failureHeader,
+    Duration? timeout,
   }) => timeAsync(
     task,
     '_compileHookForPackage',
@@ -161,15 +165,30 @@ final class HookCompiler {
         scriptUri.toFilePath(),
       ];
       final workingDirectory = packageConfigUri.resolve('../');
-      final compileResult = await runProcess(
-        filesystem: fileSystem,
-        workingDirectory: workingDirectory,
-        executable: dartExecutable,
-        arguments: compileArguments,
-        logger: logger,
-        includeParentEnvironment: true,
-        task: task,
-      );
+      final RunProcessResult compileResult;
+      try {
+        compileResult = await runProcess(
+          filesystem: fileSystem,
+          workingDirectory: workingDirectory,
+          executable: dartExecutable,
+          arguments: compileArguments,
+          logger: logger,
+          includeParentEnvironment: true,
+          timeout: timeout,
+          task: task,
+        );
+      } on TimeoutException {
+        for (final file in [depFile, kernelFile]) {
+          try {
+            if (await file.exists()) {
+              await file.delete();
+            }
+          } on FileSystemException catch (e) {
+            logger.warning('Failed to delete ${file.path} after timeout: $e');
+          }
+        }
+        rethrow;
+      }
       if (compileResult.exitCode != 0) {
         final commandString = formatCommandString(
           workingDirectory: workingDirectory,
