@@ -206,11 +206,7 @@ class BuildInputSyntax extends HookInputSyntax {
   }
 
   @override
-  List<String> validate() => [
-    ...super.validate(),
-    ..._validateAssets(),
-    ..._validateConfig(),
-  ];
+  List<String> validate() => [...super.validate(), ..._validateAssets()];
 
   @override
   String toString() => 'BuildInputSyntax($json)';
@@ -279,16 +275,7 @@ class BuildOutputSyntax extends HookOutputSyntax {
   List<String> validate() => [
     ...super.validate(),
     ..._validateAssetsForBuild(),
-    ..._validateExtraRulesBuildOutput(),
   ];
-
-  List<String> _validateExtraRulesBuildOutput() {
-    final result = <String>[];
-    if (_reader.tryTraverse(['status']) == 'failure') {
-      result.addAll(_reader.validate<Object>('failure_details'));
-    }
-    return result;
-  }
 
   @override
   String toString() => 'BuildOutputSyntax($json)';
@@ -1159,7 +1146,7 @@ class HooksMetadataAssetSyntax extends AssetSyntax {
   }
 
   @override
-  List<String> validate() => [...super.validate(), ..._validateEncoding()];
+  List<String> validate() => [...super.validate()];
 
   @override
   String toString() => 'HooksMetadataAssetSyntax($json)';
@@ -1309,18 +1296,7 @@ class LinkOutputSyntax extends HookOutputSyntax {
   }) : super();
 
   @override
-  List<String> validate() => [
-    ...super.validate(),
-    ..._validateExtraRulesLinkOutput(),
-  ];
-
-  List<String> _validateExtraRulesLinkOutput() {
-    final result = <String>[];
-    if (_reader.tryTraverse(['status']) == 'failure') {
-      result.addAll(_reader.validate<Object>('failure_details'));
-    }
-    return result;
-  }
+  List<String> validate() => [...super.validate()];
 
   @override
   String toString() => 'LinkOutputSyntax($json)';
