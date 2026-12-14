@@ -219,4 +219,57 @@ void main() async {
       );
     });
   });
+
+  group('fromWorkingDirectory with MemoryFileSystem', () {
+    test('uses FileSystem loader and validates package_graph.json', () async {
+      final fileSystem = MemoryFileSystem.test();
+      final dir = fileSystem.directory('/some/empty/dir')
+        ..createSync(recursive: true);
+
+      await expectLater(
+        PackageLayout.fromWorkingDirectory(fileSystem, dir.uri),
+        throwsStateError,
+      );
+
+      // A stray .dart_tool/ without a matching pubspec.yaml still throws.
+      final dotDartTool = fileSystem.directory('/some/.dart_tool')
+        ..createSync(recursive: true);
+      dotDartTool
+          .childFile('package_config.json')
+          .writeAsStringSync('{"configVersion": 2, "packages": []}');
+      await expectLater(
+        PackageLayout.fromWorkingDirectory(fileSystem, dir.uri),
+        throwsStateError,
+      );
+
+      // With pubspec.yaml but without a sibling package_graph.json it throws.
+      fileSystem.file('/some/pubspec.yaml').writeAsStringSync('name: some\n');
+      await expectLater(
+        PackageLayout.fromWorkingDirectory(fileSystem, dir.uri),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('package_graph.json'),
+          ),
+        ),
+      );
+
+      // Once package_graph.json is present, it loads from MemoryFileSystem.
+      dotDartTool
+          .childFile('package_graph.json')
+          .writeAsStringSync(
+            '{"configVersion": 1, "packages": [], "roots": []}',
+          );
+      final layout = await PackageLayout.fromWorkingDirectory(
+        fileSystem,
+        dir.uri,
+      );
+      expect(
+        layout.packageConfigUri,
+        dotDartTool.childFile('package_config.json').uri,
+      );
+      expect(layout.packageConfig.packages, isEmpty);
+    });
+  });
 }
