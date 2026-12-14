@@ -16,6 +16,9 @@
   error ([#3852](https://github.com/dart-lang/native/issues/3852)).
 - Return `HooksRunnerFailure.infra` instead of throwing an unhandled
   `TimeoutException` or `FileSystemException` when directory locking fails.
+- Close child process `stdin` immediately in `runProcess` so hooks and child
+  processes reading `stdin` receive EOF instead of hanging
+  ([#3974](https://github.com/dart-lang/native/issues/3974)).
 
 ## 2.0.0
 
