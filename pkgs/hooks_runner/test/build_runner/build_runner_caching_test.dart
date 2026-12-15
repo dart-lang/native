@@ -429,6 +429,57 @@ void main() async {
   );
 
   test(
+    'file modified during build is reported with its path',
+    timeout: longTimeout,
+    () async {
+      await inTempDir((tempUri) async {
+        await copyTestProjects(targetUri: tempUri);
+        final packageUri = tempUri.resolve('simple_data_asset_generated/');
+
+        // Declare the file the hook writes as a dependency, so a dependency
+        // is modified while the hook runs.
+        await File.fromUri(
+          packageUri.resolve('hook/build.dart'),
+        ).writeAsString(r"""
+import 'dart:io';
+import 'package:data_assets/data_assets.dart';
+import 'package:hooks/hooks.dart';
+
+void main(List<String> args) async {
+  await build(args, (input, output) async {
+    final fileUri = input.packageRoot.resolve('data/generated.txt');
+    final file = File.fromUri(fileUri);
+    await file.parent.create(recursive: true);
+    await file.writeAsString('generated content');
+    output.assets.data.add(
+      DataAsset(
+        package: input.packageName,
+        name: 'data/generated.txt',
+        file: fileUri,
+      ),
+    );
+    output.dependencies.add(fileUri);
+  });
+}
+""");
+
+        await runPubGet(workingDirectory: packageUri, logger: logger);
+
+        final logMessages = <String>[];
+        await buildDataAssets(packageUri, capturedLogs: logMessages);
+        final generatedFile = packageUri.resolve('data/generated.txt');
+        expect(
+          logMessages.join('\n'),
+          contains(
+            'File modified during build: ${generatedFile.toFilePath()}. '
+            'Build must be rerun.',
+          ),
+        );
+      });
+    },
+  );
+
+  test(
     'cached output that is not a JSON object reports a format error',
     timeout: longTimeout,
     () async {

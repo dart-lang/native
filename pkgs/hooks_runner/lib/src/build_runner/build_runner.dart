@@ -666,7 +666,9 @@ class NativeAssetsBuildRunner {
               );
               if (modifiedDuringBuild != null) {
                 logger.severe(
-                  'File modified during build. Build must be rerun.',
+                  'File modified during build: '
+                  '${modifiedDuringBuild.toFilePath()}. '
+                  'Build must be rerun.',
                 );
               }
               return Success((
