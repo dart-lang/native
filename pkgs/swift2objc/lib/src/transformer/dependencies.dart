@@ -4,6 +4,14 @@
 
 import '../ast/ast.dart';
 
+bool _isUnavailable(Declaration node) {
+  if (node.isUnconditionallyUnavailable) return true;
+  if (node case InnerNestableDeclaration(:final nestingParent?)) {
+    return _isUnavailable(nestingParent);
+  }
+  return false;
+}
+
 class FindIncludesVisitation extends Visitation {
   final bool Function(Declaration) filter;
   final includes = <Declaration>{};
@@ -12,7 +20,7 @@ class FindIncludesVisitation extends Visitation {
 
   @override
   void visitDeclaration(Declaration node) {
-    if (!node.isBuiltIn && filter(node)) {
+    if (!node.isBuiltIn && !_isUnavailable(node) && filter(node)) {
       includes.add(node);
       node.visitChildren(visitor);
     }
@@ -20,6 +28,7 @@ class FindIncludesVisitation extends Visitation {
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
+    if (_isUnavailable(node)) return;
     // Visit the extended type first so extension inclusion does not depend on
     // declaration order.
     visitor.visit(node.extendedType.declaration);
@@ -31,6 +40,7 @@ class FindIncludesVisitation extends Visitation {
 
   @override
   void visitCompoundDeclaration(CompoundDeclaration node) {
+    if (_isUnavailable(node)) return;
     visitDeclaration(node);
 
     // Visit the nested declarations even if this declaration is filtered. That
