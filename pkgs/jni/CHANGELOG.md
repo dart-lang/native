@@ -6,6 +6,8 @@
   applies to other overrides that return an element, key or value, such as
   `$JMap.get`, `$JMap.put` and `$JMap$JEntry.getKey`.
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
+- Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
+  fix AGP 9.3 warnings.
 
 ## 1.2.1
 
