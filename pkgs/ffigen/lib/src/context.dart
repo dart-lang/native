@@ -25,9 +25,6 @@ class Context {
   final unnamedEnumConstants = <UnnamedEnumConstant>[];
   late final ObjCBuiltInFunctions objCBuiltInFunctions;
   bool hasSourceErrors = false;
-
-  /// The formatted clang warnings/errors that set [hasSourceErrors].
-  final sourceErrors = <String>[];
   final reportedCommentRanges = <((String, int), (String, int))>{};
   final libs = LibraryImports();
   late final List<String> compilerOpts;
