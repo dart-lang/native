@@ -69,12 +69,16 @@ ${strings.compilerOptsAuto}:
     test('computeCompilerOpts', () {
       final logger = createTestLogger();
       final defaultOpts = defaultCompilerOpts(logger);
-      FfiGenerator testGen({Input input = const Input(), Cpp? cpp}) =>
-          FfiGenerator(
-            output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
-            input: input,
-            cpp: cpp,
-          );
+      FfiGenerator testGen({
+        Input input = const Input(),
+        Cpp? cpp,
+        ObjectiveC? objectiveC,
+      }) => FfiGenerator(
+        output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
+        input: input,
+        cpp: cpp,
+        objectiveC: objectiveC,
+      );
 
       // Overwrites defaults when appendCompilerOptions is false or omitted.
       final overwriteOpts = computeCompilerOpts(
@@ -117,48 +121,28 @@ ${strings.compilerOptsAuto}:
       );
       expect(cppAppendOpts, [...defaultCppOpts, '-DFOO']);
 
-      // Omits default macOS sysroot when user passes one.
-      final sysrootCases = <List<String>>[
-        ['-isysroot', '/custom/sdk'],
-        ['-isysroot/custom/sdk'],
-        ['--sysroot=/custom/sdk'],
-      ];
-      for (final userOpts in sysrootCases) {
-        final opts = computeCompilerOpts(
-          config: testGen(
-            input: Input(
-              compilerOptions: userOpts,
-              appendCompilerOptions: true,
-            ),
-          ),
-          logger: logger,
-        );
-        expect(opts, [
-          if (Platform.isMacOS) '-Wno-nullability-completeness',
-          ...userOpts,
-        ]);
+      // Omits macOS C stdlib -I defaults when Objective-C is enabled, since
+      // Objective-C mode always passes -isysroot in parser.dart.
+      final objcOpts = computeCompilerOpts(
+        config: testGen(objectiveC: const ObjectiveC()),
+        logger: logger,
+      );
+      expect(objcOpts, [if (Platform.isMacOS) '-Wno-nullability-completeness']);
 
-        final cppOpts = computeCompilerOpts(
-          config: testGen(
-            input: Input(
-              compilerOptions: userOpts,
-              appendCompilerOptions: true,
-            ),
-            cpp: const Cpp(),
+      final objcAppendOpts = computeCompilerOpts(
+        config: testGen(
+          input: const Input(
+            compilerOptions: ['-DFOO'],
+            appendCompilerOptions: true,
           ),
-          logger: logger,
-        );
-        expect(cppOpts, ['-x', 'c++', '-std=c++17', ...userOpts]);
-      }
-    });
-    test('hasSysrootOpt', () {
-      expect(hasSysrootOpt(null), isFalse);
-      expect(hasSysrootOpt(const []), isFalse);
-      expect(hasSysrootOpt(const ['-DFOO', '-I/some/path']), isFalse);
-      expect(hasSysrootOpt(const ['-isysroot', '/custom/sdk']), isTrue);
-      expect(hasSysrootOpt(const ['-isysroot/custom/sdk']), isTrue);
-      expect(hasSysrootOpt(const ['--sysroot', '/custom/sdk']), isTrue);
-      expect(hasSysrootOpt(const ['--sysroot=/custom/sdk']), isTrue);
+          objectiveC: const ObjectiveC(),
+        ),
+        logger: logger,
+      );
+      expect(objcAppendOpts, [
+        if (Platform.isMacOS) '-Wno-nullability-completeness',
+        '-DFOO',
+      ]);
     });
     test('Context.compilerOpts', () {
       try {
@@ -180,6 +164,18 @@ ${strings.compilerOptsAuto}:
           ...defaultCompilerOpts(logger),
         ]);
         expect(contextDefault.compilerOpts, defaultOpts);
+
+        final contextObjC = Context(
+          logger,
+          FfiGenerator(
+            output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
+            objectiveC: const ObjectiveC(),
+          ),
+        );
+        expect(contextObjC.compilerOpts, [
+          if (resourceDir != null) ...['-resource-dir', resourceDir],
+          if (Platform.isMacOS) '-Wno-nullability-completeness',
+        ]);
 
         final contextAppend = Context(
           logger,

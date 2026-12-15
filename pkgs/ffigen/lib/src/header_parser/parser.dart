@@ -65,37 +65,34 @@ List<Binding> parseToBindings(Context context) {
         config.output.commentType.style == CommentStyle.any)
       strings.fparseAllComments,
 
-    // If the config targets Objective C, add a compiler opt for it.
-    if (config.objectiveC != null) ...[
+    // If the config targets Objective C, add compiler opts for it.
+    if (config.objectiveC case final objc?) ...[
       ...strings.clangLangObjC,
-      // Avoid a redundant xcrun call and conflicting -isysroot flags when the
-      // user already specified a sysroot.
-      if (!hasSysrootOpt(context.compilerOpts)) ..._findObjectiveCSysroot(),
+      ...objectiveCTargetAndSysrootOpts(objc),
+      if (objc.enableModules) '-fmodules',
     ],
 
     // Add the user options last so they can override any other options.
     ...context.compilerOpts,
   ]);
 
-  final hasModules =
-      compilerOpts.lastIndexOf('-fmodules') >
-      compilerOpts.lastIndexOf('-fno-modules');
-  if (hasModules) {
+  final enableModules = config.objectiveC?.enableModules ?? false;
+  if (enableModules) {
     context.logger.fine(
       'Disabling detailed preprocessing record (macro parsing) because '
-      '-fmodules is enabled.',
+      'ObjectiveC.enableModules is enabled.',
     );
   }
   // LLVM 23 hangs/OOMs in ASTWriter::WritePreprocessor when combining -fmodules
   // with CXTranslationUnit_DetailedPreprocessingRecord on Apple SDK frameworks
   // like UIKit. Omitting DetailedPreprocessingRecord also disables macro
-  // extraction while -fmodules is active.
+  // extraction while enableModules is active.
   final tuFlags =
       clang_types.CXTranslationUnit_Flags.CXTranslationUnit_SkipFunctionBodies |
       clang_types
           .CXTranslationUnit_Flags
           .CXTranslationUnit_IncludeAttributedTypes |
-      (hasModules
+      (enableModules
           ? 0
           : clang_types
                 .CXTranslationUnit_Flags
@@ -195,11 +192,6 @@ List<Binding> parseToBindings(Context context) {
     clang.clang_disposeIndex(index);
   }
 }
-
-List<String> _findObjectiveCSysroot() => [
-  '-isysroot',
-  firstLineOfStdout('xcrun', ['--show-sdk-path']),
-];
 
 @visibleForTesting
 List<Binding> transformBindings(List<Binding> rawBindings, Context context) {

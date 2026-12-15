@@ -14,6 +14,7 @@ import 'util.dart';
 
 extension SwiftGenGenerator on SwiftGenerator {
   Future<void> generate({required Logger? logger, Uri? tempDirectory}) async {
+    assert(ffigen.objectiveC.target == null && ffigen.objectiveC.sdk == null);
     logger ??= Logger.detached('dev/null')..level = Level.OFF;
     tempDirectory ??= createTempDirectory();
     final absTempDir = p.absolute(tempDirectory.toFilePath());
@@ -87,6 +88,9 @@ extension SwiftGenGenerator on SwiftGenerator {
       ),
       objectiveC: fg.ObjectiveC(
         externalVersions: ffigen.objectiveC.externalVersions,
+        target: target.triple,
+        sdk: target.sdk,
+        enableModules: true,
       ),
       visitors: [
         ...ffigen.visitors,
@@ -95,17 +99,7 @@ extension SwiftGenGenerator on SwiftGenerator {
           objCProtocol: (node) => node.module ??= output.module,
         ),
       ],
-      input: fg.Input(
-        entryPoints: [Uri.file(objcHeader)],
-        compilerOptions: [
-          '-target',
-          target.triple,
-          '-isysroot',
-          p.absolute(target.sdk.toFilePath()),
-          '-fmodules',
-        ],
-        appendCompilerOptions: true,
-      ),
+      input: fg.Input(entryPoints: [Uri.file(objcHeader)]),
     );
     await generator.generate(logger: logger);
   }

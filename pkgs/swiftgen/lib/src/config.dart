@@ -217,6 +217,11 @@ class SwiftModuleInput implements SwiftGenInput {
 /// Selected options from [ffigen.FfiGenerator].
 class FfiGeneratorOptions {
   /// [ffigen.FfiGenerator.objectiveC]
+  ///
+  /// Note: [ffigen.ObjectiveC.target], [ffigen.ObjectiveC.sdk], and
+  /// [ffigen.ObjectiveC.enableModules] are controlled by [SwiftGenerator]
+  /// ([SwiftGenerator.target] sets `target` and `sdk`, and `enableModules` is
+  /// enabled automatically).
   final ffigen.ObjectiveC objectiveC;
 
   /// [ffigen.FfiGenerator.visitors]

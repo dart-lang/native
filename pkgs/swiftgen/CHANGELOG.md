@@ -1,8 +1,8 @@
 ## 0.2.1-wip
 
-- Fix `SwiftGenerator` to forward `target` (`-target`, `-isysroot`, and
-  `-fmodules`) to `ffigen` so non-macOS targets (such as iOS frameworks like
-  `UIKit`) work (#3932).
+- Fix `SwiftGenerator` to forward `target` (`target`, `sdk`, and
+  `enableModules: true`) to `ffigen`'s `ObjectiveC` configuration so non-macOS
+  targets (such as iOS frameworks like `UIKit`) work (#3932).
 
 ## 0.2.0
 

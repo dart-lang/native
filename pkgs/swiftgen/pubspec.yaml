@@ -20,7 +20,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  ffigen: ^23.0.0
+  ffigen: ^23.1.0-wip
   logging: ^1.3.0
   path: ^1.9.1
   swift2objc: ^0.3.0

@@ -408,19 +408,9 @@ class YamlMemberIncluder {
   }
 }
 
-bool hasSysrootOpt(List<String>? opts) =>
-    opts != null &&
-    opts.any(
-      (opt) =>
-          opt.startsWith('-isysroot') ||
-          opt == '--sysroot' ||
-          opt.startsWith('--sysroot='),
-    );
-
 List<String> defaultCompilerOpts(
   Logger logger, {
   bool macIncludeStdLib = true,
-  bool includeMacSysroot = true,
   bool cpp = false,
   String? libclangDylibPath,
 }) {
@@ -433,7 +423,7 @@ List<String> defaultCompilerOpts(
       '-x',
       'c++',
       '-std=c++17',
-      if (Platform.isMacOS && includeMacSysroot) ...['-isysroot', macSdkPath],
+      if (Platform.isMacOS) ...['-isysroot', macSdkPath],
     ] else ...[
       if (Platform.isMacOS && macIncludeStdLib)
         ...getCStandardLibraryHeadersForMac(logger),
@@ -449,13 +439,14 @@ List<String> computeCompilerOpts({
   String? libclangDylibPath,
 }) {
   final userOpts = config.input.compilerOptions;
-  final hasSysroot = hasSysrootOpt(userOpts);
   return [
     if (config.input.appendCompilerOptions || userOpts == null)
       ...defaultCompilerOpts(
         logger,
-        macIncludeStdLib: !hasSysroot,
-        includeMacSysroot: !hasSysroot,
+        // Objective-C mode always passes -isysroot in parser.dart, so clang
+        // already resolves <sdk>/usr/include from the target SDK and must not
+        // get host macOS stdlib -I flags.
+        macIncludeStdLib: config.objectiveC == null,
         cpp: config.cpp != null,
         libclangDylibPath: libclangDylibPath,
       ),

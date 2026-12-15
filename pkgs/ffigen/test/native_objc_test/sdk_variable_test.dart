@@ -38,7 +38,7 @@ void main() {
       expect(bindings, contains('extension type NSTextList.'));
     });
 
-    test('iOS target and sysroot with -fmodules', () {
+    test('ObjectiveC target, sdk, and enableModules for iOS', () {
       final tempDir = Directory.systemTemp.createTempSync('ffigen_ios_sdk_');
       addTearDown(() => tempDir.deleteSync(recursive: true));
 
@@ -64,18 +64,12 @@ void main() {
             assetId: 'package:ffigen/objc_test',
           ),
         ),
-        input: Input(
-          entryPoints: [headerFile.uri],
-          compilerOptions: [
-            '-target',
-            'arm64-apple-ios$iosVersion',
-            '-isysroot',
-            iosSdkPath,
-            '-fmodules',
-          ],
-          appendCompilerOptions: true,
+        input: Input(entryPoints: [headerFile.uri]),
+        objectiveC: ObjectiveC(
+          target: 'arm64-apple-ios$iosVersion',
+          sdk: iosSdkUri,
+          enableModules: true,
         ),
-        objectiveC: const ObjectiveC(),
         visitors: [
           Visitor(
             objCInterface: (node) {
@@ -90,6 +84,43 @@ void main() {
       expect(context.hasSourceErrors, isFalse);
       expect(generated, contains('extension type Foo.'));
       expect(generated, contains('extension type UIView.'));
+    });
+
+    test('ObjectiveC macro parsing includes SDK headers', () {
+      final tempDir = Directory.systemTemp.createTempSync('ffigen_objc_macro_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+
+      final headerFile = File(path.join(tempDir.path, 'objc_macros.h'))
+        ..writeAsStringSync('''
+#include <errno.h>
+#define MY_ERR EINVAL
+''');
+
+      final config = FfiGenerator(
+        output: Output(
+          dart: DartOutput(
+            path: Uri.file(
+              path.join(tempDir.path, 'objc_macros_bindings.dart'),
+            ),
+          ),
+          style: const NativeExternalBindings(
+            assetId: 'package:ffigen/objc_test',
+          ),
+        ),
+        input: Input(entryPoints: [headerFile.uri]),
+        objectiveC: const ObjectiveC(),
+        visitors: [
+          Visitor(
+            macroConstant: (node) {
+              node.isIncluded = node.originalName == 'MY_ERR';
+            },
+          ),
+        ],
+      );
+
+      final context = testContext(config);
+      final generated = parse(context).generate();
+      expect(generated, matches(RegExp(r'const int MY_ERR = \d+;')));
     });
   });
 }
