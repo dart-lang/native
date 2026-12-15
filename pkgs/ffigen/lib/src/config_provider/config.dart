@@ -253,10 +253,9 @@ final class ObjectiveC {
 
   /// Whether to enable Clang modules (`-fmodules`).
   ///
-  /// When `true`, passes `-fmodules` to Clang and omits
-  /// `CXTranslationUnit_DetailedPreprocessingRecord`, which disables macro
-  /// extraction to work around an LLVM 23 `libclang` hang/OOM in
-  /// `ASTWriter::WritePreprocessor` on Apple SDK frameworks such as `UIKit`.
+  /// When `true`, passes `-fmodules` to Clang when parsing Objective-C headers
+  /// and disables macro extraction as a workaround for an LLVM 23 hang on
+  /// Apple frameworks.
   final bool enableModules;
 
   const ObjectiveC({
