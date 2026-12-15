@@ -1,5 +1,10 @@
 ## 23.1.0-wip
 
+- When custom `-isysroot` or `--sysroot` options are supplied with
+  `appendCompilerOptions: true`, omit default macOS SDK paths (`-isysroot` and
+  macOS stdlib `-I`), and skip `CXTranslationUnit_DetailedPreprocessingRecord`
+  (disabling macro extraction) when `-fmodules` is enabled to avoid an LLVM 23
+  hang/OOM on Apple SDK frameworks (#3932).
 - Handle C++ diamond inheritance by qualifying inherited member calls with direct
   base class names (#3544).
 - Add `ffigen` to `executables` in `pubspec.yaml` and support running `ffigen`

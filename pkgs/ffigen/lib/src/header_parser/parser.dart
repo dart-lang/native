@@ -68,12 +68,38 @@ List<Binding> parseToBindings(Context context) {
     // If the config targets Objective C, add a compiler opt for it.
     if (config.objectiveC != null) ...[
       ...strings.clangLangObjC,
-      ..._findObjectiveCSysroot(),
+      // Avoid a redundant xcrun call and conflicting -isysroot flags when the
+      // user already specified a sysroot.
+      if (!hasSysrootOpt(context.compilerOpts)) ..._findObjectiveCSysroot(),
     ],
 
     // Add the user options last so they can override any other options.
     ...context.compilerOpts,
   ]);
+
+  final hasModules =
+      compilerOpts.lastIndexOf('-fmodules') >
+      compilerOpts.lastIndexOf('-fno-modules');
+  if (hasModules) {
+    context.logger.fine(
+      'Disabling detailed preprocessing record (macro parsing) because '
+      '-fmodules is enabled.',
+    );
+  }
+  // LLVM 23 hangs/OOMs in ASTWriter::WritePreprocessor when combining -fmodules
+  // with CXTranslationUnit_DetailedPreprocessingRecord on Apple SDK frameworks
+  // like UIKit. Omitting DetailedPreprocessingRecord also disables macro
+  // extraction while -fmodules is active.
+  final tuFlags =
+      clang_types.CXTranslationUnit_Flags.CXTranslationUnit_SkipFunctionBodies |
+      clang_types
+          .CXTranslationUnit_Flags
+          .CXTranslationUnit_IncludeAttributedTypes |
+      (hasModules
+          ? 0
+          : clang_types
+                .CXTranslationUnit_Flags
+                .CXTranslationUnit_DetailedPreprocessingRecord);
 
   context.logger.fine('CompilerOpts used: $compilerOpts');
   clangCmdArgs = createDynamicStringArray(compilerOpts);
@@ -102,15 +128,7 @@ List<Binding> parseToBindings(Context context) {
         cmdLen,
         nullptr,
         0,
-        clang_types
-                .CXTranslationUnit_Flags
-                .CXTranslationUnit_SkipFunctionBodies |
-            clang_types
-                .CXTranslationUnit_Flags
-                .CXTranslationUnit_DetailedPreprocessingRecord |
-            clang_types
-                .CXTranslationUnit_Flags
-                .CXTranslationUnit_IncludeAttributedTypes,
+        tuFlags,
       );
 
       if (tu == nullptr) {

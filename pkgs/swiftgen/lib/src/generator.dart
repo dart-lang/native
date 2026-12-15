@@ -97,7 +97,13 @@ extension SwiftGenGenerator on SwiftGenerator {
       ],
       input: fg.Input(
         entryPoints: [Uri.file(objcHeader)],
-        compilerOptions: ['-Wno-nullability-completeness'],
+        compilerOptions: [
+          '-target',
+          target.triple,
+          '-isysroot',
+          p.absolute(target.sdk.toFilePath()),
+          '-fmodules',
+        ],
         appendCompilerOptions: true,
       ),
     );

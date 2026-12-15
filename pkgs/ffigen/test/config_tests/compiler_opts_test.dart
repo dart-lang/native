@@ -116,6 +116,49 @@ ${strings.compilerOptsAuto}:
         logger: logger,
       );
       expect(cppAppendOpts, [...defaultCppOpts, '-DFOO']);
+
+      // Omits default macOS sysroot when user passes one.
+      final sysrootCases = <List<String>>[
+        ['-isysroot', '/custom/sdk'],
+        ['-isysroot/custom/sdk'],
+        ['--sysroot=/custom/sdk'],
+      ];
+      for (final userOpts in sysrootCases) {
+        final opts = computeCompilerOpts(
+          config: testGen(
+            input: Input(
+              compilerOptions: userOpts,
+              appendCompilerOptions: true,
+            ),
+          ),
+          logger: logger,
+        );
+        expect(opts, [
+          if (Platform.isMacOS) '-Wno-nullability-completeness',
+          ...userOpts,
+        ]);
+
+        final cppOpts = computeCompilerOpts(
+          config: testGen(
+            input: Input(
+              compilerOptions: userOpts,
+              appendCompilerOptions: true,
+            ),
+            cpp: const Cpp(),
+          ),
+          logger: logger,
+        );
+        expect(cppOpts, ['-x', 'c++', '-std=c++17', ...userOpts]);
+      }
+    });
+    test('hasSysrootOpt', () {
+      expect(hasSysrootOpt(null), isFalse);
+      expect(hasSysrootOpt(const []), isFalse);
+      expect(hasSysrootOpt(const ['-DFOO', '-I/some/path']), isFalse);
+      expect(hasSysrootOpt(const ['-isysroot', '/custom/sdk']), isTrue);
+      expect(hasSysrootOpt(const ['-isysroot/custom/sdk']), isTrue);
+      expect(hasSysrootOpt(const ['--sysroot', '/custom/sdk']), isTrue);
+      expect(hasSysrootOpt(const ['--sysroot=/custom/sdk']), isTrue);
     });
     test('Context.compilerOpts', () {
       try {

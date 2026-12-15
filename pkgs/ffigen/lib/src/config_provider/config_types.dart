@@ -408,9 +408,19 @@ class YamlMemberIncluder {
   }
 }
 
+bool hasSysrootOpt(List<String>? opts) =>
+    opts != null &&
+    opts.any(
+      (opt) =>
+          opt.startsWith('-isysroot') ||
+          opt == '--sysroot' ||
+          opt.startsWith('--sysroot='),
+    );
+
 List<String> defaultCompilerOpts(
   Logger logger, {
   bool macIncludeStdLib = true,
+  bool includeMacSysroot = true,
   bool cpp = false,
   String? libclangDylibPath,
 }) {
@@ -423,7 +433,7 @@ List<String> defaultCompilerOpts(
       '-x',
       'c++',
       '-std=c++17',
-      if (Platform.isMacOS) ...['-isysroot', macSdkPath],
+      if (Platform.isMacOS && includeMacSysroot) ...['-isysroot', macSdkPath],
     ] else ...[
       if (Platform.isMacOS && macIncludeStdLib)
         ...getCStandardLibraryHeadersForMac(logger),
@@ -437,16 +447,21 @@ List<String> computeCompilerOpts({
   required FfiGenerator config,
   required Logger logger,
   String? libclangDylibPath,
-}) => [
-  if (config.input.appendCompilerOptions ||
-      config.input.compilerOptions == null)
-    ...defaultCompilerOpts(
-      logger,
-      cpp: config.cpp != null,
-      libclangDylibPath: libclangDylibPath,
-    ),
-  if (config.input.compilerOptions != null) ...config.input.compilerOptions!,
-];
+}) {
+  final userOpts = config.input.compilerOptions;
+  final hasSysroot = hasSysrootOpt(userOpts);
+  return [
+    if (config.input.appendCompilerOptions || userOpts == null)
+      ...defaultCompilerOpts(
+        logger,
+        macIncludeStdLib: !hasSysroot,
+        includeMacSysroot: !hasSysroot,
+        cpp: config.cpp != null,
+        libclangDylibPath: libclangDylibPath,
+      ),
+    ...?userOpts,
+  ];
+}
 
 /// Handles config for automatically added compiler options.
 class CompilerOptsAuto {
