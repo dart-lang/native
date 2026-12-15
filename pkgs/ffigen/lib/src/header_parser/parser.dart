@@ -76,28 +76,6 @@ List<Binding> parseToBindings(Context context) {
     ...context.compilerOpts,
   ]);
 
-  final enableModules = config.objectiveC?.enableModules ?? false;
-  if (enableModules) {
-    context.logger.fine(
-      'Disabling detailed preprocessing record (macro parsing) because '
-      'ObjectiveC.enableModules is enabled.',
-    );
-  }
-  // LLVM 23 hangs/OOMs in ASTWriter::WritePreprocessor when combining -fmodules
-  // with CXTranslationUnit_DetailedPreprocessingRecord on Apple SDK frameworks
-  // like UIKit. Omitting DetailedPreprocessingRecord also disables macro
-  // extraction while enableModules is active.
-  final tuFlags =
-      clang_types.CXTranslationUnit_Flags.CXTranslationUnit_SkipFunctionBodies |
-      clang_types
-          .CXTranslationUnit_Flags
-          .CXTranslationUnit_IncludeAttributedTypes |
-      (enableModules
-          ? 0
-          : clang_types
-                .CXTranslationUnit_Flags
-                .CXTranslationUnit_DetailedPreprocessingRecord);
-
   context.logger.fine('CompilerOpts used: $compilerOpts');
   clangCmdArgs = createDynamicStringArray(compilerOpts);
   final cmdLen = compilerOpts.length;
@@ -125,7 +103,7 @@ List<Binding> parseToBindings(Context context) {
         cmdLen,
         nullptr,
         0,
-        tuFlags,
+        _translationUnitFlags(context),
       );
 
       if (tu == nullptr) {
@@ -287,6 +265,30 @@ List<Binding> transformBindings(List<Binding> rawBindings, Context context) {
   );
 
   return finalBindingsList;
+}
+
+int _translationUnitFlags(Context context) {
+  final enableModules = context.config.objectiveC?.enableModules ?? false;
+  var flags =
+      clang_types.CXTranslationUnit_Flags.CXTranslationUnit_SkipFunctionBodies |
+      clang_types
+          .CXTranslationUnit_Flags
+          .CXTranslationUnit_IncludeAttributedTypes;
+  if (enableModules) {
+    // LLVM 23 hangs/OOMs in ASTWriter::WritePreprocessor when combining
+    // -fmodules with CXTranslationUnit_DetailedPreprocessingRecord on Apple
+    // SDK frameworks like UIKit. Omitting it disables macro extraction while
+    // enableModules is true.
+    context.logger.fine(
+      'Disabling detailed preprocessing record (macro parsing) because '
+      'ObjectiveC.enableModules is enabled.',
+    );
+  } else {
+    flags |= clang_types
+        .CXTranslationUnit_Flags
+        .CXTranslationUnit_DetailedPreprocessingRecord;
+  }
+  return flags;
 }
 
 /// Logs a warning if generated declaration will be private.

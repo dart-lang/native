@@ -14,7 +14,6 @@ import 'util.dart';
 
 extension SwiftGenGenerator on SwiftGenerator {
   Future<void> generate({required Logger? logger, Uri? tempDirectory}) async {
-    assert(ffigen.objectiveC.target == null && ffigen.objectiveC.sdk == null);
     logger ??= Logger.detached('dev/null')..level = Level.OFF;
     tempDirectory ??= createTempDirectory();
     final absTempDir = p.absolute(tempDirectory.toFilePath());
@@ -87,7 +86,7 @@ extension SwiftGenGenerator on SwiftGenerator {
         style: fg.NativeExternalBindings(assetId: output.assetId),
       ),
       objectiveC: fg.ObjectiveC(
-        externalVersions: ffigen.objectiveC.externalVersions,
+        externalVersions: ffigen.externalVersions,
         target: target.triple,
         sdk: target.sdk,
         enableModules: true,
