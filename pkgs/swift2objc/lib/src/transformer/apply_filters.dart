@@ -31,12 +31,15 @@ class ApplyFiltersVisitation extends Visitation {
   }
 }
 
-/// Temporary bridge that applies the legacy `include` callback to per-node
-/// `isIncluded` flags on top-level and nested declarations.
-class ApplyIncludeCallbackVisitation extends Visitation {
+/// Applies user configuration to per-node `isIncluded` flags on top-level and
+/// nested declarations.
+///
+/// Currently delegates to the legacy `filter` callback; will be updated to run
+/// user-supplied `visitors` when `visitors:` replaces `filter:`.
+class ApplyConfigFilterVisitation extends Visitation {
   final bool Function(Declaration) filter;
 
-  ApplyIncludeCallbackVisitation(this.filter);
+  ApplyConfigFilterVisitation(this.filter);
 
   @override
   void visitDeclaration(Declaration node) {}

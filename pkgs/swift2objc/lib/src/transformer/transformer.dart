@@ -46,7 +46,7 @@ List<Declaration> transform(
     declarations,
   );
   if (filter != null) {
-    visit(context, ApplyIncludeCallbackVisitation(filter), declarations);
+    visit(context, ApplyConfigFilterVisitation(filter), declarations);
   }
   visit(context, ApplyFiltersVisitation(), declarations);
   final includes = visit(

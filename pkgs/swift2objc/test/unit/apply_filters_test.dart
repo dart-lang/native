@@ -895,7 +895,7 @@ void main() {
     });
   });
 
-  group('ApplyIncludeCallbackVisitation bridge', () {
+  group('ApplyConfigFilterVisitation', () {
     test('sets isIncluded on globals, compounds, nested compounds, but not '
         'extensions or built-ins', () {
       final gFunc = makeGlobalFunc('myFunc');
@@ -923,7 +923,7 @@ void main() {
       final visited = <Declaration>[];
       visit(
         context,
-        ApplyIncludeCallbackVisitation((d) {
+        ApplyConfigFilterVisitation((d) {
           visited.add(d);
           return d.name != 'Outer';
         }),
