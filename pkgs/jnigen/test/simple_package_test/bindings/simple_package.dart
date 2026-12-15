@@ -11272,7 +11272,7 @@ extension R3955Base$$Methods<$T extends jni$_.JObject?> on R3955Base<$T> {
           jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
               jni$_.JMethodIDPtr, jni$_.Pointer<jni$_.Void>)>();
 
-  /// from: `public abstract int take(com.github.dart_lang.jnigen.regressions.R3955Base<? super java.lang.String> r3955Base)`
+  /// from: `public abstract int take(com.github.dart_lang.jnigen.regressions.R3955Base<? super T> r3955Base)`
   core$_.int take(
     R3955Base<jni$_.JObject?>? r3955Base,
   ) {
@@ -11301,7 +11301,7 @@ extension R3955Base$$Methods<$T extends jni$_.JObject?> on R3955Base<$T> {
 
   /// from: `public abstract int takeAll(com.github.dart_lang.jnigen.regressions.R3955Base[] r3955Bases)`
   core$_.int takeAll(
-    jni$_.JArray<R3955Base<jni$_.JString?>?>? r3955Bases,
+    jni$_.JArray<R3955Base<$T?>?>? r3955Bases,
   ) {
     final _$$selfRef = reference;
     final _$r3955Bases = r3955Bases?.reference ?? jni$_.jNullReference;

@@ -867,7 +867,7 @@ class Param with Annotated implements Element<Param> {
   Param clone({GenerationStage until = GenerationStage.userVisitors}) {
     final cloned = Param(
       name: name,
-      type: type,
+      type: type.clone(until: until),
       annotations: [...?annotations],
       javadoc: javadoc,
     );

@@ -5,6 +5,8 @@
 - Fix a crash when a class inherits an interface method that uses the
   interface's type parameter inside a wildcard, such as `List<? extends T>`
   (#3955).
+- Fix the parameter types of an interface's methods being overwritten when a
+  class inherits those methods.
 
 ## 1.1.2
 
