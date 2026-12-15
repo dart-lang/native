@@ -5,6 +5,7 @@
 import '../ast/ast.dart';
 import '../context.dart';
 import '../parser/utils.dart';
+import 'apply_filters.dart';
 import 'dependencies.dart';
 import 'synthesize_implicit_struct_initializers.dart';
 import 'transform_compound.dart';
@@ -35,7 +36,7 @@ class TransformationState {
 List<Declaration> transform(
   Context context,
   List<Declaration> declarations, {
-  required bool Function(Declaration) filter,
+  bool Function(Declaration)? filter,
 }) {
   final state = TransformationState();
 
@@ -44,9 +45,13 @@ List<Declaration> transform(
     SynthesizeImplicitStructInitializersVisitation(),
     declarations,
   );
+  if (filter != null) {
+    visit(context, ApplyIncludeCallbackVisitation(filter), declarations);
+  }
+  visit(context, ApplyFiltersVisitation(), declarations);
   final includes = visit(
     context,
-    FindIncludesVisitation(filter),
+    FindIncludesVisitation(),
     declarations,
   ).includes;
   final directTransitives = visit(
