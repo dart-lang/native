@@ -19,6 +19,10 @@
 - Close child process `stdin` immediately in `runProcess` so hooks and child
   processes reading `stdin` receive EOF instead of hanging
   ([#3974](https://github.com/dart-lang/native/issues/3974)).
+- Verify a matching `pubspec.yaml` workspace root in
+  `PackageLayout.findPackageConfig` following pub's workspace resolution rules,
+  avoiding stray ancestor `.dart_tool/` directories and unresolved nested
+  projects ([#3973](https://github.com/dart-lang/native/issues/3973)).
 
 ## 2.0.0
 
