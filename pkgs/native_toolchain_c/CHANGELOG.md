@@ -14,6 +14,10 @@
 - Don't look for Visual Studio on hosts other than Windows. Resolving clang
   on other hosts, such as Linux, warned that no Visual Studio installation
   was found.
+- Fix `environmentFromBatchFile` on Windows with Dart 3.15+ by invoking
+  `cmd.exe` directly with `runInShell: false` instead of passing a shell
+  pipeline as `executable` with `runInShell: true`
+  ([#4008](https://github.com/dart-lang/native/issues/4008)).
 
 ## 0.19.6
 
