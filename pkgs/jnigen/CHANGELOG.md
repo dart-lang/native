@@ -1,4 +1,4 @@
-## 1.1.3-wip
+## 1.2.0-wip
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
