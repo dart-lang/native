@@ -44,6 +44,7 @@ class _JniExamplePageState extends State<JniExamplePage> {
       final contextClass = context.jClass;
 
       final getPackageNameId = contextClass.instanceMethodId(
+        'android/content/Context',
         'getPackageName',
         '()Ljava/lang/String;',
       );

@@ -11,7 +11,7 @@ import 'package:pdfbox_plugin/pdfbox_plugin.dart';
 void writeInfo(String file) {
   final fileInputStreamClass = JClass.forName("java/io/FileInputStream");
   final inputFile = fileInputStreamClass
-      .constructorId("(Ljava/lang/String;)V")
+      .constructorId("java/io/FileInputStream", "(Ljava/lang/String;)V")
       .call(fileInputStreamClass, [file.toJString()]) as InputStream;
   final pdDoc = PDDocument.load$6(inputFile)!;
   int pages = pdDoc.numberOfPages;

@@ -11,8 +11,9 @@ import 'package:jni_flutter/jni_flutter.dart';
 
 double randomDouble() {
   final math = JClass.forName("java/lang/Math");
-  final random =
-      math.staticMethodId("random", "()D").call(math, jdouble.type, []);
+  final random = math
+      .staticMethodId("java/lang/Math", "random", "()D")
+      .call(math, jdouble.type, []);
   math.release();
   return random;
 }
@@ -20,7 +21,7 @@ double randomDouble() {
 int uptime() {
   return JClass.forName("android/os/SystemClock").use(
     (systemClock) => systemClock
-        .staticMethodId("uptimeMillis", "()J")
+        .staticMethodId("android/os/SystemClock", "uptimeMillis", "()J")
         .call(systemClock, jlong.type, []),
   );
 }
@@ -35,7 +36,7 @@ void quit() {
   final activity = androidActivity(PlatformDispatcher.instance.engineId!);
   if (activity == null) return;
   activity.jClass
-      .instanceMethodId("finish", "()V")
+      .instanceMethodId("android/app/Activity", "finish", "()V")
       .call(activity, jvoid.type, []);
   activity.release();
 }
@@ -46,6 +47,7 @@ void showToast(String text) {
   final toasterClass =
       JClass.forName('com/github/dart_lang/jni_example/Toaster');
   final makeText = toasterClass.staticMethodId(
+      'com/github/dart_lang/jni_example/Toaster',
       'makeText',
       '(Landroid/app/Activity;Landroid/content/Context;'
           'Ljava/lang/CharSequence;I)'
@@ -57,7 +59,8 @@ void showToast(String text) {
     text.toJString(),
     0,
   ]);
-  final show = toasterClass.instanceMethodId('show', '()V');
+  final show = toasterClass.instanceMethodId(
+      'com/github/dart_lang/jni_example/Toaster', 'show', '()V');
   show(toaster, jvoid.type, []);
   toaster.release();
   applicationContext.release();
@@ -81,7 +84,7 @@ void main() {
       Example("Device name", () {
         final buildClass = JClass.forName("android/os/Build");
         return buildClass
-            .staticFieldId("DEVICE", JString.type.signature)
+            .staticFieldId("android/os/Build", "DEVICE", "Ljava/lang/String;")
             .get(buildClass, JString.type)
             .toDartString(releaseOriginal: true);
       }),
@@ -92,7 +95,8 @@ void main() {
               androidActivity(PlatformDispatcher.instance.engineId!);
           if (activity == null) return "Activity not available";
           final packageName = activity.jClass
-              .instanceMethodId("getPackageName", "()Ljava/lang/String;")
+              .instanceMethodId("android/content/Context", "getPackageName",
+                  "()Ljava/lang/String;")
               .call(activity, JString.type, []);
           activity.release();
           return packageName;

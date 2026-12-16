@@ -52,8 +52,14 @@ dev_dependencies:
 dependency_overrides:
   jni:
     path: ../../../../jni
+  hooks:
+    path: ../../../../hooks
   jni_util:
     path: ../../../../jni_util
+  proguard_assets:
+    path: ../../../../proguard_assets
+  record_use:
+    path: ../../../../record_use
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

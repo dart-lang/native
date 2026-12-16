@@ -17,12 +17,14 @@ void runJavaGC() {
   );
   final bean = managementFactory
       .staticMethodId(
+    'java/lang/management/ManagementFactory',
     'getRuntimeMXBean',
     '()Ljava/lang/management/RuntimeMXBean;',
   )
       .call(managementFactory, JObject.type, []);
-  final pid =
-      bean.jClass.instanceMethodId('getPid', '()J').call(bean, jlong.type, []);
+  final pid = bean.jClass
+      .instanceMethodId('java/lang/management/RuntimeMXBean', 'getPid', '()J')
+      .call(bean, jlong.type, []);
   ProcessResult result;
   do {
     result = Process.runSync('jcmd', [pid.toString(), 'GC.run']);
@@ -34,9 +36,15 @@ void runJavaGC() {
 /// collection.
 class JWeakReference {
   static final _class = JClass.forName('java/lang/ref/WeakReference');
-  static final _ctor = _class.constructorId('(Ljava/lang/Object;)V');
-  static final _getMethod =
-      _class.instanceMethodId('get', '()Ljava/lang/Object;');
+  static final _ctor = _class.constructorId(
+    'java/lang/ref/WeakReference',
+    '(Ljava/lang/Object;)V',
+  );
+  static final _getMethod = _class.instanceMethodId(
+    'java/lang/ref/Reference',
+    'get',
+    '()Ljava/lang/Object;',
+  );
 
   final JObject _weakRef;
 

@@ -148,6 +148,7 @@ class _ClassLinker extends Visitor<ClassDecl, void> {
     final methodLinker = _MethodLinker(config, resolve, {...typeVarOrigin});
     for (final method in node.methods) {
       method.classDecl = node;
+      method.declaringClassDecl = node;
       method.accept(methodLinker);
       methodSignatures.add(method.javaSig);
     }
@@ -398,6 +399,7 @@ class _MethodMover extends Visitor<Method, void> {
 
   @override
   void visit(Method node) {
+    final originalDescriptor = node.descriptor;
     node.classDecl = toClass;
     final typeMover = _TypeMover(fromType: fromType);
     if (node.returnType is TypeVar) {
@@ -426,6 +428,9 @@ class _MethodMover extends Visitor<Method, void> {
       typeVarOrigin[typeParam.name] = typeParam;
     }
     node.descriptor = node.accept(_MethodDescriptor(typeVarOrigin));
+    if (node.descriptor != originalDescriptor) {
+      node.declaringClassDecl = toClass;
+    }
   }
 }
 

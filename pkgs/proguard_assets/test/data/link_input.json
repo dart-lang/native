@@ -1,0 +1,39 @@
+{
+  "$schema": "../../doc/schema/sdk/link_input.generated.schema.json",
+  "assets": [
+    {
+      "encoding": {
+        "file": "/private/var/folders/2y/mngq9h194yzglt4kzttzfq6800klzg/T/0s5bKi/jni/jni_0.pro",
+        "name": "jni_0.pro",
+        "package": "jni"
+      },
+      "type": "proguard_assets/proguard"
+    },
+    {
+      "encoding": {
+        "file": "/private/var/folders/2y/mngq9h194yzglt4kzttzfq6800klzg/T/0s5bKi/jni/jni_1.pro",
+        "name": "jni_1.pro",
+        "package": "jni"
+      },
+      "type": "proguard_assets/proguard"
+    }
+  ],
+  "config": {
+    "build_asset_types": [
+      "proguard_assets/proguard"
+    ],
+    "linking_enabled": false
+  },
+  "out_dir_shared": "/Users/dacoharkes/src/dacoharkes/playground/my_package/example/.dart_tool/hooks_runner/shared/my_package/link/",
+  "out_file": "/Users/dacoharkes/src/dacoharkes/playground/my_package/example/.dart_tool/hooks_runner/my_package/ca4e7d3d4e7b8912cbd24d9e8a6cecdc/output.json",
+  "package_name": "my_package",
+  "package_root": "/Users/dacoharkes/src/dacoharkes/playground/my_package/",
+  "user_defines": {
+    "workspace_pubspec": {
+      "base_path": "/Users/dacoharkes/src/dacoharkes/playground/my_package/pubspec.yaml",
+      "defines": {
+        "some_key": "some_value"
+      }
+    }
+  }
+}

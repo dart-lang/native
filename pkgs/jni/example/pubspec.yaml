@@ -45,8 +45,14 @@ dependencies:
 dependency_overrides:
   jni:
     path: ..
+  hooks:
+    path: ../../hooks
   jni_util:
     path: ../../jni_util
+  proguard_assets:
+    path: ../../proguard_assets
+  record_use:
+    path: ../../record_use
 
 dev_dependencies:
   test: any

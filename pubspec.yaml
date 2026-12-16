@@ -125,6 +125,7 @@ workspace:
   # - pkgs/objective_c/example/flutter_app  # Requires Flutter.
   # - pkgs/objective_c/example/path_provider_example  # Requires Flutter.
   # - pkgs/objective_c/legacy_test_runner  # Pins legacy ffigen 20.0.0.
+  - pkgs/proguard_assets
   - pkgs/pub_formats
   - pkgs/record_use
   - pkgs/record_use/test_data/drop_data_asset

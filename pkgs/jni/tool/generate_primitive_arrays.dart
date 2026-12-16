@@ -55,8 +55,9 @@ class PrimitiveType {
 }
 
 void main() {
-  final outputUri =
-      Platform.script.resolve('../lib/src/primitive_jarrays.dart');
+  final outputUri = Platform.script.resolve(
+    '../lib/src/primitive_jarrays.dart',
+  );
   final outputFile = File.fromUri(outputUri);
   final s = StringBuffer();
   s.writeln('''
@@ -87,6 +88,9 @@ final class _\$$arrayName\$Type\$ extends JType<$arrayName> {
 
   @override
   String get signature => '[${type.signature}';
+
+  @override
+  JClass get jClass => JClass.forNameDynamic(signature);
 }
 
 /// A fixed-length array of Java $typeName.
@@ -200,7 +204,8 @@ extension ${arrayName}ToList on $arrayName {
 
 ''');
     final formatter = DartFormatter(
-        languageVersion: DartFormatter.latestShortStyleLanguageVersion);
+      languageVersion: DartFormatter.latestShortStyleLanguageVersion,
+    );
     outputFile.writeAsStringSync(formatter.format(s.toString()));
   }
 }

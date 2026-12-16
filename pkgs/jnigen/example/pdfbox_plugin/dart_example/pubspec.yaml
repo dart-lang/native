@@ -14,8 +14,14 @@ dependencies:
     path: ../
 
 dependency_overrides:
+  hooks:
+    path: ../../../../hooks
   jni_util:
     path: ../../../../jni_util
+  proguard_assets:
+    path: ../../../../proguard_assets
+  record_use:
+    path: ../../../../record_use
 
 dev_dependencies:
   lints: ^6.0.0

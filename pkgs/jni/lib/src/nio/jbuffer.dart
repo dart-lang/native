@@ -15,6 +15,9 @@ final class $JBuffer$Type$ extends JType<JBuffer> {
 
   @override
   String get signature => r'Ljava/nio/Buffer;';
+
+  @override
+  JClass get jClass => JClass.forName(r'java/nio/Buffer');
 }
 
 /// A container for data of a specific primitive type.
@@ -34,7 +37,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
   /// The type which includes information such as the signature of this class.
   static const JType<JBuffer> type = $JBuffer$Type$();
 
-  static final _capacityId = _class.instanceMethodId(r'capacity', r'()I');
+  static final _capacityId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'capacity',
+    r'()I',
+  );
 
   /// The number of elements this buffer contains.
   ///
@@ -43,7 +50,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     return _capacityId(this, const jintType(), []);
   }
 
-  static final _positionId = _class.instanceMethodId(r'position', r'()I');
+  static final _positionId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'position',
+    r'()I',
+  );
 
   /// The index of the next element to be read or written.
   ///
@@ -52,18 +63,26 @@ extension type JBuffer._(JObject _$this) implements JObject {
     return _positionId(this, const jintType(), []);
   }
 
-  static final _setPositionId =
-      _class.instanceMethodId(r'position', r'(I)Ljava/nio/Buffer;');
+  static final _setPositionId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'position',
+    r'(I)Ljava/nio/Buffer;',
+  );
 
   /// Throws:
   /// * `IllegalArgumentException` - If the preconditions on [newPosition] do
   ///   not hold.
   set position(int newPosition) {
-    _setPositionId(this, const $JObject$Type$(), [JValueInt(newPosition)])
-        .release();
+    _setPositionId(this, const $JObject$Type$(), [
+      JValueInt(newPosition),
+    ]).release();
   }
 
-  static final _limitId = _class.instanceMethodId(r'limit', r'()I');
+  static final _limitId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'limit',
+    r'()I',
+  );
 
   /// The index of the first element that should not be read or written.
   ///
@@ -72,8 +91,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     return _limitId(this, const jintType(), []);
   }
 
-  static final _setLimitId =
-      _class.instanceMethodId(r'limit', r'(I)Ljava/nio/Buffer;');
+  static final _setLimitId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'limit',
+    r'(I)Ljava/nio/Buffer;',
+  );
 
   /// Throws:
   /// * `IllegalArgumentException` - If the preconditions on [newLimit] do not
@@ -82,8 +104,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     _setLimitId(this, const $JObject$Type$(), [JValueInt(newLimit)]).release();
   }
 
-  static final _markId =
-      _class.instanceMethodId(r'mark', r'()Ljava/nio/Buffer;');
+  static final _markId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'mark',
+    r'()Ljava/nio/Buffer;',
+  );
 
   /// Sets this buffer's mark at its [position].
   ///
@@ -93,8 +118,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     _markId(this, const $JObject$Type$(), []).release();
   }
 
-  static final _resetId =
-      _class.instanceMethodId(r'reset', r'()Ljava/nio/Buffer;');
+  static final _resetId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'reset',
+    r'()Ljava/nio/Buffer;',
+  );
 
   /// Resets this buffer's [position] to the previously-marked position.
   ///
@@ -104,8 +132,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     _resetId(this, const $JObject$Type$(), []).release();
   }
 
-  static final _clearId =
-      _class.instanceMethodId(r'clear', r'()Ljava/nio/Buffer;');
+  static final _clearId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'clear',
+    r'()Ljava/nio/Buffer;',
+  );
 
   /// Clears this buffer.
   ///
@@ -115,8 +146,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     _clearId(this, const $JObject$Type$(), []).release();
   }
 
-  static final _flipId =
-      _class.instanceMethodId(r'flip', r'()Ljava/nio/Buffer;');
+  static final _flipId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'flip',
+    r'()Ljava/nio/Buffer;',
+  );
 
   /// Flips this buffer.
   ///
@@ -126,8 +160,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     _flipId(this, const $JObject$Type$(), []).release();
   }
 
-  static final _rewindId =
-      _class.instanceMethodId(r'rewind', r'()Ljava/nio/Buffer;');
+  static final _rewindId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'rewind',
+    r'()Ljava/nio/Buffer;',
+  );
 
   /// Rewinds this buffer.
   ///
@@ -136,7 +173,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     _rewindId(this, const $JObject$Type$(), []).release();
   }
 
-  static final _remainingId = _class.instanceMethodId(r'remaining', r'()I');
+  static final _remainingId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'remaining',
+    r'()I',
+  );
 
   /// The number of elements between the current [position] and the
   /// [limit].
@@ -144,8 +185,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     return _remainingId(this, const jintType(), []);
   }
 
-  static final _hasRemainingId =
-      _class.instanceMethodId(r'hasRemaining', r'()Z');
+  static final _hasRemainingId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'hasRemaining',
+    r'()Z',
+  );
 
   /// Whether there are any elements between the current [position] and
   /// the [limit].
@@ -153,22 +197,33 @@ extension type JBuffer._(JObject _$this) implements JObject {
     return _hasRemainingId(this, const jbooleanType(), []);
   }
 
-  static final _isReadOnlyId = _class.instanceMethodId(r'isReadOnly', r'()Z');
+  static final _isReadOnlyId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'isReadOnly',
+    r'()Z',
+  );
 
   /// Whether or not this buffer is read-only.
   bool get isReadOnly {
     return _isReadOnlyId(this, const jbooleanType(), []);
   }
 
-  static final _hasArrayId = _class.instanceMethodId(r'hasArray', r'()Z');
+  static final _hasArrayId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'hasArray',
+    r'()Z',
+  );
 
   /// Whether or not this buffer is backed by an accessible array.
   bool get hasArray {
     return _hasArrayId(this, const jbooleanType(), []);
   }
 
-  static final _arrayId =
-      _class.instanceMethodId(r'array', r'()Ljava/lang/Object;');
+  static final _arrayId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'array',
+    r'()Ljava/lang/Object;',
+  );
 
   /// The array that backs this buffer.
   ///
@@ -190,7 +245,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     return _arrayId(this, const $JObject$Type$(), [])!;
   }
 
-  static final _arrayOffsetId = _class.instanceMethodId(r'arrayOffset', r'()I');
+  static final _arrayOffsetId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'arrayOffset',
+    r'()I',
+  );
 
   /// The offset within this buffer's backing array of the first element
   /// of the buffer.
@@ -207,7 +266,11 @@ extension type JBuffer._(JObject _$this) implements JObject {
     return _arrayOffsetId(this, const jintType(), []);
   }
 
-  static final _isDirectId = _class.instanceMethodId(r'isDirect', r'()Z');
+  static final _isDirectId = _class.instanceMethodId(
+    r'java/nio/Buffer',
+    r'isDirect',
+    r'()Z',
+  );
 
   /// Whether or not this buffer is direct.
   bool get isDirect {

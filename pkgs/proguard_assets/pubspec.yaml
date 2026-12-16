@@ -1,0 +1,30 @@
+name: proguard_assets
+description: >-
+  This library contains the hook protocol specification for bundling
+  ProGuard/R8 rule files with Android Dart and Flutter packages.
+
+version: 0.1.0-wip
+
+repository: https://github.com/dart-lang/native/tree/main/pkgs/proguard_assets
+
+topics:
+  - android
+  - assets
+  - hooks
+  - proguard
+
+resolution: workspace
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  hooks: ^2.2.0
+  meta: ^1.15.0
+
+dev_dependencies:
+  dart_flutter_team_lints: ^3.5.2
+  json_schema: ^5.2.0 # May only be used in tool/ and test/json_schema/.
+  native_test_helpers:
+    path: ../native_test_helpers
+  test: ^1.25.15

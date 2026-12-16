@@ -23,9 +23,9 @@ const String version = '1.1.3';
 
 /// Version of package:jni. Keep in sync with package:jni's `pubspec.yaml`.
 @visibleForTesting
-const String jniMajorVersion = '1';
+const String jniMajorVersion = '2';
 @visibleForTesting
-const String jniMinorVersion = '2';
+const String jniMinorVersion = '0';
 
 // Import prefixes.
 const _jni = r'jni$_';
@@ -603,8 +603,18 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
       for (final method in node.methods) {
         method.accept(interfaceAsyncMethod);
       }
+      final superInterfaces = _transitiveSuperInterfaces(node);
+      s.writeln('      ],');
+      if (superInterfaces.isEmpty) {
+        s.writeln('      superInterfaces: const [],');
+      } else {
+        s.writeln('      superInterfaces: const [');
+        for (final superInterface in superInterfaces) {
+          s.writeln("        r'$superInterface',");
+        }
+        s.writeln('      ],');
+      }
       s.write('''
-      ],
     );
     final \$a = \$p.sendPort.nativePort;
     _\$impls[\$a] = \$impl;
@@ -722,10 +732,28 @@ extension type $name._($_jObject _\$this) implements $implementsClause {
 ''');
   }
 
+  List<String> _transitiveSuperInterfaces(ClassDecl node) {
+    final visited = <String>{};
+    final queue = <ClassDecl>[node];
+    while (queue.isNotEmpty) {
+      final current = queue.removeLast();
+      for (final interface in current.interfaces) {
+        if (interface case final DeclaredType interfaceType) {
+          final binaryName = interfaceType.binaryName;
+          if (visited.add(binaryName)) {
+            queue.add(interfaceType.classDecl);
+          }
+        }
+      }
+    }
+    return visited.toList()..sort();
+  }
+
   void _writeTypeClass(ClassDecl node) {
     final name = node.finalName;
     final typeClassName = node.typeClassName;
     final signature = node.signature;
+    final internalName = node.internalName;
 
     s.write('''
 final class $typeClassName extends $_jType<$name> {
@@ -735,6 +763,10 @@ final class $typeClassName extends $_jType<$name> {
   $_internal
   $_override
   String get signature => r'$signature';
+
+  $_internal
+  $_override
+  $_jni.JClass get jClass => $_jni.JClass.forName(r'$internalName');
 }
 
 ''');
@@ -1108,9 +1140,11 @@ class _FieldGenerator extends Visitor<Field, void> {
     final name = node.finalName;
     final staticOrInstance = node.isStatic ? 'static' : 'instance';
     final descriptor = node.type.descriptor;
+    final declaringClass = node.classDecl.internalName;
     s.write('''
 ${modifier}final _id_$name =
       $classRef.${staticOrInstance}FieldId(
+        r'$declaringClass',
         r'${node.name}',
         r'$descriptor',
       );
@@ -1286,8 +1320,10 @@ class _MethodGenerator extends Visitor<Method, void> {
             ? 'staticMethod'
             : 'instanceMethod';
     final descriptor = node.descriptor;
+    final declaringClass = node.declaringClassDecl.internalName;
     s.write('''
 ${modifier}final _id_$idName = $classRef.${kind}Id(
+    r'$declaringClass',
 ''');
     if (!node.isConstructor) s.writeln("    r'${node.name}',");
     s.write('''

@@ -971,7 +971,11 @@ void registerTests(String groupName, TestRunnerCallback test) {
                 );
                 final throwableClass = runner.error!.jClass;
                 final cause = throwableClass
-                    .instanceMethodId('getCause', '()Ljava/lang/Throwable;')
+                    .instanceMethodId(
+                  'java/lang/Throwable',
+                  'getCause',
+                  '()Ljava/lang/Throwable;',
+                )
                     .call(runner.error!, JObject.type, []);
                 expect(
                   cause.isInstanceOf(
@@ -1035,6 +1039,7 @@ void registerTests(String groupName, TestRunnerCallback test) {
                 final futureClass =
                     JClass.forName('java/util/concurrent/Future');
                 final getMethod = futureClass.instanceMethodId(
+                  'java/util/concurrent/Future',
                   'get',
                   '()Ljava/lang/Object;',
                 );

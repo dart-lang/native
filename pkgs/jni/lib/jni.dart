@@ -112,7 +112,7 @@ export 'src/core_bindings.dart'
         JString$$Methods;
 export 'src/errors.dart';
 export 'src/jarray.dart';
-export 'src/jimplementer.dart';
+export 'src/jimplementer.dart' hide JImplementerExtension;
 export 'src/jni.dart'
     hide InternalJniExtension, ProtectedJniExtensions, StringMethodsForJni;
 export 'src/jobject.dart' hide $JObject$Type$;

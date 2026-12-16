@@ -16,7 +16,7 @@ import 'types.dart';
 
 @internal
 final coroutineSingletonsClass = JClass.forName(
-  'kotlin/coroutines/intrinsics/CoroutineSingletons',
+  r'kotlin/coroutines/intrinsics/CoroutineSingletons',
 );
 
 @internal
@@ -24,8 +24,9 @@ final result$FailureClass = JClass.forName(r'kotlin/Result$Failure');
 
 @internal
 final failureExceptionField = result$FailureClass.instanceFieldId(
-  'exception',
-  'Ljava/lang/Throwable;',
+  r'kotlin/Result$Failure',
+  r'exception',
+  r'Ljava/lang/Throwable;',
 );
 
 @internal
@@ -33,21 +34,23 @@ final result$Class = JClass.forName(r'kotlin/Result');
 
 @internal
 final resultValueField = result$Class.instanceFieldId(
-  'value',
-  'Ljava/lang/Object;',
+  r'kotlin/Result',
+  r'value',
+  r'Ljava/lang/Object;',
 );
 
 final _coroutineIntrinsicsClass = JClass.forName(
-  'kotlin/coroutines/intrinsics/IntrinsicsKt',
+  r'kotlin/coroutines/intrinsics/IntrinsicsKt',
 );
 final _coroutineSuspended = _coroutineIntrinsicsClass.staticMethodId(
-  'getCOROUTINE_SUSPENDED',
-  '()Ljava/lang/Object;',
+  r'kotlin/coroutines/intrinsics/IntrinsicsKt',
+  r'getCOROUTINE_SUSPENDED',
+  r'()Ljava/lang/Object;',
 )(_coroutineIntrinsicsClass, const $JObject$Type$(), []);
 
-final _unitClass = JClass.forName('kotlin/Unit');
+final _unitClass = JClass.forName(r'kotlin/Unit');
 final _unit = _unitClass
-    .staticFieldId('INSTANCE', 'Lkotlin/Unit;')
+    .staticFieldId(r'kotlin/Unit', r'INSTANCE', r'Lkotlin/Unit;')
     .get(_unitClass, const $JObject$Type$());
 
 @internal
@@ -57,6 +60,7 @@ class KotlinContinuation extends JObject {
   static final _class = JClass.forName(r'kotlin/coroutines/Continuation');
 
   static final _resumeWithId = _class.instanceMethodId(
+    r'kotlin/coroutines/Continuation',
     r'resumeWith',
     r'(Ljava/lang/Object;)V',
   );
@@ -65,6 +69,7 @@ class KotlinContinuation extends JObject {
   }
 
   static final _result$FailureConstructor = result$FailureClass.constructorId(
+    r'kotlin/Result$Failure',
     r'(Ljava/lang/Throwable;)V',
   );
   void resumeWithException(Object dartException, StackTrace stackTrace) {
