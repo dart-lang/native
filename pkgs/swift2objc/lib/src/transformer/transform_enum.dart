@@ -9,7 +9,6 @@ import 'transform_function.dart';
 import 'transform_variable.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
-import 'utils.dart';
 
 ClassDeclaration transformEnum(
   EnumDeclaration enumDecl,
