@@ -64,13 +64,6 @@ List<Declaration> transform(
   state.stubs.addAll(listDecls.stubDecls);
   state.bindings.addAll(listDecls.stubDecls);
 
-  // Collect extension declarations and add to bindings so they are visible
-  // during transformation.
-  final extensionDecls = declarations
-      .whereType<ExtensionDeclaration>()
-      .toList();
-  state.bindings.addAll(extensionDecls);
-
   state.globalNamer = UniqueNamer(
     state.bindings.map((declaration) => declaration.name),
   );
@@ -89,7 +82,7 @@ List<Declaration> transform(
 
   // Transform extensions after compounds so state.map is populated with
   // the transformed wrapper classes that extensions need to reference.
-  final transformedExtensions = extensionDecls
+  final transformedExtensions = listDecls.extensionDecls
       .map((e) => transformExtension(e, state.globalNamer, state))
       .nonNulls
       .toList();

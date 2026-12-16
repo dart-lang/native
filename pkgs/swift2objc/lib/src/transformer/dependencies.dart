@@ -20,6 +20,9 @@ class FindIncludesVisitation extends Visitation {
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
+    // Visit the extended type first so extension inclusion does not depend on
+    // declaration order.
+    visitor.visit(node.extendedType.declaration);
     if (includes.contains(node.extendedType.declaration)) {
       includes.add(node);
       node.visitChildren(visitor);
@@ -41,6 +44,7 @@ class ListDeclsVisitation extends Visitation {
   final Set<Declaration> includes;
   final Set<Declaration> directTransitives;
   final topLevelDecls = <Declaration>{};
+  final extensionDecls = <ExtensionDeclaration>{};
   final stubDecls = <Declaration>{};
 
   ListDeclsVisitation(this.includes, this.directTransitives);
@@ -62,7 +66,7 @@ class ListDeclsVisitation extends Visitation {
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
-    topLevelDecls.add(node);
+    extensionDecls.add(node);
   }
 
   @override
@@ -93,33 +97,23 @@ class FindDirectTransitiveDepsVisitation extends Visitation {
   void visitDeclaration(Declaration node) => _visitImpl(node, true);
 
   @override
+  void visitCompoundDeclaration(CompoundDeclaration node) {
+    _visitImpl(node, false);
+
+    // Always visit the protocols and nesting parent, regardless of whether the
+    // node is directly included. This ensures that protocols etc of stubs are
+    // also stubs, rather than being omitted like the rest of the stub's
+    // children.
+    visitor.visitAll(node.conformedProtocols);
+    visitor.visit(node.nestingParent);
+  }
+
+  @override
   void visitClassDeclaration(ClassDeclaration node) {
-    _visitImpl(node, false);
+    visitCompoundDeclaration(node);
 
-    // Always visit the super type, protocols, and nesting parent, regardless of
-    // whether the node is directly included. This ensures that super types etc
-    // of stubs are also stubs, rather than being omitted like the rest of the
-    // stub's children.
+    // Always visit the super type as well, so super types of stubbed classes
+    // are also stubs.
     visitor.visit(node.superClass);
-    visitor.visitAll(node.conformedProtocols);
-    visitor.visit(node.nestingParent);
-  }
-
-  @override
-  void visitProtocolDeclaration(ProtocolDeclaration node) {
-    _visitImpl(node, false);
-
-    // See visitClassDeclaration.
-    visitor.visitAll(node.conformedProtocols);
-    visitor.visit(node.nestingParent);
-  }
-
-  @override
-  void visitStructDeclaration(StructDeclaration node) {
-    _visitImpl(node, false);
-
-    // See visitClassDeclaration.
-    visitor.visitAll(node.conformedProtocols);
-    visitor.visit(node.nestingParent);
   }
 }
