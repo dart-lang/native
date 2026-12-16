@@ -5,7 +5,7 @@
 // dart format width=74
 
 import 'package:logging/logging.dart';
-import 'package:swift2objc/src/ast/ast_node.dart';
+import 'package:swift2objc/src/ast/ast.dart';
 import 'package:swift2objc/src/context.dart';
 import 'package:test/test.dart';
 

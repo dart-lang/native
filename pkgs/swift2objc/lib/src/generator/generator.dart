@@ -2,11 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import '../ast/_core/interfaces/declaration.dart';
-import '../ast/declarations/compounds/class_declaration.dart';
-import '../ast/declarations/compounds/extension_declaration.dart';
-import 'generators/class_generator.dart';
-import 'generators/extension_generator.dart';
+import '../ast/ast.dart';
+import 'generate_class.dart';
+import 'generate_extension.dart';
 
 String generate(
   List<Declaration> declarations, {

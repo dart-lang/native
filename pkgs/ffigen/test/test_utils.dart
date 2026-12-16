@@ -341,10 +341,6 @@ If the diffs are expected, rerun with UPDATE=true
 
 void expectNoAnalysisErrors(String file) {
   if (!file.endsWith('.dart')) return;
-  Process.runSync(dartExecutable, [
-    'pub',
-    'get',
-  ], workingDirectory: path.dirname(file));
   final result = Process.runSync(dartExecutable, [
     'analyze',
     file,

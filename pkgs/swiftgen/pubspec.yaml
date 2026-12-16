@@ -15,33 +15,20 @@ topics:
   - codegen
 
 environment:
-  sdk: '>=3.9.0 <4.0.0'
+  sdk: '>=3.10.0 <4.0.0'
+
+resolution: workspace
 
 dependencies:
-  ffi: ^2.1.0
-  ffigen: ^22.0.0
+  ffigen: ^23.0.0
   logging: ^1.3.0
-  objective_c: ^9.7.0
-  package_config: '>=2.2.0 <4.0.0'
   path: ^1.9.1
   swift2objc: ^0.3.0
 
 dev_dependencies:
   dart_flutter_team_lints: ^3.5.2
+  ffi: ^2.1.0
   native_test_helpers:
     path: ../native_test_helpers
+  objective_c: ^9.7.0-wip
   test: ^1.21.1
-
-dependency_overrides:
-  code_assets:
-    path: ../code_assets/
-  ffigen:
-    path: ../ffigen/
-  hooks:
-    path: ../hooks/
-  native_toolchain_c:
-    path: ../native_toolchain_c/
-  objective_c:
-    path: ../objective_c/
-  swift2objc:
-    path: ../swift2objc/

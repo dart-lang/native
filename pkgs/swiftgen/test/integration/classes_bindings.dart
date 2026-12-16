@@ -70,6 +70,44 @@ extension TestClassWrapper$Methods on TestClassWrapper {
     final $ret = _objc_msgSend_151sglz(_$$ref.pointer, _sel_myMethod);
     return TestOtherClassWrapper.fromPointer($ret, retain: true, release: true);
   }
+
+  /// setUnownedProperty:
+  set unownedProperty(TestOtherClassWrapper value) {
+    final _$$ref = object$.ref;
+    final _$$ref$1 = value.ref;
+    _objc_msgSend_xtuoz7(
+      _$$ref.pointer,
+      _sel_setUnownedProperty_,
+      _$$ref$1.pointer,
+    );
+  }
+
+  /// setWeakProperty:
+  set weakProperty(TestOtherClassWrapper? value) {
+    final _$$ref = object$.ref;
+    final _$$ref$1 = value?.ref;
+    _objc_msgSend_xtuoz7(
+      _$$ref.pointer,
+      _sel_setWeakProperty_,
+      _$$ref$1?.pointer ?? ffi.nullptr,
+    );
+  }
+
+  /// unownedProperty
+  TestOtherClassWrapper get unownedProperty {
+    final _$$ref = object$.ref;
+    final $ret = _objc_msgSend_151sglz(_$$ref.pointer, _sel_unownedProperty);
+    return TestOtherClassWrapper.fromPointer($ret, retain: true, release: true);
+  }
+
+  /// weakProperty
+  TestOtherClassWrapper? get weakProperty {
+    final _$$ref = object$.ref;
+    final $ret = _objc_msgSend_151sglz(_$$ref.pointer, _sel_weakProperty);
+    return $ret.address == 0
+        ? null
+        : TestOtherClassWrapper.fromPointer($ret, retain: true, release: true);
+  }
 }
 
 /// TestOtherClassWrapper
@@ -124,13 +162,57 @@ extension type TestOtherClassWrapper._(objc.ObjCObject object$)
       release: true,
     );
   }
+
+  /// new
+  static TestOtherClassWrapper new$() {
+    final $ret = _objc_msgSend_151sglz(_class_TestOtherClassWrapper, _sel_new);
+    return TestOtherClassWrapper.fromPointer(
+      $ret,
+      retain: false,
+      release: true,
+    );
+  }
+
+  /// Returns a new instance of TestOtherClassWrapper constructed with the default `new` method.
+  TestOtherClassWrapper() : this.as(new$().object$);
 }
 
 extension TestOtherClassWrapper$Methods on TestOtherClassWrapper {
+  /// init
+  TestOtherClassWrapper init() {
+    final _$$ref = object$.ref;
+    objc.checkOsVersionInternal(
+      'TestOtherClassWrapper.init',
+      iOS: (false, (2, 0, 0)),
+      macOS: (false, (10, 0, 0)),
+    );
+    final $ret = _objc_msgSend_151sglz(
+      _$$ref.retainAndReturnPointer(),
+      _sel_init,
+    );
+    return TestOtherClassWrapper.fromPointer(
+      $ret,
+      retain: false,
+      release: true,
+    );
+  }
+
+  /// setValue:
+  set value(int value) {
+    final _$$ref = object$.ref;
+    _objc_msgSend_4sp4xj(_$$ref.pointer, _sel_setValue_, value);
+  }
+
   /// times10WithX:
   int times10WithX(int x) {
     final _$$ref = object$.ref;
     return _objc_msgSend_12hwf9n(_$$ref.pointer, _sel_times10WithX_, x);
+  }
+
+  /// value
+  int get value {
+    final _$$ref = object$.ref;
+    return _objc_msgSend_1hz7y9r(_$$ref.pointer, _sel_value);
   }
 }
 
@@ -220,11 +302,68 @@ final _objc_msgSend_1cwp428 = objc.msgSendPointer
         ffi.Pointer<objc.NSZone>,
       )
     >();
+final _objc_msgSend_1hz7y9r = objc.msgSendPointer
+    .cast<
+      ffi.NativeFunction<
+        ffi.Long Function(
+          ffi.Pointer<objc.ObjCObjectImpl>,
+          ffi.Pointer<objc.ObjCSelector>,
+        )
+      >
+    >()
+    .asFunction<
+      int Function(
+        ffi.Pointer<objc.ObjCObjectImpl>,
+        ffi.Pointer<objc.ObjCSelector>,
+      )
+    >();
+final _objc_msgSend_4sp4xj = objc.msgSendPointer
+    .cast<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          ffi.Pointer<objc.ObjCObjectImpl>,
+          ffi.Pointer<objc.ObjCSelector>,
+          ffi.Long,
+        )
+      >
+    >()
+    .asFunction<
+      void Function(
+        ffi.Pointer<objc.ObjCObjectImpl>,
+        ffi.Pointer<objc.ObjCSelector>,
+        int,
+      )
+    >();
+final _objc_msgSend_xtuoz7 = objc.msgSendPointer
+    .cast<
+      ffi.NativeFunction<
+        ffi.Void Function(
+          ffi.Pointer<objc.ObjCObjectImpl>,
+          ffi.Pointer<objc.ObjCSelector>,
+          ffi.Pointer<objc.ObjCObjectImpl>,
+        )
+      >
+    >()
+    .asFunction<
+      void Function(
+        ffi.Pointer<objc.ObjCObjectImpl>,
+        ffi.Pointer<objc.ObjCSelector>,
+        ffi.Pointer<objc.ObjCObjectImpl>,
+      )
+    >();
 late final _sel_alloc = objc.registerName("alloc");
 late final _sel_allocWithZone_ = objc.registerName("allocWithZone:");
 late final _sel_create = objc.registerName("create");
+late final _sel_init = objc.registerName("init");
 late final _sel_isKindOfClass_ = objc.registerName("isKindOfClass:");
 late final _sel_myMethod = objc.registerName("myMethod");
+late final _sel_new = objc.registerName("new");
+late final _sel_setUnownedProperty_ = objc.registerName("setUnownedProperty:");
+late final _sel_setValue_ = objc.registerName("setValue:");
+late final _sel_setWeakProperty_ = objc.registerName("setWeakProperty:");
 late final _sel_times10WithX_ = objc.registerName("times10WithX:");
+late final _sel_unownedProperty = objc.registerName("unownedProperty");
+late final _sel_value = objc.registerName("value");
+late final _sel_weakProperty = objc.registerName("weakProperty");
 typedef instancetype = ffi.Pointer<objc.ObjCObjectImpl>;
 typedef Dartinstancetype = objc.ObjCObject;

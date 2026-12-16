@@ -283,12 +283,27 @@ class PubTask extends Task {
 ///
 /// https://github.com/dart-lang/native/issues/90#issuecomment-3879193057
 const slowTestPackages = [
+  'pkgs/ffigen',
   'pkgs/hooks_runner',
   'pkgs/jni_util',
   'pkgs/native_toolchain_c',
   'pkgs/objective_c',
   'pkgs/swift2objc',
+  'pkgs/swiftgen',
 ];
+
+/// Packages that have build hooks (directly or via dependencies) and must be
+/// tested from their own package directories.
+///
+/// Running `dart test` from the workspace root does not run build hooks for
+/// workspace packages.
+// TODO(https://github.com/dart-lang/sdk/issues/63713): Remove this workaround
+// once `dart test` runs build hooks from the workspace root.
+const packagesWithBuildHooks = {
+  'pkgs/ffigen',
+  'pkgs/objective_c',
+  'pkgs/swiftgen',
+};
 
 /// Runs `dart analyze` to find static analysis issues.
 class AnalyzeTask extends Task {
@@ -369,10 +384,12 @@ class GenerateTask extends Task {
       'pkgs/hooks',
       'pkgs/code_assets',
       'pkgs/data_assets',
+      'pkgs/ffigen',
       'pkgs/jni_util',
       'pkgs/web_assets',
       'pkgs/record_use',
       'pkgs/swift2objc',
+      'pkgs/swiftgen',
       'pkgs/objective_c',
     ];
     final fix = argResults['fix'] as bool;
@@ -424,14 +441,11 @@ class TestTask extends Task {
     // workaround once `dart test` runs build hooks from the workspace root.
     final packagesWithHook = [
       for (final package in packages)
-        if (File.fromUri(
-          repositoryRoot.resolve('$package/hook/build.dart'),
-        ).existsSync())
-          package,
+        if (packagesWithBuildHooks.contains(package)) package,
     ];
     final packagesWithoutHook = [
       for (final package in packages)
-        if (!packagesWithHook.contains(package)) package,
+        if (!packagesWithBuildHooks.contains(package)) package,
     ];
     final testUris = getUriInPackage(packagesWithoutHook, 'test');
     final collectCoverage = coverageTask.shouldRun(argResults);
@@ -471,6 +485,8 @@ class TestTask extends Task {
           if (collectCoverage) '--coverage=$coveragePath',
           ...reporterArgs,
         ],
+        // Exit code 79 occurs when all tests are filtered out by `@TestOn`.
+        allowedExitCodes: const {0, 79},
       );
     }
   }
@@ -498,6 +514,7 @@ class ExampleTask extends Task {
       'pkgs/code_assets/example/sqlite_prebuilt/',
       'pkgs/code_assets/example/sqlite/',
       'pkgs/code_assets/example/stb_image/',
+      'pkgs/ffigen/example/add/',
       // TODO(https://github.com/dart-lang/sdk/issues/63372): Run this on ci
       // after dev/stable support it.
       // 'pkgs/hooks_runner/test_data/treeshaking_dylib_record_use/',
@@ -775,6 +792,7 @@ Future<void> _runProcess(
   String executable,
   List<String> arguments, {
   Uri? workingDirectory,
+  Set<int> allowedExitCodes = const {0},
 }) async {
   var commandString = '$executable ${arguments.join(' ')}';
   if (workingDirectory != null) {
@@ -792,7 +810,7 @@ Future<void> _runProcess(
   );
   final exitCode = await process.exitCode;
 
-  if (exitCode != 0) {
+  if (!allowedExitCodes.contains(exitCode)) {
     print('+$commandString failed with exitCode $exitCode.');
     exit(exitCode);
   }

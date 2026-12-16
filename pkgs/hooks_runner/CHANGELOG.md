@@ -1,8 +1,19 @@
-## 2.0.1-wip
+## 3.0.0-wip
 
+- **Breaking change**: Move `runPackageName` and `includeDevDependencies` from
+  `PackageLayout` to `NativeAssetsBuildRunner.build`,
+  `NativeAssetsBuildRunner.link`,
+  `NativeAssetsBuildRunner.packagesWithBuildHooks`, and
+  `NativeAssetsBuildRunner.packagesWithLinkHooks`
+  ([#3748](https://github.com/dart-lang/native/issues/3748)).
+- Add `NativeAssetsBuildRunner.packagesWithLinkHooks` to allow callers to query
+  transitive dependencies that define a `hook/link.dart` (including link-only
+  packages without a `hook/build.dart`).
 - Add `DEVELOPER_DIR`, `SDKROOT`, and `JAVA_HOME` to the environment variables
   allowlist.
 - Add `PUB_HOSTED_URL` and `PUB_CACHE` to the environment variables allowlist.
+- Include the path of the modified file in the "File modified during build"
+  error ([#3852](https://github.com/dart-lang/native/issues/3852)).
 - Return `HooksRunnerFailure.infra` instead of throwing an unhandled
   `TimeoutException` or `FileSystemException` when directory locking fails.
 

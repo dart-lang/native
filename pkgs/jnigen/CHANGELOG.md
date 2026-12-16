@@ -1,3 +1,12 @@
+## 1.1.3-wip
+
+- Pass a Gradle `--init-script` instead of temporarily modifying
+  `build.gradle`/`build.gradle.kts` (#684).
+
+## 1.1.2
+
+- Use the `flutter` associated with the `dart` that's invoking JNIgen.
+
 ## 1.1.1
 
 - Bump `package:jni` version to `1.2.1`.

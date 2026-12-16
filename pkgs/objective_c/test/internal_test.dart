@@ -6,23 +6,101 @@
 @TestOn('mac-os')
 library;
 
+import 'dart:async';
 import 'dart:ffi';
+import 'dart:isolate';
 
 import 'package:ffi/ffi.dart';
 import 'package:objective_c/objective_c.dart';
 import 'package:objective_c/src/internal.dart'
-    show getClass, isValidBlock, isValidObject;
+    show
+        BlockCallbackPointer,
+        BlockPtr,
+        ContextPtr,
+        ObjectPtr,
+        getClass,
+        isValidBlock,
+        isValidObject,
+        newBlockPort,
+        newBlockingBlockPort;
 import 'package:objective_c/src/objective_c_bindings_generated.dart'
     show ObjCBlock_ffiVoid_ffiVoid_NSStream_NSStreamEvent;
 import 'package:objective_c/src/runtime_bindings_generated.dart'
     show NSConcreteGlobalBlock, NSConcreteStackBlock, getObjectClass;
 import 'package:test/test.dart';
 
+import 'util.dart';
+
 @Native<Pointer<Void>>(
   symbol: r'OBJC_CLASS_$_NSArray',
   assetId: 'package:objective_c/objective_c.dylib',
 )
 external Pointer<Void> _nsArrayClassSymbol;
+
+@Native<BlockPtr Function(Int64, ContextPtr)>(
+  symbol: '_missing_block_trampoline_3841',
+  assetId: 'package:objective_c/objective_c.dylib',
+)
+external BlockPtr _missingBlockTrampoline(int port, ContextPtr context);
+
+@Native<BlockPtr Function(Int64, ContextPtr, BlockCallbackPointer)>(
+  symbol: '_missing_blocking_block_trampoline_3841',
+  assetId: 'package:objective_c/objective_c.dylib',
+)
+external BlockPtr _missingBlockingBlockTrampoline(
+  int port,
+  ContextPtr context,
+  BlockCallbackPointer direct,
+);
+
+void _runInIsolateAndReportArgumentError((SendPort, void Function()) args) {
+  final (resultPort, action) = args;
+  try {
+    action();
+    resultPort.send(false);
+  } on Object catch (e) {
+    resultPort.send(e is ArgumentError);
+  }
+}
+
+Future<void> _expectIsolateExitsAfterThrowing(void Function() action) async {
+  final resultPort = ReceivePort();
+  final exitPort = ReceivePort();
+  Isolate? isolate;
+  addTearDown(() {
+    isolate?.kill(priority: Isolate.immediate);
+    resultPort.close();
+    exitPort.close();
+  });
+
+  isolate = await Isolate.spawn(_runInIsolateAndReportArgumentError, (
+    resultPort.sendPort,
+    action,
+  ), onExit: exitPort.sendPort);
+
+  expect(await resultPort.first, isTrue);
+  await expectLater(
+    exitPort.first.timeout(const Duration(seconds: 5)),
+    completes,
+  );
+}
+
+void _callNewBlockPortWithMissingTrampoline() {
+  newBlockPort(_missingBlockTrampoline, (_) {}, true);
+}
+
+void _callNewBlockingBlockPortWithMissingTrampoline() {
+  newBlockingBlockPort(_missingBlockingBlockTrampoline, (_) {}, true);
+}
+
+WeakReference<Object> _createLeakedCallbackWeakRef(
+  void Function(void Function(ObjectPtr)) callNewPort,
+) {
+  final sentinel = Object();
+  final weakRef = WeakReference(sentinel);
+  expect(() => callNewPort((_) => sentinel), throwsArgumentError);
+  return weakRef;
+}
 
 void main() {
   group('getClass', () {
@@ -169,5 +247,41 @@ void main() {
       expect(isValidBlock(obj.ref.pointer.cast()), isFalse);
       expect(isValidObject(getObjectClass(obj.ref.pointer)), isTrue);
     });
+  });
+
+  group('newBlockPort', () {
+    test('closes port when maker throws so isolate can exit', () async {
+      await _expectIsolateExitsAfterThrowing(
+        _callNewBlockPortWithMissingTrampoline,
+      );
+    });
+
+    test('releases callback when maker throws', () {
+      final weakRef = _createLeakedCallbackWeakRef(
+        (callback) => newBlockPort(_missingBlockTrampoline, callback, false),
+      );
+      doGC();
+      expect(weakRef.target, isNull);
+    }, skip: !canDoGC);
+  });
+
+  group('newBlockingBlockPort', () {
+    test('closes port when maker throws so isolate can exit', () async {
+      await _expectIsolateExitsAfterThrowing(
+        _callNewBlockingBlockPortWithMissingTrampoline,
+      );
+    });
+
+    test('releases callback when maker throws', () {
+      final weakRef = _createLeakedCallbackWeakRef(
+        (callback) => newBlockingBlockPort(
+          _missingBlockingBlockTrampoline,
+          callback,
+          false,
+        ),
+      );
+      doGC();
+      expect(weakRef.target, isNull);
+    }, skip: !canDoGC);
   });
 }

@@ -416,22 +416,9 @@ final class ObjCBlockRef extends _ObjCReference<c.ObjCBlockImpl> {
 typedef BlockCallback = Void Function(ObjectPtr);
 typedef BlockCallbackPointer = Pointer<NativeFunction<BlockCallback>>;
 
-/// Only for use by FFIgen bindings.
-BlockPtr newBlockPort(
-  BlockPtr Function(int, ContextPtr) maker,
-  void Function(ObjectPtr) callback,
-  bool keepIsolateAlive,
-) {
-  _ensureDartAPI();
+void Function(ObjectPtr) _wrapPortCallback(void Function(ObjectPtr) callback) {
   final zone = Zone.current;
-  final port = RawReceivePort()..keepIsolateAlive = keepIsolateAlive;
-  port.handler = (int? argsRaw) {
-    if (argsRaw == null) {
-      port.close();
-      port.handler = null;
-      return;
-    }
-    final argsPtr = ObjectPtr.fromAddress(argsRaw);
+  return (ObjectPtr argsPtr) {
     final pool = r.autoreleasePoolPush();
     try {
       zone.runGuarded(() => callback(argsPtr));
@@ -440,8 +427,37 @@ BlockPtr newBlockPort(
       r.objectRelease(argsPtr);
     }
   };
+}
+
+/// Only for use by FFIgen bindings.
+BlockPtr newBlockPort(
+  BlockPtr Function(int, ContextPtr) maker,
+  void Function(ObjectPtr) callback,
+  bool keepIsolateAlive,
+) {
+  _ensureDartAPI();
+  final runCallback = _wrapPortCallback(callback);
+  final port = RawReceivePort()..keepIsolateAlive = keepIsolateAlive;
+  void close() {
+    port.close();
+    port.handler = null;
+  }
+
+  port.handler = (int? argsRaw) {
+    if (argsRaw == null) {
+      close();
+      return;
+    }
+    runCallback(ObjectPtr.fromAddress(argsRaw));
+  };
   final nativePort = port.sendPort.nativePort;
-  final blkPtr = maker(nativePort, objCContext);
+  final BlockPtr blkPtr;
+  try {
+    blkPtr = maker(nativePort, objCContext);
+  } catch (_) {
+    close();
+    rethrow;
+  }
   c.attachPortBlockFinalizer(blkPtr.cast(), nativePort);
   return blkPtr;
 }
@@ -453,24 +469,19 @@ BlockPtr newBlockingBlockPort(
   bool keepIsolateAlive,
 ) {
   _ensureDartAPI();
-  final zone = Zone.current;
-  void runCallback(ObjectPtr argsPtr) {
-    final pool = r.autoreleasePoolPush();
-    try {
-      zone.runGuarded(() => callback(argsPtr));
-    } finally {
-      r.autoreleasePoolPop(pool);
-      r.objectRelease(argsPtr);
-    }
-  }
-
+  final runCallback = _wrapPortCallback(callback);
   final direct = NativeCallable<BlockCallback>.isolateLocal(runCallback)
     ..keepIsolateAlive = false;
   final port = RawReceivePort()..keepIsolateAlive = keepIsolateAlive;
+  void close() {
+    port.close();
+    port.handler = null;
+    direct.close();
+  }
+
   port.handler = (List<dynamic>? argsRaw) {
     if (argsRaw == null) {
-      port.close();
-      direct.close();
+      close();
       return;
     }
     try {
@@ -480,7 +491,13 @@ BlockPtr newBlockingBlockPort(
     }
   };
   final nativePort = port.sendPort.nativePort;
-  final blkPtr = maker(nativePort, objCContext, direct.nativeFunction);
+  final BlockPtr blkPtr;
+  try {
+    blkPtr = maker(nativePort, objCContext, direct.nativeFunction);
+  } catch (_) {
+    close();
+    rethrow;
+  }
   c.attachPortBlockFinalizer(blkPtr.cast(), nativePort);
   return blkPtr;
 }

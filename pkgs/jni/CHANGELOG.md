@@ -1,6 +1,8 @@
 ## 1.2.2-wip
 
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
+- Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
+  fix AGP 9.3 warnings.
 - Fix JNI global reference leaks across `JList`, `JSet`, `JMap`, `JIterator`,
   and `JArray` Dart collection adapters. Elements passed to adapter callbacks
   (`removeWhere`, `retainWhere`, `updateAll`, `update` when not returned, and

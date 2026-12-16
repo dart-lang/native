@@ -4,7 +4,7 @@
 
 import 'package:path/path.dart' as path;
 
-import 'ast/_core/interfaces/declaration.dart';
+import 'ast/ast.dart';
 
 const defaultTempDirPrefix = 'swift2objc_temp_';
 const symbolgraphFileSuffix = '.symbols.json';

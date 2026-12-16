@@ -39,13 +39,21 @@ app has been created via `dart create ffigen_example`.
 
    ```C
    // in src/add.h:
-   
-   int add(int a, int b);
+
+   #if _WIN32
+   #define MYLIB_EXPORT __declspec(dllexport)
+   #else
+   #define MYLIB_EXPORT
+   #endif
+
+   MYLIB_EXPORT int add(int a, int b);
    ```
 
    ```C
    // in src/add.c:
-   
+
+   #include "add.h"
+
    int add(int a, int b) {
      return a + b;
    }
