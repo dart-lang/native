@@ -119,6 +119,15 @@ class ClassDecl implements _Element {
   set interfaceMixinName(String? newName) =>
       _classDecl.userDefinedInterfaceMixinName = newName;
 
+  /// Whether to generate interface implementation boilerplate (`implement`,
+  /// `implementIn`, and the interface mixin) for this Java interface.
+  ///
+  /// Defaults to `true`. Has no effect on non-interface classes.
+  bool get generateInterfaceImplementations =>
+      _classDecl.generateInterfaceImplementations;
+  set generateInterfaceImplementations(bool value) =>
+      _classDecl.generateInterfaceImplementations = value;
+
   @override
   void accept(Visitor visitor) {
     visitor.visitClass(this);

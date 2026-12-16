@@ -525,7 +525,7 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
     }
     node.compareTo?.accept(_ComparatorGenerator(resolver, instanceSink));
 
-    if (node.declKind == DeclKind.interfaceKind) {
+    if (node.shouldGenerateInterfaceImplementations) {
       final interfaceMixinName = node.finalInterfaceMixinName;
       s.write('''
   /// Maps a specific port to the implemented interface.
@@ -641,7 +641,7 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
 
     // Abstract and concrete Impl class definition.
     // Used for interface implementation.
-    if (node.declKind == DeclKind.interfaceKind) {
+    if (node.shouldGenerateInterfaceImplementations) {
       final interfaceMixinName = node.finalInterfaceMixinName;
       // Abstract Impl class.
       final abstractFactoryArgs = node.methods

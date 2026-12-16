@@ -610,4 +610,75 @@ void main() {
       r'isPropA',
     ]);
   });
+
+  test('Interface with generateInterfaceImplementations disabled', () async {
+    final void_ = PrimitiveType.fromJson({'name': 'void'});
+    final bool_ = PrimitiveType.fromJson({'name': 'boolean'});
+
+    final classes = Classes({
+      'Foo': ClassDecl(
+        binaryName: 'Foo',
+        declKind: DeclKind.interfaceKind,
+        generateInterfaceImplementations: false,
+        superclass: DeclaredType.object,
+        methods: [
+          Method(name: 'implement', returnType: DeclaredType.object),
+          Method(name: 'implementIn', returnType: DeclaredType.object),
+          Method(name: 'getPropA', returnType: DeclaredType.object),
+          Method(name: 'setPropB', returnType: void_, params: [
+            Param(name: 'value', type: DeclaredType.object),
+          ]),
+          Method(name: 'isPropA', returnType: bool_),
+        ],
+      ),
+      'Bar': ClassDecl(
+        binaryName: 'Bar',
+        declKind: DeclKind.interfaceKind,
+        generateInterfaceImplementations: false,
+        superclass: DeclaredType.object,
+      )..userDefinedInterfaceMixinName = 'CustomMixin',
+      // Should not collide with Bar's unreserved `CustomMixin`.
+      'Baz': ClassDecl(
+        binaryName: 'Baz',
+        declKind: DeclKind.interfaceKind,
+        superclass: DeclaredType.object,
+      )..userDefinedInterfaceMixinName = 'CustomMixin',
+      // Also verify a regular class named after an unreserved mixin does not
+      // collide.
+      'Qux': ClassDecl(
+        binaryName: 'Qux',
+        declKind: DeclKind.interfaceKind,
+        generateInterfaceImplementations: false,
+        superclass: DeclaredType.object,
+      )..userDefinedInterfaceMixinName = 'SharedName',
+      'SharedName': ClassDecl(
+        binaryName: 'SharedName',
+        declKind: DeclKind.classKind,
+        superclass: DeclaredType.object,
+      ),
+    });
+
+    await rename(classes);
+
+    expect(
+      classes.decls['Foo']!.methods.namesAndPropertyKinds,
+      [
+        'implement',
+        'implementIn',
+        'getPropA',
+        'setPropB',
+        'isPropA',
+      ],
+    );
+    expect(
+      () => classes.decls['Foo']!.finalInterfaceMixinName,
+      throwsA(isA<Error>()),
+    );
+    expect(
+      () => classes.decls['Bar']!.finalInterfaceMixinName,
+      throwsA(isA<Error>()),
+    );
+    expect(classes.decls['Baz']!.finalInterfaceMixinName, 'CustomMixin');
+    expect(classes.decls['SharedName']!.finalName, 'SharedName');
+  });
 }
