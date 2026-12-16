@@ -1,5 +1,6 @@
 ## 23.1.0-wip
 
+- Remove dependency on `package:quiver` (#3996).
 - Handle C++ diamond inheritance by qualifying inherited member calls with direct
   base class names (#3544).
 - Add `ffigen` to `executables` in `pubspec.yaml` and support running `ffigen`
