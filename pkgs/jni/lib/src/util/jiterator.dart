@@ -28,21 +28,30 @@ final class JIteratorAdapter<E extends JObject?> implements Iterator<E> {
   @override
   E get current => _current as E;
 
+  void _close() {
+    _exhausted = true;
+    _current = null;
+    if (_releaseOnExhaustion) {
+      _itr.release();
+    }
+  }
+
   @override
   @pragma('vm:prefer-inline')
   bool moveNext() {
     if (_exhausted) {
       return false;
     }
-    if (!_itr.hasNext()) {
-      _exhausted = true;
-      _current = null;
-      if (_releaseOnExhaustion) {
-        _itr.release();
+    try {
+      if (!_itr.hasNext()) {
+        _close();
+        return false;
       }
-      return false;
+      _current = _itr.next() as E;
+      return true;
+    } catch (_) {
+      _close();
+      rethrow;
     }
-    _current = _itr.next() as E;
-    return true;
   }
 }

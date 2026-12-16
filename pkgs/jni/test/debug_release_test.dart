@@ -11,11 +11,8 @@ void main() {
     checkDylibIsUpToDate();
     spawnJvm();
   }
-  run(testRunner: test);
-}
 
-void run({required TestRunnerCallback testRunner}) {
-  testRunner('Debug mode captures stack trace on double release', () {
+  test('Debug mode captures stack trace on double release', () {
     Jni.captureStackTraceOnRelease = true;
     addTearDown(() {
       Jni.captureStackTraceOnRelease = false;
@@ -41,7 +38,7 @@ void run({required TestRunnerCallback testRunner}) {
     );
   });
 
-  testRunner('Debug mode captures stack trace on use after release', () {
+  test('Debug mode captures stack trace on use after release', () {
     Jni.captureStackTraceOnRelease = true;
     addTearDown(() {
       Jni.captureStackTraceOnRelease = false;
@@ -67,7 +64,7 @@ void run({required TestRunnerCallback testRunner}) {
     );
   });
 
-  testRunner('Debug mode captures arena stack trace', () {
+  test('Debug mode captures arena stack trace', () {
     Jni.captureStackTraceOnRelease = true;
     addTearDown(() {
       Jni.captureStackTraceOnRelease = false;
@@ -112,7 +109,7 @@ void run({required TestRunnerCallback testRunner}) {
     );
   });
 
-  testRunner('registeredInArena is safe when asserts are disabled', () {
+  test('registeredInArena is safe when asserts are disabled', () {
     Jni.captureStackTraceOnRelease = true;
     addTearDown(() {
       Jni.captureStackTraceOnRelease = false;
@@ -139,7 +136,7 @@ void run({required TestRunnerCallback testRunner}) {
     );
   });
 
-  testRunner('Hint is shown when debug mode is disabled', () {
+  test('Hint is shown when debug mode is disabled', () {
     Jni.captureStackTraceOnRelease = false;
 
     final s = 'hello'.toJString();
@@ -167,7 +164,7 @@ void run({required TestRunnerCallback testRunner}) {
     );
   });
 
-  testRunner('Debug mode flag is shared across isolates', () async {
+  test('Debug mode flag is shared across isolates', () async {
     Jni.captureStackTraceOnRelease = true;
     addTearDown(() {
       Jni.captureStackTraceOnRelease = false;
@@ -188,7 +185,7 @@ void run({required TestRunnerCallback testRunner}) {
     expect(isEnabled2, isFalse);
   });
 
-  testRunner('Debug mode captures stack trace in another isolate', () async {
+  test('Debug mode captures stack trace in another isolate', () async {
     Jni.captureStackTraceOnRelease = true;
     addTearDown(() {
       Jni.captureStackTraceOnRelease = false;
@@ -216,7 +213,7 @@ void run({required TestRunnerCallback testRunner}) {
     );
   });
 
-  testRunner(
+  test(
       'Debug mode captures stack trace from another isolate'
       ' (cross-isolate release)', () async {
     Jni.captureStackTraceOnRelease = true;

@@ -1,21 +1,13 @@
-import 'dart:io';
-
 import 'package:jni/jni.dart';
 import 'package:test/test.dart';
 
 import 'test_util/test_util.dart';
 
 void main() {
-  if (!Platform.isAndroid) {
-    checkDylibIsUpToDate();
-    spawnJvm();
-  }
-  run(testRunner: test);
-}
+  setUpAll(spawnJvm);
 
-void run({required TestRunnerCallback testRunner}) {
   group('converter', () {
-    testRunner('basics', () {
+    test('basics', () {
       expect(toJObject(false), isA<JBoolean>());
       expect(toJObject(true), isA<JBoolean>());
 
@@ -32,7 +24,7 @@ void run({required TestRunnerCallback testRunner}) {
       expect(toDartObject(toJObject('hello')), 'hello');
     });
 
-    testRunner('list', () {
+    test('list', () {
       final dartList = <Object>[123, 'abc', true];
 
       final javaList = toJObject(dartList);
@@ -41,7 +33,7 @@ void run({required TestRunnerCallback testRunner}) {
       expect(toDartObject(javaList), dartList);
     });
 
-    testRunner('nested list', () {
+    test('nested list', () {
       final dartList = <Object>[
         123,
         <Object>['abc', false],
@@ -53,7 +45,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('set', () {
+    test('set', () {
       final dartSet = <Object>{
         123,
         'abc',
@@ -115,7 +107,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('map', () {
+    test('map', () {
       final dartMap = <Object, Object>{
         123: 'abc',
         'def': 456,
@@ -179,7 +171,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('primitive arrays', () {
+    test('primitive arrays', () {
       expect(
         toDartObject(
           JBooleanArray.of(
@@ -253,7 +245,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('unsupported type', () {
+    test('unsupported type', () {
       expect(
         () => toJObject(Future<void>.value()),
         throwsA(isA<UnimplementedError>()),
@@ -269,7 +261,7 @@ void run({required TestRunnerCallback testRunner}) {
       }
     });
 
-    testRunner('custom converter in toJObject', () {
+    test('custom converter in toJObject', () {
       final future = Future<void>.value();
 
       JObject conv(Object _) => 'converted'.toJString();
@@ -295,7 +287,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('custom converter in toDartObject', () {
+    test('custom converter in toDartObject', () {
       final future = Future<void>.value();
       final obj = JClass.forName('java/lang/Object');
 
@@ -326,7 +318,7 @@ void run({required TestRunnerCallback testRunner}) {
       }
     });
 
-    testRunner('nullable object', () {
+    test('nullable object', () {
       expect(
         toNullableDartObject(null),
         isNull,
@@ -340,7 +332,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('null in list', () {
+    test('null in list', () {
       final javaList = <JObject?>[
         'abc'.toJString(),
         null,
@@ -353,7 +345,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('typed collection conversion', () {
+    test('typed collection conversion', () {
       final javaList = <JObject?>[
         1.toJLong(),
         2.toJLong(),
@@ -394,7 +386,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('object array is detected as JObject array', () {
+    test('object array is detected as JObject array', () {
       final array = JArray.of(
         JString.type,
         <JString>[
@@ -411,7 +403,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('object array', () {
+    test('object array', () {
       final array = JArray.of(
         JString.type,
         <JString>[
@@ -426,7 +418,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('object array with null', () {
+    test('object array with null', () {
       final array = JArray.of(
         JObject.type,
         <JObject?>[
@@ -442,7 +434,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('object array deep conversion', () {
+    test('object array deep conversion', () {
       final array = JArray.of(
         JObject.type,
         <JObject?>[
@@ -458,7 +450,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('custom converter in object array', () {
+    test('custom converter in object array', () {
       final obj = JClass.forName('java/lang/Object');
 
       try {
@@ -491,7 +483,7 @@ void run({required TestRunnerCallback testRunner}) {
       }
     });
 
-    testRunner('nullable Dart object', () {
+    test('nullable Dart object', () {
       expect(
         toNullableJObject(null),
         isNull,
@@ -510,7 +502,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('null in Dart list', () {
+    test('null in Dart list', () {
       final dartList = <Object?>[
         'abc',
         null,
@@ -525,7 +517,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('null in Dart set', () {
+    test('null in Dart set', () {
       final dartSet = <Object?>{
         'abc',
         null,
@@ -540,7 +532,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('null in Dart map', () {
+    test('null in Dart map', () {
       final dartMap = <Object?, Object?>{
         'value': null,
         null: 123,
@@ -554,7 +546,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('nested null conversion', () {
+    test('nested null conversion', () {
       final dartObject = <Object?>[
         1,
         null,
@@ -573,7 +565,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('Dart list to object array', () {
+    test('Dart list to object array', () {
       final dartList = <Object?>[
         'abc',
         123,
@@ -589,7 +581,7 @@ void run({required TestRunnerCallback testRunner}) {
       );
     });
 
-    testRunner('Dart list to nested object array', () {
+    test('Dart list to nested object array', () {
       final dartList = <Object?>[
         'abc',
         null,
@@ -609,8 +601,7 @@ void run({required TestRunnerCallback testRunner}) {
   });
 
   group('global reference leaks', () {
-    testRunner('JList.toDartList does not leak elements or nested collections',
-        () {
+    test('JList.toDartList does not leak elements or nested collections', () {
       using((arena) {
         final innerStr = 'nested-list-element'.toJString();
         final innerStrWeakRef = makeWeakRef(innerStr, arena);
@@ -659,8 +650,7 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner('JArray.toDartList does not leak elements or nested collections',
-        () {
+    test('JArray.toDartList does not leak elements or nested collections', () {
       using((arena) {
         final innerStr = 'array-nested-element'.toJString();
         final innerStrWeakRef = makeWeakRef(innerStr, arena);
@@ -711,7 +701,7 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner('JSet.toDartSet does not leak iterator', () {
+    test('JSet.toDartSet does not leak iterator', () {
       using((arena) {
         final collectionsClass = JClass.forName('java/util/Collections')
           ..releasedBy(arena);
@@ -741,8 +731,7 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner('JSet.toDartSet does not leak elements or nested collections',
-        () {
+    test('JSet.toDartSet does not leak elements or nested collections', () {
       using((arena) {
         final innerStr = 'nested-set-element'.toJString();
         final innerStrWeakRef = makeWeakRef(innerStr, arena);
@@ -789,7 +778,7 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner('JMap.toDartMap does not leak keySet or iterator', () {
+    test('JMap.toDartMap does not leak keySet or iterator', () {
       using((arena) {
         final map = <JObject?, JObject?>{}.toJMap();
         // HashMap$KeySet and HashMap$KeyIterator both hold an implicit
@@ -809,8 +798,8 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner(
-        'JMap.toDartMap does not leak keys, values, or nested collections', () {
+    test('JMap.toDartMap does not leak keys, values, or nested collections',
+        () {
       using((arena) {
         final nestedKey = 'nested-map-key'.toJString();
         final nestedKeyWeakRef = makeWeakRef(nestedKey, arena);
@@ -865,8 +854,7 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner(
-        'toDartObject does not leak intermediate or temporary references', () {
+    test('toDartObject does not leak intermediate or temporary references', () {
       using((arena) {
         final leafStr = 'deep-leaf'.toJString();
         final leafStrWeakRef = makeWeakRef(leafStr, arena);
@@ -934,7 +922,7 @@ void run({required TestRunnerCallback testRunner}) {
   });
 
   group('releaseOriginal', () {
-    testRunner('toDartObject and toNullableDartObject', () {
+    test('toDartObject and toNullableDartObject', () {
       using((arena) {
         final kept = 'kept-string'.toJString();
         final keptWeakRef = makeWeakRef(kept, arena);
@@ -962,7 +950,7 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner('JList.toDartList', () {
+    test('JList.toDartList', () {
       using((arena) {
         final str = 'list-item'.toJString();
         final list = <JObject?>[str].toJList();
@@ -980,7 +968,7 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner('JArray.toDartList', () {
+    test('JArray.toDartList', () {
       using((arena) {
         final str = 'array-item'.toJString();
         final array = JArray.of<JObject?>(JObject.type, <JObject?>[str]);
@@ -998,7 +986,7 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner('JSet.toDartSet', () {
+    test('JSet.toDartSet', () {
       using((arena) {
         final str = 'set-item'.toJString();
         final set = <JObject?>{str}.toJSet();
@@ -1016,7 +1004,7 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner('JMap.toDartMap', () {
+    test('JMap.toDartMap', () {
       using((arena) {
         final key = 'map-key'.toJString();
         final val = 'map-val'.toJString();
@@ -1036,7 +1024,7 @@ void run({required TestRunnerCallback testRunner}) {
       });
     });
 
-    testRunner('pass-through JObject is not released', () {
+    test('pass-through JObject is not released', () {
       using((arena) {
         final objectClass = JClass.forName('java/lang/Object')
           ..releasedBy(arena);

@@ -148,14 +148,8 @@ void run({required TestRunnerCallback testRunner}) {
       expect(buffer.hasArray, true);
       expect(buffer.arrayOffset, 0);
       expect(buffer.array.length, 3);
-      final readOnlyBuffer = buffer.asReadOnlyBuffer()..releasedBy(arena);
-      expect(readOnlyBuffer.hasArray, false);
-      if (!Platform.isAndroid) {
-        // On Android ART, ByteBuffer.allocateDirect is backed by a non-movable
-        // byte[] so hasArray() returns true.
-        final directBuffer = JByteBuffer.allocateDirect(3)..releasedBy(arena);
-        expect(directBuffer.hasArray, false);
-      }
+      final directBuffer = JByteBuffer.allocateDirect(3)..releasedBy(arena);
+      expect(directBuffer.hasArray, false);
     });
   });
 

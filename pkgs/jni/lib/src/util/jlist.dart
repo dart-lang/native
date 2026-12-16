@@ -3,13 +3,9 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:collection';
-import 'dart:math';
-
-import 'package:ffi/ffi.dart';
 
 import '../core_bindings.dart';
 import '../jobject.dart';
-import 'jcollection_adapter.dart';
 import 'jiterator.dart';
 
 extension JListToAdapter<E extends JObject?> on JList<E> {
@@ -17,24 +13,13 @@ extension JListToAdapter<E extends JObject?> on JList<E> {
   ///
   /// This is not a conversion, doesn't create a new list, or change the
   /// elements.
-  ///
-  /// Elements passed to callbacks such as [List.removeWhere],
-  /// [List.retainWhere], and [List.sort] are borrowed references that are
-  /// released after the callback or operation completes. Do not retain them
-  /// beyond the callback.
   List<E> asDart() => _JListAdapter<E>(this);
 }
 
-final class _JListAdapter<E extends JObject?>
-    with ListBase<E>
-    implements JCollectionAdapter<E> {
+final class _JListAdapter<E extends JObject?> with ListBase<E> {
   final JList<E> _jlist;
 
   _JListAdapter(this._jlist);
-
-  @override
-  R withJCollection<R>(R Function(JCollection<E?> collection) action) =>
-      action(_jlist);
 
   @override
   int get length => _jlist.size();
@@ -59,15 +44,13 @@ final class _JListAdapter<E extends JObject?>
   }
 
   @override
-  bool remove(Object? element) =>
-      element is E ? _jlist.remove$1(element) : false;
+  bool remove(Object? element) => element is E && _jlist.remove$1(element);
 
   @override
   void clear() => _jlist.clear();
 
   @override
-  bool contains(Object? element) =>
-      element is E ? _jlist.contains(element) : false;
+  bool contains(Object? element) => element is E && _jlist.contains(element);
 
   @override
   int indexOf(Object? element, [int start = 0]) {
@@ -99,29 +82,17 @@ final class _JListAdapter<E extends JObject?>
   @override
   void insertAll(int index, Iterable<E> iterable) {
     RangeError.checkValueInInterval(index, 0, length, 'index');
-    if (iterable is JCollectionAdapter<E>) {
-      iterable.withJCollection((c) => _jlist.addAll(index, c));
+    if (iterable is _JListAdapter<E>) {
+      _jlist.addAll(index, iterable._jlist);
       return;
     }
-    var i = index;
-    if (iterable is JIterableAdapter<E>) {
-      forEachJIterable(iterable, (element) => _jlist.add$1(i++, element));
-      return;
-    }
-    final elements = iterable is List<E> ? iterable : iterable.toList();
-    for (final element in elements) {
-      _jlist.add$1(i++, element);
-    }
+    iterable.toJList().use((tmp) => _jlist.addAll(index, tmp));
   }
 
   @override
   void addAll(Iterable<E> iterable) {
-    if (iterable is JCollectionAdapter<E>) {
-      iterable.withJCollection(_jlist.addAll$1);
-      return;
-    }
-    if (iterable is JIterableAdapter<E>) {
-      forEachJIterable(iterable, _jlist.add);
+    if (iterable is _JListAdapter<E>) {
+      _jlist.addAll$1(iterable._jlist);
       return;
     }
     super.addAll(iterable);
@@ -134,99 +105,8 @@ final class _JListAdapter<E extends JObject?>
     _jlist.subList(start, end)!.use((sub) => sub.clear());
   }
 
-  List<E> _readAllElements(Arena arena) {
-    final itr = _jlist.iterator()!..releasedBy(arena);
-    return [
-      for (; itr.hasNext();) (itr.next() as E)?..releasedBy(arena),
-    ];
-  }
-
   @override
-  void replaceRange(int start, int end, Iterable<E> newContents) {
-    RangeError.checkValidRange(start, end, length);
-    insertAll(end, newContents);
-    removeRange(start, end);
-  }
-
-  @override
-  void setRange(int start, int end, Iterable<E> iterable, [int skipCount = 0]) {
-    if (copyJIterableRange(
-      length,
-      start,
-      end,
-      iterable,
-      skipCount,
-      (i, element) => _jlist.set(i, element)?.release(),
-    )) {
-      return;
-    }
-    super.setRange(start, end, iterable, skipCount);
-  }
-
-  @override
-  void setAll(int index, Iterable<E> iterable) {
-    if (copyJIterableAll(
-      length,
-      index,
-      iterable,
-      (i, element) => _jlist.set(i, element)?.release(),
-    )) {
-      return;
-    }
-    super.setAll(index, iterable);
-  }
-
-  void _permute(void Function(List<E>) f) => permuteJList<E>(
-        length,
-        _readAllElements,
-        (i, element) => _jlist.set(i, element)?.release(),
-        f,
-      );
-
-  @override
-  void shuffle([Random? random]) => _permute((e) => e.shuffle(random));
-
-  @override
-  void sort([int Function(E a, E b)? compare]) =>
-      _permute((e) => e.sort(compare));
-
-  void _filter(bool Function(E element) test, bool retainMatching) {
-    using((arena) {
-      final elements = _readAllElements(arena);
-      final retained = <E>[];
-      for (final element in elements) {
-        final keep = test(element) == retainMatching;
-        if (_jlist.size() != elements.length) {
-          throw ConcurrentModificationError(this);
-        }
-        if (keep) {
-          retained.add(element);
-        }
-      }
-      if (retained.length != elements.length) {
-        _jlist.clear();
-        for (final element in retained) {
-          _jlist.add(element);
-        }
-      }
-    });
-  }
-
-  @override
-  void removeWhere(bool Function(E element) test) => _filter(test, false);
-
-  @override
-  void retainWhere(bool Function(E element) test) => _filter(test, true);
-
-  @override
-  Set<E> toSet() => toSetJIterator<E>(_jlist.iterator()!);
-
-  @override
-  String join([String separator = '']) =>
-      joinJIterator(_jlist.iterator()!, separator);
-
-  @override
-  String toString() => '[${join(', ')}]';
+  String toString() => _jlist.toString();
 
   @override
   Iterator<E> get iterator =>
@@ -253,7 +133,12 @@ extension ToJavaList<E extends JObject?> on Iterable<E> {
     // TODO(https://github.com/dart-lang/native/issues/2012): Remove this as
     // hack.
     final list = (JArrayList() as JObject) as JList<E>;
-    list.asDart().addAll(this);
-    return list;
+    try {
+      list.asDart().addAll(this);
+      return list;
+    } catch (_) {
+      list.release();
+      rethrow;
+    }
   }
 }
