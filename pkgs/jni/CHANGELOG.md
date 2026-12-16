@@ -1,5 +1,8 @@
 ## 1.2.2-wip
 
+- **Breaking Change**: Regenerated the core bindings without static interface
+  methods in `$JList`, `$JMap`, `$JSet` and the other interface mixins, and
+  in implementing classes such as `JArrayList` (#4001).
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
 - Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
   fix AGP 9.3 warnings.

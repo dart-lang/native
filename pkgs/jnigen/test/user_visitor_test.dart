@@ -355,4 +355,60 @@ void main() {
       isNot(contains(r'abstract base mixin class $Foo')),
     );
   });
+
+  test('Leave static interface methods out of implementations', () async {
+    final tempDirectory = Directory.systemTemp.createTempSync(
+      'jnigen_static_interface_method_test_',
+    );
+    addTearDown(() => tempDirectory.deleteSync(recursive: true));
+
+    final output = tempDirectory.uri.resolve('bindings.dart');
+    final config = JniGenerator(
+      input: Input(classes: []),
+      output: Output(
+        dart: DartOutput(
+          path: output,
+          structure: OutputStructure.singleFile,
+        ),
+      ),
+    );
+
+    final voidType = ast.PrimitiveType.fromJson({'name': 'void'});
+    final classes = ast.Classes({
+      'Foo': ast.ClassDecl(
+        binaryName: 'Foo',
+        declKind: ast.DeclKind.interfaceKind,
+        superclass: ast.DeclaredType.object,
+        methods: [
+          ast.Method(name: 'run', returnType: voidType),
+          ast.Method(
+            name: 'create',
+            modifiers: {'public', 'static'},
+            returnType: voidType,
+          ),
+        ],
+      ),
+      'Bar': ast.ClassDecl(
+        binaryName: 'Bar',
+        declKind: ast.DeclKind.classKind,
+        superclass: ast.DeclaredType.object,
+        interfaces: [ast.DeclaredType(binaryName: 'Foo')],
+      ),
+    });
+
+    await classes.accept(Linker(config));
+    classes.accept(Renamer(config));
+
+    // Static interface methods are not inherited in Java.
+    expect(classes.decls['Bar']!.methods.map((m) => m.name), ['run']);
+
+    await classes.accept(DartGenerator(config));
+    final content = File.fromUri(output).readAsStringSync();
+    final mixin = content.substring(
+      content.indexOf(r'abstract base mixin class $Foo'),
+    );
+    expect(mixin, contains('run'));
+    expect(mixin, isNot(contains('create')));
+    expect(content, isNot(contains("r'create()V'")));
+  });
 }

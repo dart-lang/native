@@ -1,5 +1,9 @@
 ## 1.1.3-wip
 
+- **Breaking Change**: Static interface methods are no longer part of the
+  generated interface mixins, `implementIn`, or the methods copied onto
+  implementing classes and subinterfaces, since Java does not inherit them
+  (#4001).
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
 

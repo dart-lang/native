@@ -161,6 +161,8 @@ class _ClassLinker extends Visitor<ClassDecl, void> {
       if (interface case final DeclaredType interfaceType) {
         interfaceType.classDecl.accept(this);
         for (final interfaceMethod in interfaceType.classDecl.methods) {
+          // Static interface methods are not inherited in Java.
+          if (interfaceMethod.isStatic) continue;
           final clonedMethod =
               interfaceMethod.clone(until: GenerationStage.linker);
           clonedMethod.accept(_MethodMover(

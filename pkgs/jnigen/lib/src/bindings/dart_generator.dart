@@ -91,6 +91,15 @@ extension on DeclaredType {
   }
 }
 
+extension on ClassDecl {
+  /// The methods a Dart implementation of this interface has to provide.
+  ///
+  /// Static interface methods are not inherited in Java and cannot be
+  /// dispatched through a proxy, so they are left out.
+  List<Method> get implementableMethods =>
+      methods.where((method) => !method.isStatic).toList();
+}
+
 extension on Method {
   bool get isSuspendFun => asyncReturnType != null;
   bool get isAsyncVoid => asyncReturnType?.name == 'kotlin.Unit';
@@ -527,6 +536,7 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
 
     if (node.declKind == DeclKind.interfaceKind) {
       final interfaceMixinName = node.finalInterfaceMixinName;
+      final implementableMethods = node.implementableMethods;
       s.write('''
   /// Maps a specific port to the implemented interface.
   static final $_core.Map<$_core.int, $interfaceMixinName> _\$impls = {};
@@ -562,7 +572,7 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
       final \$a = \$i.args;
     ''');
       final proxyMethodIf = _InterfaceMethodIf(resolver, s);
-      for (final method in node.methods) {
+      for (final method in implementableMethods) {
         method.accept(proxyMethodIf);
       }
       s.write('''
@@ -600,7 +610,7 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
         s,
         implClassName: interfaceMixinName,
       );
-      for (final method in node.methods) {
+      for (final method in implementableMethods) {
         method.accept(interfaceAsyncMethod);
       }
       s.write('''
@@ -643,8 +653,9 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
     // Used for interface implementation.
     if (node.declKind == DeclKind.interfaceKind) {
       final interfaceMixinName = node.finalInterfaceMixinName;
+      final implementableMethods = node.implementableMethods;
       // Abstract Impl class.
-      final abstractFactoryArgs = node.methods
+      final abstractFactoryArgs = implementableMethods
           .accept(_AbstractImplFactoryArg(resolver))
           .join(_newLine(depth: 2))
           .encloseIfNotEmpty('{', '}');
@@ -656,18 +667,18 @@ abstract base mixin class $interfaceMixinName$typeParamsDef {
 
 ''');
       final abstractImplMethod = _AbstractImplMethod(resolver, s);
-      for (final method in node.methods) {
+      for (final method in implementableMethods) {
         method.accept(abstractImplMethod);
       }
       s.writeln('}');
 
       // Concrete Impl class.
       // This is for passing closures instead of implementing the class.
-      final concreteCtorArgs = node.methods
+      final concreteCtorArgs = implementableMethods
           .accept(_ConcreteImplClosureCtorArg(resolver))
           .join(_newLine(depth: 2))
           .encloseIfNotEmpty('{', '}');
-      final setClosures = node.methods
+      final setClosures = implementableMethods
           .map((method) => '_${method.finalName} = ${method.finalName}')
           .join(', ')
           .encloseIfNotEmpty(' :  ', '');
@@ -680,12 +691,12 @@ final class _$interfaceMixinName$typeParamsDef with $interfaceMixinName$typePara
 
 ''');
       final concreteClosureDef = _ConcreteImplClosureDef(resolver, s);
-      for (final method in node.methods) {
+      for (final method in implementableMethods) {
         method.accept(concreteClosureDef);
       }
       s.writeln();
       final concreteMethodDef = _ConcreteImplMethod(resolver, s);
-      for (final method in node.methods) {
+      for (final method in implementableMethods) {
         method.accept(concreteMethodDef);
       }
       s.writeln('}');
