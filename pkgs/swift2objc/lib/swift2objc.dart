@@ -11,6 +11,5 @@ export 'src/config.dart'
         ModuleInputConfig,
         Swift2ObjCGenerator;
 export 'src/generate_wrapper.dart';
-export 'src/public_ast/api_dumper.dart' show ApiDumperVisitor;
 export 'src/public_ast/public_ast.dart';
 export 'src/utils.dart';
