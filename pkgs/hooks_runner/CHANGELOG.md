@@ -23,6 +23,9 @@
   `PackageLayout.findPackageConfig` following pub's workspace resolution rules,
   avoiding stray ancestor `.dart_tool/` directories and unresolved nested
   projects ([#3973](https://github.com/dart-lang/native/issues/3973)).
+- Read `package_config.json` through the provided `FileSystem` in
+  `PackageLayout.fromWorkingDirectory`, and throw a `StateError` when
+  `package_config.json` or a sibling `package_graph.json` is missing.
 
 ## 2.0.0
 

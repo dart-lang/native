@@ -42,6 +42,10 @@ class PackageLayout {
     return PackageLayout._(packageConfig, packageConfigUri);
   }
 
+  /// Loads the [PackageLayout] for [workingDirectory] using [fileSystem].
+  ///
+  /// Throws a [StateError] if no `.dart_tool/package_config.json` with a
+  /// sibling `package_graph.json` is found via [findPackageConfig].
   static Future<PackageLayout> fromWorkingDirectory(
     FileSystem fileSystem,
     Uri workingDirectory,
@@ -51,8 +55,27 @@ class PackageLayout {
       fileSystem,
       workingDirectory,
     );
-    assert(await fileSystem.file(packageConfigUri).exists());
-    final packageConfig = await loadPackageConfigUri(packageConfigUri!);
+    if (packageConfigUri == null) {
+      throw StateError(
+        'No .dart_tool/package_config.json found for '
+        '${fileSystem.directory(workingDirectory).path}.',
+      );
+    }
+    final packageGraphUri = packageConfigUri.resolve('package_graph.json');
+    if (!await fileSystem.file(packageGraphUri).exists()) {
+      throw StateError(
+        'No sibling package_graph.json found next to '
+        '${fileSystem.file(packageConfigUri).path}.',
+      );
+    }
+    final packageConfig = await loadPackageConfigUri(
+      packageConfigUri,
+      loader: (uri) async {
+        final file = fileSystem.file(uri);
+        if (!await file.exists()) return null;
+        return await file.readAsBytes();
+      },
+    );
     return PackageLayout._(packageConfig, packageConfigUri);
   }
 
