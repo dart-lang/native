@@ -45,7 +45,7 @@ Future<void> main() async {
       ),
       output: Output(
         dart: DartOutput(
-          path: thisDir.resolve('temp/large_bindings.dart'),
+          path: thisDir.resolve('temp/large_bindings.g.dart'),
           structure: OutputStructure.singleFile,
         ),
       ),
@@ -53,10 +53,10 @@ Future<void> main() async {
     await generator.generate();
 
     // Check for diffs.
-    final expPath =
-        p.join(pkgDir, 'test', 'large_java_test', 'lib', 'large_bindings.dart');
+    final expPath = p.join(
+        pkgDir, 'test', 'large_java_test', 'lib', 'large_bindings.g.dart');
     final actPath = p.join(
-        pkgDir, 'test', 'large_java_test', 'temp', 'large_bindings.dart');
+        pkgDir, 'test', 'large_java_test', 'temp', 'large_bindings.g.dart');
     if (update) {
       print('Updating $expPath');
       File(actPath).renameSync(expPath);
@@ -67,7 +67,7 @@ Future<void> main() async {
 
     // Run dart analyze.
     final analyzeResult = await Process.run(
-        'dart', ['analyze', 'test/large_java_test/lib/large_bindings.dart'],
+        'dart', ['analyze', 'test/large_java_test/lib/large_bindings.g.dart'],
         workingDirectory: pkgDir);
     expect(analyzeResult.exitCode, 0,
         reason: 'Dart analysis failed:\n'
