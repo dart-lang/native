@@ -216,14 +216,14 @@ class SwiftModuleInput implements SwiftGenInput {
 
 /// Selected options from [ffigen.FfiGenerator].
 class FfiGeneratorOptions {
-  /// [ffigen.FfiGenerator.objectiveC]
-  final ffigen.ObjectiveC objectiveC;
+  /// [ffigen.ObjectiveC.externalVersions]
+  final ffigen.ExternalVersions externalVersions;
 
   /// [ffigen.FfiGenerator.visitors]
   final List<ffigen.Visitor> visitors;
 
   const FfiGeneratorOptions({
-    this.objectiveC = const ffigen.ObjectiveC(),
+    this.externalVersions = const ffigen.ExternalVersions(),
     this.visitors = const [],
   });
 }

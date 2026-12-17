@@ -1,7 +1,12 @@
-## 1.3.0-wip
+## 1.4.0-wip
+
+- Add `JObject.isSameObject` (JNI `IsSameObject`) and `JClass.name`.
+
+## 1.3.0
 
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
-- Add `JObject.isSameObject` (JNI `IsSameObject`) and `JClass.name`.
+- Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
+  fix AGP 9.3 warnings.
 
 ## 1.2.1
 
