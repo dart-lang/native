@@ -9,7 +9,10 @@ import 'package:jnigen/src/bindings/dart_generator.dart';
 import 'package:jnigen/src/bindings/linker.dart';
 import 'package:jnigen/src/bindings/renamer.dart';
 import 'package:jnigen/src/elements/elements.dart' as ast;
+import 'package:jnigen/src/util/dart_executable.dart';
 import 'package:test/test.dart';
+
+import 'test_util/test_util.dart';
 
 extension on Iterable<ast.Method> {
   List<bool> get isIncludedValues =>
@@ -354,5 +357,100 @@ void main() {
       content,
       isNot(contains(r'abstract base mixin class $Foo')),
     );
+  });
+
+  test('Disable interface implementations using the user visitor', () async {
+    final tempDirectory = getTempDir('jnigen_disable_interface_impl_test_');
+    addTearDown(() => tempDirectory.deleteSync(recursive: true));
+
+    final output = tempDirectory.uri.resolve('bindings.dart');
+    final config = JniGenerator(
+      input: Input(classes: []),
+      output: Output(
+        dart: DartOutput(
+          path: output,
+          structure: OutputStructure.singleFile,
+        ),
+      ),
+    );
+
+    final void_ = ast.PrimitiveType.fromJson({'name': 'void'});
+    final classes = ast.Classes({
+      'Foo': ast.ClassDecl(
+        binaryName: 'Foo',
+        declKind: ast.DeclKind.interfaceKind,
+        superclass: ast.DeclaredType.object,
+        methods: [
+          ast.Method(name: 'run', returnType: void_),
+        ],
+      ),
+      'Bar': ast.ClassDecl(
+        binaryName: 'Bar',
+        declKind: ast.DeclKind.interfaceKind,
+        superclass: ast.DeclaredType.object,
+        methods: [
+          ast.Method(name: 'run', returnType: void_),
+        ],
+      ),
+      'Baz': ast.ClassDecl(
+        binaryName: 'Baz',
+        declKind: ast.DeclKind.classKind,
+        superclass: ast.DeclaredType.object,
+        methods: [
+          ast.Method(name: 'run', returnType: void_),
+        ],
+      ),
+    });
+
+    final defaultValues = <String, bool>{};
+    Classes(classes).accept(
+      Visitor(
+        classDecl: (c) {
+          defaultValues[c.originalName] = c.generateInterfaceImplementations;
+          if (c.originalName == 'Foo') {
+            c.generateInterfaceImplementations = false;
+          } else if (c.originalName == 'Bar') {
+            c.interfaceMixinName = 'BarInterface';
+            c.generateInterfaceImplementations = false;
+          } else if (c.originalName == 'Baz') {
+            c.generateInterfaceImplementations = false;
+          }
+        },
+      ),
+    );
+
+    expect(defaultValues, {'Foo': true, 'Bar': true, 'Baz': true});
+    expect(classes.decls['Foo']!.generateInterfaceImplementations, isFalse);
+    expect(classes.decls['Bar']!.generateInterfaceImplementations, isFalse);
+    expect(classes.decls['Baz']!.generateInterfaceImplementations, isFalse);
+
+    await classes.accept(Linker(config));
+    classes.accept(Renamer(config));
+    await classes.accept(DartGenerator(config));
+
+    final analyzeResult =
+        Process.runSync(dartExecutable, ['analyze', output.toFilePath()]);
+    expect(analyzeResult.exitCode, 0, reason: analyzeResult.stdout as String);
+
+    final content = File.fromUri(output).readAsStringSync();
+
+    // Extension types, methods, and $Type$ classes are still generated.
+    expect(content, contains('extension type Foo._('));
+    expect(content, contains('extension type Bar._('));
+    expect(content, contains('extension type Baz._('));
+    expect(content, contains(r'final class $Foo$Type$'));
+    expect(content, contains(r'final class $Bar$Type$'));
+    expect(content, contains(r'final class $Baz$Type$'));
+    expect(content, contains('void run()'));
+
+    // Interface implementation boilerplate is omitted for Foo and Bar.
+    expect(content, isNot(contains(r'_$impls')));
+    expect(content, isNot(contains(r'_$invoke')));
+    expect(content, isNot(contains('implementIn')));
+    expect(content, isNot(contains('.implement(')));
+    expect(content, isNot(contains(r'abstract base mixin class $Foo')));
+    expect(content, isNot(contains(r'final class _$Foo')));
+    expect(content, isNot(contains('abstract base mixin class BarInterface')));
+    expect(content, isNot(contains('final class _BarInterface')));
   });
 }

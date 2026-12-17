@@ -83,6 +83,7 @@ enum BindingMode {
 class ClassDecl with ClassMember, Annotated implements Element<ClassDecl> {
   ClassDecl({
     this.bindingMode = BindingMode.full,
+    this.generateInterfaceImplementations = true,
     this.annotations,
     this.javadoc,
     required this.declKind,
@@ -104,6 +105,12 @@ class ClassDecl with ClassMember, Annotated implements Element<ClassDecl> {
 
   bool get isIncluded => bindingMode != BindingMode.excluded;
   bool get isStub => bindingMode == BindingMode.stub;
+
+  @JsonKey(includeFromJson: false)
+  bool generateInterfaceImplementations;
+
+  bool get shouldGenerateInterfaceImplementations =>
+      declKind == DeclKind.interfaceKind && generateInterfaceImplementations;
 
   @JsonKey(includeFromJson: false)
   String? userDefinedName;
