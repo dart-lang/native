@@ -70,6 +70,10 @@ Future<void> bindingsTestSetup() async {
       ],
       jvmOptions: [
         '-Xcheck:jni',
+        // Disable HotSpot PerfData to avoid its process-wide fchdir() to
+        // /tmp/hsperfdata_* during JNI_CreateJavaVM racing with concurrent
+        // Dart test isolates resolving relative paths.
+        '-XX:-UsePerfData',
       ],
     );
   }

@@ -1,4 +1,4 @@
-## 1.3.0-wip
+## 1.3.0
 
 - Regenerated collection bindings use their type arguments in the `$JList`,
   `$JMap` and `$JMap$JEntry` mixins. When implementing `$JList<JString>`, change

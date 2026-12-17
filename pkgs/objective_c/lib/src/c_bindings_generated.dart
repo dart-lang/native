@@ -38,7 +38,7 @@ external ffi.Pointer<DOBJC_Context> createContext();
 )
 external void deleteFinalizableHandle(
   Dart_FinalizableHandle handle,
-  Object owner,
+  Object? owner,
 );
 
 @ffi.Native<ffi.Void Function(ffi.Pointer<ObjCBlockImpl>)>(
@@ -85,13 +85,13 @@ external bool isValidObject(ffi.Pointer<ObjCObjectImpl> object);
 @ffi.Native<ffi.Pointer<ffi.Bool> Function(ffi.Handle)>(
   symbol: 'DOBJC_newFinalizableBool',
 )
-external ffi.Pointer<ffi.Bool> newFinalizableBool(Object owner);
+external ffi.Pointer<ffi.Bool> newFinalizableBool(Object? owner);
 
 @ffi.Native<
   Dart_FinalizableHandle Function(ffi.Handle, ffi.Pointer<ObjCObjectImpl>)
 >(symbol: 'DOBJC_newFinalizableHandle')
 external Dart_FinalizableHandle newFinalizableHandle(
-  Object owner,
+  Object? owner,
   ffi.Pointer<ObjCObjectImpl> object,
 );
 
