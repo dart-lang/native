@@ -595,11 +595,6 @@ final class JniGenerator {
       for (var missing in missingValues) {
         stderr.writeln('* $missing');
       }
-      if (missingValues.contains(_Props.androidSdkRoot)) {
-        stderr.writeln('Please specify ${_Props.androidSdkRoot} through '
-            'command line or ensure that the ANDROID_HOME environment '
-            'variable is set.');
-      }
       exit(1);
     }
     config._configRoot = configRoot;
