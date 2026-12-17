@@ -22,9 +22,8 @@ List<MethodDeclaration> transformMethod(
   MethodDeclaration originalMethod,
   PropertyDeclaration wrappedClassInstance,
   UniqueNamer globalNamer,
-  TransformationState state, {
-  required List<MemberSignature> siblings,
-}) {
+  TransformationState state,
+) {
   if (disallowedMethods.contains(originalMethod.name)) {
     return [];
   }
@@ -41,7 +40,6 @@ List<MethodDeclaration> transformMethod(
     originalMethod,
     globalNamer,
     state,
-    siblings: siblings,
     wrapperMethodName: wrapperMethodName,
     originalCallStatementGenerator: (arguments) {
       final methodSource = originalMethod.isStatic
@@ -65,14 +63,12 @@ List<MethodDeclaration> transformMethod(
 List<MethodDeclaration> transformGlobalFunction(
   GlobalFunctionDeclaration globalFunction,
   UniqueNamer globalNamer,
-  TransformationState state, {
-  required List<MemberSignature> siblings,
-}) {
+  TransformationState state,
+) {
   return _transformFunctionOverloads(
     globalFunction,
     globalNamer,
     state,
-    siblings: siblings,
     wrapperMethodName: globalNamer.makeUnique('${globalFunction.name}Wrapper'),
     originalCallStatementGenerator: (arguments) =>
         '${globalFunction.name}($arguments)',
@@ -80,9 +76,6 @@ List<MethodDeclaration> transformGlobalFunction(
 }
 
 // -------------------------- Core Implementation --------------------------
-
-/// The name and params of a function, or of a property, which has no params.
-typedef MemberSignature = ({String name, List<Parameter> params});
 
 /// Returns the parameter lists of the wrappers to generate for a function.
 ///
@@ -93,17 +86,7 @@ typedef MemberSignature = ({String name, List<Parameter> params});
 ///
 /// The wrappers don't pass the omitted params to the original function, so
 /// their default values are evaluated by Swift as usual.
-///
-/// [siblings] are the functions and properties that are wrapped alongside the
-/// function, including the function itself. An overload is skipped if any of
-/// the other siblings could also be called with its argument labels. It would
-/// clash with that sibling's wrapper, and the call to the original function
-/// would be ambiguous or would call that sibling instead.
-List<List<Parameter>> overloadParamLists(
-  String name,
-  List<Parameter> params,
-  List<MemberSignature> siblings,
-) {
+List<List<Parameter>> overloadParamLists(List<Parameter> params) {
   final omittable = [
     for (var i = 0; i < params.length; ++i)
       if (_isOmittable(params, i)) i,
@@ -111,16 +94,10 @@ List<List<Parameter>> overloadParamLists(
   final paramLists = [params];
   for (var n = 1; n <= omittable.length; ++n) {
     final omitted = omittable.sublist(omittable.length - n);
-    final overload = [
+    paramLists.add([
       for (var i = 0; i < params.length; ++i)
         if (!omitted.contains(i)) params[i],
-    ];
-    final labels = overload.map(_label).toList();
-    final callableSiblings = siblings.where(
-      (s) => s.name == name && _isCallableWith(s.params, labels),
-    );
-    // The function itself is always callable with the overload's labels.
-    if (callableSiblings.length == 1) paramLists.add(overload);
+    ]);
   }
   return paramLists;
 }
@@ -130,21 +107,6 @@ String overloadId(String id, int index) =>
     index == 0 ? id : id.addIdSuffix('overload$index');
 
 bool _isUnnamed(Parameter p) => p.name.isEmpty || p.name == '_';
-
-String _label(Parameter p) => _isUnnamed(p) ? '_' : p.name;
-
-// Whether a function with [params] can be called with these argument [labels],
-// by omitting params that have default values.
-bool _isCallableWith(List<Parameter> params, List<String> labels) {
-  if (params.isEmpty) return labels.isEmpty;
-  final [first, ...rest] = params;
-  if (labels.isNotEmpty &&
-      labels.first == _label(first) &&
-      _isCallableWith(rest, labels.sublist(1))) {
-    return true;
-  }
-  return first.hasDefaultValue && _isCallableWith(rest, labels);
-}
 
 // An unnamed param can't be omitted if it's followed by an unnamed param that
 // doesn't have a default value, because Swift would match the argument to the
@@ -162,15 +124,10 @@ List<MethodDeclaration> _transformFunctionOverloads(
   FunctionDeclaration originalFunction,
   UniqueNamer globalNamer,
   TransformationState state, {
-  required List<MemberSignature> siblings,
   required String wrapperMethodName,
   required String Function(String arguments) originalCallStatementGenerator,
 }) {
-  final paramLists = overloadParamLists(
-    originalFunction.name,
-    originalFunction.params,
-    siblings,
-  );
+  final paramLists = overloadParamLists(originalFunction.params);
   return [
     for (final (i, params) in paramLists.indexed)
       _transformFunction(

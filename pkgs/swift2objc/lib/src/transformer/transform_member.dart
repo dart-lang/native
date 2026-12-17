@@ -24,24 +24,8 @@ transformMembers({
   required TransformationState state,
   bool initializersAreConvenience = false,
 }) {
-  // The overloads generated for default param values mustn't clash with any
-  // of the other members.
-  final siblings = <MemberSignature>[
-    for (final m in methods) (name: m.name, params: m.params),
-    for (final i in initializers) (name: 'init', params: i.params),
-    for (final p in properties) (name: p.name, params: []),
-  ];
-
   final transformedMethods = methods
-      .expand(
-        (m) => transformMethod(
-          m,
-          wrappedInstance,
-          namer,
-          state,
-          siblings: siblings,
-        ),
-      )
+      .expand((m) => transformMethod(m, wrappedInstance, namer, state))
       .toList();
 
   final transformedProperties = properties
@@ -56,7 +40,6 @@ transformMembers({
           wrappedInstance,
           namer,
           state,
-          siblings: siblings,
           isConvenience: initializersAreConvenience,
         ),
       )

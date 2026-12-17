@@ -33,24 +33,6 @@ public struct MyStruct {
     public func structDefault(a: Int = 1) -> Int { a }
 }
 
-// Overloads that would clash with other members aren't generated.
-public class MyClashingClass {
-    public init() {}
-    public init(x: Int = 1) {}
-
-    public func existing() {}
-    public func existing(a: Int = 1) {}
-
-    public func sameLabels(a: String) {}
-    public func sameLabels(a: Int, b: Int = 1) {}
-
-    public var property: Int { 1 }
-    public func property(a: Int = 1) -> Int { a }
-
-    public func sameOverload(a: Int = 1) {}
-    public func sameOverload(b: Int = 1) {}
-}
-
 public class MyOtherClass {
     public init() {}
 }

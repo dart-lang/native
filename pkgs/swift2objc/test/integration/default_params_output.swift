@@ -26,57 +26,6 @@ import Foundation
 
 }
 
-@objc public class MyClashingClassWrapper: NSObject {
-  var wrappedInstance: MyClashingClass
-
-  @objc public var property: Int {
-    get {
-      wrappedInstance.property
-    }
-  }
-
-  init(_ wrappedInstance: MyClashingClass) {
-    self.wrappedInstance = wrappedInstance
-  }
-
-  @objc public init(x: Int) {
-    wrappedInstance = MyClashingClass(x: x)
-  }
-
-  @objc override public init() {
-    wrappedInstance = MyClashingClass()
-  }
-
-  @objc public func sameLabels(a: Int, b: Int) {
-    return wrappedInstance.sameLabels(a: a, b: b)
-  }
-
-  @objc public func sameLabels(a: String) {
-    return wrappedInstance.sameLabels(a: a)
-  }
-
-  @objc public func sameOverload(a: Int) {
-    return wrappedInstance.sameOverload(a: a)
-  }
-
-  @objc public func sameOverload(b: Int) {
-    return wrappedInstance.sameOverload(b: b)
-  }
-
-  @objc public func existing(a: Int) {
-    return wrappedInstance.existing(a: a)
-  }
-
-  @objc public func existing() {
-    return wrappedInstance.existing()
-  }
-
-  @objc public func property(a: Int) -> Int {
-    return wrappedInstance.property(a: a)
-  }
-
-}
-
 @objc public class ModeWrapper: NSObject {
   var wrappedInstance: Mode
 

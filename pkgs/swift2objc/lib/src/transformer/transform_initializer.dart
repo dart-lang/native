@@ -15,14 +15,9 @@ List<Declaration> transformInitializer(
   PropertyDeclaration wrappedClassInstance,
   UniqueNamer globalNamer,
   TransformationState state, {
-  required List<MemberSignature> siblings,
   bool isConvenience = false,
 }) {
-  final paramLists = overloadParamLists(
-    'init',
-    originalInitializer.params,
-    siblings,
-  );
+  final paramLists = overloadParamLists(originalInitializer.params);
   return [
     for (final (i, params) in paramLists.indexed)
       _transformInitializer(
