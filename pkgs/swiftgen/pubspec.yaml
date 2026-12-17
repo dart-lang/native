@@ -4,7 +4,7 @@
 
 name: swiftgen
 description: 'A tool for generating bindings that allow interop between Dart and Swift code.'
-version: 0.2.0
+version: 0.3.0-wip
 repository: https://github.com/dart-lang/native/tree/main/pkgs/swiftgen
 issue_tracker: https://github.com/dart-lang/native/issues?q=is%3Aissue+is%3Aopen+label%3Apackage%3Aswiftgen
 
@@ -20,7 +20,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  ffigen: ^23.0.0
+  ffigen: ^23.1.0-wip
   logging: ^1.3.0
   path: ^1.9.1
   swift2objc: ^0.3.0

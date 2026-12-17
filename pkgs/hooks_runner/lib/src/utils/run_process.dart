@@ -19,6 +19,9 @@ import 'package:logging/logging.dart';
 /// Supports [executable] paths and [arguments] that contain spaces. Never runs
 /// through a shell, so Windows `cmd.exe` quote-stripping does not apply.
 ///
+/// Closes the child process's `stdin` immediately so subprocesses that read
+/// from `stdin` receive EOF instead of hanging.
+///
 /// If [logger] is provided, stream stdout and stderr to it.
 ///
 /// If [captureOutput], captures stdout and stderr.
@@ -74,6 +77,11 @@ Future<RunProcessResult> runProcess({
       // and arguments contain spaces.
     );
 
+    // Close stdin immediately so hooks and child processes that attempt to
+    // read from stdin receive EOF instead of hanging indefinitely. Ignore
+    // errors (for example, broken pipe) if the process has already exited.
+    final stdinClosed = process.stdin.close().catchError((Object _) {});
+
     // Dart subprocesses write UTF-8 to pipes, also on Windows. Decode the
     // stream rather than individual chunks, which can split a character.
     final stdoutSub = process.stdout.transform(utf8.decoder).listen((decoded) {
@@ -89,10 +97,11 @@ Future<RunProcessResult> runProcess({
       }
     });
 
-    final (exitCode, _, _) = await (
+    final (exitCode, _, _, _) = await (
       process.exitCode,
       stdoutSub.asFuture<void>(),
       stderrSub.asFuture<void>(),
+      stdinClosed,
     ).wait;
     final result = RunProcessResult(
       pid: process.pid,
