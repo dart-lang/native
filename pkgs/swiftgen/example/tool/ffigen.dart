@@ -42,11 +42,9 @@ Future<void> main() async {
 ''',
     ),
     ffigen: FfiGeneratorOptions(
-      objectiveC: fg.ObjectiveC(
-        externalVersions: fg.ExternalVersions(
-          ios: fg.Versions(min: Version(12, 0, 0)),
-          macos: fg.Versions(min: Version(10, 14, 0)),
-        ),
+      externalVersions: fg.ExternalVersions(
+        ios: fg.Versions(min: Version(12, 0, 0)),
+        macos: fg.Versions(min: Version(10, 14, 0)),
       ),
       visitors: [
         fg.Visitor(
