@@ -140,6 +140,12 @@ class _ClassLinker extends Visitor<ClassDecl, void> {
       for (final typeParam in allTypeParams) typeParam.name: typeParam,
     };
     final typeLinker = _TypeLinker(resolve, typeVarOrigin);
+    // Methods can read the bounds of the class's type parameters, so link them
+    // first.
+    for (final typeParam in node.typeParams) {
+      typeParam.accept(_TypeParamLinker(typeLinker));
+      typeParam.parent = node;
+    }
 
     node.superclass ??= DeclaredType.object;
     node.superclass!.accept(typeLinker);
@@ -148,6 +154,8 @@ class _ClassLinker extends Visitor<ClassDecl, void> {
 
     final methodSignatures = <String>{};
     final methodLinker = _MethodLinker(config, resolve, typeVarOrigin);
+    final movedMethodLinker =
+        _MethodLinker(config, resolve, typeVarOrigin, isMoved: true);
     for (final method in node.methods) {
       method.classDecl = node;
       method.accept(methodLinker);
@@ -171,7 +179,7 @@ class _ClassLinker extends Visitor<ClassDecl, void> {
             toClass: node,
           ));
           if (!methodSignatures.contains(clonedMethod.javaSig)) {
-            clonedMethod.accept(methodLinker);
+            clonedMethod.accept(movedMethodLinker);
             methodSignatures.add(clonedMethod.javaSig);
             node.methods.add(clonedMethod);
           }
@@ -184,19 +192,23 @@ class _ClassLinker extends Visitor<ClassDecl, void> {
       field.classDecl = node;
       field.accept(fieldLinker);
     }
-    for (final typeParam in node.typeParams) {
-      typeParam.accept(_TypeParamLinker(typeLinker));
-      typeParam.parent = node;
-    }
   }
 }
 
 class _MethodLinker extends Visitor<Method, void> {
-  _MethodLinker(this.config, this.resolve, this.classTypeVarOrigin);
+  _MethodLinker(
+    this.config,
+    this.resolve,
+    this.classTypeVarOrigin, {
+    this.isMoved = false,
+  });
 
   final JniGenerator config;
   final _Resolver resolve;
   final Map<String, TypeParam> classTypeVarOrigin;
+
+  /// Whether the methods were moved from an interface by [_MethodMover].
+  final bool isMoved;
 
   @override
   void visit(Method node) {
@@ -205,18 +217,15 @@ class _MethodLinker extends Visitor<Method, void> {
         node.isConstructor;
     if (hasOuterClassArg) {
       final outerClass = node.classDecl.outerClass!;
-      final innerParamNames = {
-        for (final param in node.classDecl.typeParams) param.name,
-      };
       final outerClassTypeParams = [
         // For Outer<T, S>.Inner<T>, generate Outer<Object, S> so the hidden
         // outer T still occupies its original slot.
         for (final typeParam in outerClass.allTypeParams)
-          if (innerParamNames.contains(typeParam.name))
-            DeclaredType.object.clone()
-          else
+          if (node.classDecl.allTypeParams.contains(typeParam))
             TypeVar(name: typeParam.name)
-              ..annotations = [if (typeParam.hasNonNull) Annotation.nonNull],
+              ..annotations = [if (typeParam.hasNonNull) Annotation.nonNull]
+          else
+            DeclaredType.object.clone(),
       ];
       final outerClassType = DeclaredType(
         binaryName: outerClass.binaryName,
@@ -246,7 +255,9 @@ class _MethodLinker extends Visitor<Method, void> {
       ...classTypeVarOrigin,
       for (final typeParam in node.typeParams) typeParam.name: typeParam,
     };
-    final typeLinker = _TypeLinker(resolve, typeVarOrigin);
+    final typeLinker = isMoved
+        ? _MovedTypeLinker(resolve, typeVarOrigin)
+        : _TypeLinker(resolve, typeVarOrigin);
     node.descriptor = node.accept(_MethodDescriptor(typeVarOrigin));
     node.returnType.accept(typeLinker);
 
@@ -345,6 +356,24 @@ class _TypeLinker extends TypeVisitor<void> {
   @override
   void visitNonPrimitiveType(ReferredType node) {
     // Do nothing.
+  }
+}
+
+/// Links the types of a method that [_MethodMover] moved to another class.
+///
+/// The type variables of such a method are already linked. Looking them up by
+/// name again could bind a class type variable to a type parameter of the
+/// method that has the same name.
+class _MovedTypeLinker extends _TypeLinker {
+  const _MovedTypeLinker(super.resolve, super.typeVarOrigin);
+
+  @override
+  void visitTypeVar(TypeVar node) {
+    // Only the method's own type variables have to point to the cloned type
+    // parameters.
+    if (node.origin.parent is Method) {
+      node.origin = typeVarOrigin[node.name]!;
+    }
   }
 }
 

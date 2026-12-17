@@ -369,6 +369,75 @@ void main() {
     expect(intLoad.asyncReturnType!.name, 'java.lang.Integer');
   });
 
+  test('Moving an interface method keeps substituted class type variables',
+      () async {
+    // interface I<X> { <T> T echo(X x, List<X> xs, T t); }
+    // class Impl<T> implements I<T> {}
+    final echo = Method(
+        name: 'echo',
+        typeParams: [TypeParam(name: 'T')],
+        returnType: TypeVar(name: 'T'),
+        params: [
+          Param(name: 'x', type: TypeVar(name: 'X')),
+          Param(
+              name: 'xs',
+              type: DeclaredType(
+                  binaryName: 'java.util.List', params: [TypeVar(name: 'X')])),
+          Param(name: 't', type: TypeVar(name: 'T')),
+        ]);
+    final iface = ClassDecl(
+        binaryName: 'I',
+        declKind: DeclKind.interfaceKind,
+        typeParams: [TypeParam(name: 'X')],
+        methods: [echo]);
+    final implT = TypeParam(name: 'T');
+    final impl = ClassDecl(
+        binaryName: 'Impl',
+        declKind: DeclKind.classKind,
+        typeParams: [
+          implT
+        ],
+        interfaces: [
+          DeclaredType(binaryName: 'I', params: [TypeVar(name: 'T')])
+        ]);
+    await rename(Classes({'Impl': impl, 'I': iface}));
+
+    final moved = impl.methods.single;
+    final methodT = moved.typeParams.single;
+    expect(methodT.finalName, r'T$1');
+    // x and xs use the T of Impl, not the T of echo.
+    expect((moved.params[0].type as TypeVar).origin, same(implT));
+    expect(
+        ((moved.params[1].type as DeclaredType).params.single as TypeVar)
+            .origin,
+        same(implT));
+    expect((moved.params[2].type as TypeVar).origin, same(methodT));
+    expect((moved.returnType as TypeVar).origin, same(methodT));
+  });
+
+  test('Suspend return type with a dependent class type parameter bound',
+      () async {
+    // class Foo<S : Any, T : S> { suspend fun get(): T }
+    final s = TypeParam(name: 'S', bounds: [
+      DeclaredType(
+          binaryName: 'java.lang.Object', annotations: [Annotation.nonNull])
+    ]);
+    final t = TypeParam(name: 'T', bounds: [TypeVar(name: 'S')]);
+    final get = Method(
+        name: 'get',
+        returnType: DeclaredType(binaryName: 'java.lang.Object'),
+        asyncReturnType: TypeVar(name: 'T'));
+    final foo = ClassDecl(
+        binaryName: 'Foo',
+        declKind: DeclKind.classKind,
+        typeParams: [s, t],
+        methods: [get]);
+    await rename(Classes({'Foo': foo}));
+
+    expect((get.asyncReturnType as TypeVar).origin, same(t));
+    expect(get.returnType.hasNonNull, isTrue);
+  });
+
   test('Method type parameters keep other declared names available', () async {
     final method = Method(
       name: 'echo',
