@@ -13,7 +13,8 @@ import 'util.dart';
 
 void main() {
   test('WeatherKit bindings', () async {
-    // Generic types are not supported yet (#3920).
+    // Generic types are not supported yet:
+    // https://github.com/dart-lang/native/issues/3920
     const genericTypes = {
       'DailyWeatherStatistics',
       'DailyWeatherSummaryQuery',
@@ -32,8 +33,8 @@ void main() {
     };
 
     // Properties referencing generic types (Foundation.Measurement<Unit>,
-    // Forecast<T>, Percentiles<T>) pull those generic types in as stubs
-    // (#3920).
+    // Forecast<T>, Percentiles<T>) pull those generic types in as stubs:
+    // https://github.com/dart-lang/native/issues/3920
     const genericProperties = <String, Set<String>>{
       'DayWeather': {
         'highWindSpeed',
@@ -128,7 +129,8 @@ void main() {
             if (owner == null) return;
             final ownerName = qualifiedName(owner);
 
-            // Conflicts with NSObject.description (missing `override`, #3921).
+            // Conflicts with NSObject.description (missing `override`):
+            // https://github.com/dart-lang/native/issues/3921
             if (node.originalName == 'description') {
               node.isIncluded = false;
               return;
@@ -143,7 +145,8 @@ void main() {
               return;
             }
 
-            // Properties returning generic types (#3920).
+            // Properties returning generic types:
+            // https://github.com/dart-lang/native/issues/3920
             if (genericProperties[ownerName]?.contains(node.originalName) ??
                 false) {
               node.isIncluded = false;
@@ -151,12 +154,14 @@ void main() {
           },
           enumCase: (node) {
             final ownerName = qualifiedName(node.parent);
-            // Conflicts with NSObject.new() ObjC selector (#3921).
+            // Conflicts with NSObject.new() ObjC selector:
+            // https://github.com/dart-lang/native/issues/3921
             if (ownerName == 'MoonPhase' && node.originalName == 'new') {
               node.isIncluded = false;
               return;
             }
-            // Associated values use generic Trend<T> (#3920).
+            // Associated values use generic Trend<T>:
+            // https://github.com/dart-lang/native/issues/3920
             if (ownerName == 'HistoricalComparison') {
               node.isIncluded = false;
             }
