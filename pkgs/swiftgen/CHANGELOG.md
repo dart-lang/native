@@ -2,6 +2,8 @@
 
 - **Breaking change**: Replaced `FfiGeneratorOptions.objectiveC` with
   `FfiGeneratorOptions.externalVersions`.
+- **Breaking**: Replace `SwiftGenerator.include` with opt-in `visitors` and
+  re-export `swift2objc`'s public AST and `Visitor` API.
 - Fix `SwiftGenerator` to forward `target` (`target`, `sdk`, and
   `enableModules: true`) to `ffigen`'s `ObjectiveC` configuration so non-macOS
   targets (such as iOS frameworks like `UIKit`) work (#3932).

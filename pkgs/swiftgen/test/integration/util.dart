@@ -65,6 +65,15 @@ class TestGenerator {
                   tempModuleName: name,
                 ),
         ],
+        visitors: [
+          Visitor(
+            swiftClass: (node) {
+              if (node.name.startsWith('Test')) {
+                node.isIncluded = true;
+              }
+            },
+          ),
+        ],
         output: Output(
           swiftWrapperFile: isObjCCompatible
               ? null

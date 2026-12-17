@@ -79,7 +79,7 @@ Future<void> _generateWrapper(
   final transformedDeclarations = transform(
     context,
     declarations,
-    filter: config.include,
+    visitors: config.visitors,
   );
   final wrapperCode = generate(
     transformedDeclarations,
