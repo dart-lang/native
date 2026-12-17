@@ -1,3 +1,5 @@
+## 1.1.2-wip
+
 ## 1.1.1
 
 - Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
