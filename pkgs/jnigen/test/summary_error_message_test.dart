@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:jnigen/src/elements/elements.dart';
 import 'package:jnigen/src/summary/summary.dart';
 import 'package:test/test.dart';
 
@@ -28,5 +29,13 @@ Caused by: java.lang.IllegalArgumentException: Unsupported class file major vers
 
       expect(message, isNull);
     });
+  });
+
+  test('unknown primitive type error names the type', () {
+    expect(
+      () => PrimitiveType.fromJson({'name': '@Nullable int'}),
+      throwsA(isA<FormatException>()
+          .having((e) => e.message, 'message', contains('@Nullable int'))),
+    );
   });
 }
