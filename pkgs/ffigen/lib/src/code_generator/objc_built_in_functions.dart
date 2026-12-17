@@ -10,7 +10,7 @@ import '../context.dart';
 import '../visitor/ast.dart';
 
 import 'binding_string.dart';
-import 'objc_built_in_types.dart';
+import 'objc_built_in_types.g.dart';
 import 'scope.dart';
 import 'utils.dart';
 import 'writer.dart';
