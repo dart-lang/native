@@ -705,6 +705,7 @@ class Method with ClassMember, Annotated implements Element<Method> {
     this.descriptor,
     this.typeParams = const [],
     this.params = const [],
+    this.thrownTypes = const [],
     this.asyncReturnType,
     required this.returnType,
   });
@@ -718,6 +719,7 @@ class Method with ClassMember, Annotated implements Element<Method> {
   final JavaDocComment? javadoc;
   List<TypeParam> typeParams;
   List<Param> params;
+  List<ReferredType> thrownTypes;
   ReferredType returnType;
 
   /// Whether this method is a getter, setter, or normal method.
@@ -782,6 +784,7 @@ class Method with ClassMember, Annotated implements Element<Method> {
       javadoc: javadoc,
       modifiers: {...modifiers},
       params: params.map((param) => param.clone(until: until)).toList(),
+      thrownTypes: thrownTypes.map((type) => type.clone(until: until)).toList(),
       typeParams:
           typeParams.map((typeParam) => typeParam.clone(until: until)).toList(),
     );

@@ -16,6 +16,7 @@ public class Method {
   public List<TypeParam> typeParams = new ArrayList<>();
   public List<Param> params = new ArrayList<>();
   public TypeUsage returnType;
+  public List<TypeUsage> thrownTypes = new ArrayList<>();
   public JavaDocComment javadoc;
   public List<JavaAnnotation> annotations = new ArrayList<>();
 }

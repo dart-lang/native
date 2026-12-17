@@ -1320,6 +1320,17 @@ ${modifier}final _$idName = $_protectedExtension
         '<${node.classDecl.finalName}$typeParamsCall>()';
   }
 
+  String _formatThrownType(ReferredType thrownType) {
+    if (thrownType is DeclaredType) {
+      if (!thrownType.classDecl.isObject && thrownType.classDecl.isIncluded) {
+        final prefix = resolver.resolvePrefix(thrownType.classDecl);
+        return '[$prefix${thrownType.classDecl.finalName}]';
+      }
+      return '`${thrownType.binaryName}`';
+    }
+    return '`${thrownType.name}`';
+  }
+
   String methodCall(Method node) {
     final idName = _idName(node);
     final params = [
@@ -1357,6 +1368,13 @@ ${modifier}final _$idName = $_protectedExtension
       if (url != null) {
         s.writeln('  ///');
         s.writeln('  /// See the [Java documentation]($url).');
+      }
+    }
+    if (node.thrownTypes.isNotEmpty) {
+      s.writeln('  ///');
+      s.writeln('  /// throws');
+      for (final thrownType in node.thrownTypes) {
+        s.writeln('  /// * ${_formatThrownType(thrownType)}');
       }
     }
 

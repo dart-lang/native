@@ -228,6 +228,8 @@ public class ElementBuilders {
     m.modifiers = e.getModifiers().stream().map(Modifier::toString).collect(Collectors.toSet());
     m.typeParams = e.getTypeParameters().stream().map(this::typeParam).collect(Collectors.toList());
     m.returnType = typeUsage(e.getReturnType());
+    m.thrownTypes =
+        e.getThrownTypes().stream().map(this::typeUsage).collect(Collectors.toList());
     m.javadoc = docComment(env.trees.getDocCommentTree(e));
     m.annotations = annotations(e.getAnnotationMirrors());
     return m;

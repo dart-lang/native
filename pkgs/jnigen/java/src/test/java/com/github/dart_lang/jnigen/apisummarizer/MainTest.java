@@ -191,4 +191,59 @@ public class MainTest {
         wrapped.getJavaFileForInput(
             StandardLocation.SOURCE_PATH, "com.example.Sample", JavaFileObject.Kind.SOURCE));
   }
+
+  @Test
+  public void testDocletAndAsmCollectMethodThrownTypes() throws Exception {
+    Path sourceDir = tempFolder.newFolder("throws-src").toPath();
+    Path classesDir = tempFolder.newFolder("throws-classes").toPath();
+    Path pkgDir = sourceDir.resolve("com/example");
+    Files.createDirectories(pkgDir);
+    Path sourceFile = pkgDir.resolve("Thrower.java");
+    Files.writeString(
+        sourceFile,
+        "package com.example;\n"
+            + "import java.io.IOException;\n"
+            + "public class Thrower {\n"
+            + "  public void fail() throws IOException, IllegalArgumentException {}\n"
+            + "  public <E extends Exception> void failGeneric() throws E {}\n"
+            + "}\n");
+
+    var compiler = ToolProvider.getSystemJavaCompiler();
+    assertNotNull(compiler);
+    assertEquals(0, compiler.run(null, null, null, "-d", classesDir.toString(), sourceFile.toString()));
+
+    var javaDoc = ToolProvider.getSystemDocumentationTool();
+    var fileManager = javaDoc.getStandardFileManager(null, null, null);
+    var fileObjects =
+        List.of(fileManager.getJavaFileObjects(sourceFile.toFile()).iterator().next());
+    var options = new SummarizerOptions();
+    options.sourcePath = sourceDir.toString();
+    options.classPath = classesDir.toString();
+    options.useModules = false;
+
+    SummarizerDoclet.classes = null;
+    var docletClasses = Main.runDoclet(javaDoc, fileObjects, options);
+    var asmClasses =
+        com.github.dart_lang.jnigen.apisummarizer.disasm.AsmSummarizer.run(
+            List.of(Files.newInputStream(classesDir.resolve("com/example/Thrower.class"))));
+
+    for (var classes : List.of(docletClasses, asmClasses)) {
+      var thrower = classes.get("com.example.Thrower");
+      assertNotNull(thrower);
+      var methodsByName = new LinkedHashMap<String, com.github.dart_lang.jnigen.apisummarizer.elements.Method>();
+      for (var method : thrower.methods) {
+        methodsByName.put(method.name, method);
+      }
+      var failMethod = methodsByName.get("fail");
+      assertNotNull(failMethod);
+      assertEquals(2, failMethod.thrownTypes.size());
+      assertEquals("java.io.IOException", failMethod.thrownTypes.get(0).shorthand);
+      assertEquals("java.lang.IllegalArgumentException", failMethod.thrownTypes.get(1).shorthand);
+
+      var failGenericMethod = methodsByName.get("failGeneric");
+      assertNotNull(failGenericMethod);
+      assertEquals(1, failGenericMethod.thrownTypes.size());
+      assertEquals("E", failGenericMethod.thrownTypes.get(0).shorthand);
+    }
+  }
 }

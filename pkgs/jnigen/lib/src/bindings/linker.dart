@@ -262,6 +262,9 @@ class _MethodLinker extends Visitor<Method, void> {
       param.accept(paramLinker);
       param.method = node;
     }
+    for (final thrownType in node.thrownTypes) {
+      thrownType.accept(typeLinker);
+    }
     node.asyncReturnType?.accept(typeLinker);
     // Fill out operator overloadings.
     if (node.kotlinFunction?.isOperator ?? false) {
@@ -410,6 +413,13 @@ class _MethodMover extends Visitor<Method, void> {
         param.type = typeMover.replaceTypeVar(param.type as TypeVar);
       } else {
         param.type.accept(typeMover);
+      }
+    }
+    for (final (i, thrownType) in node.thrownTypes.indexed) {
+      if (thrownType is TypeVar) {
+        node.thrownTypes[i] = typeMover.replaceTypeVar(thrownType);
+      } else {
+        thrownType.accept(typeMover);
       }
     }
     for (final typeParam in node.typeParams) {
