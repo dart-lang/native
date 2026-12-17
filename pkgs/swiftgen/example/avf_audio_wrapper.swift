@@ -2,8 +2,8 @@
 import AVFAudio
 import Foundation
 
-// This wrapper is a stub. To generate the full wrapper, set isIncluded = true
-// for AVAudioFormat in your config's visitors.
+// This wrapper is a stub. To generate the full wrapper, set
+// isIncluded = true for AVAudioFormat in your config's visitors.
 @available(macOS, introduced: 10.10)
 @objc public class AVAudioFormatWrapper: NSObject {
   var wrappedInstance: AVAudioFormat
