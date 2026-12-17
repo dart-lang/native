@@ -3570,17 +3570,6 @@ extension type TestClass004<$T extends jni$_.JObject?>._(jni$_.JObject _$this)
         _$impls[$p]!.eMethod();
         return jni$_.nullptr;
       }
-      if ($d == r'setFoo([II)[I') {
-        final $r = _$impls[$p]!.setFoo(
-          ($a![0] as jni$_.JIntArray),
-          ($a![1] as jni$_.JInteger).toDartInt(releaseOriginal: true),
-        );
-        return ($r as jni$_.JObject?)
-                ?.as(const jni$_.$JObject$Type$())
-                .reference
-                .toPointer() ??
-            jni$_.nullptr;
-      }
     } catch (e) {
       return jni$_.ProtectedJniExtensions.newDartException(e);
     }
@@ -3757,7 +3746,6 @@ abstract base mixin class $TestClass004<$T extends jni$_.JObject?> {
     core$_.bool dMethod$async,
     required void Function() eMethod,
     core$_.bool eMethod$async,
-    required jni$_.JIntArray Function(jni$_.JIntArray p1, core$_.int p2) setFoo,
   }) = _$TestClass004<$T>;
 
   void aMethod();
@@ -3770,7 +3758,6 @@ abstract base mixin class $TestClass004<$T extends jni$_.JObject?> {
   core$_.bool get dMethod$async => false;
   void eMethod();
   core$_.bool get eMethod$async => false;
-  jni$_.JIntArray setFoo(jni$_.JIntArray p1, core$_.int p2);
 }
 
 final class _$TestClass004<$T extends jni$_.JObject?> with $TestClass004<$T> {
@@ -3785,13 +3772,11 @@ final class _$TestClass004<$T extends jni$_.JObject?> with $TestClass004<$T> {
     this.dMethod$async = false,
     required void Function() eMethod,
     this.eMethod$async = false,
-    required jni$_.JIntArray Function(jni$_.JIntArray p1, core$_.int p2) setFoo,
   })  : _aMethod = aMethod,
         _bMethod = bMethod,
         _cMethod = cMethod,
         _dMethod = dMethod,
-        _eMethod = eMethod,
-        _setFoo = setFoo;
+        _eMethod = eMethod;
 
   final void Function() _aMethod;
   final core$_.bool aMethod$async;
@@ -3803,7 +3788,6 @@ final class _$TestClass004<$T extends jni$_.JObject?> with $TestClass004<$T> {
   final core$_.bool dMethod$async;
   final void Function() _eMethod;
   final core$_.bool eMethod$async;
-  final jni$_.JIntArray Function(jni$_.JIntArray p1, core$_.int p2) _setFoo;
 
   void aMethod() {
     return _aMethod();
@@ -3823,10 +3807,6 @@ final class _$TestClass004<$T extends jni$_.JObject?> with $TestClass004<$T> {
 
   void eMethod() {
     return _eMethod();
-  }
-
-  jni$_.JIntArray setFoo(jni$_.JIntArray p1, core$_.int p2) {
-    return _setFoo(p1, p2);
   }
 }
 
@@ -8715,12 +8695,6 @@ extension type TestClass033<$T extends jni$_.JObject?>._(jni$_.JObject _$this)
         _$impls[$p]!.otherInterfaceMethod();
         return jni$_.nullptr;
       }
-      if ($d == r'isFoo(J)J') {
-        final $r = _$impls[$p]!.isFoo(
-          ($a![0] as jni$_.JLong).toDartInt(releaseOriginal: true),
-        );
-        return $r.toJLong().reference.toPointer();
-      }
     } catch (e) {
       return jni$_.ProtectedJniExtensions.newDartException(e);
     }
@@ -8795,32 +8769,23 @@ abstract base mixin class $TestClass033<$T extends jni$_.JObject?> {
   factory $TestClass033({
     required void Function() otherInterfaceMethod,
     core$_.bool otherInterfaceMethod$async,
-    required core$_.int Function(core$_.int p1) isFoo,
   }) = _$TestClass033<$T>;
 
   void otherInterfaceMethod();
   core$_.bool get otherInterfaceMethod$async => false;
-  core$_.int isFoo(core$_.int p1);
 }
 
 final class _$TestClass033<$T extends jni$_.JObject?> with $TestClass033<$T> {
   _$TestClass033({
     required void Function() otherInterfaceMethod,
     this.otherInterfaceMethod$async = false,
-    required core$_.int Function(core$_.int p1) isFoo,
-  })  : _otherInterfaceMethod = otherInterfaceMethod,
-        _isFoo = isFoo;
+  }) : _otherInterfaceMethod = otherInterfaceMethod;
 
   final void Function() _otherInterfaceMethod;
   final core$_.bool otherInterfaceMethod$async;
-  final core$_.int Function(core$_.int p1) _isFoo;
 
   void otherInterfaceMethod() {
     return _otherInterfaceMethod();
-  }
-
-  core$_.int isFoo(core$_.int p1) {
-    return _isFoo(p1);
   }
 }
 
@@ -11464,14 +11429,6 @@ extension type TestClass051._(jni$_.JObject _$this)
         _$impls[$p]!.otherInterfaceMethod();
         return jni$_.nullptr;
       }
-      if ($d == r'myMethod()[C') {
-        final $r = _$impls[$p]!.myMethod();
-        return ($r as jni$_.JObject?)
-                ?.as(const jni$_.$JObject$Type$())
-                .reference
-                .toPointer() ??
-            jni$_.nullptr;
-      }
     } catch (e) {
       return jni$_.ProtectedJniExtensions.newDartException(e);
     }
@@ -11546,32 +11503,23 @@ abstract base mixin class $TestClass051 {
   factory $TestClass051({
     required void Function() otherInterfaceMethod,
     core$_.bool otherInterfaceMethod$async,
-    required jni$_.JCharArray? Function() myMethod,
   }) = _$TestClass051;
 
   void otherInterfaceMethod();
   core$_.bool get otherInterfaceMethod$async => false;
-  jni$_.JCharArray? myMethod();
 }
 
 final class _$TestClass051 with $TestClass051 {
   _$TestClass051({
     required void Function() otherInterfaceMethod,
     this.otherInterfaceMethod$async = false,
-    required jni$_.JCharArray? Function() myMethod,
-  })  : _otherInterfaceMethod = otherInterfaceMethod,
-        _myMethod = myMethod;
+  }) : _otherInterfaceMethod = otherInterfaceMethod;
 
   final void Function() _otherInterfaceMethod;
   final core$_.bool otherInterfaceMethod$async;
-  final jni$_.JCharArray? Function() _myMethod;
 
   void otherInterfaceMethod() {
     return _otherInterfaceMethod();
-  }
-
-  jni$_.JCharArray? myMethod() {
-    return _myMethod();
   }
 }
 
@@ -14020,16 +13968,6 @@ extension type TestClass068._(jni$_.JObject _$this)
         _$impls[$p]!.rightMethod();
         return jni$_.nullptr;
       }
-      if ($d == r'isFoo([J)[J') {
-        final $r = _$impls[$p]!.isFoo(
-          ($a![0] as jni$_.JLongArray?),
-        );
-        return ($r as jni$_.JObject?)
-                ?.as(const jni$_.$JObject$Type$())
-                .reference
-                .toPointer() ??
-            jni$_.nullptr;
-      }
     } catch (e) {
       return jni$_.ProtectedJniExtensions.newDartException(e);
     }
@@ -14154,7 +14092,6 @@ abstract base mixin class $TestClass068 {
     core$_.bool leftMethod$async,
     required void Function() rightMethod,
     core$_.bool rightMethod$async,
-    required jni$_.JLongArray? Function(jni$_.JLongArray? p1) isFoo,
   }) = _$TestClass068;
 
   void baseMethod();
@@ -14163,7 +14100,6 @@ abstract base mixin class $TestClass068 {
   core$_.bool get leftMethod$async => false;
   void rightMethod();
   core$_.bool get rightMethod$async => false;
-  jni$_.JLongArray? isFoo(jni$_.JLongArray? p1);
 }
 
 final class _$TestClass068 with $TestClass068 {
@@ -14174,11 +14110,9 @@ final class _$TestClass068 with $TestClass068 {
     this.leftMethod$async = false,
     required void Function() rightMethod,
     this.rightMethod$async = false,
-    required jni$_.JLongArray? Function(jni$_.JLongArray? p1) isFoo,
   })  : _baseMethod = baseMethod,
         _leftMethod = leftMethod,
-        _rightMethod = rightMethod,
-        _isFoo = isFoo;
+        _rightMethod = rightMethod;
 
   final void Function() _baseMethod;
   final core$_.bool baseMethod$async;
@@ -14186,7 +14120,6 @@ final class _$TestClass068 with $TestClass068 {
   final core$_.bool leftMethod$async;
   final void Function() _rightMethod;
   final core$_.bool rightMethod$async;
-  final jni$_.JLongArray? Function(jni$_.JLongArray? p1) _isFoo;
 
   void baseMethod() {
     return _baseMethod();
@@ -14198,10 +14131,6 @@ final class _$TestClass068 with $TestClass068 {
 
   void rightMethod() {
     return _rightMethod();
-  }
-
-  jni$_.JLongArray? isFoo(jni$_.JLongArray? p1) {
-    return _isFoo(p1);
   }
 }
 
@@ -23623,13 +23552,6 @@ extension type TestClass123<$T extends jni$_.JObject,
     try {
       final $d = $i.methodDescriptor.toDartString(releaseOriginal: true);
       final $a = $i.args;
-      if ($d == r'setFoo(II)I') {
-        final $r = _$impls[$p]!.setFoo(
-          ($a![0] as jni$_.JInteger).toDartInt(releaseOriginal: true),
-          ($a![1] as jni$_.JInteger).toDartInt(releaseOriginal: true),
-        );
-        return $r.toJInteger().reference.toPointer();
-      }
     } catch (e) {
       return jni$_.ProtectedJniExtensions.newDartException(e);
     }
@@ -23673,24 +23595,12 @@ extension type TestClass123<$T extends jni$_.JObject,
 
 abstract base mixin class $TestClass123<$T extends jni$_.JObject,
     $U extends jni$_.JObject> {
-  factory $TestClass123({
-    required core$_.int Function(core$_.int p1, core$_.int p2) setFoo,
-  }) = _$TestClass123<$T, $U>;
-
-  core$_.int setFoo(core$_.int p1, core$_.int p2);
+  factory $TestClass123() = _$TestClass123<$T, $U>;
 }
 
 final class _$TestClass123<$T extends jni$_.JObject, $U extends jni$_.JObject>
     with $TestClass123<$T, $U> {
-  _$TestClass123({
-    required core$_.int Function(core$_.int p1, core$_.int p2) setFoo,
-  }) : _setFoo = setFoo;
-
-  final core$_.int Function(core$_.int p1, core$_.int p2) _setFoo;
-
-  core$_.int setFoo(core$_.int p1, core$_.int p2) {
-    return _setFoo(p1, p2);
-  }
+  _$TestClass123();
 }
 
 final class $TestClass123$Type$ extends jni$_.JType<TestClass123> {
@@ -23732,31 +23642,6 @@ extension type TestClass123$Sub<$T extends jni$_.JObject,
     final _$$classRef = _class.reference;
     return _new$(_$$classRef.pointer, _id_new$.pointer)
         .object<TestClass123$Sub<$T, $U>>();
-  }
-
-  static final _id_setFoo = _class.staticMethodId(
-    r'setFoo',
-    r'(II)I',
-  );
-
-  static final _setFoo = jni$_.ProtectedJniExtensions.lookup<
-              jni$_.NativeFunction<
-                  jni$_.JniResult Function(
-                      jni$_.Pointer<jni$_.Void>,
-                      jni$_.JMethodIDPtr,
-                      jni$_.VarArgs<(jni$_.Int32, jni$_.Int32)>)>>(
-          'globalEnv_CallStaticIntMethod')
-      .asFunction<
-          jni$_.JniResult Function(jni$_.Pointer<jni$_.Void>,
-              jni$_.JMethodIDPtr, core$_.int, core$_.int)>();
-
-  /// from: `static public int setFoo(int p1, int p2)`
-  static core$_.int setFoo(
-    core$_.int p1,
-    core$_.int p2,
-  ) {
-    final _$$classRef = _class.reference;
-    return _setFoo(_$$classRef.pointer, _id_setFoo.pointer, p1, p2).integer;
   }
 }
 
