@@ -26,7 +26,9 @@ import 'spec_utils.dart';
 ///
 /// Future<void> main() async {
 ///   final generator = FfiGenerator(
-///     output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+///     output: Output(
+///       dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+///     ),
 ///     input: Input(entryPoints: [Uri.file('src/my_c_header.h')]),
 ///     visitors: [Visitor(func: (node) => node.isIncluded = true)],
 ///   );
@@ -115,7 +117,9 @@ final class FfiGenerator {
   /// );
   ///
   /// final generator = FfiGenerator(
-  ///   output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+  ///   output: Output(
+  ///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+  ///   ),
   ///   importType: (declaration) {
   ///     if (declaration.originalName == 'time_t') {
   ///       return ImportedType(ffiImport, 'Int64', 'int', 'time_t');

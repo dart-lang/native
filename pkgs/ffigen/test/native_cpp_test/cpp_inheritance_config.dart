@@ -12,7 +12,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   return FfiGenerator(
     output: Output(
       dart: DartOutput(
-        path: testDir.resolve('cpp_inheritance_test_bindings.dart'),
+        path: testDir.resolve('cpp_inheritance_test_bindings.g.dart'),
       ),
       style: const NativeExternalBindings(assetId: 'package:ffigen/cpp_test'),
     ),

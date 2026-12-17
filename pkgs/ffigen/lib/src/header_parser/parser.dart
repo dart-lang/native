@@ -29,7 +29,7 @@ import '../visitor/list_bindings.dart';
 import '../visitor/mark_imports.dart';
 import '../visitor/opaque_compounds.dart';
 import '../visitor/sorter.dart';
-import 'clang_bindings/clang_bindings.dart' as clang_types;
+import 'clang_bindings/clang_bindings.g.dart' as clang_types;
 import 'sub_parsers/macro_parser.dart';
 import 'translation_unit_parser.dart';
 import 'utils.dart';

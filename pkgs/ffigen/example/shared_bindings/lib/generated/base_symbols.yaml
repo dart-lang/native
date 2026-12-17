@@ -1,6 +1,6 @@
 format_version: 1.0.0
 files:
-  package:shared_bindings/generated/base_gen.dart:
+  package:shared_bindings/generated/base.g.dart:
     used-config:
       ffi-native: false
     symbols:
