@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:cli_util/cli_util.dart';
+import 'package:ffigen/ffigen.dart';
 import 'package:ffigen/src/code_generator.dart';
 import 'package:ffigen/src/header_parser.dart' as parser;
 import 'package:ffigen/src/strings.dart' as strings;
@@ -45,6 +46,45 @@ ${strings.headers}:
           'expected_bindings',
           '_expected_dart_handle_bindings.dart',
         ],
+      );
+    });
+    test('Native external bindings use Object?', () {
+      final headerUri = Uri.file(
+        absPath('test/header_parser_tests/dart_handle.h'),
+      );
+      final nativeLibrary = parser.parse(
+        testContext(
+          FfiGenerator(
+            output: Output(
+              dart: DartOutput(path: Uri.file('unused')),
+              style: const NativeExternalBindings(),
+            ),
+            input: Input(
+              entryPoints: [headerUri],
+              include: (uri) => uri == headerUri,
+              compilerOptions: ['-I${path.join(sdkPath!, 'include')}'],
+              appendCompilerOptions: true,
+            ),
+            visitors: [
+              Visitor(
+                func: (node) => node.isIncluded = true,
+                struct: (node) => node.isIncluded = true,
+                typealias: (node) => node.isIncluded = TypealiasInclude.always,
+              ),
+            ],
+          ),
+        ),
+      );
+      final generated = nativeLibrary.generate();
+      expect(generated, matches(RegExp(r'external void func1\(Object\? arg0')));
+      expect(generated, contains('external Object? func2();'));
+      expect(
+        generated,
+        matches(
+          RegExp(
+            r'typedef DartTypedef1Function = void Function\(Object\?\s*\);',
+          ),
+        ),
       );
     });
   }, skip: isFlutterTester);

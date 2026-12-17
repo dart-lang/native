@@ -5,6 +5,7 @@
 - Fix `SwiftGenerator` to forward `target` (`target`, `sdk`, and
   `enableModules: true`) to `ffigen`'s `ObjectiveC` configuration so non-macOS
   targets (such as iOS frameworks like `UIKit`) work (#3932).
+- Bump `ffigen` dependency to `^24.0.0-wip`.
 
 ## 0.2.0
 
