@@ -12,7 +12,7 @@
   the types of their overrides.
 - Kotlin `suspend` functions that return a type variable keep its
   non-nullability.
-- Bump required `package:jni` version to `1.3`.
+- Bump required `package:jni` version to `1.4`.
 
 ## 1.1.2
 

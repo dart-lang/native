@@ -1,4 +1,4 @@
-## 1.3.0
+## 1.4.0-wip
 
 - Regenerated collection bindings use their type arguments in the `$JList`,
   `$JMap` and `$JMap$JEntry` mixins. When implementing `$JList<JString>`, change
@@ -7,6 +7,9 @@
   `$JMap.get`, `$JMap.put` and `$JMap$JEntry.getKey`. This is technically a
   **Breaking Change**, but it's unlikely anyone is actually implementing these
   collections.
+
+## 1.3.0
+
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
 - Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
   fix AGP 9.3 warnings.
