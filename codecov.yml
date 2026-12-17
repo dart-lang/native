@@ -113,7 +113,4 @@ ignore:
   - "tool/**"
   - "pkgs/*/tool/**"
 
-comment:
-  layout: "reach,diff,flags,components,files"
-  behavior: default
-  require_changes: false
+comment: false

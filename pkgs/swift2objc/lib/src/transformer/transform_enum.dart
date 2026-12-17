@@ -17,11 +17,13 @@ ClassDeclaration transformEnum(
   TransformationState state,
 ) {
   final wrapper = transformCompound(enumDecl, parentNamer, state);
+  if (wrapper.isStub) return wrapper;
 
-  // Transform enum cases to methods and properties. If the case has associated
-  // values it becomes a method, otherwise it becomes a property. For each case,
-  // first create a fake method/property, then transform the fake. Note that
-  // transforming a property may also generate a method instead of a property.
+  // Transform enum cases to methods and properties. If the case has
+  // associated values it becomes a method, otherwise it becomes a property.
+  // For each case, first create a fake method/property, then transform the
+  // fake. Note that transforming a property may also generate a method
+  // instead of a property.
   final cases = enumDecl.cases
       .map((c) => _transformEnumCase(c, enumDecl, wrapper, parentNamer, state))
       .nonNulls
