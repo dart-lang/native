@@ -31,7 +31,7 @@ Future<void> main() async {
         path: packageRoot.resolve('avf_audio_wrapper.swift'),
       ),
       module: 'AVFAudioWrapper',
-      dartFile: packageRoot.resolve('avf_audio_bindings.dart'),
+      dartFile: packageRoot.resolve('avf_audio_bindings.g.dart'),
       objectiveCFile: packageRoot.resolve('avf_audio_wrapper.m'),
       preamble: '''
 // Copyright (c) 2025, the Dart project authors. Please see the AUTHORS file
