@@ -2,6 +2,8 @@
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
+- Fix a crash on Java primitive types with `TYPE_USE` annotations, such as
+  `@Nullable int[]`, when generating bindings from source (#3871).
 
 ## 1.1.2
 

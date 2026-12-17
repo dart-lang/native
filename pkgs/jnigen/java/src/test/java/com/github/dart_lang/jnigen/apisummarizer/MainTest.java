@@ -7,6 +7,7 @@ package com.github.dart_lang.jnigen.apisummarizer;
 import static org.junit.Assert.*;
 
 import com.github.dart_lang.jnigen.apisummarizer.doclet.SummarizerDoclet;
+import com.github.dart_lang.jnigen.apisummarizer.elements.TypeUsage;
 import com.github.dart_lang.jnigen.apisummarizer.util.ClassFinder;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -190,5 +191,53 @@ public class MainTest {
     assertNotNull(
         wrapped.getJavaFileForInput(
             StandardLocation.SOURCE_PATH, "com.example.Sample", JavaFileObject.Kind.SOURCE));
+  }
+
+  @Test
+  public void testDocletPrimitiveTypeNameExcludesTypeUseAnnotations() throws Exception {
+    Path sourceDir = tempFolder.newFolder("src").toPath();
+    Path pkgDir = sourceDir.resolve("com/example");
+    Files.createDirectories(pkgDir);
+    Path annotationFile = pkgDir.resolve("Nullable.java");
+    Files.writeString(
+        annotationFile,
+        "package com.example;\n"
+            + "import java.lang.annotation.*;\n"
+            + "@Target(ElementType.TYPE_USE)\n"
+            + "public @interface Nullable {}\n");
+    Path annotatedFile = pkgDir.resolve("Annotated.java");
+    Files.writeString(
+        annotatedFile,
+        "package com.example;\n"
+            + "public class Annotated {\n"
+            + "  public @Nullable int[] values(@Nullable long id) { return null; }\n"
+            + "}\n");
+
+    var javaDoc = ToolProvider.getSystemDocumentationTool();
+    var fileManager = javaDoc.getStandardFileManager(null, null, null);
+    var fileObjects = new ArrayList<JavaFileObject>();
+    fileManager
+        .getJavaFileObjects(annotationFile.toFile(), annotatedFile.toFile())
+        .forEach(fileObjects::add);
+
+    var options = new SummarizerOptions();
+    options.sourcePath = sourceDir.toString();
+    options.useModules = false;
+
+    SummarizerDoclet.classes = null;
+    var classes = Main.runDoclet(javaDoc, fileObjects, options);
+
+    var method =
+        classes.get("com.example.Annotated").methods.stream()
+            .filter(m -> m.name.equals("values"))
+            .findFirst()
+            .orElseThrow();
+    var element = ((TypeUsage.Array) method.returnType.type).elementType;
+    assertEquals("int", ((TypeUsage.PrimitiveType) element.type).name);
+    assertEquals(1, element.type.annotations.size());
+    assertEquals("com.example.Nullable", element.type.annotations.get(0).binaryName);
+
+    var param = method.params.get(0).type;
+    assertEquals("long", ((TypeUsage.PrimitiveType) param.type).name);
   }
 }
