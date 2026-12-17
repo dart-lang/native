@@ -13,17 +13,19 @@ import 'util.dart';
 
 void main() {
   test('StoreKit bindings', () async {
-    // Generic types are not supported yet (#3920).
+    // Generic types are not supported yet:
+    // https://github.com/dart-lang/native/issues/3920
     const genericTypes = {
       'VerificationResult',
       'VerificationResult.VerificationError',
     };
 
-    // Properties referencing generic types (`VerificationResult<T>`, #3920),
-    // nested Foundation / StoreKit types that lose outer qualification
-    // (`Locale.Currency`, `Decimal.FormatStyle.Currency`,
-    // `Date.ComponentsFormatStyle`, `Product.SubscriptionInfo.*`), or
-    // `SKProductDiscount.`Type`` (Swift metatype keyword collision).
+    // Properties referencing generic types (`VerificationResult<T>`, see
+    // https://github.com/dart-lang/native/issues/3920), nested Foundation /
+    // StoreKit types that lose outer qualification (`Locale.Currency`,
+    // `Decimal.FormatStyle.Currency`, `Date.ComponentsFormatStyle`,
+    // `Product.SubscriptionInfo.*`), or `SKProductDiscount.`Type`` (Swift
+    // metatype keyword collision).
     const excludedProperties = <String, Set<String>>{
       'SKProductDiscount': {'type'},
       'Storefront': {'currency'},
@@ -43,8 +45,9 @@ void main() {
       },
     };
 
-    // Methods referencing generic `VerificationResult<T>` (#3920), doubly-
-    // nested types (`Product.SubscriptionInfo.BillingPlanType`,
+    // Methods referencing generic `VerificationResult<T>` (see
+    // https://github.com/dart-lang/native/issues/3920), doubly-nested types
+    // (`Product.SubscriptionInfo.BillingPlanType`,
     // `Product.SubscriptionOffer.Signature`), or returning `Self`
     // (`instancetype`) without wrapping it in the wrapper class.
     const excludedMethods = <String, Set<String>>{
@@ -72,7 +75,8 @@ void main() {
       if (name == 'SKProductDiscount.`Type`') return false;
       // Both `AdvancedCommerceProduct.PurchaseOption` and
       // `Product.PurchaseOption` emit `@interface PurchaseOptionWrapper` in
-      // Objective-C, causing a duplicate interface error in clang (#2087).
+      // Objective-C, causing a duplicate interface error in clang:
+      // https://github.com/dart-lang/native/issues/2087
       if (name == 'AdvancedCommerceProduct' ||
           name == 'AdvancedCommerceProduct.PurchaseOption') {
         return false;
@@ -105,7 +109,8 @@ void main() {
           func: (node) => node.isIncluded = true,
           global: (node) => node.isIncluded = true,
           property: (node) {
-            // Conflicts with NSObject.description / debugDescription (#3921).
+            // Conflicts with NSObject.description / debugDescription:
+            // https://github.com/dart-lang/native/issues/3921
             if (node.originalName == 'description' ||
                 node.originalName == 'debugDescription') {
               node.isIncluded = false;
@@ -120,7 +125,8 @@ void main() {
                 return;
               }
               // Extension on SKError redeclares `errorDomain` and emits
-              // duplicate `errorCode` properties (#3921).
+              // duplicate `errorCode` properties:
+              // https://github.com/dart-lang/native/issues/3921
               if (ext.extendedType.originalName == 'SKError' &&
                   (node.originalName == 'errorDomain' ||
                       node.originalName == 'errorCode')) {
@@ -149,8 +155,8 @@ void main() {
             }
           },
           enumCase: (node) {
-            // Associated value uses generic `VerificationResult<Transaction>`
-            // (#3920).
+            // Associated value uses generic `VerificationResult<Transaction>`:
+            // https://github.com/dart-lang/native/issues/3920
             if (qualifiedName(node.parent) == 'Product.PurchaseResult' &&
                 node.originalName == 'success') {
               node.isIncluded = false;

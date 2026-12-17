@@ -13,7 +13,8 @@ import 'util.dart';
 
 void main() {
   test('CryptoKit bindings', () async {
-    // Generic types are not supported yet (#3920).
+    // Generic types are not supported yet:
+    // https://github.com/dart-lang/native/issues/3920
     const genericTypes = {'HashedAuthenticationCode', 'HKDF', 'HMAC'};
 
     bool shouldIncludeCompound(Compound node) =>
@@ -36,7 +37,8 @@ void main() {
           func: (node) => node.isIncluded = true,
           global: (node) => node.isIncluded = true,
           property: (node) {
-            // Conflicts with NSObject.description (missing `override`, #3921).
+            // Conflicts with NSObject.description (missing `override`):
+            // https://github.com/dart-lang/native/issues/3921
             if (node.originalName == 'description') {
               node.isIncluded = false;
               return;
@@ -49,7 +51,8 @@ void main() {
             }
           },
           method: (node) {
-            // Conflicts with NSObject.finalize() ObjC selector (#3921).
+            // Conflicts with NSObject.finalize() ObjC selector:
+            // https://github.com/dart-lang/native/issues/3921
             if (node.originalName == 'finalize' && node.params.isEmpty) {
               node.isIncluded = false;
             }

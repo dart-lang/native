@@ -27,6 +27,7 @@ Future<void> generateAndVerifyAppleFramework({
   required String module,
   required List<Visitor> visitors,
   required List<String> expectedSymbols,
+  Target? target,
 }) async {
   final tempRoot = Directory(
     path.join(_pkgDir, 'test', 'large_integration_tests', 'temp'),
@@ -43,7 +44,7 @@ Future<void> generateAndVerifyAppleFramework({
   final dartFile = path.join(tempDir.path, '${module}_bindings.dart');
   final objcFile = path.join(tempDir.path, '${module}_bindings.m');
   final objcHeaderFile = path.join(tempDir.path, '$wrapperModule.h');
-  final target = await _hostTarget;
+  final resolvedTarget = target ?? await _hostTarget;
 
   // Workaround for https://github.com/dart-lang/native/issues/3936:
   // `SwiftGenerator` passes `ffigen` all headers without filtering to only the
@@ -64,7 +65,7 @@ Future<void> generateAndVerifyAppleFramework({
     });
 
   await SwiftGenerator(
-    target: target,
+    target: resolvedTarget,
     inputs: [SwiftModuleInput(module: module)],
     visitors: visitors,
     output: Output(
@@ -127,9 +128,9 @@ Future<void> generateAndVerifyAppleFramework({
       objcFile,
       '-fpic',
       '-target',
-      target.triple,
+      resolvedTarget.triple,
       '-isysroot',
-      path.absolute(target.sdk.toFilePath()),
+      path.absolute(resolvedTarget.sdk.toFilePath()),
       '-o',
       objFile,
     ], workingDirectory: tempDir.path);
@@ -174,8 +175,9 @@ bool hasCaselessEnumAncestor(Compound node) {
 /// that holds depth-2 nested types.
 ///
 /// Doubly-nested types (e.g. `Outer.Mid.Inner`) lose outer type qualification
-/// in generated Swift (`Mid.Inner`, #1931). Excluding their depth-1 containers
+/// in generated Swift (`Mid.Inner`). Excluding their depth-1 containers
 /// prevents those depth-2 types from being pulled in as stubs.
+/// See https://github.com/dart-lang/native/issues/1931.
 bool hasDoublyNestedTypes(Compound node) =>
     (node.parent != null && node.nestedDeclarations.isNotEmpty) ||
     node.parent?.parent != null;
@@ -184,6 +186,7 @@ bool hasDoublyNestedTypes(Compound node) =>
 /// `swift2objc`.
 ///
 /// Synthesized memberwise initializers are `internal` in Swift and not
-/// publicly accessible from external modules (#3922).
+/// publicly accessible from external modules.
+/// See https://github.com/dart-lang/native/issues/3922.
 bool isImplicitStructInitializer(Initializer node) =>
     node.usr.endsWith('-implicit_init');

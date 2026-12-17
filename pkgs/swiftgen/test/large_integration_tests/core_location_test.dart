@@ -20,8 +20,8 @@ void main() {
           swiftClass: (node) => node.isIncluded = true,
           struct: (node) {
             // Doubly-nested types (e.g. `CLLocationUpdate.Updates.Iterator`,
-            // `CLMonitor.Events.Iterator`) lose outer type qualification
-            // (#1931).
+            // `CLMonitor.Events.Iterator`) lose outer type qualification:
+            // https://github.com/dart-lang/native/issues/1931
             if (!hasDoublyNestedTypes(node)) {
               node.isIncluded = true;
             }
@@ -31,7 +31,8 @@ void main() {
           global: (node) => node.isIncluded = true,
           property: (node) {
             // Extension on CLError redeclares `errorDomain` (already on
-            // CLError) and emits duplicate `errorCode` properties (#3921).
+            // CLError) and emits duplicate `errorCode` properties:
+            // https://github.com/dart-lang/native/issues/3921
             if (node.parent case final Extension ext
                 when ext.extendedType.originalName == 'CLError' &&
                     (node.originalName == 'errorDomain' ||
@@ -40,7 +41,8 @@ void main() {
               return;
             }
             // CLMonitor is a Swift actor; actor-isolated property access is
-            // implicitly async (#2052).
+            // implicitly async:
+            // https://github.com/dart-lang/native/issues/2052
             final owner = enclosingCompound(node.parent);
             if (owner != null &&
                 qualifiedName(owner) == 'CLMonitor' &&
@@ -50,7 +52,8 @@ void main() {
           },
           method: (node) {
             // CLMonitor is a Swift actor; calls to actor-isolated methods from
-            // outside the actor are implicitly async (#2052).
+            // outside the actor are implicitly async:
+            // https://github.com/dart-lang/native/issues/2052
             final owner = enclosingCompound(node.parent);
             if (owner != null &&
                 qualifiedName(owner) == 'CLMonitor' &&
