@@ -13,7 +13,8 @@ import 'util.dart';
 
 void main() {
   test('WidgetKit bindings', () async {
-    // Generic types are not supported yet (#3920).
+    // Generic types are not supported yet:
+    // https://github.com/dart-lang/native/issues/3920
     const genericTypes = {
       'ControlWidgetButton',
       'ControlWidgetToggle',
@@ -43,7 +44,8 @@ void main() {
           func: (node) => node.isIncluded = true,
           global: (node) => node.isIncluded = true,
           property: (node) {
-            // Conflicts with NSObject.description / debugDescription (#3921).
+            // Conflicts with NSObject.description / debugDescription:
+            // https://github.com/dart-lang/native/issues/3921
             if (node.originalName == 'description' ||
                 node.originalName == 'debugDescription') {
               node.isIncluded = false;
