@@ -19,10 +19,13 @@ class RecordedInvocation {
 
   final Map<String, String>? environment;
 
+  final bool runInShell;
+
   RecordedInvocation({
     required this.command,
     required this.workingDirectory,
     required this.environment,
+    required this.runInShell,
   });
 }
 
@@ -99,6 +102,7 @@ class FakeProcessManager implements ProcessManager {
         command: commandList,
         workingDirectory: workingDirectory,
         environment: environment,
+        runInShell: runInShell,
       ),
     );
     return _FakeProcess(fake);
@@ -121,6 +125,7 @@ class FakeProcessManager implements ProcessManager {
         command: commandList,
         workingDirectory: workingDirectory,
         environment: environment,
+        runInShell: runInShell,
       ),
     );
     return ProcessResult(_fakePid, fake.exitCode, fake.stdout, fake.stderr);
