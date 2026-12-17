@@ -14,10 +14,15 @@ import org.objectweb.asm.signature.SignatureVisitor;
 public class AsmMethodSignatureVisitor extends SignatureVisitor {
   private final Method method;
   private final List<TypeUsage> paramTypes = new ArrayList<>();
+  private final List<TypeUsage> exceptionTypes = new ArrayList<>();
 
   public AsmMethodSignatureVisitor(Method method) {
     super(AsmConstants.API);
     this.method = method;
+  }
+
+  public List<TypeUsage> getExceptionTypes() {
+    return exceptionTypes;
   }
 
   @Override
@@ -66,7 +71,8 @@ public class AsmMethodSignatureVisitor extends SignatureVisitor {
 
   @Override
   public SignatureVisitor visitExceptionType() {
-    // Do nothing.
-    return new AsmTypeUsageSignatureVisitor(new TypeUsage());
+    var typeUsage = new TypeUsage();
+    exceptionTypes.add(typeUsage);
+    return new AsmTypeUsageSignatureVisitor(typeUsage);
   }
 }

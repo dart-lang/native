@@ -128,9 +128,18 @@ public class AsmClassVisitor extends ClassVisitor {
     method.returnType = TypeUtils.typeUsage(type.getReturnType());
     method.modifiers = TypeUtils.access(access);
     method.params = params;
+    if (exceptions != null) {
+      for (var exception : exceptions) {
+        method.thrownTypes.add(TypeUtils.typeUsage(Type.getObjectType(exception)));
+      }
+    }
     if (signature != null) {
       var reader = new SignatureReader(signature);
-      reader.accept(new AsmMethodSignatureVisitor(method));
+      var signatureVisitor = new AsmMethodSignatureVisitor(method);
+      reader.accept(signatureVisitor);
+      if (!signatureVisitor.getExceptionTypes().isEmpty()) {
+        method.thrownTypes = signatureVisitor.getExceptionTypes();
+      }
     }
     peekVisiting().methods.add(method);
     return new AsmMethodVisitor(method);

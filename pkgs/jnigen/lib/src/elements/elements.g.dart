@@ -115,6 +115,10 @@ Method _$MethodFromJson(Map<String, dynamic> json) => Method(
               ?.map((e) => Param.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      thrownTypes: (json['thrownTypes'] as List<dynamic>?)
+              ?.map((e) => ReferredType.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
       returnType:
           ReferredType.fromJson(json['returnType'] as Map<String, dynamic>),
     );
