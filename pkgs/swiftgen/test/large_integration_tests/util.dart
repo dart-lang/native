@@ -64,10 +64,12 @@ Future<void> generateAndVerifyAppleFramework({
       printOnFailure('${record.level.name}: ${record.message}');
     });
 
+  final stats = _StatsVisitor();
+
   await SwiftGenerator(
     target: resolvedTarget,
     inputs: [SwiftModuleInput(module: module)],
-    visitors: visitors,
+    visitors: [...visitors, stats],
     output: Output(
       swiftWrapperFile: SwiftWrapperFile(path: Uri.file(wrapperFile)),
       module: wrapperModule,
@@ -90,6 +92,8 @@ Future<void> generateAndVerifyAppleFramework({
   final wrapper = File(wrapperFile);
   expect(wrapper.existsSync(), isTrue);
   expect(wrapper.readAsStringSync().trim(), isNotEmpty);
+  final wrapperLines = wrapper.readAsLinesSync().length;
+  print(stats.formatSummary(module, wrapperLines));
 
   final dart = File(dartFile);
   expect(dart.existsSync(), isTrue);
@@ -190,3 +194,73 @@ bool hasDoublyNestedTypes(Compound node) =>
 /// See https://github.com/dart-lang/native/issues/3922.
 bool isImplicitStructInitializer(Initializer node) =>
     node.usr.endsWith('-implicit_init');
+
+final class _StatsVisitor extends Visitor {
+  int totalDecls = 0;
+  int boundDecls = 0;
+  int totalMembers = 0;
+  int boundMembers = 0;
+
+  _StatsVisitor() : super.base();
+
+  @override
+  void visitSwiftClass(SwiftClass node) => _countCompound(node);
+
+  @override
+  void visitStruct(Struct node) => _countCompound(node);
+
+  @override
+  void visitEnum(EnumClass node) => _countCompound(node);
+
+  @override
+  void visitExtension(Extension node) {
+    final included =
+        node.isIncluded ||
+        (node.extendedType.isIncluded && node.extendedType.includeExtensions);
+    if (!included) return;
+    _countMembers(node.properties, (m) => m.isIncluded);
+    _countMembers(node.methods, (m) => m.isIncluded);
+    _countMembers(node.initializers, (m) => m.isIncluded);
+  }
+
+  @override
+  void visitFunc(Func node) => _countDecl(node.isIncluded);
+
+  @override
+  void visitGlobal(Global node) => _countDecl(node.isIncluded);
+
+  void _countDecl(bool isIncluded) {
+    totalDecls++;
+    if (isIncluded) boundDecls++;
+  }
+
+  void _countCompound(Compound node) {
+    _countDecl(node.isIncluded);
+    if (!node.isIncluded) return;
+    _countMembers(node.properties, (m) => m.isIncluded);
+    _countMembers(node.methods, (m) => m.isIncluded);
+    _countMembers(node.initializers, (m) => m.isIncluded);
+    if (node is EnumClass) {
+      _countMembers(node.cases, (m) => m.isIncluded);
+    }
+  }
+
+  void _countMembers<T>(Iterable<T> members, bool Function(T) isIncluded) {
+    for (final member in members) {
+      totalMembers++;
+      if (isIncluded(member)) boundMembers++;
+    }
+  }
+
+  String formatSummary(String module, int wrapperLines) {
+    final declPct = _pct(boundDecls, totalDecls);
+    final memberPct = _pct(boundMembers, totalMembers);
+    return '$module: '
+        'decls $boundDecls/$totalDecls ($declPct%), '
+        'members $boundMembers/$totalMembers ($memberPct%), '
+        'wrapper $wrapperLines lines';
+  }
+
+  static int _pct(int bound, int total) =>
+      total == 0 ? 0 : (bound * 100 / total).round();
+}
