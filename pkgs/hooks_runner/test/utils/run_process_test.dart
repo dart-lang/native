@@ -90,6 +90,29 @@ void main(List<String> args) {
     expect(result.stdout, contains('ARGV:fir"st arg|sec\'ond arg'));
   });
 
+  test('runProcess closes stdin so child processes receive EOF', () async {
+    final tempDir = await tempDirForTest();
+    final readStdinScript = tempDir.resolve('read_stdin.dart');
+    await File.fromUri(readStdinScript).writeAsString('''
+import 'dart:io';
+
+void main() {
+  final line = stdin.readLineSync();
+  print('STDIN:\$line');
+}
+''');
+
+    final result = await runProcess(
+      executable: Uri.file(Platform.resolvedExecutable),
+      arguments: [readStdinScript.toFilePath()],
+      workingDirectory: tempDir,
+      logger: logger,
+    );
+
+    expect(result.exitCode, 0);
+    expect(result.stdout, contains('STDIN:null'));
+  });
+
   test('runProcess rejects a relative executable path', () async {
     await expectLater(
       runProcess(

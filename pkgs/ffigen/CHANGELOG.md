@@ -1,5 +1,6 @@
 ## 23.1.0-wip
 
+- Remove dependency on `package:quiver` (#3996).
 - Fix [a bug](https://github.com/dart-lang/native/issues/2850) where struct
   and union fields, C++ class methods, and ObjC methods were incorrectly renamed
   with a `$1` suffix when a top-level function or global variable in the same
