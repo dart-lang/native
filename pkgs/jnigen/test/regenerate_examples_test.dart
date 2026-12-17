@@ -41,14 +41,35 @@ void testDartApiExample({
       final tempDir = getTempDir('jnigen_example_');
       addTearDown(() => tempDir.deleteSync(recursive: true));
 
-      final backupPath = join(tempDir.path, 'backup_${basename(outputPath)}');
-      _copyPathSync(targetPath, backupPath);
+      final targetPaths = [targetPath];
+
+      if (FileSystemEntity.isFileSync(targetPath)) {
+        targetPaths.add(
+          '${withoutExtension(targetPath)}.internal.dart',
+        );
+      }
+
+      final backupDir = Directory(join(tempDir.path, 'backup'))..createSync();
+
+      for (final path in targetPaths) {
+        final backupPath = join(backupDir.path, basename(path));
+        _copyPathSync(path, backupPath);
+      }
+
       addTearDown(() {
-        final targetDir = Directory(targetPath);
-        if (targetDir.existsSync()) {
-          targetDir.deleteSync(recursive: true);
+        for (final path in targetPaths) {
+          final targetDir = Directory(path);
+          final targetFile = File(path);
+
+          if (targetDir.existsSync()) {
+            targetDir.deleteSync(recursive: true);
+          } else if (targetFile.existsSync()) {
+            targetFile.deleteSync();
+          }
+
+          final backupPath = join(backupDir.path, basename(path));
+          _copyPathSync(backupPath, path);
         }
-        _copyPathSync(backupPath, targetPath);
       });
 
       final generatorResult = await Process.run(
@@ -68,9 +89,15 @@ void testDartApiExample({
 
       // Copy the backup before calling comparePaths because comparePaths runs
       // `dart format` in place on its first argument when a diff is found.
-      final beforePath = join(tempDir.path, 'before_${basename(outputPath)}');
-      _copyPathSync(backupPath, beforePath);
-      comparePaths(beforePath, targetPath);
+      final beforeDir = Directory(join(tempDir.path, 'before'))..createSync();
+
+      for (final path in targetPaths) {
+        final backupPath = join(backupDir.path, basename(path));
+        final beforePath = join(beforeDir.path, basename(path));
+
+        _copyPathSync(backupPath, beforePath);
+        comparePaths(beforePath, path);
+      }
     },
     tags: isLargeTest ? largeTestTag : null,
   );

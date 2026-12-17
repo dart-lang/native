@@ -222,7 +222,10 @@ enum OutputStructure {
   /// Generate package structure with multiple files.
   packageStructure,
 
-  /// Generate all Dart bindings into a single file.
+  /// Generate all public Dart bindings into a single file.
+  ///
+  /// Private library-level declarations may be generated in a
+  /// separate part file.
   singleFile,
 }
 
@@ -256,7 +259,8 @@ class DartOutput {
   /// When [structure] is [OutputStructure.packageStructure] (the default),
   /// this must be a directory path ending with a trailing slash (`/`).
   /// When [structure] is [OutputStructure.singleFile], this must be a file
-  /// path ending with `.dart`.
+  /// path ending with `.dart`. Private library-level declarations may be
+  /// written to a companion part file in the same directory.
   Uri path;
 
   /// File structure of the generated Dart bindings.
