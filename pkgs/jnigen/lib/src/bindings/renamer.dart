@@ -264,7 +264,6 @@ class _ClassRenamer implements Visitor<ClassDecl, void> {
     }
 
     final methodRenamer = _MethodRenamer(
-      config,
       node.isTopLevel ? generatedFileNameCounts : nameCounts[node]!,
       node.declKind == DeclKind.interfaceKind,
     );
@@ -275,9 +274,8 @@ class _ClassRenamer implements Visitor<ClassDecl, void> {
 }
 
 class _MethodRenamer implements Visitor<Method, void> {
-  _MethodRenamer(this.config, this.nameCounts, this.isInterface);
+  _MethodRenamer(this.nameCounts, this.isInterface);
 
-  final JniGenerator config;
   final Map<String, int> nameCounts;
   final Map<String, String> propertyNames = {};
   final bool isInterface;
@@ -408,10 +406,7 @@ class _MethodRenamer implements Visitor<Method, void> {
           'Renamed to ${node.finalName} instead.');
     }
 
-    final paramRenamer = _ParamRenamer(config);
-    for (final param in node.params) {
-      param.accept(paramRenamer);
-    }
+    node.accept(const _ParamRenamer());
   }
 }
 
@@ -438,14 +433,31 @@ class _FieldRenamer implements Visitor<Field, void> {
   }
 }
 
-class _ParamRenamer implements Visitor<Param, void> {
-  _ParamRenamer(this.config);
-
-  final JniGenerator config;
+class _ParamRenamer implements Visitor<Method, void> {
+  const _ParamRenamer();
 
   @override
-  void visit(Param node) {
-    node.finalName =
-        _keywordRename(node.userDefinedName ?? node.name, _ElementKind.field);
+  void visit(Method node) {
+    for (final param in node.params) {
+      param.finalName = _keywordRename(
+          param.userDefinedName ?? param.name, _ElementKind.field);
+    }
+
+    // Static methods have no enclosing type parameters in scope.
+    if (!node.isStatic && node.typeParams.isNotEmpty) {
+      final classNames = {for (final p in node.classDecl.allTypeParams) p.name};
+      final usedNames = {
+        ...classNames,
+        for (final p in node.typeParams) p.name
+      };
+      for (final param in node.typeParams) {
+        if (!classNames.contains(param.name)) continue;
+        var suffix = 1;
+        while (!usedNames.add('${param.name}\$$suffix')) {
+          suffix++;
+        }
+        param.finalName = '${param.name}\$$suffix';
+      }
+    }
   }
 }

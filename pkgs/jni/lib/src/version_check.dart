@@ -9,7 +9,7 @@ class JniVersionCheck {
   static const int actualMajorVersion = 1;
 
   @visibleForTesting
-  static const int actualMinorVersion = 3;
+  static const int actualMinorVersion = 4;
 
   const JniVersionCheck(int major, int minor)
       : assert(

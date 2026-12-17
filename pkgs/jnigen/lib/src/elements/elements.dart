@@ -159,13 +159,21 @@ class ClassDecl with ClassMember, Annotated implements Element<ClassDecl> {
   @JsonKey(includeFromJson: false)
   String get typeClassName => '\$$finalName\$Type\$';
 
-  /// Type parameters including the ones from its outer classes.
+  /// Type parameters including unshadowed ones from its outer classes.
   ///
   /// For `Foo<T>.Bar<U, V>.Baz<W>` it is [T, U, V, W].
+  /// For `Foo<T>.Bar<T>` it contains only the inner `T`.
   ///
   /// Populated by [Linker].
   @JsonKey(includeFromJson: false)
   late List<TypeParam> allTypeParams;
+
+  /// Type parameters in JVM signature order, including hidden outer slots.
+  List<TypeParam> get typeParamsIncludingShadowed {
+    final outer = outerClass;
+    if (isStatic || outer == null) return allTypeParams;
+    return [...outer.typeParamsIncludingShadowed, ...typeParams];
+  }
 
   /// The path which this class is generated in.
   ///
@@ -811,7 +819,7 @@ class Method with ClassMember, Annotated implements Element<Method> {
       kotlinProcessor:
       case GenerationStage.kotlinProcessor:
         cloned.kotlinFunction = kotlinFunction;
-        cloned.asyncReturnType = asyncReturnType;
+        cloned.asyncReturnType = asyncReturnType?.clone(until: until);
         continue excluder;
       excluder:
       case GenerationStage.excluder:
@@ -867,7 +875,7 @@ class Param with Annotated implements Element<Param> {
   Param clone({GenerationStage until = GenerationStage.userVisitors}) {
     final cloned = Param(
       name: name,
-      type: type,
+      type: type.clone(until: until),
       annotations: [...?annotations],
       javadoc: javadoc,
     );
@@ -940,6 +948,11 @@ class TypeParam with Annotated implements Element<TypeParam> {
   TypeParam({required this.name, this.bounds = const [], this.annotations});
 
   final String name;
+
+  /// The Dart name after resolving conflicts with enclosing type parameters.
+  @JsonKey(includeFromJson: false)
+  late String finalName = name;
+
   final List<ReferredType> bounds;
 
   @override
@@ -968,6 +981,9 @@ class TypeParam with Annotated implements Element<TypeParam> {
     );
     if (GenerationStage.linker <= until) {
       cloned.parent = parent;
+    }
+    if (GenerationStage.renamer <= until) {
+      cloned.finalName = finalName;
     }
     return cloned;
   }

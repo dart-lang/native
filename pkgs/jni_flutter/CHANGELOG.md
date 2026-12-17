@@ -1,3 +1,7 @@
+## 1.1.2-wip
+
+- Bump `package:jni` dependency to 1.4.0.
+
 ## 1.1.1
 
 - Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
