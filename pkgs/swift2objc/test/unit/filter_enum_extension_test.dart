@@ -8,7 +8,7 @@ import 'dart:io';
 
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
-import 'package:swift2objc/src/ast/ast.dart';
+import 'package:swift2objc/src/ast/ast.dart' hide Visitor;
 import 'package:swift2objc/src/context.dart';
 import 'package:swift2objc/src/transformer/transformer.dart';
 import 'package:swift2objc/swift2objc.dart';
@@ -72,14 +72,20 @@ void main() {
           ],
         );
 
-        final result = transform(context, [
-          includedClass,
-          excludedEnum,
-          casePayload,
-          methodOnlyDep,
-          propOnlyDep,
-          initOnlyDep,
-        ], filter: (d) => d.name == 'IncludedClass');
+        final result = transform(
+          context,
+          [
+            includedClass,
+            excludedEnum,
+            casePayload,
+            methodOnlyDep,
+            propOnlyDep,
+            initOnlyDep,
+          ],
+          visitors: [
+            includeByName({'IncludedClass'}),
+          ],
+        );
 
         final classes = result.whereType<ClassDeclaration>().toList();
         expect(
@@ -148,13 +154,13 @@ void main() {
           properties: [makeProp('e:IncludedEnum:prop', 'code', intType)],
         );
 
-        final result = transform(context, [
-          includedEnum,
-          payloadClass,
-          deepHidden,
-          payloadEnum,
-          payloadEnumDep,
-        ], filter: (d) => d.name == 'IncludedEnum');
+        final result = transform(
+          context,
+          [includedEnum, payloadClass, deepHidden, payloadEnum, payloadEnumDep],
+          visitors: [
+            includeByName({'IncludedEnum'}),
+          ],
+        );
 
         final classes = result.whereType<ClassDeclaration>().toList();
         expect(
@@ -237,16 +243,22 @@ void main() {
         ],
       );
 
-      final result = transform(context, [
-        classExt,
-        structExt,
-        enumExt,
-        excludedClass,
-        excludedStruct,
-        excludedEnum,
-        extDep,
-        includedClass,
-      ], filter: (d) => d.name == 'IncludedClass');
+      final result = transform(
+        context,
+        [
+          classExt,
+          structExt,
+          enumExt,
+          excludedClass,
+          excludedStruct,
+          excludedEnum,
+          extDep,
+          includedClass,
+        ],
+        visitors: [
+          includeByName({'IncludedClass'}),
+        ],
+      );
 
       expect(result.whereType<ExtensionDeclaration>(), isEmpty);
       expect(
@@ -304,16 +316,22 @@ void main() {
         ],
       );
 
-      final result = transform(context, [
-        includedClass,
-        stubbedClass,
-        classExt,
-        stubbedStruct,
-        structExt,
-        stubbedEnum,
-        enumExt,
-        extDep,
-      ], filter: (d) => d.name == 'IncludedClass');
+      final result = transform(
+        context,
+        [
+          includedClass,
+          stubbedClass,
+          classExt,
+          stubbedStruct,
+          structExt,
+          stubbedEnum,
+          enumExt,
+          extDep,
+        ],
+        visitors: [
+          includeByName({'IncludedClass'}),
+        ],
+      );
 
       expect(result.whereType<ExtensionDeclaration>(), isEmpty);
       final classes = result.whereType<ClassDeclaration>().toList();
@@ -364,12 +382,13 @@ void main() {
 
         // Put ExtensionDeclaration before IncludedClass to verify order
         // independence.
-        final result = transform(context, [
-          classExt,
-          includedClass,
-          extDep,
-          deepHidden,
-        ], filter: (d) => d.name == 'IncludedClass');
+        final result = transform(
+          context,
+          [classExt, includedClass, extDep, deepHidden],
+          visitors: [
+            includeByName({'IncludedClass'}),
+          ],
+        );
 
         final classes = result.whereType<ClassDeclaration>().toList();
         expect(
@@ -415,11 +434,13 @@ void main() {
           ],
         );
 
-        final result = transform(context, [
-          innerExt,
-          outer,
-          extDep,
-        ], filter: (d) => d.name == 'Inner');
+        final result = transform(
+          context,
+          [innerExt, outer, extDep],
+          visitors: [
+            includeByName({'Inner'}),
+          ],
+        );
 
         final classes = result.whereType<ClassDeclaration>().toList();
         expect(
@@ -465,11 +486,13 @@ void main() {
           ],
         );
 
-        final result = transform(context, [
-          enumExt,
-          includedEnum,
-          extDep,
-        ], filter: (d) => d.name == 'IncludedEnum');
+        final result = transform(
+          context,
+          [enumExt, includedEnum, extDep],
+          visitors: [
+            includeByName({'IncludedEnum'}),
+          ],
+        );
 
         final classes = result.whereType<ClassDeclaration>().toList();
         expect(
@@ -577,6 +600,15 @@ public extension OuterContainer.NestedApi {
     return ExtDep()
   }
 }
+
+public class MemberFilteredApi {
+  public var keptProp: Int = 1
+  public var droppedProp: CasePayload = CasePayload()
+  public init() {}
+  public init(dep: EnumMemberDep) {}
+  public func keptMethod() -> Int { return 4 }
+  public func droppedMethod() -> ExtDep { return ExtDep() }
+}
 ''';
 
     setUp(() {
@@ -595,7 +627,7 @@ public extension OuterContainer.NestedApi {
 
     Future<String> generateFiltered(
       String outputName,
-      bool Function(Declaration) include,
+      List<Visitor> visitors,
     ) async {
       final outputFile = p.join(tempDir.path, outputName);
       final workDir = Directory(p.join(tempDir.path, '${outputName}_work'))
@@ -606,17 +638,16 @@ public extension OuterContainer.NestedApi {
         ],
         outputFile: Uri.file(outputFile),
         tempDir: workDir.uri,
-        include: include,
+        visitors: visitors,
       ).generate(logger: Logger.root);
       await expectValidSwift([inputFile, outputFile]);
       return File(outputFile).readAsStringSync();
     }
 
     test('stubbed enum and stubbed/excluded extensions do not leak', () async {
-      final output = await generateFiltered(
-        'root_only.swift',
-        (d) => d.name == 'RootApi',
-      );
+      final output = await generateFiltered('root_only.swift', [
+        includeByName({'RootApi'}),
+      ]);
 
       // Included class and its own extension + stubbed ExtDep are emitted.
       expect(output, contains('class RootApiWrapper'));
@@ -646,10 +677,9 @@ public extension OuterContainer.NestedApi {
     }, timeout: const Timeout(Duration(minutes: 5)));
 
     test('included enum emits cases, members, and its extension', () async {
-      final output = await generateFiltered(
-        'enum_only.swift',
-        (d) => d.name == 'FilteredEnum',
-      );
+      final output = await generateFiltered('enum_only.swift', [
+        includeByName({'FilteredEnum'}),
+      ]);
 
       expect(output, contains('class FilteredEnumWrapper'));
       expect(output, contains('var plain'));
@@ -672,10 +702,9 @@ public extension OuterContainer.NestedApi {
     }, timeout: const Timeout(Duration(minutes: 5)));
 
     test('included nested type emits its extension cleanly', () async {
-      final output = await generateFiltered(
-        'nested_only.swift',
-        (d) => d.name == 'NestedApi',
-      );
+      final output = await generateFiltered('nested_only.swift', [
+        includeByName({'NestedApi'}),
+      ]);
 
       expect(output, contains('class OuterContainerWrapper'));
       expect(output, contains('class NestedApiWrapper'));
@@ -689,5 +718,100 @@ public extension OuterContainer.NestedApi {
       expect(output, isNot(contains('ExcludedTarget')));
       expect(output, isNot(contains('FilteredEnum')));
     }, timeout: const Timeout(Duration(minutes: 5)));
+
+    test(
+      'excluding method, property, and initializer omits them and their deps',
+      () async {
+        final output = await generateFiltered('member_filtered.swift', [
+          Visitor(
+            swiftClass: (c) {
+              if (c.name == 'MemberFilteredApi') c.isIncluded = true;
+            },
+            property: (p) {
+              if (p.name == 'droppedProp') p.isIncluded = false;
+            },
+            method: (m) {
+              if (m.name == 'droppedMethod') m.isIncluded = false;
+            },
+            initializer: (i) {
+              if (i.params.isNotEmpty) i.isIncluded = false;
+            },
+          ),
+        ]);
+
+        expect(output, contains('class MemberFilteredApiWrapper'));
+        expect(output, contains('var keptProp'));
+        expect(output, contains('func keptMethod'));
+        expect(output, contains('override public init()'));
+        expect(output, isNot(contains('droppedProp')));
+        expect(output, isNot(contains('droppedMethod')));
+        expect(output, isNot(contains('CasePayloadWrapper')));
+        expect(output, isNot(contains('EnumMemberDepWrapper')));
+        expect(output, isNot(contains('ExtDepWrapper')));
+      },
+      timeout: const Timeout(Duration(minutes: 5)),
+    );
+
+    test('excluding enum case omits case and its payload dependency', () async {
+      final output = await generateFiltered('enum_case_filtered.swift', [
+        Visitor(
+          enumClass: (e) {
+            if (e.name == 'FilteredEnum') e.isIncluded = true;
+          },
+          enumCase: (c) {
+            if (c.name == 'loaded') c.isIncluded = false;
+          },
+        ),
+      ]);
+
+      expect(output, contains('class FilteredEnumWrapper'));
+      expect(output, contains('var plain'));
+      expect(output, isNot(contains('func loaded')));
+      expect(output, isNot(contains('CasePayloadWrapper')));
+    }, timeout: const Timeout(Duration(minutes: 5)));
+
+    test(
+      'includeExtensions = false omits extension on included class',
+      () async {
+        final output = await generateFiltered('no_extensions.swift', [
+          Visitor(
+            swiftClass: (c) {
+              if (c.name == 'RootApi') {
+                c.isIncluded = true;
+                c.includeExtensions = false;
+              }
+            },
+          ),
+        ]);
+
+        expect(output, contains('class RootApiWrapper'));
+        expect(output, isNot(contains('extension RootApiWrapper')));
+        expect(output, isNot(contains('rootExtMethod')));
+        expect(output, isNot(contains('ExtDepWrapper')));
+      },
+      timeout: const Timeout(Duration(minutes: 5)),
+    );
+
+    test(
+      'Extension.isIncluded = true emits extension and stubs excluded target',
+      () async {
+        final output = await generateFiltered('explicit_extension.swift', [
+          Visitor(
+            extension: (e) {
+              if (e.extendedType.name == 'ExcludedTarget') {
+                e.isIncluded = true;
+              }
+            },
+          ),
+        ]);
+
+        expect(output, contains('class ExcludedTargetWrapper'));
+        expect(output, contains('This wrapper is a stub.'));
+        expect(output, contains('extension ExcludedTargetWrapper'));
+        expect(output, contains('excludedExtMethod'));
+        expect(output, contains('class ExtDepWrapper'));
+      },
+      timeout: const Timeout(Duration(minutes: 5)),
+    );
   });
 }
