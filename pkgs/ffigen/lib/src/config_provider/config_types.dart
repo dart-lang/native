@@ -435,16 +435,22 @@ List<String> computeCompilerOpts({
   required FfiGenerator config,
   required Logger logger,
   String? libclangDylibPath,
-}) => [
-  if (config.input.appendCompilerOptions ||
-      config.input.compilerOptions == null)
-    ...defaultCompilerOpts(
-      logger,
-      cpp: config.cpp != null,
-      libclangDylibPath: libclangDylibPath,
-    ),
-  if (config.input.compilerOptions != null) ...config.input.compilerOptions!,
-];
+}) {
+  final userOpts = config.input.compilerOptions;
+  return [
+    if (config.input.appendCompilerOptions || userOpts == null)
+      ...defaultCompilerOpts(
+        logger,
+        // Objective-C mode always passes -isysroot in parser.dart, so clang
+        // already resolves <sdk>/usr/include from the target SDK and must not
+        // get host macOS stdlib -I flags.
+        macIncludeStdLib: config.objectiveC == null,
+        cpp: config.cpp != null,
+        libclangDylibPath: libclangDylibPath,
+      ),
+    ...?userOpts,
+  ];
+}
 
 /// Handles config for automatically added compiler options.
 class CompilerOptsAuto {
