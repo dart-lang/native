@@ -2,7 +2,7 @@
 
 - Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
   fix AGP 9.3 warnings.
-- Bump the minimum `package:jni` version to 1.3.0-wip for the regenerated bindings.
+- Bump the minimum `package:jni` version to 1.3.0 for the regenerated bindings.
 
 ## 1.1.0
 

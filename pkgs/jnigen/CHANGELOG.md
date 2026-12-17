@@ -6,6 +6,12 @@
   without generating duplicate Dart declarations.
 - Stop adding an enclosing-instance parameter to static methods of inner
   classes.
+- Generated interface mixins use the class's type parameters in methods that
+  come after a static generic method. Before, the type variable of the static
+  method was used there. Classes that implement such a mixin may need to change
+  the types of their overrides.
+- Kotlin `suspend` functions that return a type variable keep its
+  non-nullability.
 - Bump required `package:jni` version to `1.3`.
 
 ## 1.1.2

@@ -4,7 +4,9 @@
   `$JMap` and `$JMap$JEntry` mixins. When implementing `$JList<JString>`, change
   a `get` override that returns `JObject?` to return `JString?`. The same
   applies to other overrides that return an element, key or value, such as
-  `$JMap.get`, `$JMap.put` and `$JMap$JEntry.getKey`.
+  `$JMap.get`, `$JMap.put` and `$JMap$JEntry.getKey`. This is technically a
+  **Breaking Change**, but it's unlikely anyone is actually implementing these
+  collections.
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
 - Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
   fix AGP 9.3 warnings.
