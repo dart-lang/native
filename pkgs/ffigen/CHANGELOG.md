@@ -1,5 +1,7 @@
-## 23.1.0-wip
+## 24.0.0-wip
 
+- __Breaking change__: Generate `Object?` instead of `Object` for `Dart_Handle`
+  (`ffi.Handle`) (#3995).
 - Add `target`, `sdk`, and `enableModules` options to `ObjectiveC` for targeting
   non-host Apple SDKs and Clang modules (`enableModules` disables macro
   extraction to work around an LLVM 23 hang/OOM on Apple SDK frameworks), and

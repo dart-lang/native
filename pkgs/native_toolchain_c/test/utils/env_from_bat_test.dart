@@ -42,11 +42,58 @@ void main() {
     );
 
     // A bare `vcvars64.bat` isn't found if `NoDefaultCurrentDirectoryInExePath`
-    // is set.
-    expect(
-      processManager.invocations.single.command.single,
-      contains(r'&& .\vcvars64.bat '),
+    // is set. `cmd.exe` must be invoked directly with `runInShell: false` and
+    // separate shell tokens for compatibility with Dart 3.15+ (BatBadBut fix).
+    final invocation = processManager.invocations.single;
+    expect(invocation.runInShell, isFalse);
+    expect(invocation.command.first.toLowerCase(), endsWith('cmd.exe'));
+    expect(invocation.command.skip(1).toList(), [
+      '/d',
+      '/c',
+      'set',
+      '&&',
+      'echo',
+      '=======',
+      '&&',
+      r'.\vcvars64.bat',
+      '>',
+      'nul',
+      '&&',
+      'set',
+    ]);
+  });
+
+  test('passes batch file arguments as separate tokens', () async {
+    final processManager = FakeProcessManager([
+      const FakeCommand(stdout: '=======\r\n'),
+    ]);
+
+    await environmentFromBatchFile(
+      Uri.file('C:/some/path/vcvarsall.bat'),
+      arguments: ['x64', 'uwp', '10.0'],
+      processManager: processManager,
     );
+
+    final invocation = processManager.invocations.single;
+    expect(invocation.runInShell, isFalse);
+    expect(invocation.command.first.toLowerCase(), endsWith('cmd.exe'));
+    expect(invocation.command.skip(1).toList(), [
+      '/d',
+      '/c',
+      'set',
+      '&&',
+      'echo',
+      '=======',
+      '&&',
+      r'.\vcvarsall.bat',
+      'x64',
+      'uwp',
+      '10.0',
+      '>',
+      'nul',
+      '&&',
+      'set',
+    ]);
   });
 
   test('throws if running the batch file fails', () async {
@@ -98,4 +145,23 @@ void main() {
       expect(result, {'NTC_ENV_FROM_BAT_TEST': 'hello'});
     },
   );
+
+  test('passes arguments to batch file with spaces in name', () async {
+    if (!Platform.isWindows) {
+      // Running a batch file needs cmd.exe.
+      return;
+    }
+    final tempUri = await tempDirForTest();
+    final batchFile = File.fromUri(tempUri.resolve('set env.bat'));
+    await batchFile.writeAsString(
+      '@set NTC_ARG_1=%1\r\n@set NTC_ARG_2=%2\r\n',
+    );
+
+    final result = await environmentFromBatchFile(
+      batchFile.uri,
+      arguments: ['hello', 'world'],
+    );
+
+    expect(result, {'NTC_ARG_1': 'hello', 'NTC_ARG_2': 'world'});
+  });
 }

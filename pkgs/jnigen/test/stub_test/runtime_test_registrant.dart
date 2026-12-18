@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import '../test_util/callback_types.dart';
-import 'bindings.dart';
+import 'bindings.g.dart';
 
 void registerTests(String groupName, TestRunnerCallback test) {
   group(groupName, () {

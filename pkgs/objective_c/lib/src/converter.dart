@@ -9,7 +9,7 @@ import 'ns_dictionary.dart';
 import 'ns_number.dart';
 import 'ns_set.dart';
 import 'ns_string.dart';
-import 'objective_c_bindings_generated.dart';
+import 'objective_c_bindings.g.dart';
 
 ObjCObject _defaultObjCConverter(Object o) =>
     throw UnimplementedError('No conversion for $o');

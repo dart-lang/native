@@ -18,7 +18,7 @@ const preamble = '''
 JniGenerator getConfig() {
   final testRoot = join('test', 'stub_test');
   final javaPath = join(testRoot, 'java');
-  final dartPath = join(testRoot, 'bindings.dart');
+  final dartPath = join(testRoot, 'bindings.g.dart');
 
   final javaFiles = [
     join('com', 'example', 'A.java'),

@@ -14,7 +14,7 @@ resolution: workspace
 
 dependencies:
   ffi: ^2.1.0
-  ffigen: ^23.0.0
+  ffigen: ^24.0.0-wip
   logging: ^1.3.0
   objective_c: ^9.7.0-wip
   pub_semver: ^2.2.0

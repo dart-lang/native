@@ -27,7 +27,7 @@ void main() {
                 packagePathForTests,
                 'test',
                 'native_objc_test',
-                'ns_range_test_bindings.dart',
+                'ns_range_test_bindings.g.dart',
               ),
             ),
           ),
@@ -61,7 +61,7 @@ void main() {
         packagePathForTests,
         'test',
         'native_objc_test',
-        'ns_range_test_bindings.dart',
+        'ns_range_test_bindings.g.dart',
       );
       expectNoAnalysisErrors(file);
       bindings = File(file).readAsStringSync();

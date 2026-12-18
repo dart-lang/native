@@ -51,7 +51,7 @@ class TestGenerator {
     objWrapperFile = path.join(tempDir, '${name}_wrapper.o');
     objObjCFile = path.join(tempDir, '${name}_output_m.o');
     dylibFile = path.join(tempDir, '$name.dylib');
-    actualOutputFile = path.join(testDir, '${name}_bindings.dart');
+    actualOutputFile = path.join(testDir, '${name}_bindings.g.dart');
   }
 
   Future<void> generateBindings([Target? target]) async =>

@@ -59,7 +59,7 @@ ${strings.functions}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_varargs_bindings.dart',
+          '_expected_varargs_bindings.g.dart',
         ],
       );
     });
@@ -113,7 +113,7 @@ ${strings.headers}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_varargs_visitor_bindings.dart',
+          '_expected_varargs_visitor_bindings.g.dart',
         ],
       );
     });

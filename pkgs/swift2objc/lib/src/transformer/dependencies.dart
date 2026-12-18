@@ -28,17 +28,14 @@ class FindIncludesVisitation extends Visitation {
   void visitExtensionDeclaration(ExtensionDeclaration node) {
     if (node.isBuiltIn) return;
     final target = node.extendedType.declaration;
-    if (target.isBuiltIn) return;
+    if (target is! CompoundDeclaration || target.isBuiltIn) return;
     if (node.properties.isEmpty &&
         node.methods.isEmpty &&
         node.initializers.isEmpty) {
       return;
     }
 
-    final includedByTarget =
-        target is CompoundDeclaration &&
-        target.isIncluded &&
-        target.includeExtensions;
+    final includedByTarget = target.isIncluded && target.includeExtensions;
     if (node.isIncluded || includedByTarget) {
       includes.add(node);
     }

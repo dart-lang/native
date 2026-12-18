@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// Extra code inserted into lib/src/objective_c_bindings_generated.dart by
+// Extra code inserted into lib/src/objective_c_bindings.g.dart by
 // tool/generate_code.dart. If a class with the same name is found in the
 // generated code, the methods etc are merged. If there is no matching class,
 // the class is added at the end of the generated code.

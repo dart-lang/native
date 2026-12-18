@@ -27,7 +27,7 @@ Future<String> bindingsForVersion({
             packagePathForTests,
             'test',
             'native_objc_test',
-            'deprecated_test_bindings.dart',
+            'deprecated_test_bindings.g.dart',
           ),
         ),
       ),
@@ -95,7 +95,7 @@ Future<String> bindingsForVersion({
     packagePathForTests,
     'test',
     'native_objc_test',
-    'deprecated_test_bindings.dart',
+    'deprecated_test_bindings.g.dart',
   );
   expectNoAnalysisErrors(file);
   return File(file).readAsStringSync();

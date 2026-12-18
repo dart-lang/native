@@ -9,7 +9,7 @@ import 'package:ffigen/src/header_parser.dart' show parse;
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 import '../test_utils.dart';
-import '_expected_native_test_bindings.dart';
+import '_expected_native_test_bindings.g.dart';
 import 'native_test_config.dart' as native_test_config;
 
 void main() {
@@ -24,7 +24,7 @@ void main() {
         context,
         parse(context),
         'native_test_bindings.dart',
-        ['test', 'native_test', '_expected_native_test_bindings.dart'],
+        ['test', 'native_test', '_expected_native_test_bindings.g.dart'],
       );
     });
 
