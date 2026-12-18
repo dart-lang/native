@@ -2,6 +2,8 @@
 
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
+- Fix references to types nested more than one level deep (e.g. `A.B.C`),
+  which were missing the outer type names.
 
 ## 0.3.1
 
