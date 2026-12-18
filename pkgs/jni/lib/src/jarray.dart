@@ -41,16 +41,18 @@ extension type JArray<E extends JObject?>._(JObject _$this) implements JObject {
   static JArray<$E> _newArray<$E extends JObject?>(JClass jClass, int length,
       [$E? fill]) {
     final classRef = jClass.reference;
-    final fillRef = fill?.reference ?? jNullReference;
-    final array = JObject.fromReference(
-      JGlobalReference(Jni.env.NewObjectArray(
-        length,
-        classRef.pointer,
-        fillRef.pointer,
-      )),
-    ) as JArray<$E>;
-    classRef.release();
-    return array;
+    try {
+      final fillRef = fill?.reference ?? jNullReference;
+      return JObject.fromReference(
+        JGlobalReference(Jni.env.NewObjectArray(
+          length,
+          classRef.pointer,
+          fillRef.pointer,
+        )),
+      ) as JArray<$E>;
+    } finally {
+      classRef.release();
+    }
   }
 
   /// Creates a [JArray] of the given length with [fill] at each position.
@@ -66,8 +68,15 @@ extension type JArray<E extends JObject?>._(JObject _$this) implements JObject {
   /// Creates a [JArray] from [elements].
   static JArray<$E> of<$E extends JObject?>(
       JType<$E> elementType, Iterable<$E> elements) {
-    final len = elements.length;
-    return _newArray<$E>(elementType.jClass, len)..setRange(0, len, elements);
+    final list = elements is List<$E> ? elements : elements.toList();
+    final array = _newArray<$E>(elementType.jClass, list.length);
+    try {
+      array.setRange(0, list.length, list);
+      return array;
+    } catch (_) {
+      array.release();
+      rethrow;
+    }
   }
 
   /// The number of elements in this array.
@@ -97,9 +106,40 @@ extension type JArray<E extends JObject?>._(JObject _$this) implements JObject {
   void setRange(int start, int end, Iterable<E> iterable, [int skipCount = 0]) {
     RangeError.checkValidRange(start, end, length);
     final rangeLength = end - start;
-    final it = iterable.skip(skipCount).take(rangeLength);
-    for (final (index, element) in it.indexed) {
-      this[index] = element;
+    if (rangeLength == 0) return;
+    RangeError.checkNotNegative(skipCount, 'skipCount');
+
+    if (iterable is _JArrayListView<E>) {
+      final source = iterable._jarray;
+      if (source.length - skipCount < rangeLength) {
+        throw StateError('Too few elements');
+      }
+      final backwards = skipCount < start;
+      for (var i = 0; i < rangeLength; i++) {
+        final offset = backwards ? rangeLength - 1 - i : i;
+        final element = source[skipCount + offset];
+        try {
+          this[start + offset] = element;
+        } finally {
+          element?.release();
+        }
+      }
+    } else if (iterable is List<E>) {
+      if (iterable.length - skipCount < rangeLength) {
+        throw StateError('Too few elements');
+      }
+      for (var i = 0; i < rangeLength; i++) {
+        this[start + i] = iterable[skipCount + i];
+      }
+    } else {
+      final elements =
+          iterable.skip(skipCount).take(rangeLength).toList(growable: false);
+      if (elements.length < rangeLength) {
+        throw StateError('Too few elements');
+      }
+      for (var i = 0; i < rangeLength; i++) {
+        this[start + i] = elements[i];
+      }
     }
   }
 }
@@ -121,6 +161,11 @@ final class _JArrayListView<E extends JObject?>
   @override
   void operator []=(int index, E value) {
     _jarray[index] = value;
+  }
+
+  @override
+  void setRange(int start, int end, Iterable<E> iterable, [int skipCount = 0]) {
+    _jarray.setRange(start, end, iterable, skipCount);
   }
 }
 

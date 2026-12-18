@@ -282,4 +282,105 @@ void run({required TestRunnerCallback testRunner}) {
       expect(set.length, 3);
     });
   });
+  testRunner('[]= / length= / removeRange / clear / insert do not leak', () {
+    using((arena) {
+      final (jlist, refs) = makeTrackedJList(['a', 'b', 'c', 'd', 'e'], arena);
+      jlist.releasedBy(arena);
+      final list = jlist.asDart();
+      'x'.toJString().use((x) => list[0] = x);
+      expectCollected([refs[0]]);
+      list.length = 4;
+      expectCollected([refs[4]]);
+      'y'.toJString().use((y) => list.insert(1, y));
+      expect(list.length, 5);
+      list.removeRange(2, 4);
+      expectCollected([refs[1], refs[2]]);
+      expect('b'.toJString().use(list.contains), isFalse);
+      expect('d'.toJString().use(list.remove), isTrue);
+      expectCollected([refs[3]]);
+      list.clear();
+      expect(list.isEmpty, isTrue);
+    });
+  });
+  testRunner('indexOf / lastIndexOf edge cases do not leak', () {
+    using((arena) {
+      final (jlist, refs) = makeTrackedJList(['a', 'b', 'a'], arena);
+      final listRef = makeWeakRef(jlist, arena);
+      jlist.use((jlist) {
+        final list = jlist.asDart();
+        'a'.toJString().use((a) {
+          expect(list.indexOf(a, -5), 0);
+          expect(list.indexOf(a, 1), 2);
+          expect(list.indexOf(a, 3), -1);
+          expect(list.lastIndexOf(a, -1), -1);
+          expect(list.lastIndexOf(a, 1), 0);
+          expect(list.lastIndexOf(a, 10), 2);
+        });
+        final List<Object?> asObjList = list;
+        expect(asObjList.indexOf(123), -1);
+        expect(asObjList.indexOf(null), -1);
+        expect(asObjList.lastIndexOf(123), -1);
+        expect(asObjList.lastIndexOf(null), -1);
+      });
+      expectCollected([listRef, ...refs]);
+      <JString>[].toJList().use((empty) {
+        final list = empty.asDart();
+        'a'.toJString().use((a) {
+          expect(list.indexOf(a), -1);
+          expect(list.lastIndexOf(a), -1);
+        });
+      });
+    });
+  });
+  testRunner('addAll and insertAll including self-insertion do not leak', () {
+    using((arena) {
+      final (jlist, refs) = makeTrackedJList(['a', 'b'], arena);
+      final listRef = makeWeakRef(jlist, arena);
+      jlist.use((jlist) {
+        final list = jlist.asDart();
+        list.addAll(list);
+        expect(list.length, 4);
+        list.insertAll(1, list);
+        expect(list.length, 8);
+        'z'.toJString().use((z) => list.insertAll(0, [z].where((_) => true)));
+        expect(list.length, 9);
+        expect(list[0].toDartString(releaseOriginal: true), 'z');
+        expect(() => list.insertAll(-1, const []), throwsRangeError);
+        expect(() => list.insertAll(10, const []), throwsRangeError);
+      });
+      expectCollected([listRef, ...refs]);
+    });
+  });
+  testRunner('toString does not leak and handles null and self-reference', () {
+    using((arena) {
+      final (jlist, refs) = makeTrackedJList(['a', 'b'], arena);
+      final listRef = makeWeakRef(jlist, arena);
+      jlist.use((jlist) => expect(jlist.asDart().toString(), '[a, b]'));
+      expectCollected([listRef, ...refs]);
+
+      expect(testNullableDataList(arena).asDart().toString(), '[1, 2, null]');
+
+      final self = <JObject>[].toJList()..releasedBy(arena);
+      self.add(self);
+      expect(self.asDart().toString(), '[(this Collection)]');
+    });
+  });
+  testRunner('toJList releases allocated JArrayList if iterable throws', () {
+    using((arena) {
+      late final JObject elemRef;
+      Iterable<JString> throwing() sync* {
+        final s = 'first'.toJString();
+        elemRef = makeWeakRef(s, arena);
+        try {
+          yield s;
+        } finally {
+          s.release();
+        }
+        throw StateError('boom');
+      }
+
+      expect(() => throwing().toJList(), throwsStateError);
+      expectCollected([elemRef]);
+    });
+  });
 }

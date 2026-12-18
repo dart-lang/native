@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:collection';
 import 'dart:io';
 
 import 'package:jni/jni.dart';
@@ -260,4 +261,136 @@ void run({required TestRunnerCallback testRunner}) {
       expect(map.length, 2);
     });
   });
+  testRunner('[]= / addAll / keys / values / clear do not leak', () {
+    using((arena) {
+      final (jmap, refs) = makeTrackedJMap({'a': '1', 'b': '2'}, arena);
+      final mapRef = makeWeakRef(jmap, arena);
+      jmap.use((jmap) {
+        final map = jmap.asDart();
+        expect(map.isEmpty, isFalse);
+        'a'.toJString().use((a) => 'x'.toJString().use((x) => map[a] = x));
+        expectCollected([refs[1]]);
+        expect('b'.toJString().use(map.containsKey), isTrue);
+        expect('2'.toJString().use(map.containsValue), isTrue);
+        map.addAll(map);
+        expect(map.keys.length, 2);
+        expect(map.keys.isEmpty, isFalse);
+        expect('b'.toJString().use(map.keys.contains), isTrue);
+        expect(map.values.length, 2);
+        expect(map.values.isEmpty, isFalse);
+        expect('2'.toJString().use(map.values.contains), isTrue);
+        for (final k in map.keys) {
+          k.release();
+        }
+        for (final v in map.values) {
+          v.release();
+        }
+        'b'.toJString().use(map.remove)?.release();
+        expectCollected([refs[2], refs[3]]);
+        map.clear();
+        expect(map.isEmpty, isTrue);
+      });
+      expectCollected([mapRef, ...refs]);
+    });
+  });
+  testRunner('containsValue checks V (not K) on ConcurrentHashMap', () {
+    using((arena) {
+      final chmClass = JClass.forName('java/util/concurrent/ConcurrentHashMap')
+        ..releasedBy(arena);
+      final chm = (chmClass.constructorId('()V')(chmClass, [])
+          as JMap<JString?, JString>)
+        ..releasedBy(arena);
+      final map = chm.asDart();
+      'k'.toJString().use((k) => 'v'.toJString().use((v) => map[k] = v));
+      final Map<Object?, Object?> mapAsObj = map;
+      expect(mapAsObj.containsValue(null), isFalse);
+      expect(mapAsObj.containsValue(42), isFalse);
+    });
+  });
+  testRunner('forEach and map work on access-ordered LinkedHashMap cleanly',
+      () {
+    using((arena) {
+      final lhmClass = JClass.forName('java/util/LinkedHashMap')
+        ..releasedBy(arena);
+      final lhmCtor = lhmClass.constructorId('(IFZ)V');
+      final jmap = lhmCtor(lhmClass, [JValueInt(16), JValueFloat(0.75), 1])
+          as JMap<JString, JString>;
+      final mapRef = makeWeakRef(jmap, arena);
+      jmap.use((jmap) {
+        final map = jmap.asDart();
+        'a'.toJString().use((k) => '1'.toJString().use((v) => map[k] = v));
+        'b'.toJString().use((k) => '2'.toJString().use((v) => map[k] = v));
+
+        final owned = <(JString, JString)>[];
+        map.forEach((k, v) => owned.add((k, v)));
+        expect(
+          [
+            for (final (k, v) in owned)
+              '${k.toDartString(releaseOriginal: true)}='
+                  '${v.toDartString(releaseOriginal: true)}',
+          ],
+          ['a=1', 'b=2'],
+        );
+
+        final mapped = map.map((k, v) => MapEntry(
+              k.toDartString(releaseOriginal: true),
+              v.toDartString(releaseOriginal: true),
+            ));
+        expect(mapped, {'a': '1', 'b': '2'});
+
+        expect(
+          () => map.forEach((k, v) {
+            k.release();
+            v.release();
+            throw StateError('stop');
+          }),
+          throwsStateError,
+        );
+      });
+      expectCollected([mapRef]);
+    });
+  });
+  testRunner('toJMap releases allocated JHashMap if addAll throws', () {
+    using((arena) {
+      late final JObject keyRef;
+      late final JObject valRef;
+      final badMap = _ThrowingMap(() {
+        final k = 'k'.toJString();
+        final v = 'v'.toJString();
+        keyRef = makeWeakRef(k, arena);
+        valRef = makeWeakRef(v, arena);
+        return (k, v);
+      });
+      expect(badMap.toJMap, throwsStateError);
+      expectCollected([keyRef, valRef]);
+    });
+  });
+}
+
+final class _ThrowingMap extends MapBase<JString, JString> {
+  final (JString, JString) Function() _firstEntry;
+  _ThrowingMap(this._firstEntry);
+
+  @override
+  void forEach(void Function(JString key, JString value) action) {
+    final (k, v) = _firstEntry();
+    try {
+      action(k, v);
+    } finally {
+      k.release();
+      v.release();
+    }
+    throw StateError('boom');
+  }
+
+  @override
+  JString? operator [](Object? key) => null;
+  @override
+  void operator []=(JString key, JString value) {}
+  @override
+  void clear() {}
+  @override
+  Iterable<JString> get keys => const [];
+  @override
+  JString? remove(Object? key) => null;
 }

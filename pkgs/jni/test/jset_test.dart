@@ -221,4 +221,75 @@ void run({required TestRunnerCallback testRunner}) {
       expect(set, isNot(setCopy));
     });
   });
+  testRunner('null-rejecting TreeSet contains and remove', () {
+    using((arena) {
+      final treeSetClass = JClass.forName('java/util/TreeSet')
+        ..releasedBy(arena);
+      final treeSet = (treeSetClass.constructorId('()V')(treeSetClass, [])
+          as JSet<JString>)
+        ..releasedBy(arena);
+      final dartTree = treeSet.asDart();
+      for (final s in ['1', '4', '5']) {
+        s.toJString().use(dartTree.add);
+      }
+      final Set<Object?> treeAsObj = dartTree;
+      expect(treeAsObj.contains(null), isFalse);
+      expect(treeAsObj.remove(null), isFalse);
+    });
+  });
+  testRunner('set operations, bulk ops, and iterator do not leak', () {
+    using((arena) {
+      final (jset, refs) = makeTrackedJSet(['a', 'b'], arena);
+      final setRef = makeWeakRef(jset, arena);
+      jset.use((jset) {
+        final set = jset.asDart();
+        expect(set.isEmpty, isFalse);
+        expect('a'.toJString().use(set.contains), isTrue);
+        set.addAll(set);
+        expect(set.containsAll(set), isTrue);
+        expect('a'.toJString().use(set.remove), isTrue);
+        expectCollected([refs[0]]);
+        set.clear();
+        expect(set.isEmpty, isTrue);
+      });
+      expectCollected([setRef, ...refs]);
+
+      // Collections.singleton iterator holds a strong ref to the element.
+      final collections = JClass.forName('java/util/Collections')
+        ..releasedBy(arena);
+      final singleton = collections.staticMethodId(
+        'singleton',
+        '(Ljava/lang/Object;)Ljava/util/Set;',
+      );
+      final elem = 'only'.toJString();
+      final elemRef = makeWeakRef(elem, arena);
+      final singleSet =
+          singleton(collections, JSet.type, [elem]) as JSet<JString>;
+      elem.release();
+      singleSet.use((s) {
+        for (final item in s.asDart()) {
+          item.release();
+        }
+      });
+      expectCollected([elemRef]);
+    });
+  });
+  testRunner('toJSet releases allocated JHashSet if iterable throws', () {
+    using((arena) {
+      late final JObject elemRef;
+      Iterable<JString> throwing() sync* {
+        final s = 'first'.toJString();
+        elemRef = makeWeakRef(s, arena);
+        try {
+          yield s;
+        } finally {
+          s.release();
+        }
+        throw StateError('boom');
+      }
+
+      expect(() => throwing().toJSet(), throwsStateError);
+      expectCollected([elemRef]);
+    });
+  });
 }

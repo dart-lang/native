@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:ffi/ffi.dart';
 import 'package:jni/jni.dart';
 import 'package:jni/src/build_util/build_util.dart';
+import 'package:test/test.dart';
 
 typedef TestCaseCallback = void Function();
 typedef TestRunnerCallback = void
@@ -99,18 +100,87 @@ final _runtimeGc = _runtimeClass.instanceMethodId('gc', '()V');
 JObject makeWeakRef(JObject target, Arena arena) =>
     _weakRefCtor(_weakRefClass, [target])..releasedBy(arena);
 
-/// Triggers Java GC (without triggering Dart GC) and returns whether the
-/// referent of [weakRef] has been collected.
-bool isJavaObjectCollected(JObject weakRef) {
+bool _isAlive(JObject weakRef) {
+  final referent = _weakRefGet.callNullable(weakRef, JObject.type, []);
+  if (referent == null) return false;
+  referent.release();
+  return true;
+}
+
+List<JObject> _uncollected(List<JObject> weakRefs) {
+  var remaining = weakRefs;
   // Runtime.getRuntime().gc() is only a hint to the JVM, and some collectors or
   // runtimes may require multiple cycles to clear WeakReferences.
-  for (var i = 0; i < 5; i++) {
+  for (var i = 0; i < 5 && remaining.isNotEmpty; i++) {
     _runtimeGc(_runtime, jvoid.type, []);
-    final referent = _weakRefGet.callNullable(weakRef, JObject.type, []);
-    if (referent == null) {
-      return true;
-    }
-    referent.release();
+    remaining = [
+      for (final ref in remaining)
+        if (_isAlive(ref)) ref,
+    ];
   }
-  return false;
+  return remaining;
 }
+
+/// Triggers Java GC (without triggering Dart GC) and returns whether the
+/// referent of [weakRef] has been collected.
+bool isJavaObjectCollected(JObject weakRef) => _uncollected([weakRef]).isEmpty;
+
+/// Asserts that every referent in [weakRefs] is collected by the JVM.
+void expectCollected(List<JObject> weakRefs) {
+  expect(_uncollected(weakRefs), isEmpty);
+}
+
+/// Creates a [JList] of fresh [JString]s and tracks each element in [arena].
+/// The caller owns the returned [JList].
+(JList<JString>, List<JObject>) makeTrackedJList(
+    List<String> values, Arena arena) {
+  final list = <JString>[].toJList();
+  return (list, _trackStrings(values, arena, list.add));
+}
+
+/// Creates a [JSet] of fresh [JString]s and tracks each element in [arena].
+/// The caller owns the returned [JSet].
+(JSet<JString>, List<JObject>) makeTrackedJSet(
+    List<String> values, Arena arena) {
+  final set = <JString>{}.toJSet();
+  return (set, _trackStrings(values, arena, set.add));
+}
+
+/// Creates a [JMap] of fresh [JString] entries and tracks keys/values in
+/// [arena]. The caller owns the returned [JMap].
+(JMap<JString, JString>, List<JObject>) makeTrackedJMap(
+    Map<String, String> entries, Arena arena) {
+  final map = <JString, JString>{}.toJMap();
+  final refs = <JObject>[];
+  for (final e in entries.entries) {
+    e.key.toJString().use((k) => e.value.toJString().use((v) {
+          refs.addAll([makeWeakRef(k, arena), makeWeakRef(v, arena)]);
+          map.put(k, v)?.release();
+        }));
+  }
+  return (map, refs);
+}
+
+/// Creates a [JArray] of fresh [JString]s and tracks each element in [arena].
+/// The caller owns the returned [JArray].
+(JArray<JString>, List<JObject>) makeTrackedJArray(
+    List<String> values, Arena arena) {
+  return using((tmp) {
+    final strings = [for (final v in values) v.toJString()..releasedBy(tmp)];
+    final refs = [for (final s in strings) makeWeakRef(s, arena)];
+    return (JArray.of(JString.type, strings), refs);
+  });
+}
+
+List<JObject> _trackStrings(
+  List<String> values,
+  Arena arena,
+  void Function(JString value) add,
+) =>
+    [
+      for (final value in values)
+        value.toJString().use((s) {
+          add(s);
+          return makeWeakRef(s, arena);
+        }),
+    ];

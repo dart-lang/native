@@ -556,4 +556,86 @@ void run({required TestRunnerCallback testRunner}) {
       expect(arr[0], isNull);
     });
   });
+  testRunner('JArray.setRange offset, bounds, short iterable, self-overlap',
+      () {
+    List<String> toStrings(JArray<JString> arr) => [
+          for (var i = 0; i < arr.length; i++)
+            arr[i].toDartString(releaseOriginal: true),
+        ];
+
+    using((arena) {
+      final (arr, _) = makeTrackedJArray(['a', 'b', 'c', 'd', 'e'], arena);
+      arr.releasedBy(arena);
+      final src = [
+        'w'.toJString()..releasedBy(arena),
+        'x'.toJString()..releasedBy(arena),
+        'y'.toJString()..releasedBy(arena),
+      ];
+      arr.setRange(1, 3, src, 1);
+      expect(toStrings(arr), ['a', 'x', 'y', 'd', 'e']);
+      arr.asDart().setRange(2, 4, src.where((_) => true));
+      expect(toStrings(arr), ['a', 'x', 'w', 'x', 'e']);
+
+      // Empty range is a no-op; invalid range / negative skipCount throw.
+      arr.setRange(2, 2, const [], -1);
+      expect(() => arr.setRange(-1, 2, src), throwsRangeError);
+      expect(() => arr.setRange(1, 6, src), throwsRangeError);
+      expect(() => arr.setRange(1, 2, src, -1), throwsRangeError);
+
+      // Short List and lazy Iterable throw StateError without partial writes.
+      expect(() => arr.setRange(0, 3, src, 1), throwsStateError);
+      expect(toStrings(arr), ['a', 'x', 'w', 'x', 'e']);
+      expect(
+        () => arr.setRange(0, 3, src.take(2)),
+        throwsStateError,
+      );
+      expect(toStrings(arr), ['a', 'x', 'w', 'x', 'e']);
+    });
+
+    // Self-overlapping copies in both directions without leaking element refs.
+    using((arena) {
+      final (arr, refs) = makeTrackedJArray(['a', 'b', 'c', 'd'], arena);
+      final arrRef = makeWeakRef(arr, arena);
+      arr.use((arr) {
+        arr.setRange(1, 4, arr.asDart(), 0);
+        expect(toStrings(arr), ['a', 'a', 'b', 'c']);
+        expectCollected([refs[3]]);
+        arr.asDart().setRange(0, 3, arr.asDart(), 1);
+        expect(toStrings(arr), ['a', 'b', 'c', 'c']);
+      });
+      expectCollected([arrRef, ...refs]);
+    });
+  });
+  testRunner('JArray.of iterates lazy iterable once and cleans up on throw',
+      () {
+    using((arena) {
+      var iterations = 0;
+      final items = [
+        'one'.toJString()..releasedBy(arena),
+        'two'.toJString()..releasedBy(arena),
+      ];
+      Iterable<JString> lazy() sync* {
+        iterations++;
+        yield* items;
+      }
+
+      JArray.of(JString.type, lazy()).use((arr) {
+        expect(iterations, 1);
+        expect(arr.length, 2);
+        expect(arr[0].toDartString(releaseOriginal: true), 'one');
+        expect(arr[1].toDartString(releaseOriginal: true), 'two');
+      });
+
+      // ArrayStoreException releases the partially constructed JArray.
+      final first = 'ok'.toJString();
+      final firstRef = makeWeakRef(first, arena);
+      final wrong = 1.toJInteger()..releasedBy(arena);
+      expect(
+        () => JArray.of<JObject>(JString.type, [first, wrong]),
+        throwsA(isA<JThrowable>()),
+      );
+      first.release();
+      expectCollected([firstRef]);
+    });
+  });
 }

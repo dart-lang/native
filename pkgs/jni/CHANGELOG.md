@@ -3,6 +3,17 @@
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.
 - Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
   fix AGP 9.3 warnings.
+- Fix JNI global reference leaks in `JIterator`, `JList`, `JSet`, `JMap`, and
+  `JArray` Dart collection adapters, including `JIterator` exhaustion/throw
+  cleanup, `JList` query/mutation methods (`[]=`, `length=`, `contains`,
+  `remove`, `insert`, `indexOf`, `lastIndexOf`, `removeRange`, `toString`),
+  `JMap` `[]=` and scoped `keys`/`values`/`forEach`/`map`, and
+  `toJList`/`toJSet`/`toJMap`/`JArray.of` error cleanup.
+- Fix `JArray.of` to iterate non-list `Iterable`s in a single pass; fix
+  `JArray.setRange` offset, short-iterable `StateError`, and self-overlapping
+  copy bugs; fix `JSet.contains`/`remove` and `JMap.containsValue` type checks;
+  fix `JMap.forEach`/`map` `ConcurrentModificationException` on access-ordered
+  `LinkedHashMap`.
 
 ## 1.2.1
 

@@ -29,52 +29,95 @@ final class _JMapAdapter<K extends JObject?, V extends JObject?>
   V? operator [](Object? key) => key is K ? _jmap.get(key) : null;
 
   @override
-  void operator []=(K key, V value) => _jmap.put(key, value);
+  void operator []=(K key, V value) => _jmap.put(key, value)?.release();
 
   @override
-  Iterable<K> get keys => _JMapKeySetAdapter<K>(_jmap.keySet()!);
+  Iterable<K> get keys => _JMapCollectionAdapter<K>(
+        _jmap,
+        () => _jmap.keySet()!,
+        _jmap.containsKey,
+      );
 
   @override
-  Iterable<V> get values => _JMapValueCollectionsAdapter<V>(_jmap.values()!);
+  Iterable<V> get values => _JMapCollectionAdapter<V>(
+        _jmap,
+        () => _jmap.values()!,
+        _jmap.containsValue,
+      );
 
   @override
-  bool containsKey(Object? key) => key is K ? _jmap.containsKey(key) : false;
+  bool containsKey(Object? key) => key is K && _jmap.containsKey(key);
 
   @override
-  bool containsValue(Object? key) =>
-      key is K ? _jmap.containsValue(key) : false;
+  bool containsValue(Object? value) => value is V && _jmap.containsValue(value);
+
+  @override
+  void addAll(Map<K, V> other) {
+    if (other is _JMapAdapter<K, V>) {
+      _jmap.putAll(other._jmap);
+      return;
+    }
+    super.addAll(other);
+  }
 
   @override
   void clear() => _jmap.clear();
 
   @override
   V? remove(Object? key) => key is K ? _jmap.remove(key) : null;
+
+  @override
+  void forEach(void Function(K key, V value) action) {
+    _jmap.entrySet()!.use((entrySet) {
+      entrySet.iterator()!.use((itr) {
+        while (itr.hasNext()) {
+          itr.next()!.use((entry) {
+            final key = entry.getKey() as K;
+            final V value;
+            try {
+              value = entry.getValue() as V;
+            } catch (_) {
+              key?.release();
+              rethrow;
+            }
+            action(key, value);
+          });
+        }
+      });
+    });
+  }
+
+  @override
+  Map<K2, V2> map<K2, V2>(MapEntry<K2, V2> Function(K key, V value) convert) {
+    final result = <K2, V2>{};
+    forEach((key, value) {
+      final entry = convert(key, value);
+      result[entry.key] = entry.value;
+    });
+    return result;
+  }
 }
 
-// Note: We could just use _JSetAdapter, except that Java's Map.keySet method
-// returns JSet<K?> instead of JSet<K>.
-final class _JMapKeySetAdapter<K extends JObject?> with Iterable<K> {
-  final JSet<K?> _keys;
+final class _JMapCollectionAdapter<E extends JObject?> with Iterable<E> {
+  final JMap<JObject?, JObject?> _jmap;
+  final JCollection<E?> Function() _getCollection;
+  final bool Function(E element) _contains;
 
-  _JMapKeySetAdapter(this._keys);
-
-  @override
-  int get length => _keys.size();
+  _JMapCollectionAdapter(this._jmap, this._getCollection, this._contains);
 
   @override
-  Iterator<K> get iterator => JIteratorAdapter<K>(_keys.iterator()!);
+  int get length => _jmap.size();
 
   @override
-  bool contains(Object? key) => key is K ? _keys.contains(key) : false;
-}
-
-final class _JMapValueCollectionsAdapter<V extends JObject?> with Iterable<V> {
-  final JCollection<V?> _values;
-
-  _JMapValueCollectionsAdapter(this._values);
+  bool get isEmpty => _jmap.isEmpty();
 
   @override
-  Iterator<V> get iterator => JIteratorAdapter<V>(_values.iterator()!);
+  Iterator<E> get iterator => _getCollection().use(
+        (c) => JIteratorAdapter<E>(c.iterator()!, releaseOnExhaustion: true),
+      );
+
+  @override
+  bool contains(Object? element) => element is E && _contains(element);
 }
 
 extension ToJavaMap<K extends JObject?, V extends JObject?> on Map<K, V> {
@@ -82,7 +125,12 @@ extension ToJavaMap<K extends JObject?, V extends JObject?> on Map<K, V> {
     // TODO(https://github.com/dart-lang/native/issues/2012): Remove this as
     // hack.
     final map = (JHashMap() as JObject) as JMap<K, V>;
-    map.asDart().addAll(this);
-    return map;
+    try {
+      map.asDart().addAll(this);
+      return map;
+    } catch (_) {
+      map.release();
+      rethrow;
+    }
   }
 }

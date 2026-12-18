@@ -25,15 +25,23 @@ final class _JSetAdapter<E extends JObject?> with SetBase<E> {
   int get length => _jset.size();
 
   @override
-  bool contains(Object? element) =>
-      element is JObject? ? _jset.contains(element) : false;
+  bool contains(Object? element) => element is E && _jset.contains(element);
+
+  @override
+  bool containsAll(Iterable<Object?> other) {
+    if (other is _JSetAdapter<E>) {
+      return _jset.containsAll(other._jset);
+    }
+    return super.containsAll(other);
+  }
 
   @override
   E? lookup(Object? element) => throw UnsupportedError(
       "Java's Set class has no equivalent of Dart's Set.lookup method.");
 
   @override
-  Iterator<E> get iterator => JIteratorAdapter<E>(_jset.iterator()!);
+  Iterator<E> get iterator =>
+      JIteratorAdapter<E>(_jset.iterator()!, releaseOnExhaustion: true);
 
   @override
   Set<E> toSet() => {...this};
@@ -42,7 +50,16 @@ final class _JSetAdapter<E extends JObject?> with SetBase<E> {
   bool add(E value) => _jset.add(value);
 
   @override
-  bool remove(Object? value) => value is JObject? ? _jset.remove(value) : false;
+  void addAll(Iterable<E> elements) {
+    if (elements is _JSetAdapter<E>) {
+      _jset.addAll(elements._jset);
+      return;
+    }
+    super.addAll(elements);
+  }
+
+  @override
+  bool remove(Object? value) => value is E && _jset.remove(value);
 
   @override
   void clear() => _jset.clear();
@@ -53,7 +70,12 @@ extension ToJavaSet<E extends JObject?> on Iterable<E> {
     // TODO(https://github.com/dart-lang/native/issues/2012): Remove this as
     // hack.
     final set = (JHashSet() as JObject) as JSet<E>;
-    set.asDart().addAll(this);
-    return set;
+    try {
+      set.asDart().addAll(this);
+      return set;
+    } catch (_) {
+      set.release();
+      rethrow;
+    }
   }
 }
