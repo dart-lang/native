@@ -7,62 +7,96 @@ import 'public_visitor.dart';
 
 export 'public_visitor.dart';
 
+part 'public_ast_builder.dart';
+
 /// Base class for all Swift public AST nodes.
-abstract class AstNode {
-  const AstNode();
+abstract base class AstNode {
+  const AstNode._();
 
   void accept(Visitor visitor);
 }
 
 /// Base class for AST nodes with a name.
-abstract class NamedNode extends AstNode {
-  const NamedNode();
+abstract base class NamedNode extends AstNode {
+  const NamedNode._() : super._();
 
   /// Original Swift name of this AST node.
   String get originalName;
 
   /// The name of this AST node.
+  ///
+  /// Currently read-only and returns [originalName]. Renaming support (a
+  /// setter) is planned for a future update.
   String get name => originalName;
 }
 
 /// Base class for named declaration AST nodes with a USR.
-abstract class DeclNode extends NamedNode {
-  const DeclNode();
+abstract base class DeclNode extends NamedNode {
+  const DeclNode._() : super._();
 
   /// USR identifier for this declaration.
   String get usr;
 }
 
-/// Base class for Swift compound type declarations ([SwiftClass], [Struct],
+/// Base class for AST nodes that contain Swift members ([Compound] and
+/// [Extension]).
+abstract base class HasMembers extends AstNode {
+  const HasMembers._() : super._();
+
+  /// USR identifier for this declaration.
+  String get usr;
+
+  /// Whether this declaration should be included in code generation.
+  bool get isIncluded;
+  set isIncluded(bool value);
+
+  /// Properties belonging to this declaration.
+  List<Property> get properties;
+
+  /// Methods belonging to this declaration.
+  List<Method> get methods;
+
+  /// Initializers belonging to this declaration.
+  List<Initializer> get initializers;
+}
+
+extension on HasMembers {
+  void _acceptCommonMembers(Visitor visitor) {
+    visitor.visitAll(properties);
+    visitor.visitAll(initializers);
+    visitor.visitAll(methods);
+  }
+}
+
+/// Base class for Swift compound type declarations ([ClassDecl], [Struct],
 /// [EnumClass]).
-abstract class Compound extends DeclNode {
+abstract base class Compound extends DeclNode implements HasMembers {
   final internal.CompoundDeclaration _compound;
 
   /// Enclosing [Compound] if this is a nested type, or `null` if top-level.
   final Compound? parent;
 
-  /// Properties belonging to this compound declaration.
-  late final List<Property> properties = _compound.properties
-      .sortedById()
-      .map((p) => Property(this, p))
-      .toList();
+  @override
+  late final List<Property> properties = List.unmodifiable(
+    _compound.properties.sortedById().map((p) => Property._(this, p)),
+  );
 
-  /// Methods belonging to this compound declaration.
-  late final List<Method> methods = _compound.methods
-      .sortedById()
-      .map((m) => Method(this, m))
-      .toList();
+  @override
+  late final List<Method> methods = List.unmodifiable(
+    _compound.methods.sortedById().map((m) => Method._(this, m)),
+  );
 
-  /// Initializers belonging to this compound declaration.
-  late final List<Initializer> initializers = _compound.initializers
-      .sortedById()
-      .map((i) => Initializer(this, i))
-      .toList();
+  @override
+  late final List<Initializer> initializers = List.unmodifiable(
+    _compound.initializers.sortedById().map((i) => Initializer._(this, i)),
+  );
+
+  late final List<Compound> _nestedDeclarations;
 
   /// Nested type declarations inside this compound declaration.
-  final List<Compound> nestedDeclarations;
+  List<Compound> get nestedDeclarations => _nestedDeclarations;
 
-  Compound(this._compound, {this.parent, required this.nestedDeclarations});
+  Compound._(this._compound, {this.parent}) : super._();
 
   @override
   String get usr => _compound.id;
@@ -74,7 +108,9 @@ abstract class Compound extends DeclNode {
   ///
   /// Defaults to `false`. Transitively referenced compounds that are not
   /// explicitly included are generated as stubs.
+  @override
   bool get isIncluded => _compound.isIncluded;
+  @override
   set isIncluded(bool value) => _compound.isIncluded = value;
 
   /// Whether extensions on this compound declaration are transitively included
@@ -85,36 +121,28 @@ abstract class Compound extends DeclNode {
   set includeExtensions(bool value) => _compound.includeExtensions = value;
 
   void _acceptMembers(Visitor visitor, {Iterable<AstNode> extra = const []}) {
-    visitor.visitAll(properties);
-    visitor.visitAll(initializers);
-    visitor.visitAll(methods);
+    _acceptCommonMembers(visitor);
     visitor.visitAll(extra);
     visitor.visitAll(nestedDeclarations);
   }
 }
 
 /// A Swift class declaration.
-class SwiftClass extends Compound {
-  SwiftClass(
-    internal.ClassDeclaration super._compound, {
-    super.parent,
-    required super.nestedDeclarations,
-  });
+final class ClassDecl extends Compound {
+  ClassDecl._(internal.ClassDeclaration super._compound, {super.parent})
+    : super._();
 
   @override
   void accept(Visitor visitor) {
-    visitor.visitSwiftClass(this);
+    visitor.visitClassDecl(this);
     _acceptMembers(visitor);
   }
 }
 
 /// A Swift struct declaration.
-class Struct extends Compound {
-  Struct(
-    internal.StructDeclaration super._compound, {
-    super.parent,
-    required super.nestedDeclarations,
-  });
+final class Struct extends Compound {
+  Struct._(internal.StructDeclaration super._compound, {super.parent})
+    : super._();
 
   @override
   void accept(Visitor visitor) {
@@ -124,19 +152,16 @@ class Struct extends Compound {
 }
 
 /// A Swift enum declaration.
-class EnumClass extends Compound {
+final class EnumClass extends Compound {
   /// The cases belonging to this enum.
-  late final List<EnumCase> cases = (_compound as internal.EnumDeclaration)
-      .cases
-      .sortedById()
-      .map((c) => EnumCase(this, c))
-      .toList();
+  late final List<EnumCase> cases = List.unmodifiable(
+    (_compound as internal.EnumDeclaration).cases.sortedById().map(
+      (c) => EnumCase._(this, c),
+    ),
+  );
 
-  EnumClass(
-    internal.EnumDeclaration super._compound, {
-    super.parent,
-    required super.nestedDeclarations,
-  });
+  EnumClass._(internal.EnumDeclaration super._compound, {super.parent})
+    : super._();
 
   @override
   void accept(Visitor visitor) {
@@ -146,33 +171,30 @@ class EnumClass extends Compound {
 }
 
 /// A Swift extension declaration.
-class Extension extends AstNode {
+final class Extension extends HasMembers {
   final internal.ExtensionDeclaration _extension;
 
   /// The [Compound] type that this extension extends.
   final Compound extendedType;
 
-  /// Properties belonging to this extension.
-  late final List<Property> properties = _extension.properties
-      .sortedById()
-      .map((p) => Property(this, p))
-      .toList();
+  @override
+  late final List<Property> properties = List.unmodifiable(
+    _extension.properties.sortedById().map((p) => Property._(this, p)),
+  );
 
-  /// Methods belonging to this extension.
-  late final List<Method> methods = _extension.methods
-      .sortedById()
-      .map((m) => Method(this, m))
-      .toList();
+  @override
+  late final List<Method> methods = List.unmodifiable(
+    _extension.methods.sortedById().map((m) => Method._(this, m)),
+  );
 
-  /// Initializers belonging to this extension.
-  late final List<Initializer> initializers = _extension.initializers
-      .sortedById()
-      .map((i) => Initializer(this, i))
-      .toList();
+  @override
+  late final List<Initializer> initializers = List.unmodifiable(
+    _extension.initializers.sortedById().map((i) => Initializer._(this, i)),
+  );
 
-  Extension(this._extension, {required this.extendedType});
+  Extension._(this._extension, {required this.extendedType}) : super._();
 
-  /// USR identifier for this extension declaration.
+  @override
   String get usr => _extension.id;
 
   /// Whether this extension should be explicitly included in code generation.
@@ -180,28 +202,28 @@ class Extension extends AstNode {
   /// Defaults to `false`. Even when `false`, this extension is included if
   /// [extendedType]`.isIncluded` and [extendedType]`.includeExtensions` are
   /// both `true`.
+  @override
   bool get isIncluded => _extension.isIncluded;
+  @override
   set isIncluded(bool value) => _extension.isIncluded = value;
 
   @override
   void accept(Visitor visitor) {
     visitor.visitExtension(this);
-    visitor.visitAll(properties);
-    visitor.visitAll(initializers);
-    visitor.visitAll(methods);
+    _acceptCommonMembers(visitor);
   }
 }
 
 /// A Swift global function declaration.
-class Func extends DeclNode {
+final class Func extends DeclNode {
   final internal.GlobalFunctionDeclaration _func;
 
   /// The parameters of this function.
-  late final List<Param> params = _func.params
-      .map((p) => Param(this, p))
-      .toList();
+  late final List<Param> params = List.unmodifiable(
+    _func.params.map((p) => Param._(this, p)),
+  );
 
-  Func(this._func);
+  Func._(this._func) : super._();
 
   @override
   String get usr => _func.id;
@@ -226,10 +248,10 @@ class Func extends DeclNode {
 }
 
 /// A Swift global variable or constant declaration.
-class Global extends DeclNode {
+final class Global extends DeclNode {
   final internal.GlobalVariableDeclaration _global;
 
-  Global(this._global);
+  Global._(this._global) : super._();
 
   @override
   String get usr => _global.id;
@@ -251,28 +273,27 @@ class Global extends DeclNode {
   void accept(Visitor visitor) => visitor.visitGlobal(this);
 }
 
-/// A Swift method declaration on a [Compound] or [Extension].
-class Method extends DeclNode {
+/// A Swift method declaration on a [HasMembers] node ([Compound] or
+/// [Extension]).
+final class Method extends DeclNode {
   final internal.MethodDeclaration _method;
 
-  /// The parent AST node containing this method (a [Compound] or [Extension]).
-  final AstNode parent;
+  /// The parent [HasMembers] node containing this method (a [Compound] or
+  /// [Extension]).
+  final HasMembers parent;
 
   /// The parameters of this method.
-  late final List<Param> params = _method.params
-      .map((p) => Param(this, p))
-      .toList();
+  late final List<Param> params = List.unmodifiable(
+    _method.params.map((p) => Param._(this, p)),
+  );
 
-  Method(this.parent, this._method);
+  Method._(this.parent, this._method) : super._();
 
   @override
   String get usr => _method.id;
 
   @override
   String get originalName => _method.name;
-
-  /// Full selector-like Swift name including parameter labels.
-  String get fullName => _method.fullName;
 
   bool get isStatic => _method.isStatic;
   bool get isOperator => _method.isOperator;
@@ -292,15 +313,16 @@ class Method extends DeclNode {
   }
 }
 
-/// A Swift property declaration on a [Compound] or [Extension].
-class Property extends DeclNode {
+/// A Swift property declaration on a [HasMembers] node ([Compound] or
+/// [Extension]).
+final class Property extends DeclNode {
   final internal.PropertyDeclaration _property;
 
-  /// The parent AST node containing this property (a [Compound] or
+  /// The parent [HasMembers] node containing this property (a [Compound] or
   /// [Extension]).
-  final AstNode parent;
+  final HasMembers parent;
 
-  Property(this.parent, this._property);
+  Property._(this.parent, this._property) : super._();
 
   @override
   String get usr => _property.id;
@@ -324,29 +346,27 @@ class Property extends DeclNode {
   void accept(Visitor visitor) => visitor.visitProperty(this);
 }
 
-/// A Swift initializer declaration on a [Compound] or [Extension].
-class Initializer extends DeclNode {
+/// A Swift initializer declaration on a [HasMembers] node ([Compound] or
+/// [Extension]).
+final class Initializer extends DeclNode {
   final internal.InitializerDeclaration _initializer;
 
-  /// The parent AST node containing this initializer (a [Compound] or
+  /// The parent [HasMembers] node containing this initializer (a [Compound] or
   /// [Extension]).
-  final AstNode parent;
+  final HasMembers parent;
 
   /// The parameters of this initializer.
-  late final List<Param> params = _initializer.params
-      .map((p) => Param(this, p))
-      .toList();
+  late final List<Param> params = List.unmodifiable(
+    _initializer.params.map((p) => Param._(this, p)),
+  );
 
-  Initializer(this.parent, this._initializer);
+  Initializer._(this.parent, this._initializer) : super._();
 
   @override
   String get usr => _initializer.id;
 
   @override
   String get originalName => _initializer.name;
-
-  /// Full selector-like Swift name including parameter labels.
-  String get fullName => _initializer.fullName;
 
   bool get isFailable => _initializer.isFailable;
   bool get throws => _initializer.throws;
@@ -366,18 +386,18 @@ class Initializer extends DeclNode {
 }
 
 /// A Swift enum case declaration.
-class EnumCase extends DeclNode {
+final class EnumCase extends DeclNode {
   final internal.EnumCaseDeclaration _enumCase;
 
   /// The parent [EnumClass] containing this case.
   final EnumClass parent;
 
   /// The associated value parameters of this enum case.
-  late final List<Param> params = _enumCase.params
-      .map((p) => Param(this, p))
-      .toList();
+  late final List<Param> params = List.unmodifiable(
+    _enumCase.params.map((p) => Param._(this, p)),
+  );
 
-  EnumCase(this.parent, this._enumCase);
+  EnumCase._(this.parent, this._enumCase) : super._();
 
   @override
   String get usr => _enumCase.id;
@@ -399,14 +419,17 @@ class EnumCase extends DeclNode {
 }
 
 /// A parameter of a [Func], [Method], [Initializer], or [EnumCase].
-class Param extends NamedNode {
+///
+/// Parameter renaming is planned for a future update; [name] currently returns
+/// [originalName].
+final class Param extends NamedNode {
   final internal.Parameter _parameter;
 
-  /// The parent AST node containing this parameter (a [Func], [Method],
+  /// The parent [DeclNode] containing this parameter (a [Func], [Method],
   /// [Initializer], or [EnumCase]).
-  final NamedNode parent;
+  final DeclNode parent;
 
-  Param(this.parent, this._parameter);
+  Param._(this.parent, this._parameter) : super._();
 
   @override
   String get originalName => _parameter.name;
