@@ -32,32 +32,13 @@ void main() {
 
     await generateAndVerifyAppleFramework(
       module: 'WidgetKit',
-      visitors: [
-        Visitor(
-          swiftClass: (node) => node.isIncluded = true,
-          struct: (node) {
-            if (!genericTypes.contains(qualifiedName(node))) {
-              node.isIncluded = true;
-            }
-          },
-          enumClass: (node) => node.isIncluded = true,
-          func: (node) => node.isIncluded = true,
-          global: (node) => node.isIncluded = true,
-          property: (node) {
-            // Conflicts with NSObject.description / debugDescription:
-            // https://github.com/dart-lang/native/issues/3921
-            if (node.originalName == 'description' ||
-                node.originalName == 'debugDescription') {
-              node.isIncluded = false;
-            }
-          },
-          initializer: (node) {
-            if (isImplicitStructInitializer(node)) {
-              node.isIncluded = false;
-            }
-          },
-        ),
-      ],
+      visitor: Visitor(
+        struct: (node) {
+          if (genericTypes.contains(qualifiedName(node))) {
+            node.isIncluded = false;
+          }
+        },
+      ),
       expectedSymbols: const [
         'WidgetCenterWrapper',
         'WidgetInfoWrapper',

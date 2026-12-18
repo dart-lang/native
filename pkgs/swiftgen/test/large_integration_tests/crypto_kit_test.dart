@@ -17,53 +17,26 @@ void main() {
     // https://github.com/dart-lang/native/issues/3920
     const genericTypes = {'HashedAuthenticationCode', 'HKDF', 'HMAC'};
 
-    bool shouldIncludeCompound(Compound node) =>
-        !genericTypes.contains(qualifiedName(node)) &&
-        !hasCaselessEnumAncestor(node);
+    void excludeGeneric(Compound node) {
+      if (genericTypes.contains(qualifiedName(node))) {
+        node.isIncluded = false;
+      }
+    }
 
     await generateAndVerifyAppleFramework(
       module: 'CryptoKit',
-      visitors: [
-        Visitor(
-          swiftClass: (node) {
-            if (shouldIncludeCompound(node)) node.isIncluded = true;
-          },
-          struct: (node) {
-            if (shouldIncludeCompound(node)) node.isIncluded = true;
-          },
-          enumClass: (node) {
-            if (shouldIncludeCompound(node)) node.isIncluded = true;
-          },
-          func: (node) => node.isIncluded = true,
-          global: (node) => node.isIncluded = true,
-          property: (node) {
-            // Conflicts with NSObject.description (missing `override`):
-            // https://github.com/dart-lang/native/issues/3921
-            if (node.originalName == 'description') {
-              node.isIncluded = false;
-              return;
-            }
-            // Error conformance extension emits `localizedDescription` with
-            // macOS 10.10 availability inside newer error types.
-            if (node.parent is Extension &&
-                node.originalName == 'localizedDescription') {
-              node.isIncluded = false;
-            }
-          },
-          method: (node) {
-            // Conflicts with NSObject.finalize() ObjC selector:
-            // https://github.com/dart-lang/native/issues/3921
-            if (node.originalName == 'finalize' && node.params.isEmpty) {
-              node.isIncluded = false;
-            }
-          },
-          initializer: (node) {
-            if (isImplicitStructInitializer(node)) {
-              node.isIncluded = false;
-            }
-          },
-        ),
-      ],
+      visitor: Visitor(
+        swiftClass: excludeGeneric,
+        struct: excludeGeneric,
+        enumClass: excludeGeneric,
+        method: (node) {
+          // Conflicts with NSObject.finalize() ObjC selector:
+          // https://github.com/dart-lang/native/issues/3921
+          if (node.originalName == 'finalize' && node.params.isEmpty) {
+            node.isIncluded = false;
+          }
+        },
+      ),
       expectedSymbols: const [
         'CryptoKitErrorWrapper',
         'CryptoKitASN1ErrorWrapper',

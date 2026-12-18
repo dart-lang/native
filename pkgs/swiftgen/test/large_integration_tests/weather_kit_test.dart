@@ -107,72 +107,42 @@ void main() {
       'Wind': {'gust', 'speed', 'direction'},
     };
 
+    void excludeGeneric(Compound node) {
+      if (genericTypes.contains(qualifiedName(node))) {
+        node.isIncluded = false;
+      }
+    }
+
     await generateAndVerifyAppleFramework(
       module: 'WeatherKit',
-      visitors: [
-        Visitor(
-          swiftClass: (node) => node.isIncluded = true,
-          struct: (node) {
-            if (!genericTypes.contains(qualifiedName(node))) {
-              node.isIncluded = true;
-            }
-          },
-          enumClass: (node) {
-            if (!genericTypes.contains(qualifiedName(node))) {
-              node.isIncluded = true;
-            }
-          },
-          func: (node) => node.isIncluded = true,
-          global: (node) => node.isIncluded = true,
-          property: (node) {
-            final owner = enclosingCompound(node.parent);
-            if (owner == null) return;
-            final ownerName = qualifiedName(owner);
-
-            // Conflicts with NSObject.description (missing `override`):
-            // https://github.com/dart-lang/native/issues/3921
-            if (node.originalName == 'description') {
-              node.isIncluded = false;
-              return;
-            }
-
-            // Availability mismatch on extension member: macOS 10.10 inside a
-            // macOS 13.0 extension.
-            if (node.parent is Extension &&
-                ownerName == 'WeatherError' &&
-                node.originalName == 'localizedDescription') {
-              node.isIncluded = false;
-              return;
-            }
-
-            // Properties returning generic types:
-            // https://github.com/dart-lang/native/issues/3920
-            if (genericProperties[ownerName]?.contains(node.originalName) ??
-                false) {
-              node.isIncluded = false;
-            }
-          },
-          enumCase: (node) {
-            final ownerName = qualifiedName(node.parent);
-            // Conflicts with NSObject.new() ObjC selector:
-            // https://github.com/dart-lang/native/issues/3921
-            if (ownerName == 'MoonPhase' && node.originalName == 'new') {
-              node.isIncluded = false;
-              return;
-            }
-            // Associated values use generic Trend<T>:
-            // https://github.com/dart-lang/native/issues/3920
-            if (ownerName == 'HistoricalComparison') {
-              node.isIncluded = false;
-            }
-          },
-          initializer: (node) {
-            if (isImplicitStructInitializer(node)) {
-              node.isIncluded = false;
-            }
-          },
-        ),
-      ],
+      visitor: Visitor(
+        struct: excludeGeneric,
+        enumClass: excludeGeneric,
+        property: (node) {
+          // Properties returning generic types:
+          // https://github.com/dart-lang/native/issues/3920
+          if (genericProperties[ownerName(node.parent)]?.contains(
+                node.originalName,
+              ) ??
+              false) {
+            node.isIncluded = false;
+          }
+        },
+        enumCase: (node) {
+          final owner = qualifiedName(node.parent);
+          // Conflicts with NSObject.new() ObjC selector:
+          // https://github.com/dart-lang/native/issues/3921
+          if (owner == 'MoonPhase' && node.originalName == 'new') {
+            node.isIncluded = false;
+            return;
+          }
+          // Associated values use generic Trend<T>:
+          // https://github.com/dart-lang/native/issues/3920
+          if (owner == 'HistoricalComparison') {
+            node.isIncluded = false;
+          }
+        },
+      ),
       expectedSymbols: const [
         'WeatherServiceWrapper',
         'WeatherWrapper',
