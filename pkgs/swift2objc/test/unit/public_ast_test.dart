@@ -3,7 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:swift2objc/src/ast/ast.dart' as internal;
-import 'package:swift2objc/src/public_ast/public_ast_builder.dart';
+import 'package:swift2objc/src/public_ast/public_ast.dart' show buildPublicAst;
 import 'package:swift2objc/swift2objc.dart';
 import 'package:test/test.dart';
 
@@ -15,8 +15,8 @@ final class _RecordingVisitor extends Visitor {
   _RecordingVisitor() : super.base();
 
   @override
-  void visitSwiftClass(SwiftClass node) =>
-      log.add('SwiftClass:${node.originalName}');
+  void visitClassDecl(ClassDecl node) =>
+      log.add('ClassDecl:${node.originalName}');
 
   @override
   void visitStruct(Struct node) => log.add('Struct:${node.originalName}');
@@ -42,7 +42,7 @@ final class _RecordingVisitor extends Visitor {
 
   @override
   void visitInitializer(Initializer node) =>
-      log.add('Initializer:${node.fullName}');
+      log.add('Initializer:${node.originalName}');
 
   @override
   void visitEnumCase(EnumCase node) => log.add('EnumCase:${node.originalName}');
@@ -50,6 +50,29 @@ final class _RecordingVisitor extends Visitor {
   @override
   void visitParam(Param node) => log.add('Param:${node.originalName}');
 }
+
+final class _CompoundOnlyVisitor extends Visitor {
+  final List<String> log = [];
+
+  _CompoundOnlyVisitor() : super.base();
+
+  @override
+  void visitCompound(Compound node) => log.add('Compound:${node.originalName}');
+}
+
+final class _CompoundAndStructVisitor extends Visitor {
+  final List<String> log = [];
+
+  _CompoundAndStructVisitor() : super.base();
+
+  @override
+  void visitCompound(Compound node) => log.add('Compound:${node.originalName}');
+
+  @override
+  void visitStruct(Struct node) => log.add('Struct:${node.originalName}');
+}
+
+void _noopCompound(Compound _) {}
 
 class _SampleFixture {
   final internal.ClassDeclaration innerClass;
@@ -246,8 +269,8 @@ class _SampleFixture {
     );
   }
 
-  SwiftClass get outer => roots.whereType<SwiftClass>().single;
-  SwiftClass get inner => outer.nestedDeclarations.single as SwiftClass;
+  ClassDecl get outer => roots.whereType<ClassDecl>().single;
+  ClassDecl get inner => outer.nestedDeclarations.single as ClassDecl;
   Extension get ext => roots.whereType<Extension>().single;
   EnumClass get myEnum => roots.whereType<EnumClass>().single;
   Struct get point => roots.whereType<Struct>().single;
@@ -324,27 +347,31 @@ void main() {
 
       // Initializers are deterministically sorted by ID.
       expect(f.outer.initializers[0].usr, 's:Outer:0_init');
+      expect(f.outer.initializers[0].originalName, 'init');
       expect(f.outer.initializers[0].name, 'init');
-      expect(f.outer.initializers[0].fullName, 'init:x');
+      expect(f.outer.initializers[0].params.map((p) => p.originalName), ['x']);
       expect(f.outer.initializers[0].isFailable, isTrue);
       expect(f.outer.initializers[0].throws, isTrue);
       expect(f.outer.initializers[0].isAsync, isFalse);
       expect(f.outer.initializers[1].usr, 's:Outer:1_asyncInit');
-      expect(f.outer.initializers[1].fullName, 'init');
+      expect(f.outer.initializers[1].originalName, 'init');
+      expect(f.outer.initializers[1].params, isEmpty);
       expect(f.outer.initializers[1].isAsync, isTrue);
 
       // Regular method and operator method
       final greet = f.outer.methods[0];
+      expect(greet.originalName, 'greet');
       expect(greet.name, 'greet');
-      expect(greet.fullName, 'greet:to');
+      expect(greet.params.map((p) => p.originalName), ['to']);
       expect(greet.isStatic, isTrue);
       expect(greet.isOperator, isFalse);
       expect(greet.throws, isTrue);
       expect(greet.isAsync, isTrue);
 
       final plus = f.outer.methods[1];
+      expect(plus.originalName, '+');
       expect(plus.name, '+');
-      expect(plus.fullName, '+:lhs:rhs');
+      expect(plus.params.map((p) => p.originalName), ['lhs', 'rhs']);
       expect(plus.isStatic, isTrue);
       expect(plus.isOperator, isTrue);
 
@@ -389,9 +416,9 @@ void main() {
       final roots = buildPublicAst([declC, declB, declA]);
 
       expect(roots, hasLength(1));
-      final nodeA = roots.single as SwiftClass;
+      final nodeA = roots.single as ClassDecl;
       final nodeB = nodeA.nestedDeclarations.single as Struct;
-      final nodeC = nodeB.nestedDeclarations.single as SwiftClass;
+      final nodeC = nodeB.nestedDeclarations.single as ClassDecl;
 
       expect(nodeA.parent, isNull);
       expect(nodeB.parent, same(nodeA));
@@ -479,7 +506,7 @@ void main() {
 
       expect(roots, hasLength(2));
       final ext = roots.whereType<Extension>().single;
-      final outer = roots.whereType<SwiftClass>().single;
+      final outer = roots.whereType<ClassDecl>().single;
       expect(outer.originalName, 'Outer');
       expect(outer.parent, isNull);
       expect(outer.nestedDeclarations, hasLength(1));
@@ -532,6 +559,80 @@ void main() {
         expect(node.nestedDeclarations.map((n) => n.originalName), ['A', 'B']);
       },
     );
+
+    test('exposes HasMembers hierarchy and tightened parent types', () {
+      final f = _SampleFixture();
+
+      // Both Compound and Extension implement/extend HasMembers.
+      final containers = <HasMembers>[f.outer, f.point, f.myEnum, f.ext];
+      expect(containers.map((c) => c.usr), [
+        'c:Outer',
+        's:Point',
+        'e:MyEnum',
+        'c:Outer:ext',
+      ]);
+      expect(containers.map((c) => c.isIncluded), [false, false, false, false]);
+      for (final container in containers) {
+        container.isIncluded = true;
+      }
+      expect(containers.map((c) => c.isIncluded), [true, true, true, true]);
+      expect(containers.map((c) => c.properties.length), [1, 0, 0, 1]);
+      expect(containers.map((c) => c.methods.length), [2, 0, 0, 1]);
+      expect(containers.map((c) => c.initializers.length), [2, 0, 0, 1]);
+
+      // Member parent getters are statically typed as HasMembers.
+      final memberParents = <HasMembers>[
+        f.outer.properties.single.parent,
+        f.outer.initializers.first.parent,
+        f.outer.methods.first.parent,
+        f.ext.properties.single.parent,
+        f.ext.initializers.single.parent,
+        f.ext.methods.single.parent,
+      ];
+      expect(memberParents, [
+        same(f.outer),
+        same(f.outer),
+        same(f.outer),
+        same(f.ext),
+        same(f.ext),
+        same(f.ext),
+      ]);
+
+      // Param.parent is statically typed as DeclNode.
+      final paramParents = <DeclNode>[
+        f.func.params.single.parent,
+        f.outer.methods.first.params.single.parent,
+        f.outer.initializers.first.params.single.parent,
+        f.myEnum.cases.first.params.single.parent,
+      ];
+      expect(paramParents, [
+        same(f.func),
+        same(f.outer.methods.first),
+        same(f.outer.initializers.first),
+        same(f.myEnum.cases.first),
+      ]);
+    });
+
+    test('AST list properties are unmodifiable', () {
+      void expectUnmodifiable<T>(List<T> list) {
+        expect(() => list.add(list.first), throwsUnsupportedError);
+        expect(list.clear, throwsUnsupportedError);
+      }
+
+      final f = _SampleFixture();
+      expectUnmodifiable(f.outer.properties);
+      expectUnmodifiable(f.outer.methods);
+      expectUnmodifiable(f.outer.initializers);
+      expectUnmodifiable(f.outer.nestedDeclarations);
+      expectUnmodifiable(f.ext.properties);
+      expectUnmodifiable(f.ext.methods);
+      expectUnmodifiable(f.ext.initializers);
+      expectUnmodifiable(f.myEnum.cases);
+      expectUnmodifiable(f.func.params);
+      expectUnmodifiable(f.outer.methods.first.params);
+      expectUnmodifiable(f.outer.initializers.first.params);
+      expectUnmodifiable(f.myEnum.cases.first.params);
+    });
   });
 
   group('inclusion mutations', () {
@@ -567,9 +668,9 @@ void main() {
       final recorder = _RecordingVisitor();
       recorder.visitAll(f.roots);
       expect(recorder.log, [
-        'SwiftClass:Outer',
+        'ClassDecl:Outer',
         'Property:prop',
-        'Initializer:init:x',
+        'Initializer:init',
         'Param:x',
         'Initializer:init',
         'Method:greet',
@@ -577,7 +678,7 @@ void main() {
         'Method:+',
         'Param:lhs',
         'Param:rhs',
-        'SwiftClass:Inner',
+        'ClassDecl:Inner',
         'Extension:Outer',
         'Property:extProp',
         'Initializer:init',
@@ -595,7 +696,7 @@ void main() {
 
       final callbackLog = <String>[];
       Visitor(
-        swiftClass: (n) => callbackLog.add('SwiftClass:${n.originalName}'),
+        classDecl: (n) => callbackLog.add('ClassDecl:${n.originalName}'),
         struct: (n) => callbackLog.add('Struct:${n.originalName}'),
         enumClass: (n) => callbackLog.add('EnumClass:${n.originalName}'),
         extension: (n) =>
@@ -604,11 +705,102 @@ void main() {
         global: (n) => callbackLog.add('Global:${n.originalName}'),
         method: (n) => callbackLog.add('Method:${n.originalName}'),
         property: (n) => callbackLog.add('Property:${n.originalName}'),
-        initializer: (n) => callbackLog.add('Initializer:${n.fullName}'),
+        initializer: (n) => callbackLog.add('Initializer:${n.originalName}'),
         enumCase: (n) => callbackLog.add('EnumCase:${n.originalName}'),
         param: (n) => callbackLog.add('Param:${n.originalName}'),
       ).visitAll(f.roots);
       expect(callbackLog, recorder.log);
+    });
+
+    test('supports const factory Visitor', () {
+      const emptyVisitor = Visitor();
+      const compoundVisitor = Visitor(compound: _noopCompound);
+
+      expect(identical(emptyVisitor, const Visitor()), isTrue);
+      expect(
+        identical(compoundVisitor, const Visitor(compound: _noopCompound)),
+        isTrue,
+      );
+
+      final f = _SampleFixture();
+      emptyVisitor.visitAll(f.roots);
+      compoundVisitor.visitAll(f.roots);
+    });
+
+    test('subclass visitCompound handles all compound nodes and falls back '
+        'strictly when specific methods are overridden', () {
+      final f = _SampleFixture();
+
+      final compoundOnly = _CompoundOnlyVisitor();
+      compoundOnly.visitAll(f.roots);
+      expect(compoundOnly.log, [
+        'Compound:Outer',
+        'Compound:Inner',
+        'Compound:MyEnum',
+        'Compound:Point',
+      ]);
+
+      final compoundAndStruct = _CompoundAndStructVisitor();
+      compoundAndStruct.visitAll(f.roots);
+      expect(compoundAndStruct.log, [
+        'Compound:Outer',
+        'Compound:Inner',
+        'Compound:MyEnum',
+        'Struct:Point',
+      ]);
+    });
+
+    test('callback compound handles all compound nodes and falls back strictly '
+        'without running both compound and specific callbacks', () {
+      final f = _SampleFixture();
+
+      final compoundOnlyLog = <String>[];
+      Visitor(
+        compound: (n) => compoundOnlyLog.add('Compound:${n.originalName}'),
+      ).visitAll(f.roots);
+      expect(compoundOnlyLog, [
+        'Compound:Outer',
+        'Compound:Inner',
+        'Compound:MyEnum',
+        'Compound:Point',
+      ]);
+
+      final compoundAndStructLog = <String>[];
+      Visitor(
+        compound: (n) => compoundAndStructLog.add('Compound:${n.originalName}'),
+        struct: (n) => compoundAndStructLog.add('Struct:${n.originalName}'),
+      ).visitAll(f.roots);
+      expect(compoundAndStructLog, [
+        'Compound:Outer',
+        'Compound:Inner',
+        'Compound:MyEnum',
+        'Struct:Point',
+      ]);
+
+      final compoundAndClassLog = <String>[];
+      Visitor(
+        compound: (n) => compoundAndClassLog.add('Compound:${n.originalName}'),
+        classDecl: (n) =>
+            compoundAndClassLog.add('ClassDecl:${n.originalName}'),
+      ).visitAll(f.roots);
+      expect(compoundAndClassLog, [
+        'ClassDecl:Outer',
+        'ClassDecl:Inner',
+        'Compound:MyEnum',
+        'Compound:Point',
+      ]);
+
+      final compoundAndEnumLog = <String>[];
+      Visitor(
+        compound: (n) => compoundAndEnumLog.add('Compound:${n.originalName}'),
+        enumClass: (n) => compoundAndEnumLog.add('EnumClass:${n.originalName}'),
+      ).visitAll(f.roots);
+      expect(compoundAndEnumLog, [
+        'Compound:Outer',
+        'Compound:Inner',
+        'EnumClass:MyEnum',
+        'Compound:Point',
+      ]);
     });
   });
 }

@@ -13,18 +13,23 @@ abstract base class Visitor {
   const Visitor.base();
 
   /// Creates a [Visitor] that delegates visiting to the provided callbacks.
-  factory Visitor({
-    void Function(SwiftClass) swiftClass,
-    void Function(Struct) struct,
-    void Function(EnumClass) enumClass,
-    void Function(Extension) extension,
-    void Function(Func) func,
-    void Function(Global) global,
-    void Function(Method) method,
-    void Function(Property) property,
-    void Function(Initializer) initializer,
-    void Function(EnumCase) enumCase,
-    void Function(Param) param,
+  ///
+  /// If a specific compound callback ([classDecl], [struct], or [enumClass]) is
+  /// provided, only that callback is invoked for matching nodes; otherwise
+  /// [compound] is invoked as a fallback.
+  const factory Visitor({
+    void Function(Compound)? compound,
+    void Function(ClassDecl)? classDecl,
+    void Function(Struct)? struct,
+    void Function(EnumClass)? enumClass,
+    void Function(Extension)? extension,
+    void Function(Func)? func,
+    void Function(Global)? global,
+    void Function(Method)? method,
+    void Function(Property)? property,
+    void Function(Initializer)? initializer,
+    void Function(EnumCase)? enumCase,
+    void Function(Param)? param,
   }) = _CallbackVisitor;
 
   void visitAll(Iterable<AstNode> nodes) {
@@ -33,9 +38,10 @@ abstract base class Visitor {
     }
   }
 
-  void visitSwiftClass(SwiftClass node) {}
-  void visitStruct(Struct node) {}
-  void visitEnum(EnumClass node) {}
+  void visitCompound(Compound node) {}
+  void visitClassDecl(ClassDecl node) => visitCompound(node);
+  void visitStruct(Struct node) => visitCompound(node);
+  void visitEnum(EnumClass node) => visitCompound(node);
   void visitExtension(Extension node) {}
   void visitFunc(Func node) {}
   void visitGlobal(Global node) {}
@@ -47,31 +53,34 @@ abstract base class Visitor {
 }
 
 final class _CallbackVisitor extends Visitor {
-  final void Function(SwiftClass) _swiftClass;
-  final void Function(Struct) _struct;
-  final void Function(EnumClass) _enumClass;
-  final void Function(Extension) _extension;
-  final void Function(Func) _func;
-  final void Function(Global) _global;
-  final void Function(Method) _method;
-  final void Function(Property) _property;
-  final void Function(Initializer) _initializer;
-  final void Function(EnumCase) _enumCase;
-  final void Function(Param) _param;
+  final void Function(Compound)? _compound;
+  final void Function(ClassDecl)? _classDecl;
+  final void Function(Struct)? _struct;
+  final void Function(EnumClass)? _enumClass;
+  final void Function(Extension)? _extension;
+  final void Function(Func)? _func;
+  final void Function(Global)? _global;
+  final void Function(Method)? _method;
+  final void Function(Property)? _property;
+  final void Function(Initializer)? _initializer;
+  final void Function(EnumCase)? _enumCase;
+  final void Function(Param)? _param;
 
   const _CallbackVisitor({
-    void Function(SwiftClass) swiftClass = _defaultVisit,
-    void Function(Struct) struct = _defaultVisit,
-    void Function(EnumClass) enumClass = _defaultVisit,
-    void Function(Extension) extension = _defaultVisit,
-    void Function(Func) func = _defaultVisit,
-    void Function(Global) global = _defaultVisit,
-    void Function(Method) method = _defaultVisit,
-    void Function(Property) property = _defaultVisit,
-    void Function(Initializer) initializer = _defaultVisit,
-    void Function(EnumCase) enumCase = _defaultVisit,
-    void Function(Param) param = _defaultVisit,
-  }) : _swiftClass = swiftClass,
+    void Function(Compound)? compound,
+    void Function(ClassDecl)? classDecl,
+    void Function(Struct)? struct,
+    void Function(EnumClass)? enumClass,
+    void Function(Extension)? extension,
+    void Function(Func)? func,
+    void Function(Global)? global,
+    void Function(Method)? method,
+    void Function(Property)? property,
+    void Function(Initializer)? initializer,
+    void Function(EnumCase)? enumCase,
+    void Function(Param)? param,
+  }) : _compound = compound,
+       _classDecl = classDecl,
        _struct = struct,
        _enumClass = enumClass,
        _extension = extension,
@@ -84,38 +93,39 @@ final class _CallbackVisitor extends Visitor {
        _param = param,
        super.base();
 
-  static void _defaultVisit(Object _) {}
+  @override
+  void visitCompound(Compound node) => _compound?.call(node);
 
   @override
-  void visitSwiftClass(SwiftClass node) => _swiftClass(node);
+  void visitClassDecl(ClassDecl node) => (_classDecl ?? _compound)?.call(node);
 
   @override
-  void visitStruct(Struct node) => _struct(node);
+  void visitStruct(Struct node) => (_struct ?? _compound)?.call(node);
 
   @override
-  void visitEnum(EnumClass node) => _enumClass(node);
+  void visitEnum(EnumClass node) => (_enumClass ?? _compound)?.call(node);
 
   @override
-  void visitExtension(Extension node) => _extension(node);
+  void visitExtension(Extension node) => _extension?.call(node);
 
   @override
-  void visitFunc(Func node) => _func(node);
+  void visitFunc(Func node) => _func?.call(node);
 
   @override
-  void visitGlobal(Global node) => _global(node);
+  void visitGlobal(Global node) => _global?.call(node);
 
   @override
-  void visitMethod(Method node) => _method(node);
+  void visitMethod(Method node) => _method?.call(node);
 
   @override
-  void visitProperty(Property node) => _property(node);
+  void visitProperty(Property node) => _property?.call(node);
 
   @override
-  void visitInitializer(Initializer node) => _initializer(node);
+  void visitInitializer(Initializer node) => _initializer?.call(node);
 
   @override
-  void visitEnumCase(EnumCase node) => _enumCase(node);
+  void visitEnumCase(EnumCase node) => _enumCase?.call(node);
 
   @override
-  void visitParam(Param node) => _param(node);
+  void visitParam(Param node) => _param?.call(node);
 }

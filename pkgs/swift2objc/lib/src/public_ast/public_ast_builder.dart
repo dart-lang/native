@@ -2,8 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import '../ast/ast.dart' as internal;
-import 'public_ast.dart';
+part of 'public_ast.dart';
 
 /// Builds public [AstNode] wrappers from parsed internal declarations.
 ///
@@ -20,38 +19,23 @@ List<AstNode> buildPublicAst(Iterable<internal.Declaration> declarations) {
     final existing = compounds[decl];
     if (existing != null) return existing;
 
-    final nested = <Compound>[];
     final node = switch (decl) {
-      final internal.ClassDeclaration c => SwiftClass(
-        c,
-        parent: parent,
-        nestedDeclarations: nested,
-      ),
-      final internal.StructDeclaration s => Struct(
-        s,
-        parent: parent,
-        nestedDeclarations: nested,
-      ),
-      final internal.EnumDeclaration e => EnumClass(
-        e,
-        parent: parent,
-        nestedDeclarations: nested,
-      ),
+      final internal.ClassDeclaration c => ClassDecl._(c, parent: parent),
+      final internal.StructDeclaration s => Struct._(s, parent: parent),
+      final internal.EnumDeclaration e => EnumClass._(e, parent: parent),
       _ => null,
     };
     if (node == null) return null;
 
     compounds[decl] = node;
 
-    for (final child
-        in decl.nestedDeclarations
-            .whereType<internal.CompoundDeclaration>()
-            .sortedById()) {
-      final childNode = buildCompound(child, parent: node);
-      if (childNode != null) {
-        nested.add(childNode);
-      }
-    }
+    node._nestedDeclarations = List.unmodifiable([
+      for (final child
+          in decl.nestedDeclarations
+              .whereType<internal.CompoundDeclaration>()
+              .sortedById())
+        ?buildCompound(child, parent: node),
+    ]);
 
     return node;
   }
@@ -72,8 +56,8 @@ List<AstNode> buildPublicAst(Iterable<internal.Declaration> declarations) {
       ?switch (decl) {
         final internal.CompoundDeclaration c when c.nestingParent == null =>
           compounds[c],
-        final internal.GlobalFunctionDeclaration f => Func(f),
-        final internal.GlobalVariableDeclaration g => Global(g),
+        final internal.GlobalFunctionDeclaration f => Func._(f),
+        final internal.GlobalVariableDeclaration g => Global._(g),
         final internal.ExtensionDeclaration e => _buildExtension(e, compounds),
         _ => null,
       },
@@ -90,5 +74,5 @@ Extension? _buildExtension(
   final extendedType = compounds[target];
   if (extendedType == null) return null;
 
-  return Extension(decl, extendedType: extendedType);
+  return Extension._(decl, extendedType: extendedType);
 }

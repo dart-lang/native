@@ -11,5 +11,5 @@ export 'src/config.dart'
         ModuleInputConfig,
         Swift2ObjCGenerator;
 export 'src/generate_wrapper.dart';
-export 'src/public_ast/public_ast.dart';
+export 'src/public_ast/public_ast.dart' hide buildPublicAst;
 export 'src/utils.dart';
