@@ -14,7 +14,7 @@ import 'jobject.dart';
 import 'jreference.dart';
 import 'types.dart';
 
-part 'primitive_jarrays.dart';
+part 'primitive_jarrays.g.dart';
 
 final class _$JArray$Type$<E extends JObject?> extends JType<JArray<E>> {
   _$JArray$Type$(JType<E> elementType)

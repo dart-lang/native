@@ -21,7 +21,7 @@ const _$objcVersionCheck = objc.ObjCVersionCheck(9, 7);
     >,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _rdx59v_wrapBlockingBlock_1bqef4y(
+external ffi.Pointer<objc.ObjCBlockImpl> _ptdo3y_wrapBlockingBlock_1bqef4y(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
   ffi.Pointer<
@@ -36,7 +36,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _rdx59v_wrapBlockingBlock_1bqef4y(
     ffi.Pointer<objc.DOBJC_Context>,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _rdx59v_wrapListenerBlock_1bqef4y(
+external ffi.Pointer<objc.ObjCBlockImpl> _ptdo3y_wrapListenerBlock_1bqef4y(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
 );
@@ -99,7 +99,7 @@ abstract final class ObjCBlock_ffiVoid_Int32 {
     bool keepIsolateAlive = true,
   }) {
     return objc.ObjCBlock<ffi.Void Function(ffi.Int32)>(
-      objc.newBlockPort(_rdx59v_wrapListenerBlock_1bqef4y, (
+      objc.newBlockPort(_ptdo3y_wrapListenerBlock_1bqef4y, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_1liq3c0.fromPointer(
@@ -130,7 +130,7 @@ abstract final class ObjCBlock_ffiVoid_Int32 {
     bool keepIsolateAlive = true,
   }) {
     return objc.ObjCBlock<ffi.Void Function(ffi.Int32)>(
-      objc.newBlockingBlockPort(_rdx59v_wrapBlockingBlock_1bqef4y, (
+      objc.newBlockingBlockPort(_ptdo3y_wrapBlockingBlock_1bqef4y, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_1liq3c0.fromPointer(
@@ -325,11 +325,11 @@ final _class_Sendable = objc.getClass(
   ).cast(),
 );
 @ffi.Native<ffi.Pointer<objc.ObjCObjectImpl>>(
-  symbol: 'OBJC_CLASS_\$__rdx59v_BlockArgs_1bqef4y',
+  symbol: 'OBJC_CLASS_\$__ptdo3y_BlockArgs_1bqef4y',
 )
 external ffi.Pointer<objc.ObjCObjectImpl> _class__BlockArgs_1liq3c0_raw;
 final _class__BlockArgs_1liq3c0 = objc.getClass(
-  "_rdx59v_BlockArgs_1bqef4y",
+  "_ptdo3y_BlockArgs_1bqef4y",
   () => ffi.Native.addressOf<ffi.Pointer<objc.ObjCObjectImpl>>(
     _class__BlockArgs_1liq3c0_raw,
   ).cast(),

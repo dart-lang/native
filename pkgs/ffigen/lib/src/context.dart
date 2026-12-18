@@ -12,7 +12,7 @@ import 'code_generator/scope.dart';
 import 'config_provider/config.dart';
 import 'config_provider/config_types.dart';
 import 'config_provider/spec_utils.dart';
-import 'header_parser/clang_bindings/clang_bindings.dart' show Clang;
+import 'header_parser/clang_bindings/clang_bindings.g.dart' show Clang;
 import 'header_parser/utils.dart';
 
 /// Wrapper around various FFIgen-wide variables.

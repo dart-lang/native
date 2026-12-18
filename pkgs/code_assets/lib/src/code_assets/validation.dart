@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:hooks/hooks.dart';
 import 'package:logging/logging.dart';
+import 'package:meta/meta.dart';
 
 import 'code_asset.dart';
 import 'config.dart';
@@ -45,7 +46,15 @@ ValidationErrors _validateConfig(String inputName, HookConfig config) {
     return syntaxErrors;
   }
 
-  final code = config.code;
+  // ignore: experimental_member_use
+  return _validateCodeConfigBase(inputName, config.code);
+}
+
+@experimental
+ValidationErrors _validateCodeConfigBase(
+  String inputName,
+  CodeConfigBase code,
+) {
   final errors = <String>[];
   final cCompiler = code.cCompiler;
   if (cCompiler != null) {

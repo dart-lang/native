@@ -60,6 +60,12 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
   @override
   List<InnerNestableDeclaration> nestedDeclarations;
 
+  @override
+  bool isIncluded;
+
+  @override
+  bool includeExtensions;
+
   EnumDeclaration({
     required this.id,
     required this.name,
@@ -75,6 +81,8 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
     this.typeParams = const [],
     this.nestingParent,
     this.nestedDeclarations = const [],
+    this.isIncluded = false,
+    this.includeExtensions = true,
   });
 
   @override
@@ -116,6 +124,8 @@ class EnumCaseDeclaration extends AstNode
   @override
   List<EnumCaseParam> params;
 
+  bool isIncluded;
+
   EnumCaseDeclaration({
     required this.id,
     required this.name,
@@ -123,6 +133,7 @@ class EnumCaseDeclaration extends AstNode
     this.lineNumber,
     required this.availability,
     required this.params,
+    this.isIncluded = true,
   });
 
   @override

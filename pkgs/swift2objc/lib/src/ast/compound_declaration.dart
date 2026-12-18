@@ -25,4 +25,6 @@ abstract interface class CompoundDeclaration
   abstract List<MethodDeclaration> methods;
   abstract List<SubscriptDeclaration> subscripts;
   abstract List<InitializerDeclaration> initializers;
+  abstract bool isIncluded;
+  abstract bool includeExtensions;
 }

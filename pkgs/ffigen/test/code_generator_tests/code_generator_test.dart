@@ -982,7 +982,7 @@ Future<void> _matchLib(Library lib, String testName) async {
       'test',
       'code_generator_tests',
       'expected_bindings',
-      '_expected_${testName}_bindings.dart',
+      '_expected_${testName}_bindings.g.dart',
     ],
   );
 }

@@ -49,7 +49,7 @@ ${strings.functions}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_functions_bindings.dart',
+          '_expected_functions_bindings.g.dart',
         ],
       );
     });

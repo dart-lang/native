@@ -1,4 +1,4 @@
-## 0.19.7-wip
+## 0.19.7
 
 - Add `trackDependencies` option to `CBuilder`, `CLinker`, and `CLibrary`
   for disabling automatic dependency tracking.
