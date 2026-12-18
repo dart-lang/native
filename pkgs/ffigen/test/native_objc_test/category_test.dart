@@ -12,7 +12,7 @@ import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
-import 'category_test_bindings.dart';
+import 'category_test_bindings.g.dart';
 import 'util.dart';
 
 void main() {
@@ -80,7 +80,7 @@ void main() {
             packagePathForTests,
             'test',
             'native_objc_test',
-            'category_test_bindings.dart',
+            'category_test_bindings.g.dart',
           ),
         ).readAsStringSync();
         expect(bindings, isNot(contains('excludedExtensionMethod')));
@@ -99,7 +99,7 @@ void main() {
           packagePathForTests,
           'test',
           'native_objc_test',
-          'category_test_bindings.dart',
+          'category_test_bindings.g.dart',
         ),
       ).readAsStringSync();
 
@@ -121,7 +121,7 @@ extension type ChildOfNSString._(objc.ObjCObject object\$)
           packagePathForTests,
           'test',
           'native_objc_test',
-          'category_test_bindings.dart',
+          'category_test_bindings.g.dart',
         ),
       ).readAsStringSync();
 

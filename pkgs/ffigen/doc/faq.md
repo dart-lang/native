@@ -207,9 +207,9 @@ FFIgen can share type definitions using symbol files.
   <!-- file://./../tool/snippets/faq_snippet.dart#generate_symbol_file -->
   ```dart
   Output(
-    dart: DartOutput(path: packageRoot.resolve('lib/base.dart')),
+    dart: DartOutput(path: packageRoot.resolve('lib/base.g.dart')),
     symbolFile: SymbolFile(
-      Uri.parse('package:my_pkg/base.dart'),
+      Uri.parse('package:my_pkg/base.g.dart'),
       packageRoot.resolve('lib/symbols.yaml'),
     ),
   )
@@ -219,7 +219,9 @@ FFIgen can share type definitions using symbol files.
   ```dart
   final generator = FfiGenerator(
     importType: importFromSymbolFile(symbolFileUri),
-    output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+    output: Output(
+      dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+    ),
   );
   ```
 - Doing so will reuse all the types such as Struct/Unions, and will automatically

@@ -23,9 +23,9 @@ import 'package:objective_c/src/internal.dart'
         isValidObject,
         newBlockPort,
         newBlockingBlockPort;
-import 'package:objective_c/src/objective_c_bindings_generated.dart'
+import 'package:objective_c/src/objective_c_bindings.g.dart'
     show ObjCBlock_ffiVoid_ffiVoid_NSStream_NSStreamEvent;
-import 'package:objective_c/src/runtime_bindings_generated.dart'
+import 'package:objective_c/src/runtime_bindings.g.dart'
     show NSConcreteGlobalBlock, NSConcreteStackBlock, getObjectClass;
 import 'package:test/test.dart';
 

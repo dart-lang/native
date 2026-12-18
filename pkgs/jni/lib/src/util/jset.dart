@@ -4,7 +4,7 @@
 
 import 'dart:collection';
 
-import '../core_bindings.dart';
+import '../core_bindings.g.dart';
 import '../jobject.dart';
 import 'jiterator.dart';
 

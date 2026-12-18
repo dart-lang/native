@@ -11,7 +11,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   // snippet-start#generator
   final generator = FfiGenerator(
     output: Output(
-      dart: DartOutput(path: packageRoot.resolve('swift_api_bindings.dart')),
+      dart: DartOutput(path: packageRoot.resolve('swift_api_bindings.g.dart')),
     ),
     objectiveC: const ObjectiveC(),
     input: Input(entryPoints: [packageRoot.resolve('third_party/swift_api.h')]),

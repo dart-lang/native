@@ -11,7 +11,7 @@ import 'package:test/test.dart';
 
 import '../test_util/callback_types.dart';
 import '../test_util/java_gc.dart';
-import 'bindings/kotlin.dart';
+import 'bindings/kotlin.g.dart';
 
 void _portContinuationIsolateEntry(
     (

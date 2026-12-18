@@ -171,7 +171,9 @@ Map<String, ImportedType> _loadSymbolFiles(
 ///     Uri.file('path/to/symbols1.yaml'),
 ///     Uri.parse('package:other_pkg/symbols2.yaml'),
 ///   ], packageConfig: packageConfig),
-///   output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+///   output: Output(
+///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+///   ),
 /// );
 /// ```
 public_ast.ImportedType? Function(Declaration) importFromSymbolFiles(
@@ -202,7 +204,9 @@ public_ast.ImportedType? Function(Declaration) importFromSymbolFiles(
 /// ```dart
 /// final config = FfiGenerator(
 ///   importType: importFromSymbolFile(Uri.file('path/to/symbols.yaml')),
-///   output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+///   output: Output(
+///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+///   ),
 /// );
 /// ```
 public_ast.ImportedType? Function(Declaration) importFromSymbolFile(

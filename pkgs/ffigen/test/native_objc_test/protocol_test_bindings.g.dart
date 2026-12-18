@@ -17,7 +17,7 @@ const _$objcVersionCheck = objc.ObjCVersionCheck(9, 7);
     ffi.Pointer<objc.ObjCObjectImpl>,
   )
 >()
-external void _13hhotk_protocolTrampoline_18v1jvf(
+external void _1koogfn_protocolTrampoline_18v1jvf(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
   ffi.Pointer<objc.ObjCObjectImpl> arg1,
@@ -26,7 +26,7 @@ external void _13hhotk_protocolTrampoline_18v1jvf(
 @ffi.Native<
   ffi.Int32 Function(ffi.Pointer<objc.ObjCObjectImpl>, ffi.Pointer<ffi.Void>)
 >()
-external int _13hhotk_protocolTrampoline_1d4mjzg(
+external int _1koogfn_protocolTrampoline_1d4mjzg(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
 );
@@ -34,7 +34,7 @@ external int _13hhotk_protocolTrampoline_1d4mjzg(
 @ffi.Native<
   instancetype Function(ffi.Pointer<objc.ObjCObjectImpl>, ffi.Pointer<ffi.Void>)
 >()
-external instancetype _13hhotk_protocolTrampoline_1mbt9g9(
+external instancetype _1koogfn_protocolTrampoline_1mbt9g9(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
 );
@@ -46,7 +46,7 @@ external instancetype _13hhotk_protocolTrampoline_1mbt9g9(
     ffi.Int32,
   )
 >()
-external void _13hhotk_protocolTrampoline_1pbq496(
+external void _1koogfn_protocolTrampoline_1pbq496(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
   int arg1,
@@ -59,7 +59,7 @@ external void _13hhotk_protocolTrampoline_1pbq496(
     SomeStruct,
   )
 >()
-external int _13hhotk_protocolTrampoline_1pfwxcz(
+external int _1koogfn_protocolTrampoline_1pfwxcz(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
   SomeStruct arg1,
@@ -73,7 +73,7 @@ external int _13hhotk_protocolTrampoline_1pfwxcz(
     ffi.Double,
   )
 >()
-external ffi.Pointer<objc.ObjCObjectImpl> _13hhotk_protocolTrampoline_1s2pox8(
+external ffi.Pointer<objc.ObjCObjectImpl> _1koogfn_protocolTrampoline_1s2pox8(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
   ffi.Pointer<objc.ObjCObjectImpl> arg1,
@@ -87,7 +87,7 @@ external ffi.Pointer<objc.ObjCObjectImpl> _13hhotk_protocolTrampoline_1s2pox8(
     ffi.Pointer<ffi.Int32>,
   )
 >()
-external void _13hhotk_protocolTrampoline_8r9qkg(
+external void _1koogfn_protocolTrampoline_8r9qkg(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
   ffi.Pointer<ffi.Int32> arg1,
@@ -103,7 +103,7 @@ external void _13hhotk_protocolTrampoline_8r9qkg(
     ffi.Int32,
   )
 >()
-external int _13hhotk_protocolTrampoline_ct0ie0(
+external int _1koogfn_protocolTrampoline_ct0ie0(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
   int arg1,
@@ -123,7 +123,7 @@ external int _13hhotk_protocolTrampoline_ct0ie0(
     >,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapBlockingBlock_18v1jvf(
+external ffi.Pointer<objc.ObjCBlockImpl> _1koogfn_wrapBlockingBlock_18v1jvf(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
   ffi.Pointer<
@@ -143,7 +143,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapBlockingBlock_18v1jvf(
     >,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapBlockingBlock_1pbq496(
+external ffi.Pointer<objc.ObjCBlockImpl> _1koogfn_wrapBlockingBlock_1pbq496(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
   ffi.Pointer<
@@ -163,7 +163,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapBlockingBlock_1pbq496(
     >,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapBlockingBlock_8r9qkg(
+external ffi.Pointer<objc.ObjCBlockImpl> _1koogfn_wrapBlockingBlock_8r9qkg(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
   ffi.Pointer<
@@ -178,7 +178,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapBlockingBlock_8r9qkg(
     ffi.Pointer<objc.DOBJC_Context>,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapListenerBlock_18v1jvf(
+external ffi.Pointer<objc.ObjCBlockImpl> _1koogfn_wrapListenerBlock_18v1jvf(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
 );
@@ -189,7 +189,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapListenerBlock_18v1jvf(
     ffi.Pointer<objc.DOBJC_Context>,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapListenerBlock_1pbq496(
+external ffi.Pointer<objc.ObjCBlockImpl> _1koogfn_wrapListenerBlock_1pbq496(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
 );
@@ -200,7 +200,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapListenerBlock_1pbq496(
     ffi.Pointer<objc.DOBJC_Context>,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _13hhotk_wrapListenerBlock_8r9qkg(
+external ffi.Pointer<objc.ObjCBlockImpl> _1koogfn_wrapListenerBlock_8r9qkg(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
 );
@@ -608,7 +608,7 @@ interface class MyProtocol$Builder {
               ffi.Pointer<ffi.Void>,
             )
           >
-        >(_13hhotk_protocolTrampoline_1d4mjzg)
+        >(_1koogfn_protocolTrampoline_1d4mjzg)
         .cast(),
     objc.getProtocolMethodSignature(
       _protocol_MyProtocol,
@@ -635,7 +635,7 @@ interface class MyProtocol$Builder {
                   ffi.Double,
                 )
               >
-            >(_13hhotk_protocolTrampoline_1s2pox8)
+            >(_1koogfn_protocolTrampoline_1s2pox8)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_MyProtocol,
@@ -663,7 +663,7 @@ interface class MyProtocol$Builder {
                   ffi.Pointer<ffi.Int32>,
                 )
               >
-            >(_13hhotk_protocolTrampoline_8r9qkg)
+            >(_1koogfn_protocolTrampoline_8r9qkg)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_MyProtocol,
@@ -701,7 +701,7 @@ interface class MyProtocol$Builder {
                   ffi.Pointer<objc.ObjCObjectImpl>,
                 )
               >
-            >(_13hhotk_protocolTrampoline_18v1jvf)
+            >(_1koogfn_protocolTrampoline_18v1jvf)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_MyProtocol,
@@ -736,7 +736,7 @@ interface class MyProtocol$Builder {
                   SomeStruct,
                 )
               >
-            >(_13hhotk_protocolTrampoline_1pfwxcz)
+            >(_1koogfn_protocolTrampoline_1pfwxcz)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_MyProtocol,
@@ -763,7 +763,7 @@ interface class MyProtocol$Builder {
                   ffi.Int32,
                 )
               >
-            >(_13hhotk_protocolTrampoline_1pbq496)
+            >(_1koogfn_protocolTrampoline_1pbq496)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_MyProtocol,
@@ -1466,7 +1466,7 @@ abstract final class ObjCBlock_ffiVoid_ffiVoid_Int32 {
     bool keepIsolateAlive = true,
   }) {
     return objc.ObjCBlock<ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Int32)>(
-      objc.newBlockPort(_13hhotk_wrapListenerBlock_1pbq496, (
+      objc.newBlockPort(_1koogfn_wrapListenerBlock_1pbq496, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_1jgz5dp.fromPointer(
@@ -1498,7 +1498,7 @@ abstract final class ObjCBlock_ffiVoid_ffiVoid_Int32 {
     bool keepIsolateAlive = true,
   }) {
     return objc.ObjCBlock<ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Int32)>(
-      objc.newBlockingBlockPort(_13hhotk_wrapBlockingBlock_1pbq496, (
+      objc.newBlockingBlockPort(_1koogfn_wrapBlockingBlock_1pbq496, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_1jgz5dp.fromPointer(
@@ -1664,7 +1664,7 @@ abstract final class ObjCBlock_ffiVoid_ffiVoid_Int32$1 {
     return objc.ObjCBlock<
       ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int32>)
     >(
-      objc.newBlockPort(_13hhotk_wrapListenerBlock_8r9qkg, (
+      objc.newBlockPort(_1koogfn_wrapListenerBlock_8r9qkg, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_76xh3h.fromPointer(
@@ -1700,7 +1700,7 @@ abstract final class ObjCBlock_ffiVoid_ffiVoid_Int32$1 {
     return objc.ObjCBlock<
       ffi.Void Function(ffi.Pointer<ffi.Void>, ffi.Pointer<ffi.Int32>)
     >(
-      objc.newBlockingBlockPort(_13hhotk_wrapBlockingBlock_8r9qkg, (
+      objc.newBlockingBlockPort(_1koogfn_wrapBlockingBlock_8r9qkg, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_76xh3h.fromPointer(
@@ -1867,7 +1867,7 @@ abstract final class ObjCBlock_ffiVoid_ffiVoid_NSObject {
     return objc.ObjCBlock<
       ffi.Void Function(ffi.Pointer<ffi.Void>, objc.NSObject)
     >(
-      objc.newBlockPort(_13hhotk_wrapListenerBlock_18v1jvf, (
+      objc.newBlockPort(_1koogfn_wrapListenerBlock_18v1jvf, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_g8o2nj.fromPointer(
@@ -1901,7 +1901,7 @@ abstract final class ObjCBlock_ffiVoid_ffiVoid_NSObject {
     return objc.ObjCBlock<
       ffi.Void Function(ffi.Pointer<ffi.Void>, objc.NSObject)
     >(
-      objc.newBlockingBlockPort(_13hhotk_wrapBlockingBlock_18v1jvf, (
+      objc.newBlockingBlockPort(_1koogfn_wrapBlockingBlock_18v1jvf, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_g8o2nj.fromPointer(
@@ -2994,7 +2994,7 @@ interface class SecondaryProtocol$Builder {
                   ffi.Int32,
                 )
               >
-            >(_13hhotk_protocolTrampoline_ct0ie0)
+            >(_1koogfn_protocolTrampoline_ct0ie0)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_SecondaryProtocol,
@@ -3026,7 +3026,7 @@ interface class SecondaryProtocol$Builder {
                   ffi.Pointer<ffi.Void>,
                 )
               >
-            >(_13hhotk_protocolTrampoline_1mbt9g9)
+            >(_1koogfn_protocolTrampoline_1mbt9g9)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_SecondaryProtocol,
@@ -3052,7 +3052,7 @@ interface class SecondaryProtocol$Builder {
                   ffi.Pointer<ffi.Void>,
                 )
               >
-            >(_13hhotk_protocolTrampoline_1mbt9g9)
+            >(_1koogfn_protocolTrampoline_1mbt9g9)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_SecondaryProtocol,
@@ -3177,7 +3177,7 @@ interface class UnusedProtocol$Builder {
               ffi.Pointer<ffi.Void>,
             )
           >
-        >(_13hhotk_protocolTrampoline_1d4mjzg)
+        >(_1koogfn_protocolTrampoline_1d4mjzg)
         .cast(),
     objc.getProtocolMethodSignature(
       _protocol_UnusedProtocol,
@@ -3338,31 +3338,31 @@ final _class_ProtocolConsumer = objc.getClass(
   ).cast(),
 );
 @ffi.Native<ffi.Pointer<objc.ObjCObjectImpl>>(
-  symbol: 'OBJC_CLASS_\$__13hhotk_BlockArgs_1pbq496',
+  symbol: 'OBJC_CLASS_\$__1koogfn_BlockArgs_1pbq496',
 )
 external ffi.Pointer<objc.ObjCObjectImpl> _class__BlockArgs_1jgz5dp_raw;
 final _class__BlockArgs_1jgz5dp = objc.getClass(
-  "_13hhotk_BlockArgs_1pbq496",
+  "_1koogfn_BlockArgs_1pbq496",
   () => ffi.Native.addressOf<ffi.Pointer<objc.ObjCObjectImpl>>(
     _class__BlockArgs_1jgz5dp_raw,
   ).cast(),
 );
 @ffi.Native<ffi.Pointer<objc.ObjCObjectImpl>>(
-  symbol: 'OBJC_CLASS_\$__13hhotk_BlockArgs_8r9qkg',
+  symbol: 'OBJC_CLASS_\$__1koogfn_BlockArgs_8r9qkg',
 )
 external ffi.Pointer<objc.ObjCObjectImpl> _class__BlockArgs_76xh3h_raw;
 final _class__BlockArgs_76xh3h = objc.getClass(
-  "_13hhotk_BlockArgs_8r9qkg",
+  "_1koogfn_BlockArgs_8r9qkg",
   () => ffi.Native.addressOf<ffi.Pointer<objc.ObjCObjectImpl>>(
     _class__BlockArgs_76xh3h_raw,
   ).cast(),
 );
 @ffi.Native<ffi.Pointer<objc.ObjCObjectImpl>>(
-  symbol: 'OBJC_CLASS_\$__13hhotk_BlockArgs_18v1jvf',
+  symbol: 'OBJC_CLASS_\$__1koogfn_BlockArgs_18v1jvf',
 )
 external ffi.Pointer<objc.ObjCObjectImpl> _class__BlockArgs_g8o2nj_raw;
 final _class__BlockArgs_g8o2nj = objc.getClass(
-  "_13hhotk_BlockArgs_18v1jvf",
+  "_1koogfn_BlockArgs_18v1jvf",
   () => ffi.Native.addressOf<ffi.Pointer<objc.ObjCObjectImpl>>(
     _class__BlockArgs_g8o2nj_raw,
   ).cast(),
@@ -3623,7 +3623,7 @@ final _objc_msgSend_yhkuco = objc.msgSendPointer
       )
     >();
 @ffi.Native<ffi.Pointer<objc.ObjCProtocolImpl> Function()>(
-  symbol: '_13hhotk_EmptyProtocol',
+  symbol: '_1koogfn_EmptyProtocol',
 )
 external ffi.Pointer<objc.ObjCProtocolImpl> _protocol_EmptyProtocol_raw();
 final _protocol_EmptyProtocol = objc.getProtocol(
@@ -3631,7 +3631,7 @@ final _protocol_EmptyProtocol = objc.getProtocol(
   _protocol_EmptyProtocol_raw,
 );
 @ffi.Native<ffi.Pointer<objc.ObjCProtocolImpl> Function()>(
-  symbol: '_13hhotk_MyProtocol',
+  symbol: '_1koogfn_MyProtocol',
 )
 external ffi.Pointer<objc.ObjCProtocolImpl> _protocol_MyProtocol_raw();
 final _protocol_MyProtocol = objc.getProtocol(
@@ -3639,7 +3639,7 @@ final _protocol_MyProtocol = objc.getProtocol(
   _protocol_MyProtocol_raw,
 );
 @ffi.Native<ffi.Pointer<objc.ObjCProtocolImpl> Function()>(
-  symbol: '_13hhotk_SecondaryProtocol',
+  symbol: '_1koogfn_SecondaryProtocol',
 )
 external ffi.Pointer<objc.ObjCProtocolImpl> _protocol_SecondaryProtocol_raw();
 final _protocol_SecondaryProtocol = objc.getProtocol(
@@ -3647,7 +3647,7 @@ final _protocol_SecondaryProtocol = objc.getProtocol(
   _protocol_SecondaryProtocol_raw,
 );
 @ffi.Native<ffi.Pointer<objc.ObjCProtocolImpl> Function()>(
-  symbol: '_13hhotk_UnusedProtocol',
+  symbol: '_1koogfn_UnusedProtocol',
 )
 external ffi.Pointer<objc.ObjCProtocolImpl> _protocol_UnusedProtocol_raw();
 final _protocol_UnusedProtocol = objc.getProtocol(

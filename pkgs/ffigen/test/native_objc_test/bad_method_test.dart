@@ -9,7 +9,7 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 import '../test_utils.dart';
-import 'bad_method_test_bindings.dart';
+import 'bad_method_test_bindings.g.dart';
 import 'package:path/path.dart' as path;
 import 'util.dart';
 

@@ -15,131 +15,7 @@ import 'package:swift2objc/swift2objc.dart';
 import 'package:test/test.dart';
 
 import '../utils.dart';
-
-ClassDeclaration _makeClass(
-  String name, {
-  List<PropertyDeclaration> properties = const [],
-  List<MethodDeclaration> methods = const [],
-  List<InitializerDeclaration> initializers = const [],
-  List<InnerNestableDeclaration> nestedDeclarations = const [],
-}) => ClassDeclaration(
-  id: 'c:$name',
-  name: name,
-  source: null,
-  availability: const [],
-  properties: properties,
-  methods: methods,
-  initializers: initializers,
-  nestedDeclarations: nestedDeclarations,
-);
-
-StructDeclaration _makeStruct(
-  String name, {
-  List<PropertyDeclaration> properties = const [],
-  List<MethodDeclaration> methods = const [],
-  List<InitializerDeclaration> initializers = const [],
-}) => StructDeclaration(
-  id: 's:$name',
-  name: name,
-  source: null,
-  availability: const [],
-  properties: properties,
-  methods: methods,
-  initializers: initializers,
-);
-
-EnumDeclaration _makeEnum(
-  String name, {
-  List<EnumCaseDeclaration> cases = const [],
-  List<PropertyDeclaration> properties = const [],
-  List<MethodDeclaration> methods = const [],
-  List<InitializerDeclaration> initializers = const [],
-}) => EnumDeclaration(
-  id: 'e:$name',
-  name: name,
-  source: null,
-  availability: const [],
-  cases: cases,
-  properties: properties,
-  methods: methods,
-  initializers: initializers,
-);
-
-EnumCaseDeclaration _makeEnumCase(
-  String id,
-  String name, {
-  List<EnumCaseParam> params = const [],
-}) => EnumCaseDeclaration(
-  id: id,
-  name: name,
-  source: null,
-  availability: const [],
-  params: params,
-);
-
-PropertyDeclaration _makeProp(
-  String id,
-  String name,
-  ReferredType type, {
-  bool isExtensionMember = false,
-}) => PropertyDeclaration(
-  id: id,
-  name: name,
-  source: null,
-  availability: const [],
-  type: type,
-  hasExplicitGetter: true,
-  isExtensionMember: isExtensionMember,
-);
-
-MethodDeclaration _makeMethod(
-  String id,
-  String name,
-  ReferredType returnType, {
-  List<Parameter> params = const [],
-  bool isExtensionMember = false,
-}) => MethodDeclaration(
-  id: id,
-  name: name,
-  source: null,
-  availability: const [],
-  returnType: returnType,
-  params: params,
-  isExtensionMember: isExtensionMember,
-);
-
-InitializerDeclaration _makeInit(
-  String id, {
-  List<Parameter> params = const [],
-  bool isExtensionMember = false,
-}) => InitializerDeclaration(
-  id: id,
-  source: null,
-  availability: const [],
-  params: params,
-  hasObjCAnnotation: false,
-  isOverriding: false,
-  throws: false,
-  async: false,
-  isFailable: false,
-  isExtensionMember: isExtensionMember,
-);
-
-ExtensionDeclaration _makeExtension(
-  Declaration target, {
-  List<PropertyDeclaration> properties = const [],
-  List<MethodDeclaration> methods = const [],
-  List<InitializerDeclaration> initializers = const [],
-}) => ExtensionDeclaration(
-  id: '${target.id}:ext',
-  name: target.name,
-  source: null,
-  availability: const [],
-  extendedType: target.asDeclaredType,
-  properties: properties,
-  methods: methods,
-  initializers: initializers,
-);
+import 'ast_test_utils.dart';
 
 void main() {
   final context = Context(Logger.root);
@@ -148,16 +24,16 @@ void main() {
     test(
       'stubbed enum does not leak cases, members, or transitive dependencies',
       () {
-        final casePayload = _makeClass('CasePayload');
-        final methodOnlyDep = _makeClass('MethodOnlyDep');
-        final propOnlyDep = _makeClass('PropOnlyDep');
-        final initOnlyDep = _makeClass('InitOnlyDep');
+        final casePayload = makeClass('CasePayload');
+        final methodOnlyDep = makeClass('MethodOnlyDep');
+        final propOnlyDep = makeClass('PropOnlyDep');
+        final initOnlyDep = makeClass('InitOnlyDep');
 
-        final excludedEnum = _makeEnum(
+        final excludedEnum = makeEnum(
           'ExcludedEnum',
           cases: [
-            _makeEnumCase('e:ExcludedEnum:plain', 'plain'),
-            _makeEnumCase(
+            makeEnumCase('e:ExcludedEnum:plain', 'plain'),
+            makeEnumCase(
               'e:ExcludedEnum:withPayload',
               'withPayload',
               params: [
@@ -166,21 +42,17 @@ void main() {
             ),
           ],
           methods: [
-            _makeMethod(
+            makeMethod(
               'e:ExcludedEnum:m',
               'getDep',
               methodOnlyDep.asDeclaredType,
             ),
           ],
           properties: [
-            _makeProp(
-              'e:ExcludedEnum:p',
-              'depProp',
-              propOnlyDep.asDeclaredType,
-            ),
+            makeProp('e:ExcludedEnum:p', 'depProp', propOnlyDep.asDeclaredType),
           ],
           initializers: [
-            _makeInit(
+            makeInit(
               'e:ExcludedEnum:init',
               params: [
                 Parameter(name: 'dep', type: initOnlyDep.asDeclaredType),
@@ -189,10 +61,10 @@ void main() {
           ],
         );
 
-        final includedClass = _makeClass(
+        final includedClass = makeClass(
           'IncludedClass',
           properties: [
-            _makeProp(
+            makeProp(
               'c:IncludedClass:enumProp',
               'enumProp',
               excludedEnum.asDeclaredType,
@@ -228,22 +100,22 @@ void main() {
     test(
       'included enum emits cases and stubs case-payload deps without leaking',
       () {
-        final deepHidden = _makeClass('DeepHidden');
-        final payloadClass = _makeClass(
+        final deepHidden = makeClass('DeepHidden');
+        final payloadClass = makeClass(
           'PayloadClass',
           properties: [
-            _makeProp(
+            makeProp(
               'c:PayloadClass:hidden',
               'hidden',
               deepHidden.asDeclaredType,
             ),
           ],
         );
-        final payloadEnumDep = _makeClass('PayloadEnumDep');
-        final payloadEnum = _makeEnum(
+        final payloadEnumDep = makeClass('PayloadEnumDep');
+        final payloadEnum = makeEnum(
           'PayloadEnum',
           cases: [
-            _makeEnumCase(
+            makeEnumCase(
               'e:PayloadEnum:nested',
               'nested',
               params: [
@@ -253,18 +125,18 @@ void main() {
           ],
         );
 
-        final includedEnum = _makeEnum(
+        final includedEnum = makeEnum(
           'IncludedEnum',
           cases: [
-            _makeEnumCase('e:IncludedEnum:empty', 'empty'),
-            _makeEnumCase(
+            makeEnumCase('e:IncludedEnum:empty', 'empty'),
+            makeEnumCase(
               'e:IncludedEnum:withClass',
               'withClass',
               params: [
                 EnumCaseParam(name: 'item', type: payloadClass.asDeclaredType),
               ],
             ),
-            _makeEnumCase(
+            makeEnumCase(
               'e:IncludedEnum:withEnum',
               'withEnum',
               params: [
@@ -272,8 +144,8 @@ void main() {
               ],
             ),
           ],
-          methods: [_makeMethod('e:IncludedEnum:fn', 'helper', intType)],
-          properties: [_makeProp('e:IncludedEnum:prop', 'code', intType)],
+          methods: [makeMethod('e:IncludedEnum:fn', 'helper', intType)],
+          properties: [makeProp('e:IncludedEnum:prop', 'code', intType)],
         );
 
         final result = transform(context, [
@@ -325,16 +197,16 @@ void main() {
 
   group('extension filtering', () {
     test('extension on excluded class, struct, and enum does not leak', () {
-      final extDep = _makeClass('ExtDep');
-      final excludedClass = _makeClass('ExcludedClass');
-      final excludedStruct = _makeStruct('ExcludedStruct');
-      final excludedEnum = _makeEnum('ExcludedEnum');
-      final includedClass = _makeClass('IncludedClass');
+      final extDep = makeClass('ExtDep');
+      final excludedClass = makeClass('ExcludedClass');
+      final excludedStruct = makeStruct('ExcludedStruct');
+      final excludedEnum = makeEnum('ExcludedEnum');
+      final includedClass = makeClass('IncludedClass');
 
-      final classExt = _makeExtension(
+      final classExt = makeExtension(
         excludedClass,
         methods: [
-          _makeMethod(
+          makeMethod(
             'c:ExcludedClass:extMethod',
             'extMethod',
             extDep.asDeclaredType,
@@ -342,10 +214,10 @@ void main() {
           ),
         ],
       );
-      final structExt = _makeExtension(
+      final structExt = makeExtension(
         excludedStruct,
         properties: [
-          _makeProp(
+          makeProp(
             's:ExcludedStruct:extProp',
             'extProp',
             extDep.asDeclaredType,
@@ -353,10 +225,10 @@ void main() {
           ),
         ],
       );
-      final enumExt = _makeExtension(
+      final enumExt = makeExtension(
         excludedEnum,
         methods: [
-          _makeMethod(
+          makeMethod(
             'e:ExcludedEnum:extMethod',
             'extEnumMethod',
             extDep.asDeclaredType,
@@ -384,15 +256,15 @@ void main() {
     });
 
     test('extension on stubbed class, struct, and enum does not leak', () {
-      final extDep = _makeClass('ExtDep');
-      final stubbedClass = _makeClass('StubbedClass');
-      final stubbedStruct = _makeStruct('StubbedStruct');
-      final stubbedEnum = _makeEnum('StubbedEnum');
+      final extDep = makeClass('ExtDep');
+      final stubbedClass = makeClass('StubbedClass');
+      final stubbedStruct = makeStruct('StubbedStruct');
+      final stubbedEnum = makeEnum('StubbedEnum');
 
-      final classExt = _makeExtension(
+      final classExt = makeExtension(
         stubbedClass,
         methods: [
-          _makeMethod(
+          makeMethod(
             'c:StubbedClass:extMethod',
             'extMethod',
             extDep.asDeclaredType,
@@ -400,10 +272,10 @@ void main() {
           ),
         ],
       );
-      final structExt = _makeExtension(
+      final structExt = makeExtension(
         stubbedStruct,
         properties: [
-          _makeProp(
+          makeProp(
             's:StubbedStruct:extProp',
             'extProp',
             extDep.asDeclaredType,
@@ -411,10 +283,10 @@ void main() {
           ),
         ],
       );
-      final enumExt = _makeExtension(
+      final enumExt = makeExtension(
         stubbedEnum,
         methods: [
-          _makeMethod(
+          makeMethod(
             'e:StubbedEnum:extMethod',
             'extEnumMethod',
             extDep.asDeclaredType,
@@ -423,12 +295,12 @@ void main() {
         ],
       );
 
-      final includedClass = _makeClass(
+      final includedClass = makeClass(
         'IncludedClass',
         properties: [
-          _makeProp('c:IncludedClass:c', 'c', stubbedClass.asDeclaredType),
-          _makeProp('c:IncludedClass:s', 's', stubbedStruct.asDeclaredType),
-          _makeProp('c:IncludedClass:e', 'e', stubbedEnum.asDeclaredType),
+          makeProp('c:IncludedClass:c', 'c', stubbedClass.asDeclaredType),
+          makeProp('c:IncludedClass:s', 's', stubbedStruct.asDeclaredType),
+          makeProp('c:IncludedClass:e', 'e', stubbedEnum.asDeclaredType),
         ],
       );
 
@@ -470,18 +342,18 @@ void main() {
     test(
       'extension on included type is emitted regardless of declaration order',
       () {
-        final deepHidden = _makeClass('DeepHidden');
-        final extDep = _makeClass(
+        final deepHidden = makeClass('DeepHidden');
+        final extDep = makeClass(
           'ExtDep',
           properties: [
-            _makeProp('c:ExtDep:hidden', 'hidden', deepHidden.asDeclaredType),
+            makeProp('c:ExtDep:hidden', 'hidden', deepHidden.asDeclaredType),
           ],
         );
-        final includedClass = _makeClass('IncludedClass');
-        final classExt = _makeExtension(
+        final includedClass = makeClass('IncludedClass');
+        final classExt = makeExtension(
           includedClass,
           methods: [
-            _makeMethod(
+            makeMethod(
               'c:IncludedClass:extMethod',
               'extMethod',
               extDep.asDeclaredType,
@@ -526,15 +398,15 @@ void main() {
     test(
       'extension on included nested type is emitted when placed before outer',
       () {
-        final extDep = _makeClass('ExtDep');
-        final inner = _makeClass('Inner');
-        final outer = _makeClass('Outer', nestedDeclarations: [inner]);
+        final extDep = makeClass('ExtDep');
+        final inner = makeClass('Inner');
+        final outer = makeClass('Outer', nestedDeclarations: [inner]);
         inner.nestingParent = outer;
 
-        final innerExt = _makeExtension(
+        final innerExt = makeExtension(
           inner,
           methods: [
-            _makeMethod(
+            makeMethod(
               'c:Outer:Inner:extMethod',
               'nestedExtMethod',
               extDep.asDeclaredType,
@@ -576,15 +448,15 @@ void main() {
     test(
       'extension on included enum is emitted and stubs extension dependency',
       () {
-        final extDep = _makeClass('ExtDep');
-        final includedEnum = _makeEnum(
+        final extDep = makeClass('ExtDep');
+        final includedEnum = makeEnum(
           'IncludedEnum',
-          cases: [_makeEnumCase('e:IncludedEnum:only', 'only')],
+          cases: [makeEnumCase('e:IncludedEnum:only', 'only')],
         );
-        final enumExt = _makeExtension(
+        final enumExt = makeExtension(
           includedEnum,
           methods: [
-            _makeMethod(
+            makeMethod(
               'e:IncludedEnum:extMethod',
               'extEnumMethod',
               extDep.asDeclaredType,
