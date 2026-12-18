@@ -484,13 +484,25 @@ List<String> $validateName() => _reader.validateOptionalMap<${dartType.valueType
     final itemType = dartType.itemType;
     final typeName = itemType.toString();
     final isNullable = property.type.isNullable;
+    final minItems = dartType.minItems;
+    final minItemsArg = minItems == null ? '' : ', minItems: $minItems';
+    final lengthCheck = minItems == 1
+        ? 'value.isEmpty'
+        : 'value.length < $minItems';
+    final minItemsGuard = minItems == null
+        ? ''
+        : '''
+  if (${isNullable ? 'value != null && ' : ''}$lengthCheck) {
+    throw ArgumentError.value(value, '$fieldName', 'Expected at least $minItems.');
+  }
+''';
 
     switch (itemType) {
       case ClassDartType():
         if (isNullable) {
           buffer.writeln('''
 $dartType get $fieldName {
-  final jsonValue = _reader.optionalList('$jsonKey');
+  final jsonValue = _reader.optionalList('$jsonKey'$minItemsArg);
   if (jsonValue == null) return null;
   return [
     for (final (index, element) in jsonValue.indexed)
@@ -502,7 +514,7 @@ $dartType get $fieldName {
 }
 
 set $setterName($dartType value) {
-  if (value == null) {
+$minItemsGuard  if (value == null) {
     json.remove('$jsonKey');
   }
   else {
@@ -516,7 +528,7 @@ set $setterName($dartType value) {
 
 List<String> $validateName() {
   final listErrors = _reader.validateOptionalList<Map<String, Object?>>(
-    '$jsonKey',
+    '$jsonKey'$minItemsArg,
   );
   if (listErrors.isNotEmpty) {
     return listErrors;
@@ -531,7 +543,7 @@ List<String> $validateName() {
         } else {
           buffer.writeln('''
 $dartType get $fieldName {
-  final jsonValue = _reader.list('$jsonKey');
+  final jsonValue = _reader.list('$jsonKey'$minItemsArg);
   return [
     for (final (index, element) in jsonValue.indexed)
       $typeName.fromJson(
@@ -542,7 +554,7 @@ $dartType get $fieldName {
 }
 
 set $setterName($dartType value) {
-  json['$jsonKey'] = [
+$minItemsGuard  json['$jsonKey'] = [
     for (final item in value)
       item.json
   ];
@@ -551,7 +563,7 @@ set $setterName($dartType value) {
 
 List<String> $validateName() {
   final listErrors = _reader.validateList<Map<String, Object?>>(
-    '$jsonKey',
+    '$jsonKey'$minItemsArg,
   );
   if (listErrors.isNotEmpty) {
     return listErrors;
@@ -570,14 +582,14 @@ List<String> $validateName() {
                 : 'validateStringList';
             final setter = setOrRemove(dartType, jsonKey);
             buffer.writeln('''
-$dartType get $fieldName => _reader.$jsonRead('$jsonKey');
+$dartType get $fieldName => _reader.$jsonRead('$jsonKey'$minItemsArg);
 
 set $setterName($dartType value) {
-  $setter
+$minItemsGuard  $setter
   $sortOnKey
 }
 
-List<String> $validateName() => _reader.$jsonValidate('$jsonKey');
+List<String> $validateName() => _reader.$jsonValidate('$jsonKey'$minItemsArg);
 ''');
 
           case 'Object':
@@ -590,14 +602,14 @@ List<String> $validateName() => _reader.$jsonValidate('$jsonKey');
                 : 'validateList<$itemType>';
             final setter = setOrRemove(dartType, jsonKey);
             buffer.writeln('''
-$dartType get $fieldName => _reader.$jsonRead('$jsonKey');
+$dartType get $fieldName => _reader.$jsonRead('$jsonKey'$minItemsArg);
 
 set $setterName($dartType value) {
-  $setter
+$minItemsGuard  $setter
   $sortOnKey
 }
 
-List<String> $validateName() => _reader.$jsonValidate('$jsonKey');
+List<String> $validateName() => _reader.$jsonValidate('$jsonKey'$minItemsArg);
 ''');
           default:
             throw UnimplementedError(itemType.toString());
@@ -609,14 +621,14 @@ List<String> $validateName() => _reader.$jsonValidate('$jsonKey');
             : 'validatePathList';
         final setter = setOrRemove(dartType, jsonKey, '.toJson()');
         buffer.writeln('''
-$dartType get $fieldName => _reader.$jsonRead('$jsonKey');
+$dartType get $fieldName => _reader.$jsonRead('$jsonKey'$minItemsArg);
 
 set $setterName($dartType value) {
-  $setter
+$minItemsGuard  $setter
   $sortOnKey
 }
 
-List<String> $validateName() => _reader.$jsonValidate('$jsonKey');
+List<String> $validateName() => _reader.$jsonValidate('$jsonKey'$minItemsArg);
 ''');
       default:
         throw UnimplementedError(itemType.toString());

@@ -1,6 +1,11 @@
 ## 1.1.2-wip
 
+- Enforce `minItems` syntax validation on non-empty arrays in
+  `Recordings.fromJson` (`definitions[].path`, `uses.static_calls[].uses`,
+  `uses.instances[].uses`).
 - Track header dependencies in the native code test project.
+- Fix API documentation to note that factory constructors cannot be annotated
+  with `@RecordUse()`.
 
 ## 1.1.1
 

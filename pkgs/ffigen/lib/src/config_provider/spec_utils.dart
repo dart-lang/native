@@ -9,7 +9,6 @@ import 'package:glob/glob.dart';
 import 'package:logging/logging.dart';
 import 'package:package_config/package_config.dart';
 import 'package:path/path.dart' as p;
-import 'package:quiver/pattern.dart' as quiver;
 import 'package:yaml/yaml.dart';
 
 import '../code_generator.dart';
@@ -172,7 +171,9 @@ Map<String, ImportedType> _loadSymbolFiles(
 ///     Uri.file('path/to/symbols1.yaml'),
 ///     Uri.parse('package:other_pkg/symbols2.yaml'),
 ///   ], packageConfig: packageConfig),
-///   output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+///   output: Output(
+///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+///   ),
 /// );
 /// ```
 public_ast.ImportedType? Function(Declaration) importFromSymbolFiles(
@@ -203,7 +204,9 @@ public_ast.ImportedType? Function(Declaration) importFromSymbolFiles(
 /// ```dart
 /// final config = FfiGenerator(
 ///   importType: importFromSymbolFile(Uri.file('path/to/symbols.yaml')),
-///   output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+///   output: Output(
+///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+///   ),
 /// );
 /// ```
 public_ast.ImportedType? Function(Declaration) importFromSymbolFile(
@@ -366,7 +369,7 @@ List<String> compilerOptsToList(String compilerOpts) {
   _cmdlineArgMatcher.allMatches(compilerOpts).forEach((element) {
     var match = element.group(0);
     if (match != null) {
-      if (quiver.matchesFull(_quoteMatcher, match)) {
+      if (matchesFull(_quoteMatcher, match)) {
         match = _quoteMatcher.allMatches(match).first.group(1)!;
       }
       list.add(match);
@@ -390,7 +393,7 @@ YamlHeaders headersExtractor(
   String? configFilename,
 ) {
   final entryPoints = <String>[];
-  final includeGlobs = <quiver.Glob>[];
+  final includeGlobs = <RegExp>[];
   for (final key in yamlConfig.keys) {
     if (key == strings.entryPoints) {
       for (final h in yamlConfig[key]!) {
@@ -416,7 +419,7 @@ YamlHeaders headersExtractor(
     if (key == strings.includeDirectives) {
       for (final h in yamlConfig[key]!) {
         final headerGlob = normalizePath(substituteVars(h), configFilename);
-        includeGlobs.add(quiver.Glob(headerGlob));
+        includeGlobs.add(globToRegExp(headerGlob));
       }
     }
   }
@@ -632,7 +635,7 @@ SymbolFile symbolFileOutputExtractor(
 ///
 /// E.g `abc` is a full name, `abc.*` is not.
 bool isFullDeclarationName(String str) =>
-    quiver.matchesFull(RegExp('[a-zA-Z_0-9]*'), str);
+    matchesFull(RegExp('[a-zA-Z_0-9]*'), str);
 
 YamlIncluder extractIncluderFromYaml(Map<dynamic, dynamic> yamlMap) {
   final includeMatchers = <RegExp>[],

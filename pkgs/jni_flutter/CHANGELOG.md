@@ -1,6 +1,13 @@
-## 1.0.5-wip
+## 1.1.2-wip
 
-- Bump `package:jni` dependency to 1.2.0.
+## 1.1.1
+
+- Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
+  fix AGP 9.3 warnings.
+
+## 1.1.0
+
+- Bump `package:jni` dependency to 1.2.1.
 
 ## 1.0.4+1
 

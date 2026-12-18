@@ -6,6 +6,8 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
+import '../test_utils.dart';
+
 String _pubspecVersion(String path) {
   final v = RegExp(
     r'version: (.*)',
@@ -16,14 +18,16 @@ String _pubspecVersion(String path) {
 String _importsVersion(String varName) {
   return RegExp('const $varName = (\\d+);')
       .firstMatch(
-        File('lib/src/code_generator/imports.dart').readAsStringSync(),
+        File(absPath('lib/src/code_generator/imports.dart')).readAsStringSync(),
       )!
       .group(1)!;
 }
 
 void main() {
   test('Objective-C versions in pubspec.yaml and imports.dart match', () {
-    final pubspecVersion = _pubspecVersion('../objective_c/pubspec.yaml');
+    final pubspecVersion = _pubspecVersion(
+      absPath('../objective_c/pubspec.yaml'),
+    );
     final pubspecVersionNoPatch = pubspecVersion.substring(
       0,
       pubspecVersion.lastIndexOf('.'),

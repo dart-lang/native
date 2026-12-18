@@ -11,7 +11,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   final testDir = packageRoot.resolve('test/native_cpp_test/');
   return FfiGenerator(
     output: Output(
-      dart: DartOutput(path: testDir.resolve('cpp_class_test_bindings.dart')),
+      dart: DartOutput(path: testDir.resolve('cpp_class_test_bindings.g.dart')),
       style: const NativeExternalBindings(assetId: 'package:ffigen/cpp_test'),
     ),
     input: Input(
@@ -27,6 +27,9 @@ FfiGenerator getConfig([Uri? packageRoot]) {
           const include = {'Animal', 'FinalizerTestSubject'};
           node.isIncluded = include.contains(node.originalName);
         },
+        func: (node) => node.isIncluded = true,
+        global: (node) => node.isIncluded = true,
+        struct: (node) => node.isIncluded = true,
       ),
     ],
   );

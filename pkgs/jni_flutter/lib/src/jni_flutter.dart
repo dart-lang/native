@@ -4,7 +4,7 @@
 
 import 'package:jni/jni.dart';
 
-import 'generated_plugin.dart';
+import 'plugin.g.dart';
 
 /// Retrieves the global Android `ApplicationContext` associated with a
 /// Flutter engine.

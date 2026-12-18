@@ -29,7 +29,7 @@ import '../visitor/list_bindings.dart';
 import '../visitor/mark_imports.dart';
 import '../visitor/opaque_compounds.dart';
 import '../visitor/sorter.dart';
-import 'clang_bindings/clang_bindings.dart' as clang_types;
+import 'clang_bindings/clang_bindings.g.dart' as clang_types;
 import 'sub_parsers/macro_parser.dart';
 import 'translation_unit_parser.dart';
 import 'utils.dart';
@@ -65,10 +65,11 @@ List<Binding> parseToBindings(Context context) {
         config.output.commentType.style == CommentStyle.any)
       strings.fparseAllComments,
 
-    // If the config targets Objective C, add a compiler opt for it.
-    if (config.objectiveC != null) ...[
+    // If the config targets Objective C, add compiler opts for it.
+    if (config.objectiveC case final objc?) ...[
       ...strings.clangLangObjC,
-      ..._findObjectiveCSysroot(),
+      ...objectiveCTargetAndSysrootOpts(objc),
+      if (objc.enableModules) '-fmodules',
     ],
 
     // Add the user options last so they can override any other options.
@@ -102,15 +103,7 @@ List<Binding> parseToBindings(Context context) {
         cmdLen,
         nullptr,
         0,
-        clang_types
-                .CXTranslationUnit_Flags
-                .CXTranslationUnit_SkipFunctionBodies |
-            clang_types
-                .CXTranslationUnit_Flags
-                .CXTranslationUnit_DetailedPreprocessingRecord |
-            clang_types
-                .CXTranslationUnit_Flags
-                .CXTranslationUnit_IncludeAttributedTypes,
+        _translationUnitFlags(context),
       );
 
       if (tu == nullptr) {
@@ -177,11 +170,6 @@ List<Binding> parseToBindings(Context context) {
     clang.clang_disposeIndex(index);
   }
 }
-
-List<String> _findObjectiveCSysroot() => [
-  '-isysroot',
-  firstLineOfStdout('xcrun', ['--show-sdk-path']),
-];
 
 @visibleForTesting
 List<Binding> transformBindings(List<Binding> rawBindings, Context context) {
@@ -277,6 +265,30 @@ List<Binding> transformBindings(List<Binding> rawBindings, Context context) {
   );
 
   return finalBindingsList;
+}
+
+int _translationUnitFlags(Context context) {
+  final enableModules = context.config.objectiveC?.enableModules ?? false;
+  var flags =
+      clang_types.CXTranslationUnit_Flags.CXTranslationUnit_SkipFunctionBodies |
+      clang_types
+          .CXTranslationUnit_Flags
+          .CXTranslationUnit_IncludeAttributedTypes;
+  if (enableModules) {
+    // LLVM 23 hangs/OOMs in ASTWriter::WritePreprocessor when combining
+    // -fmodules with CXTranslationUnit_DetailedPreprocessingRecord on Apple
+    // SDK frameworks like UIKit. Omitting it disables macro extraction while
+    // enableModules is true.
+    context.logger.fine(
+      'Disabling detailed preprocessing record (macro parsing) because '
+      'ObjectiveC.enableModules is enabled.',
+    );
+  } else {
+    flags |= clang_types
+        .CXTranslationUnit_Flags
+        .CXTranslationUnit_DetailedPreprocessingRecord;
+  }
+  return flags;
 }
 
 /// Logs a warning if generated declaration will be private.

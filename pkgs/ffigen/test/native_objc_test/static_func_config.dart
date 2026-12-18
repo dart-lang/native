@@ -11,7 +11,9 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   final testDir = packageRoot.resolve('test/native_objc_test/');
   return FfiGenerator(
     output: Output(
-      dart: DartOutput(path: testDir.resolve('static_func_test_bindings.dart')),
+      dart: DartOutput(
+        path: testDir.resolve('static_func_test_bindings.g.dart'),
+      ),
       style: const DynamicLibraryBindings(
         wrapperName: 'StaticFuncTestObjCLibrary',
         wrapperDocComment: 'Test ObjC static functions',

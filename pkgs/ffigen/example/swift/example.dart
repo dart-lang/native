@@ -6,7 +6,7 @@ import 'dart:ffi';
 
 import 'package:objective_c/objective_c.dart';
 
-import 'swift_api_bindings.dart';
+import 'swift_api_bindings.g.dart';
 
 void main() {
   // TODO(https://github.com/dart-lang/ffigen/issues/443): Add a test for this.

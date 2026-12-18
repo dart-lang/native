@@ -1,4 +1,12 @@
-## 1.2.0-wip
+## 1.3.1-wip
+
+## 1.3.0
+
+- Eagerly free references in conversion utils and add a `releaseOriginal` param.
+- Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
+  fix AGP 9.3 warnings.
+
+## 1.2.1
 
 - Add defensive null checks on method receiver objects and field targets to
   prevent native segfaults in Java.

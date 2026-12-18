@@ -10,7 +10,7 @@ collected by the JVM.
 Java calls Dart callbacks directly when both are on the same thread. If they are
 on different threads, Java sends a message to the Dart isolate and waits for a
 response. However, you can
-[configure void-returning callbacks to avoid waiting](<(../interface_implementation.md#implement-as-a-listener)>),
+[configure void-returning callbacks to avoid waiting](interface_implementation.md#implement-as-a-listener),
 as they don't produce a return value.
 
 ### Deadlocks
@@ -37,7 +37,7 @@ this setting the platform thread will not be available until
 `runnableFromDart.run` is executed.
 
 If the callback does not need to be blocking,
-[making it a listener](../interface_implementation.md#implement-as-a-listener)
+[making it a listener](interface_implementation.md#implement-as-a-listener)
 solves this issue:
 
 <!-- file://./../tool/snippets/interface_implementation_snippet.dart#runnable_from_dart_async -->
@@ -64,4 +64,4 @@ in `dart:ui`.
 ### Dart-standalone
 
 On Dart-standalone, call `Jni.setDylibDir` in each new isolate, since each
-isolate loads the dynamic libararies separately.
+isolate loads the dynamic libraries separately.

@@ -4,18 +4,20 @@
 
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:math' show min;
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
 
 import '../code_generator.dart';
 import '../code_generator/utils.dart';
-import '../config_provider/config_types.dart';
+import '../config_provider.dart';
 import '../context.dart';
 import '../strings.dart';
 import '../strings.dart' as strings;
-import 'clang_bindings/clang_bindings.dart' as clang_types;
+import 'clang_bindings/clang_bindings.g.dart' as clang_types;
 import 'type_extractor/extractor.dart';
 
 const exceptionalVisitorReturn =
@@ -301,6 +303,43 @@ extension CXCursorExt on clang_types.CXCursor {
 
   /// Returns whether there is a child with the given CXCursorKind.
   bool hasChildWithKind(int kind) => findChildWithKind(kind) != null;
+
+  /// Returns the spellings of the first [max] (default: all) tokens of this
+  /// cursor.
+  List<String> tokenSpellings({int? max}) {
+    final tu = clang.clang_Cursor_getTranslationUnit(this);
+    final tokensPtr = calloc<Pointer<clang_types.CXToken>>();
+    final numTokensPtr = calloc<UnsignedInt>();
+    try {
+      clang.clang_tokenize(
+        tu,
+        clang.clang_getCursorExtent(this),
+        tokensPtr,
+        numTokensPtr,
+      );
+      final tokens = tokensPtr.value;
+      final numTokens = numTokensPtr.value;
+      try {
+        final count = max == null ? numTokens : min(max, numTokens);
+        return [
+          for (var i = 0; i < count; i++)
+            clang.clang_getTokenSpelling(tu, tokens[i]).toStringAndDispose(),
+        ];
+      } finally {
+        clang.clang_disposeTokens(tu, tokens, numTokens);
+      }
+    } finally {
+      calloc.free(tokensPtr);
+      calloc.free(numTokensPtr);
+    }
+  }
+
+  /// Whether this linkage spec is spelled `extern "C++"`. Tokens aren't
+  /// macro-expanded, so macros like `__BEGIN_DECLS` count as `extern "C"`.
+  bool get isCppLinkageSpec {
+    final tokens = tokenSpellings(max: 2);
+    return tokens.length == 2 && tokens[0] == 'extern' && tokens[1] == '"C++"';
+  }
 
   /// Recursively print the AST, for debugging.
   void printAst([int maxDepth = 3]) => _printAst(maxDepth, 0);
@@ -786,3 +825,10 @@ bool _isNameScope(int kind) => switch (kind) {
 /// `outer$inner$Color`.
 String flattenQualifiedName(String qualifiedName) =>
     qualifiedName.replaceAll('::', r'$');
+
+/// Returns the `-target` and `-isysroot` clang flags for Objective-C parsing.
+List<String> objectiveCTargetAndSysrootOpts(ObjectiveC objc) => [
+  if (objc.target case final target?) ...['-target', target],
+  '-isysroot',
+  if (objc.sdk case final sdk?) p.absolute(sdk.toFilePath()) else macSdkPath,
+];

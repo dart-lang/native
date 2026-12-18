@@ -12,7 +12,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   return FfiGenerator(
     output: Output(
       dart: DartOutput(
-        path: testDir.resolve('runtime_version_test_bindings.dart'),
+        path: testDir.resolve('runtime_version_test_bindings.g.dart'),
       ),
       style: const NativeExternalBindings(assetId: 'package:ffigen/objc_test'),
       preamble: '// ignore_for_file: unused_element\n',

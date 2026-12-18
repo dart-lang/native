@@ -4,8 +4,8 @@
 
 import 'dart:convert';
 
-import 'package:swift2objc/src/parser/_core/json.dart';
-import 'package:swift2objc/src/parser/parsers/declaration_parsers/parse_variable_declaration.dart';
+import 'package:swift2objc/src/parser/json.dart';
+import 'package:swift2objc/src/parser/parse_variable.dart';
 import 'package:test/test.dart';
 
 void main() {

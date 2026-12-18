@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:ffigen/ffigen.dart';
 import 'package:ffigen/src/config_provider/config_types.dart';
+import 'package:ffigen/src/config_provider/path_finder.dart';
 import 'package:ffigen/src/config_provider/spec_utils.dart';
 import 'package:ffigen/src/context.dart';
 import 'package:ffigen/src/strings.dart' as strings;
@@ -40,9 +41,17 @@ ${strings.compilerOptsAuto}:
   ${strings.macos}:
     ${strings.includeCStdLib}: false
         ''');
+        final dylibPath =
+            // ignore: deprecated_member_use_from_same_package
+            config.libclangDylib?.toFilePath() ??
+            findDylibAtDefaultLocations(createTestLogger());
+        final resourceDir = findClangResourceDir(createTestLogger(), dylibPath);
         expect(
           config.input.compilerOptions,
-          equals([if (Platform.isMacOS) '-Wno-nullability-completeness']),
+          equals([
+            if (resourceDir != null) ...['-resource-dir', resourceDir],
+            if (Platform.isMacOS) '-Wno-nullability-completeness',
+          ]),
         );
       } on ProcessException {
         // clang not available on local machine without LLVM installed.
@@ -60,12 +69,16 @@ ${strings.compilerOptsAuto}:
     test('computeCompilerOpts', () {
       final logger = createTestLogger();
       final defaultOpts = defaultCompilerOpts(logger);
-      FfiGenerator testGen({Input input = const Input(), Cpp? cpp}) =>
-          FfiGenerator(
-            output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
-            input: input,
-            cpp: cpp,
-          );
+      FfiGenerator testGen({
+        Input input = const Input(),
+        Cpp? cpp,
+        ObjectiveC? objectiveC,
+      }) => FfiGenerator(
+        output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
+        input: input,
+        cpp: cpp,
+        objectiveC: objectiveC,
+      );
 
       // Overwrites defaults when appendCompilerOptions is false or omitted.
       final overwriteOpts = computeCompilerOpts(
@@ -107,12 +120,65 @@ ${strings.compilerOptsAuto}:
         logger: logger,
       );
       expect(cppAppendOpts, [...defaultCppOpts, '-DFOO']);
+
+      // Omits macOS C stdlib -I defaults when Objective-C is enabled, since
+      // Objective-C mode always passes -isysroot in parser.dart.
+      final objcOpts = computeCompilerOpts(
+        config: testGen(objectiveC: const ObjectiveC()),
+        logger: logger,
+      );
+      expect(objcOpts, [if (Platform.isMacOS) '-Wno-nullability-completeness']);
+
+      final objcAppendOpts = computeCompilerOpts(
+        config: testGen(
+          input: const Input(
+            compilerOptions: ['-DFOO'],
+            appendCompilerOptions: true,
+          ),
+          objectiveC: const ObjectiveC(),
+        ),
+        logger: logger,
+      );
+      expect(objcAppendOpts, [
+        if (Platform.isMacOS) '-Wno-nullability-completeness',
+        '-DFOO',
+      ]);
     });
     test('Context.compilerOpts', () {
       try {
-        final defaultOpts = defaultCompilerOpts(createTestLogger());
+        final logger = createTestLogger();
+        final contextDefault = Context(
+          logger,
+          FfiGenerator(
+            output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
+          ),
+        );
+        final dylibPath = findDylibAtDefaultLocations(logger);
+        final resourceDir = findClangResourceDir(logger, dylibPath);
+        final defaultOpts = defaultCompilerOpts(
+          logger,
+          libclangDylibPath: dylibPath,
+        );
+        expect(defaultOpts, [
+          if (resourceDir != null) ...['-resource-dir', resourceDir],
+          ...defaultCompilerOpts(logger),
+        ]);
+        expect(contextDefault.compilerOpts, defaultOpts);
+
+        final contextObjC = Context(
+          logger,
+          FfiGenerator(
+            output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
+            objectiveC: const ObjectiveC(),
+          ),
+        );
+        expect(contextObjC.compilerOpts, [
+          if (resourceDir != null) ...['-resource-dir', resourceDir],
+          if (Platform.isMacOS) '-Wno-nullability-completeness',
+        ]);
+
         final contextAppend = Context(
-          createTestLogger(),
+          logger,
           FfiGenerator(
             output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
             input: const Input(
@@ -122,6 +188,18 @@ ${strings.compilerOptsAuto}:
           ),
         );
         expect(contextAppend.compilerOpts, [...defaultOpts, '-DFOO']);
+
+        // When appendCompilerOptions is false (the default), user-provided
+        // compilerOptions replace defaults completely without injecting
+        // -resource-dir.
+        final contextOverwrite = Context(
+          logger,
+          FfiGenerator(
+            output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
+            input: const Input(compilerOptions: ['-DFOO']),
+          ),
+        );
+        expect(contextOverwrite.compilerOpts, ['-DFOO']);
       } on ProcessException {
         // clang not available on local machine without LLVM installed.
       }

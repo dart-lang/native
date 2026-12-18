@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:hooks/hooks.dart';
+import 'package:meta/meta.dart';
 
 import 'apple_version.dart';
 import 'architecture.dart';
@@ -54,37 +55,57 @@ extension LinkInputCodeAssets on LinkInputAssets {
       encodedAssets.where((e) => e.isCodeAsset).map(CodeAsset.fromEncoded);
 }
 
+/// The shared target and compiler configuration for [CodeAsset]s implemented by
+/// [CodeConfig].
+@experimental
+abstract final class CodeConfigBase {
+  /// The architecture the code asset should be built for.
+  Architecture get targetArchitecture;
+
+  /// A compiler toolchain able to target [targetOS] with [targetArchitecture].
+  CCompilerConfig? get cCompiler;
+
+  /// The operating system being compiled for.
+  OS get targetOS;
+
+  /// Configuration provided when [targetOS] is [OS.iOS].
+  IOSCodeConfigBase get iOS;
+}
+
 /// The configuration for [CodeAsset]s in [HookConfig].
 ///
 /// Available via [HookConfigCodeConfig.code].
-final class CodeConfig {
+final class CodeConfig implements CodeConfigBase {
   final CodeConfigSyntax _syntax;
 
   CodeConfig._fromJson(Map<String, Object?> json, List<Object> path)
     : _syntax = ConfigSyntax.fromJson(json, path: path).extensions!.codeAssets!;
 
-  /// The architecture the code code asset should be built for.
+  /// The architecture the code asset should be built for.
   ///
   /// The build and link hooks are invoked once per [targetArchitecture]. If the
   /// invoker produces multi-architecture applications, the invoker is
   /// responsible for combining the [CodeAsset]s for individual architectures
   /// into a universal binary. So, the build and link hook implementations are
   /// not responsible for providing universal binaries.
+  @override
   Architecture get targetArchitecture =>
       ArchitectureSyntaxExtension.fromSyntax(_syntax.targetArchitecture);
 
-  /// The preferred link for [CodeAsset]s.
-  LinkModePreference get linkModePreference =>
-      LinkModePreferenceSyntaxExtension.fromSyntax(_syntax.linkModePreference);
-
   /// A compiler toolchain able to target [targetOS] with [targetArchitecture].
+  @override
   CCompilerConfig? get cCompiler => switch (_syntax.cCompiler) {
     null => null,
     final c => CCompilerConfigSyntaxExtension.fromSyntax(c),
   };
 
   /// The operating system being compiled for.
+  @override
   OS get targetOS => OSSyntaxExtension.fromSyntax(_syntax.targetOs);
+
+  /// The preferred link for [CodeAsset]s.
+  LinkModePreference get linkModePreference =>
+      LinkModePreferenceSyntaxExtension.fromSyntax(_syntax.linkModePreference);
 
   /// The compiler sanitizer to use, if any.
   ///
@@ -101,7 +122,8 @@ final class CodeConfig {
     final s => SanitizerSyntaxExtension.fromSyntax(s),
   };
 
-  /// Configuration provided when [CodeConfig.targetOS] is [OS.macOS].
+  /// Configuration provided when [CodeConfig.targetOS] is [OS.iOS].
+  @override
   IOSCodeConfig get iOS => switch (_syntax.iOS) {
     null => throw StateError('Cannot access iOSConfig if targetOS is not iOS.'),
     final c => IOSCodeConfig._(c),
@@ -124,14 +146,23 @@ final class CodeConfig {
   };
 }
 
+/// The shared iOS configuration for [CodeAsset]s implemented by
+/// [IOSCodeConfig].
+@experimental
+abstract final class IOSCodeConfigBase {
+  /// Whether to target device or simulator.
+  IOSSdk get targetSdk;
+}
+
 /// The configuration for [CodeAsset]s for target OS [OS.iOS] in
 /// [CodeConfig.iOS].
-final class IOSCodeConfig {
+final class IOSCodeConfig implements IOSCodeConfigBase {
   final IOSCodeConfigSyntax _syntax;
 
   IOSCodeConfig._(this._syntax);
 
   /// Whether to target device or simulator.
+  @override
   IOSSdk get targetSdk => IOSSdk.fromString(_syntax.targetSdk);
 
   /// The major component of the lowest compatible iOS version.

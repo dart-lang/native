@@ -322,14 +322,14 @@ class $name implements $implementsClause {
       final callLine = hasReturn ? 'return $returnExpr;' : '$returnExpr;';
 
       if (method.isStatic) {
-        s.write('''\
+        s.write('''
   static $dartReturn ${method.name}($dartParams) {
     $decls
     $callLine
   }
 ''');
       } else {
-        s.write('''\
+        s.write('''
   $dartReturn ${method.name}($dartParams) {
     if (_ptr == $ffiPrefix.nullptr) {
       throw StateError('This object has already been disposed.');
@@ -468,7 +468,13 @@ FFIGEN_EXPORT void ${name}_delete($originalName* self) {
               final selfType = '$constPrefix$originalName';
               params = ['$selfType* self', ...otherParams].join(', ');
               final methodName = method.originalName;
-              callExpr = 'self->$methodName($callArgs)';
+              final qualifier =
+                  (bases.length > 1 &&
+                      method.originatingClass != null &&
+                      method.originatingClass != this)
+                  ? '${method.originatingClass!.originalName}::'
+                  : '';
+              callExpr = 'self->$qualifier$methodName($callArgs)';
             }
 
             if (method.returnType == voidType) {

@@ -13,12 +13,13 @@ void main() async {
       classes: ['com.google.gson.Gson', 'okhttp3.OkHttpClient'],
       androidSdk: AndroidSdk(
         addGradleDeps: true,
+        addGradleSources: true,
         androidExample: packageRoot.resolve('example/'),
       ),
     ),
     output: Output(
       dart: DartOutput(
-        path: packageRoot.resolve('lib/maven_libs_bindings.dart'),
+        path: packageRoot.resolve('lib/maven_libs_bindings.g.dart'),
         structure: OutputStructure.singleFile,
       ),
     ),
