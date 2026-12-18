@@ -170,7 +170,14 @@ class SchemaAnalyzer {
       }
     }
 
-    final extraValidation = _extractExtraValidation(schemas.ifThenSchemas);
+    final superclassExtraValidation = {
+      for (var s = superclass; s != null; s = s.superclass)
+        ...s.extraValidation,
+    };
+    final extraValidation = [
+      for (final rule in _extractExtraValidation(schemas.ifThenSchemas))
+        if (!superclassExtraValidation.contains(rule)) rule,
+    ];
 
     final classInfo = NormalClassInfo(
       name: typeName,

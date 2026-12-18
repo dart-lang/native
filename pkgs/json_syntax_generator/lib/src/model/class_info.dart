@@ -115,6 +115,20 @@ class ConditionallyRequired {
   });
 
   @override
+  bool operator ==(Object other) =>
+      other is ConditionallyRequired &&
+      _listEquals(conditionPath, other.conditionPath) &&
+      _listEquals(conditionValues, other.conditionValues) &&
+      _listEquals(requiredPath, other.requiredPath);
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAll(conditionPath),
+    Object.hashAll(conditionValues),
+    Object.hashAll(requiredPath),
+  );
+
+  @override
   String toString() =>
       '''
 ConditionallyRequired(
@@ -122,6 +136,15 @@ ConditionallyRequired(
   values: $conditionValues,
   required: $requiredPath,
 )''';
+}
+
+bool _listEquals<T>(List<T> a, List<T> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 class EnumClassInfo extends ClassInfo {
