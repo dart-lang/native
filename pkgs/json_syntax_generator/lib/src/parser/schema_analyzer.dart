@@ -479,6 +479,7 @@ class SchemaAnalyzer {
         }
       case SchemaType.array:
         final items = schemas.items;
+        final minItems = schemas.minItems;
         final (itemType, itemNullable) = items.typeAndNullable;
         switch (itemType) {
           case SchemaType.string:
@@ -486,17 +487,20 @@ class SchemaAnalyzer {
               dartType = ListDartType(
                 itemType: UriDartType(isNullable: itemNullable),
                 isNullable: isNullable,
+                minItems: minItems,
               );
             } else {
               dartType = ListDartType(
                 itemType: StringDartType(isNullable: itemNullable),
                 isNullable: isNullable,
+                minItems: minItems,
               );
             }
           case SchemaType.integer:
             dartType = ListDartType(
               itemType: IntDartType(isNullable: itemNullable),
               isNullable: isNullable,
+              minItems: minItems,
             );
           case SchemaType.object:
             final typeName = items.className;
@@ -509,23 +513,26 @@ class SchemaAnalyzer {
                   isNullable: itemNullable,
                 ),
                 isNullable: isNullable,
+                minItems: minItems,
               );
             } else if (items.generateMapOf) {
-              dartType = const ListDartType(
-                itemType: MapDartType(
+              dartType = ListDartType(
+                itemType: const MapDartType(
                   valueType: ObjectDartType(isNullable: true),
                   isNullable: true,
                 ),
                 isNullable: true,
+                minItems: minItems,
               );
             } else {
               throw UnimplementedError(itemType.toString());
             }
           case null:
             // No type information.
-            dartType = const ListDartType(
-              itemType: ObjectDartType(isNullable: true),
+            dartType = ListDartType(
+              itemType: const ObjectDartType(isNullable: true),
               isNullable: true,
+              minItems: minItems,
             );
           default:
             throw UnimplementedError(itemType.toString());
@@ -667,6 +674,17 @@ extension type JsonSchemas._(List<JsonSchema> _schemas) {
         null,
         (bound, value) => bound == null || value < bound ? value : bound,
       );
+
+  int? get minItems {
+    final result = _schemas
+        .map((schema) => schema.minItems)
+        .whereType<int>()
+        .fold<int?>(
+          null,
+          (bound, value) => bound == null || value > bound ? value : bound,
+        );
+    return result != null && result > 0 ? result : null;
+  }
 
   List<RegExp> get patterns {
     final patterns = <RegExp>{};
