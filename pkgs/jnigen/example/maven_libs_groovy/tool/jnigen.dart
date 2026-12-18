@@ -19,7 +19,7 @@ void main() async {
     ),
     output: Output(
       dart: DartOutput(
-        path: packageRoot.resolve('lib/maven_libs_bindings.dart'),
+        path: packageRoot.resolve('lib/maven_libs_bindings.g.dart'),
         structure: OutputStructure.singleFile,
       ),
     ),

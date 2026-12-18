@@ -59,10 +59,14 @@ List<MacroConstant> parseSavedMacros(Context context) {
   Pointer<Pointer<Utf8>> clangCmdArgs = nullptr;
   var cmdLen = 0;
 
-  final compilerOpts = context.compilerOpts;
+  final compilerOpts = <String>[
+    if (context.config.objectiveC case final objc?)
+      ...objectiveCTargetAndSysrootOpts(objc),
+    ...context.compilerOpts,
+  ];
   clangCmdArgs = createDynamicStringArray(compilerOpts);
 
-  cmdLen = context.compilerOpts.length;
+  cmdLen = compilerOpts.length;
   final tu = clang.clang_parseTranslationUnit(
     index,
     file.path.toNativeUtf8().cast(),
@@ -84,6 +88,7 @@ List<MacroConstant> parseSavedMacros(Context context) {
   }
 
   clang.clang_disposeTranslationUnit(tu);
+  clangCmdArgs.dispose(cmdLen);
   clang.clang_disposeIndex(index);
   // Delete the temp file created for macros.
   file.deleteSync();

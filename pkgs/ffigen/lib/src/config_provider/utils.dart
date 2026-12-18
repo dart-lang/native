@@ -84,3 +84,33 @@ Uri get iosSdkUri => Uri.directory(iosSdkPath);
 ///
 /// This is the result of the command `xcrun --show-sdk-path --sdk macosx`.
 Uri get macSdkUri => Uri.directory(macSdkPath);
+
+/// Returns `true` if [pattern] matches the entire [str], not just a substring.
+bool matchesFull(Pattern pattern, String str) {
+  final match = pattern.matchAsPrefix(str);
+  return match != null && match.end == str.length;
+}
+
+final _globTokenRegExp = RegExp(r'\*\*|\*|\?|[^*?]+');
+
+/// Converts a simple glob [pattern] (`**`, `*`, `?`) into an anchored [RegExp].
+///
+/// Matches the whole string:
+/// - `**` matches zero or more characters including `/`
+/// - `*` matches zero or more characters except `/`
+/// - `?` matches a single character except `/`
+/// - All other characters are matched literally
+///
+/// Temporary helper for the deprecated YAML `headers.include-directives`
+/// config; can be removed once YAML configuration support is dropped.
+RegExp globToRegExp(String pattern) {
+  final regex = pattern.replaceAllMapped(_globTokenRegExp, (match) {
+    return switch (match[0]!) {
+      '**' => '.*',
+      '*' => '[^/]*',
+      '?' => '[^/]',
+      final literal => RegExp.escape(literal),
+    };
+  });
+  return RegExp('^$regex\$');
+}

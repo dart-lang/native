@@ -6,11 +6,11 @@ coverage:
     project:
       default:
         target: auto
-        threshold: 1%
+        threshold: 0.2%
     patch:
       default:
         target: auto
-        threshold: 1%
+        threshold: 0%
 
 flag_management:
   default_rules:
@@ -21,7 +21,7 @@ component_management:
     statuses:
       - type: project
         target: auto
-        threshold: 1%
+        threshold: 0.5%
   individual_components:
     - component_id: code_assets
       name: code_assets
@@ -113,7 +113,4 @@ ignore:
   - "tool/**"
   - "pkgs/*/tool/**"
 
-comment:
-  layout: "reach,diff,flags,components,files"
-  behavior: default
-  require_changes: false
+comment: false

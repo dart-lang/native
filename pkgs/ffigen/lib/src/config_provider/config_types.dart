@@ -9,7 +9,6 @@ import 'dart:io';
 
 import 'package:logging/logging.dart';
 import 'package:pub_semver/pub_semver.dart';
-import 'package:quiver/pattern.dart' as quiver;
 
 import '../code_generator.dart';
 import 'config.dart';
@@ -101,7 +100,7 @@ class StructPackingOverride {
   /// Returns pack value for [name].
   PackingValue? getOverridenPackValue(String name) {
     for (final (regex, value) in _matchers) {
-      if (quiver.matchesFull(regex, name)) {
+      if (matchesFull(regex, name)) {
         return PackingValue(value);
       }
     }
@@ -129,21 +128,21 @@ abstract class HeaderIncludeFilter {
 }
 
 class GlobHeaderFilter extends HeaderIncludeFilter {
-  List<quiver.Glob>? includeGlobs = [];
+  List<RegExp> includeGlobs;
 
-  GlobHeaderFilter({this.includeGlobs});
+  GlobHeaderFilter({this.includeGlobs = const []});
 
   @override
   bool shouldInclude(Uri headerSourceFile) {
     // Return true if header was included.
-    for (final globPattern in includeGlobs!) {
-      if (quiver.matchesFull(globPattern, headerSourceFile.toFilePath())) {
+    for (final globPattern in includeGlobs) {
+      if (matchesFull(globPattern, headerSourceFile.toFilePath())) {
         return true;
       }
     }
 
     // If any includedInclusionHeaders is provided, return false.
-    if (includeGlobs!.isNotEmpty) {
+    if (includeGlobs.isNotEmpty) {
       return false;
     } else {
       return true;
@@ -207,7 +206,7 @@ class RegExpRenamer {
   RegExpRenamer(this.regExp, this.replacementPattern);
 
   /// Returns true if [str] has a full match with [regExp].
-  bool matches(String str) => quiver.matchesFull(regExp, str);
+  bool matches(String str) => matchesFull(regExp, str);
 
   /// Renames [str] according to [replacementPattern].
   ///
@@ -256,8 +255,7 @@ class YamlFilter {
   bool get isEmpty => _full.isEmpty && _matchers.isEmpty;
 
   bool matches(String name) =>
-      _full.contains(name) ||
-      _matchers.any((re) => quiver.matchesFull(re, name));
+      _full.contains(name) || _matchers.any((re) => matchesFull(re, name));
 }
 
 /// Handles `include/exclude` logic for a declaration.
@@ -333,7 +331,7 @@ class RegExpMemberRenamer {
 
   /// Returns true if [declaration] has a full match with [declarationRegExp].
   bool matchesDeclarationName(String declaration) =>
-      quiver.matchesFull(declarationRegExp, declaration);
+      matchesFull(declarationRegExp, declaration);
 
   @override
   String toString() {
@@ -398,7 +396,7 @@ class YamlMemberIncluder {
 
     // Check regex matchers.
     for (final (re, includer) in _memberIncluderMatchers) {
-      if (quiver.matchesFull(re, declaration)) {
+      if (matchesFull(re, declaration)) {
         return includer.shouldInclude(member);
       }
     }
@@ -437,16 +435,22 @@ List<String> computeCompilerOpts({
   required FfiGenerator config,
   required Logger logger,
   String? libclangDylibPath,
-}) => [
-  if (config.input.appendCompilerOptions ||
-      config.input.compilerOptions == null)
-    ...defaultCompilerOpts(
-      logger,
-      cpp: config.cpp != null,
-      libclangDylibPath: libclangDylibPath,
-    ),
-  if (config.input.compilerOptions != null) ...config.input.compilerOptions!,
-];
+}) {
+  final userOpts = config.input.compilerOptions;
+  return [
+    if (config.input.appendCompilerOptions || userOpts == null)
+      ...defaultCompilerOpts(
+        logger,
+        // Objective-C mode always passes -isysroot in parser.dart, so clang
+        // already resolves <sdk>/usr/include from the target SDK and must not
+        // get host macOS stdlib -I flags.
+        macIncludeStdLib: config.objectiveC == null,
+        cpp: config.cpp != null,
+        libclangDylibPath: libclangDylibPath,
+      ),
+    ...?userOpts,
+  ];
+}
 
 /// Handles config for automatically added compiler options.
 class CompilerOptsAuto {
@@ -486,7 +490,7 @@ class ObjCModules {
   /// Otherwise returns null.
   String? getModule(String className) {
     for (final entry in _prefixes) {
-      if (quiver.matchesFull(entry.pattern, className)) {
+      if (matchesFull(entry.pattern, className)) {
         return entry.moduleName;
       }
     }
