@@ -74,6 +74,12 @@ class ClassDeclaration extends AstNode
   @override
   List<InnerNestableDeclaration> nestedDeclarations;
 
+  @override
+  bool isIncluded;
+
+  @override
+  bool includeExtensions;
+
   ClassDeclaration({
     required this.id,
     required this.name,
@@ -93,6 +99,8 @@ class ClassDeclaration extends AstNode
     this.wrappedInstance,
     this.wrapperInitializer,
     this.initializers = const [],
+    this.isIncluded = false,
+    this.includeExtensions = true,
   }) : assert(
          superClass == null ||
              superClass.declaration is ClassDeclaration ||

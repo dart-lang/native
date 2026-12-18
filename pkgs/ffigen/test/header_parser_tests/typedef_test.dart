@@ -57,7 +57,7 @@ ${strings.preamble}: |
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_typedef_bindings.dart',
+          '_expected_typedef_bindings.g.dart',
         ],
       );
     });

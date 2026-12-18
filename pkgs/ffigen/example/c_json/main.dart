@@ -9,7 +9,7 @@ import 'dart:io';
 import 'package:ffi/ffi.dart';
 import 'package:path/path.dart' as p;
 
-import 'cjson_generated_bindings.dart' as cj;
+import 'cjson_bindings.g.dart' as cj;
 
 final cjson = cj.CJson(DynamicLibrary.open(_getPath()));
 

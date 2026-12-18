@@ -1,3 +1,8 @@
+## 2.3.0-wip
+
+- Extract experimental `CodeConfigBase` and `IOSCodeConfigBase` interfaces from
+  `CodeConfig` and `IOSCodeConfig`.
+
 ## 2.2.0
 
 - Support complete iOS and macOS deployment versions through `AppleVersion` and

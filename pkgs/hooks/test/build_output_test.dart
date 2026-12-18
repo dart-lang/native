@@ -95,4 +95,13 @@ void main() {
       expect(() => BuildOutput({'version': version}), isNot(throwsException));
     });
   }
+
+  test('BuildOutputMaybeFailure treats omitted status as success', () {
+    // Hooks using pre-0.20.0 `native_assets_cli` omit `status`.
+    final json = <String, Object?>{
+      'timestamp': DateTime.now().roundDownToSeconds().toString(),
+    };
+    final output = BuildOutputMaybeFailure(json);
+    expect(output, isA<BuildOutput>());
+  });
 }

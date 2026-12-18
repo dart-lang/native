@@ -40,7 +40,7 @@ ${strings.headers}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_imported_types_bindings.dart',
+          '_expected_imported_types_bindings.g.dart',
         ],
       );
     });

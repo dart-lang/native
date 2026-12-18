@@ -17,7 +17,7 @@ class HandleType extends Type {
       '${context.libs.prefix(ffiImport)}.Handle';
 
   @override
-  String getFfiDartType(Context context) => 'Object';
+  String getFfiDartType(Context context) => 'Object?';
 
   // The real native type is Dart_Handle, but that would mean importing
   // dart_api.h into the generated native code.

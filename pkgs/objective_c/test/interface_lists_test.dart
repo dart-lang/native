@@ -8,7 +8,7 @@ library;
 
 import 'dart:io';
 
-import 'package:ffigen/src/code_generator/objc_built_in_types.dart';
+import 'package:ffigen/src/code_generator/objc_built_in_types.g.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -40,7 +40,7 @@ void main() {
     late final List<String> bindings;
     setUpAll(() {
       bindings = File(
-        p.join(pkgDir, 'lib', 'src', 'objective_c_bindings_generated.dart'),
+        p.join(pkgDir, 'lib', 'src', 'objective_c_bindings.g.dart'),
       ).readAsLinesSync().toList();
 
       // HACK: NSAttributedStringMarkdownParsingOptions is such a long class

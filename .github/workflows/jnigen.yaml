@@ -385,9 +385,9 @@ jobs:
         if: ${{ matrix.java-version == '21' }}
         run: |
           dart run tool/jnigen.dart
-          git diff --exit-code -- lib/src/plugin
+          git diff --exit-code -- lib/src/core_bindings.g.dart
           dart run tool/generate_primitive_arrays.dart
-          git diff --exit-code -- lib/src/primitive_jarrays.dart
+          git diff --exit-code -- lib/src/primitive_jarrays.g.dart
       - name: building the example project succeeds
         working-directory: ./pkgs/jni/example/
         run: flutter build apk

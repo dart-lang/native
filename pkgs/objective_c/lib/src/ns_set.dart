@@ -9,7 +9,7 @@ import 'package:collection/collection.dart';
 import 'converter.dart';
 import 'internal.dart';
 import 'ns_enumerator.dart';
-import 'objective_c_bindings_generated.dart';
+import 'objective_c_bindings.g.dart';
 
 class _NSSetAdapter with SetBase<ObjCObject>, UnmodifiableSetMixin<ObjCObject> {
   final NSSet _set;
