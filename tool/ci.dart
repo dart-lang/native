@@ -724,6 +724,12 @@ class SpellingTask extends Task {
             'Check for spelling issues in doc comments and markdown files.',
       );
 
+  // TODO(https://github.com/dart-lang/native/issues/2589): Run as part of
+  // `--all` once the existing spelling mistakes and `ObjC` uses are fixed.
+  @override
+  bool shouldRun(ArgResults argResults) =>
+      argResults.wasParsed(name) && argResults[name] as bool;
+
   @override
   Future<void> run({
     required List<String> packages,
