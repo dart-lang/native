@@ -43,7 +43,7 @@ ${strings.headers}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_struct_fptr_fields_bindings.dart',
+          '_expected_struct_fptr_fields_bindings.g.dart',
         ],
       );
     });

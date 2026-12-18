@@ -25,7 +25,7 @@ void main() {
         context,
         library,
         'example_shared_bindings_base.dart',
-        ['example', 'shared_bindings', 'lib', 'generated', 'base_gen.dart'],
+        ['example', 'shared_bindings', 'lib', 'generated', 'base.g.dart'],
       );
     });
 
@@ -37,7 +37,7 @@ void main() {
         context,
         library,
         'example_shared_bindings_a.dart',
-        ['example', 'shared_bindings', 'lib', 'generated', 'a_gen.dart'],
+        ['example', 'shared_bindings', 'lib', 'generated', 'a.g.dart'],
       );
     });
 
@@ -51,13 +51,7 @@ void main() {
         context,
         library,
         'example_shared_bindings.dart',
-        [
-          'example',
-          'shared_bindings',
-          'lib',
-          'generated',
-          'a_shared_b_gen.dart',
-        ],
+        ['example', 'shared_bindings', 'lib', 'generated', 'a_shared_b.g.dart'],
       );
     });
 

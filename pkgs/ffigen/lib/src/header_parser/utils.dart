@@ -17,7 +17,7 @@ import '../config_provider.dart';
 import '../context.dart';
 import '../strings.dart';
 import '../strings.dart' as strings;
-import 'clang_bindings/clang_bindings.dart' as clang_types;
+import 'clang_bindings/clang_bindings.g.dart' as clang_types;
 import 'type_extractor/extractor.dart';
 
 const exceptionalVisitorReturn =

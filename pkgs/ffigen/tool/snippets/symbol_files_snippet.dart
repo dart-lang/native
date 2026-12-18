@@ -16,7 +16,9 @@ void symbolFilesExample(PackageConfig? packageConfig) {
       Uri.file('path/to/symbols1.yaml'),
       Uri.parse('package:other_pkg/symbols2.yaml'),
     ], packageConfig: packageConfig),
-    output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+    output: Output(
+      dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+    ),
   );
   // snippet-end#import_from_symbol_files
 }
@@ -25,7 +27,9 @@ void symbolFileExample() {
   // snippet-start#import_from_symbol_file
   final config = FfiGenerator(
     importType: importFromSymbolFile(Uri.file('path/to/symbols.yaml')),
-    output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+    output: Output(
+      dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+    ),
   );
   // snippet-end#import_from_symbol_file
 }
@@ -39,7 +43,9 @@ void importTypeExample() {
   );
 
   final generator = FfiGenerator(
-    output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+    output: Output(
+      dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+    ),
     importType: (declaration) {
       if (declaration.originalName == 'time_t') {
         return ImportedType(ffiImport, 'Int64', 'int', 'time_t');

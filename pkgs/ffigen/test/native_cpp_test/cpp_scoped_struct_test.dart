@@ -6,7 +6,7 @@ import 'dart:ffi' as ffi;
 
 import 'package:test/test.dart';
 
-import 'cpp_scoped_struct_test_bindings.dart';
+import 'cpp_scoped_struct_test_bindings.g.dart';
 
 void main() {
   group('CppScopedStruct', () {

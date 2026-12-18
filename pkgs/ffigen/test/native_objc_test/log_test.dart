@@ -13,7 +13,7 @@ import 'package:test/test.dart';
 
 import '../test_utils.dart';
 import 'log_config.dart' as log_config;
-import 'log_test_bindings.dart';
+import 'log_test_bindings.g.dart';
 import 'util.dart';
 
 void main() {

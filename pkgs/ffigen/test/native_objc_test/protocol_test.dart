@@ -17,7 +17,7 @@ import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
-import 'protocol_test_bindings.dart';
+import 'protocol_test_bindings.g.dart';
 import 'util.dart';
 
 typedef InstanceMethodBlock = ObjCBlock_NSString_ffiVoid_NSString_ffiDouble;
@@ -391,7 +391,7 @@ void main() {
           packagePathForTests,
           'test',
           'native_objc_test',
-          'protocol_test_bindings.dart',
+          'protocol_test_bindings.g.dart',
         ),
       ).readAsStringSync();
 
