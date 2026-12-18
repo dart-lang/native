@@ -12,7 +12,7 @@ import 'dart:ffi';
 import 'package:objective_c/objective_c.dart';
 import 'package:test/test.dart';
 
-import 'callbacks_bindings.dart';
+import 'callbacks_bindings.g.dart';
 import 'util.dart';
 
 void main() {

@@ -5,6 +5,7 @@
 import '../ast/ast.dart';
 import '../context.dart';
 import '../parser/utils.dart';
+import 'apply_filters.dart';
 import 'dedupe_members.dart';
 import 'dependencies.dart';
 import 'prune_unavailable.dart';
@@ -37,7 +38,7 @@ class TransformationState {
 List<Declaration> transform(
   Context context,
   List<Declaration> declarations, {
-  required bool Function(Declaration) filter,
+  bool Function(Declaration)? filter,
 }) {
   final state = TransformationState();
 
@@ -47,10 +48,14 @@ List<Declaration> transform(
     declarations,
   );
   visit(context, PruneUnavailableVisitation(), declarations);
+  if (filter != null) {
+    visit(context, ApplyConfigFilterVisitation(filter), declarations);
+  }
+  visit(context, ApplyFiltersVisitation(), declarations);
   visit(context, DedupeMembersVisitation(), declarations);
   final includes = visit(
     context,
-    FindIncludesVisitation(filter),
+    FindIncludesVisitation(),
     declarations,
   ).includes;
   final directTransitives = visit(

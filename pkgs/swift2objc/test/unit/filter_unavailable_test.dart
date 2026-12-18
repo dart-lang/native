@@ -48,6 +48,7 @@ ClassDeclaration _makeClass(
   List<MethodDeclaration> methods = const [],
   List<InitializerDeclaration> initializers = const [],
   List<InnerNestableDeclaration> nestedDeclarations = const [],
+  bool isIncluded = false,
 }) => ClassDeclaration(
   id: 'c:$name',
   name: name,
@@ -57,6 +58,7 @@ ClassDeclaration _makeClass(
   methods: methods,
   initializers: initializers,
   nestedDeclarations: nestedDeclarations,
+  isIncluded: isIncluded,
 );
 
 StructDeclaration _makeStruct(
@@ -130,6 +132,7 @@ MethodDeclaration _makeMethod(
   List<AvailabilityInfo> availability = const [],
   List<Parameter> params = const [],
   bool isExtensionMember = false,
+  bool isIncluded = true,
 }) => MethodDeclaration(
   id: id,
   name: name,
@@ -138,6 +141,7 @@ MethodDeclaration _makeMethod(
   returnType: returnType,
   params: params,
   isExtensionMember: isExtensionMember,
+  isIncluded: isIncluded,
 );
 
 InitializerDeclaration _makeInit(
@@ -145,6 +149,7 @@ InitializerDeclaration _makeInit(
   List<AvailabilityInfo> availability = const [],
   List<Parameter> params = const [],
   bool isExtensionMember = false,
+  bool isIncluded = true,
 }) => InitializerDeclaration(
   id: id,
   source: null,
@@ -156,6 +161,7 @@ InitializerDeclaration _makeInit(
   async: false,
   isFailable: false,
   isExtensionMember: isExtensionMember,
+  isIncluded: isIncluded,
 );
 
 ExtensionDeclaration _makeExtension(
@@ -164,6 +170,7 @@ ExtensionDeclaration _makeExtension(
   List<MethodDeclaration> methods = const [],
   List<PropertyDeclaration> properties = const [],
   List<InitializerDeclaration> initializers = const [],
+  bool isIncluded = false,
 }) => ExtensionDeclaration(
   id: '${target.id}:ext',
   name: target.name,
@@ -173,6 +180,7 @@ ExtensionDeclaration _makeExtension(
   methods: methods,
   properties: properties,
   initializers: initializers,
+  isIncluded: isIncluded,
 );
 
 Map<String, Object?> _typeFragment(String name, String preciseId) => {
@@ -1077,6 +1085,158 @@ void main() {
       expect(innerWrapper.initializers, hasLength(1));
       expect(
         innerWrapper.initializers.single.params.single.type.sameAs(intType),
+        isTrue,
+      );
+    });
+  });
+
+  group('interaction with per-node isIncluded flags', () {
+    test('ignores isIncluded = true on unavailable declarations and extensions '
+        'targeting unavailable types', () {
+      final extDep = _makeClass('ExtDep');
+      final unavailClass = _makeClass(
+        'UnavailClass',
+        availability: [_unconditionallyUnavailable],
+        isIncluded: true,
+      );
+      final unavailFunc = GlobalFunctionDeclaration(
+        id: 'f:unavailFunc',
+        name: 'unavailFunc',
+        source: null,
+        availability: [_unconditionallyUnavailable],
+        params: const [],
+        returnType: extDep.asDeclaredType,
+        isIncluded: true,
+      );
+      final unavailVar = GlobalVariableDeclaration(
+        id: 'v:unavailVar',
+        name: 'unavailVar',
+        source: null,
+        availability: [_unconditionallyUnavailable],
+        type: extDep.asDeclaredType,
+        isConstant: true,
+        throws: false,
+        async: false,
+        isIncluded: true,
+      );
+
+      final inner = _makeClass('Inner', isIncluded: true);
+      final outer = _makeClass(
+        'Outer',
+        availability: [_unconditionallyUnavailable],
+        nestedDeclarations: [inner],
+        isIncluded: true,
+      );
+      inner.nestingParent = outer;
+
+      final extOnUnavail = _makeExtension(
+        unavailClass,
+        isIncluded: true,
+        methods: [
+          _makeMethod(
+            'c:UnavailClass:extM',
+            'extM',
+            extDep.asDeclaredType,
+            isExtensionMember: true,
+          ),
+        ],
+      );
+      final extOnInner = _makeExtension(
+        inner,
+        isIncluded: true,
+        methods: [
+          _makeMethod(
+            'c:Outer:Inner:extM',
+            'extM',
+            extDep.asDeclaredType,
+            isExtensionMember: true,
+          ),
+        ],
+      );
+
+      final result = transform(context, [
+        extOnUnavail,
+        extOnInner,
+        unavailClass,
+        unavailFunc,
+        unavailVar,
+        outer,
+        extDep,
+      ]);
+
+      expect(result, isEmpty);
+    });
+
+    test('all-unavailable extension with isIncluded = true does not orphan-'
+        'stub an excluded available target', () {
+      final target = _makeClass('Target', isIncluded: false);
+      final extDep = _makeClass('ExtDep', isIncluded: false);
+      final ext = _makeExtension(
+        target,
+        isIncluded: true,
+        methods: [
+          _makeMethod(
+            'c:Target:unavailExt',
+            'unavailExt',
+            extDep.asDeclaredType,
+            availability: [_unconditionallyUnavailable],
+            isExtensionMember: true,
+          ),
+        ],
+      );
+
+      final result = transform(context, [ext, target, extDep]);
+
+      expect(result, isEmpty);
+    });
+
+    test('excluded overload after included overload with same fullName does '
+        'not shadow the included overload', () {
+      final droppedDep = _makeClass('DroppedDep');
+      final host = _makeClass(
+        'Host',
+        isIncluded: true,
+        methods: [
+          _makeMethod(
+            'c:Host:fooInt',
+            'foo',
+            voidType,
+            params: [Parameter(name: 'x', type: intType)],
+            isIncluded: true,
+          ),
+          _makeMethod(
+            'c:Host:fooDropped',
+            'foo',
+            voidType,
+            params: [Parameter(name: 'x', type: droppedDep.asDeclaredType)],
+            isIncluded: false,
+          ),
+        ],
+        initializers: [
+          _makeInit(
+            'c:Host:initInt',
+            params: [Parameter(name: 'x', type: intType)],
+            isIncluded: true,
+          ),
+          _makeInit(
+            'c:Host:initDropped',
+            params: [Parameter(name: 'x', type: droppedDep.asDeclaredType)],
+            isIncluded: false,
+          ),
+        ],
+      );
+
+      final result = transform(context, [host, droppedDep]);
+
+      expect(result.map((d) => d.name), equals(['HostWrapper']));
+      final wrapper = result.whereType<ClassDeclaration>().single;
+      expect(wrapper.methods, hasLength(1));
+      expect(wrapper.methods.single.fullName, equals('foo:x'));
+      expect(wrapper.methods.single.params.single.type.sameAs(intType), isTrue);
+      expect(wrapper.initializers, hasLength(1));
+      expect(wrapper.initializers.single.fullName, equals('init:x'));
+      expect(
+        wrapper.initializers.single.params.single.type.sameAs(intType),
         isTrue,
       );
     });

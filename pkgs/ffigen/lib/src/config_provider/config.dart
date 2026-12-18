@@ -26,7 +26,9 @@ import 'spec_utils.dart';
 ///
 /// Future<void> main() async {
 ///   final generator = FfiGenerator(
-///     output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+///     output: Output(
+///       dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+///     ),
 ///     input: Input(entryPoints: [Uri.file('src/my_c_header.h')]),
 ///     visitors: [Visitor(func: (node) => node.isIncluded = true)],
 ///   );
@@ -115,7 +117,9 @@ final class FfiGenerator {
   /// );
   ///
   /// final generator = FfiGenerator(
-  ///   output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+  ///   output: Output(
+  ///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+  ///   ),
   ///   importType: (declaration) {
   ///     if (declaration.originalName == 'time_t') {
   ///       return ImportedType(ffiImport, 'Int64', 'int', 'time_t');
@@ -241,8 +245,28 @@ final class ObjectiveC {
   /// deprecated before this version will not be generated.
   final ExternalVersions externalVersions;
 
+  /// Optional Clang target triple to pass via `-target` (for example,
+  /// `arm64-apple-ios18.0`).
+  final String? target;
+
+  /// Optional Apple SDK directory to pass via `-isysroot` (for example,
+  /// `macSdkUri` or `iosSdkUri`).
+  ///
+  /// Defaults to the host macOS SDK when `null`.
+  final Uri? sdk;
+
+  /// Whether to enable Clang modules (`-fmodules`).
+  ///
+  /// When `true`, passes `-fmodules` to Clang when parsing Objective-C headers
+  /// and disables macro extraction as a workaround for an LLVM 23 hang on
+  /// Apple frameworks.
+  final bool enableModules;
+
   const ObjectiveC({
     this.externalVersions = const ExternalVersions(),
+    this.target,
+    this.sdk,
+    this.enableModules = false,
     @Deprecated('Only for internal use.')
     this.generateForPackageObjectiveC = false,
   });

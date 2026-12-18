@@ -4,7 +4,7 @@
 
 import '../code_generator.dart';
 import '../context.dart';
-import 'clang_bindings/clang_bindings.dart' as clang_types;
+import 'clang_bindings/clang_bindings.g.dart' as clang_types;
 import 'sub_parsers/functiondecl_parser.dart';
 import 'sub_parsers/macro_parser.dart';
 import 'sub_parsers/objccategorydecl_parser.dart';

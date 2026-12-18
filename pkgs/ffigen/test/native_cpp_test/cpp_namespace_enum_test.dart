@@ -4,7 +4,7 @@
 
 import 'package:test/test.dart';
 
-import 'cpp_namespace_enum_test_bindings.dart';
+import 'cpp_namespace_enum_test_bindings.g.dart';
 
 void main() {
   group('CppNamespaceEnum', () {

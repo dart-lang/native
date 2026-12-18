@@ -11,7 +11,9 @@ import 'package:ffigen/ffigen.dart';
 
 Future<void> main() async {
   final generator = FfiGenerator(
-    output: Output(dart: DartOutput(path: Uri.file('lib/bindings.dart'))),
+    output: Output(
+      dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+    ),
     input: Input(entryPoints: [Uri.file('src/my_c_header.h')]),
     visitors: [Visitor(func: (node) => node.isIncluded = true)],
   );
