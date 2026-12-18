@@ -111,6 +111,7 @@ PropertyDeclaration _makeProp(
   ReferredType type, {
   List<AvailabilityInfo> availability = const [],
   bool hasExplicitGetter = true,
+  bool isExtensionMember = false,
 }) => PropertyDeclaration(
   id: id,
   name: name,
@@ -119,6 +120,7 @@ PropertyDeclaration _makeProp(
   type: type,
   hasSetter: !hasExplicitGetter,
   hasExplicitGetter: hasExplicitGetter,
+  isExtensionMember: isExtensionMember,
 );
 
 MethodDeclaration _makeMethod(
@@ -142,6 +144,7 @@ InitializerDeclaration _makeInit(
   String id, {
   List<AvailabilityInfo> availability = const [],
   List<Parameter> params = const [],
+  bool isExtensionMember = false,
 }) => InitializerDeclaration(
   id: id,
   source: null,
@@ -152,12 +155,15 @@ InitializerDeclaration _makeInit(
   throws: false,
   async: false,
   isFailable: false,
+  isExtensionMember: isExtensionMember,
 );
 
 ExtensionDeclaration _makeExtension(
   Declaration target, {
   List<AvailabilityInfo> availability = const [],
   List<MethodDeclaration> methods = const [],
+  List<PropertyDeclaration> properties = const [],
+  List<InitializerDeclaration> initializers = const [],
 }) => ExtensionDeclaration(
   id: '${target.id}:ext',
   name: target.name,
@@ -165,6 +171,8 @@ ExtensionDeclaration _makeExtension(
   availability: availability,
   extendedType: target.asDeclaredType,
   methods: methods,
+  properties: properties,
+  initializers: initializers,
 );
 
 Map<String, Object?> _typeFragment(String name, String preciseId) => {
@@ -410,7 +418,10 @@ void main() {
         final initDep = _makeClass('InitDep');
         final caseDep = _makeClass('CaseDep');
         final nestedDep = _makeClass('NestedDep');
-        final extDep = _makeClass('ExtDep');
+        final extMethodParamDep = _makeClass('ExtMethodParamDep');
+        final extMethodReturnDep = _makeClass('ExtMethodReturnDep');
+        final extPropDep = _makeClass('ExtPropDep');
+        final extInitDep = _makeClass('ExtInitDep');
 
         final unavailNested = _makeClass(
           'UnavailNested',
@@ -522,14 +533,45 @@ void main() {
             _makeMethod(
               'c:HostClass:badExt',
               'badExt',
-              extDep.asDeclaredType,
+              extMethodReturnDep.asDeclaredType,
               availability: [_unconditionallyUnavailable],
+              params: [
+                Parameter(name: 'd', type: extMethodParamDep.asDeclaredType),
+              ],
               isExtensionMember: true,
             ),
             _makeMethod(
               'c:HostClass:goodExt',
               'goodExt',
               intType,
+              isExtensionMember: true,
+            ),
+          ],
+          properties: [
+            _makeProp(
+              'c:HostClass:badExtProp',
+              'badExtProp',
+              extPropDep.asDeclaredType,
+              availability: [_unconditionallyUnavailable],
+              isExtensionMember: true,
+            ),
+            _makeProp(
+              'c:HostClass:goodExtProp',
+              'goodExtProp',
+              intType,
+              isExtensionMember: true,
+            ),
+          ],
+          initializers: [
+            _makeInit(
+              'c:HostClass:badExtInit',
+              availability: [_unconditionallyUnavailable],
+              params: [Parameter(name: 'd', type: extInitDep.asDeclaredType)],
+              isExtensionMember: true,
+            ),
+            _makeInit(
+              'c:HostClass:goodExtInit',
+              params: [Parameter(name: 'x', type: intType)],
               isExtensionMember: true,
             ),
           ],
@@ -544,7 +586,10 @@ void main() {
           initDep,
           caseDep,
           nestedDep,
-          extDep,
+          extMethodParamDep,
+          extMethodReturnDep,
+          extPropDep,
+          extInitDep,
         ], filter: (d) => !d.name.endsWith('Dep'));
 
         final classes = result.whereType<ClassDeclaration>().toList();
@@ -588,12 +633,92 @@ void main() {
 
         final extensions = result.whereType<ExtensionDeclaration>().toList();
         expect(extensions, hasLength(1));
+        final extWrapper = extensions.single;
+        expect(extWrapper.methods.map((m) => m.name), equals(['goodExt']));
         expect(
-          extensions.single.methods.map((m) => m.name),
-          equals(['goodExt']),
+          extWrapper.properties.map((p) => p.name),
+          equals(['goodExtProp']),
+        );
+        expect(extWrapper.initializers, hasLength(1));
+        expect(
+          extWrapper.initializers.single.params.single.type.sameAs(intType),
+          isTrue,
         );
       },
     );
+
+    test('drops extension whose members are all unavailable without pulling in '
+        'deps', () {
+      final includedHost = _makeClass('IncludedHost');
+      final excludedHost = _makeClass('ExcludedHost');
+      final methodParamDep = _makeClass('MethodParamDep');
+      final methodReturnDep = _makeClass('MethodReturnDep');
+      final propDep = _makeClass('PropDep');
+      final initDep = _makeClass('InitDep');
+      final excludedExtDep = _makeClass('ExcludedExtDep');
+
+      final includedHostExt = _makeExtension(
+        includedHost,
+        methods: [
+          _makeMethod(
+            'c:IncludedHost:unavailExtMethod',
+            'unavailExtMethod',
+            methodReturnDep.asDeclaredType,
+            availability: [_unconditionallyUnavailable],
+            params: [Parameter(name: 'd', type: methodParamDep.asDeclaredType)],
+            isExtensionMember: true,
+          ),
+        ],
+        properties: [
+          _makeProp(
+            'c:IncludedHost:unavailExtProp',
+            'unavailExtProp',
+            propDep.asDeclaredType,
+            availability: [_unconditionallyUnavailable],
+            isExtensionMember: true,
+          ),
+        ],
+        initializers: [
+          _makeInit(
+            'c:IncludedHost:unavailExtInit',
+            availability: [_unconditionallyUnavailable],
+            params: [Parameter(name: 'd', type: initDep.asDeclaredType)],
+            isExtensionMember: true,
+          ),
+        ],
+      );
+
+      final excludedHostExt = _makeExtension(
+        excludedHost,
+        methods: [
+          _makeMethod(
+            'c:ExcludedHost:unavailExtMethod',
+            'unavailExtMethod',
+            excludedExtDep.asDeclaredType,
+            availability: [_unconditionallyUnavailable],
+            isExtensionMember: true,
+          ),
+        ],
+      );
+
+      final result = transform(context, [
+        includedHost,
+        excludedHost,
+        includedHostExt,
+        excludedHostExt,
+        methodParamDep,
+        methodReturnDep,
+        propDep,
+        initDep,
+        excludedExtDep,
+      ], filter: (d) => d == includedHost);
+
+      expect(result.whereType<ExtensionDeclaration>(), isEmpty);
+      expect(
+        result.whereType<ClassDeclaration>().map((c) => c.name),
+        equals(['IncludedHostWrapper']),
+      );
+    });
 
     test(
       'struct with explicit unavailable init does not synthesize implicit init',
@@ -861,35 +986,23 @@ void main() {
             'c:Host:fooDropped',
             'foo',
             voidType,
-            params: [
-              Parameter(
-                name: 'x',
-                internalName: null,
-                type: droppedDep.asDeclaredType,
-              ),
-            ],
+            params: [Parameter(name: 'x', type: droppedDep.asDeclaredType)],
           ),
           _makeMethod(
             'c:Host:fooInt',
             'foo',
             voidType,
-            params: [Parameter(name: 'x', internalName: null, type: intType)],
+            params: [Parameter(name: 'x', type: intType)],
           ),
         ],
         initializers: [
           _makeInit(
             'c:Host:initDropped',
-            params: [
-              Parameter(
-                name: 'x',
-                internalName: null,
-                type: droppedDep.asDeclaredType,
-              ),
-            ],
+            params: [Parameter(name: 'x', type: droppedDep.asDeclaredType)],
           ),
           _makeInit(
             'c:Host:initInt',
-            params: [Parameter(name: 'x', internalName: null, type: intType)],
+            params: [Parameter(name: 'x', type: intType)],
           ),
         ],
       );
@@ -919,37 +1032,31 @@ void main() {
             'c:Inner:barInt',
             'bar',
             voidType,
-            params: [Parameter(name: 'x', internalName: null, type: intType)],
+            params: [Parameter(name: 'x', type: intType)],
           ),
           _makeMethod(
             'c:Inner:barDouble',
             'bar',
             voidType,
-            params: [
-              Parameter(name: 'x', internalName: null, type: doubleType),
-            ],
+            params: [Parameter(name: 'x', type: doubleType)],
           ),
           _makeMethod(
             'c:Inner:barUnavail',
             'bar',
             voidType,
             availability: [_unconditionallyUnavailable],
-            params: [
-              Parameter(name: 'x', internalName: null, type: stringType),
-            ],
+            params: [Parameter(name: 'x', type: stringType)],
           ),
         ],
         initializers: [
           _makeInit(
             'c:Inner:initInt',
-            params: [Parameter(name: 'x', internalName: null, type: intType)],
+            params: [Parameter(name: 'x', type: intType)],
           ),
           _makeInit(
             'c:Inner:initUnavail',
             availability: [_unconditionallyUnavailable],
-            params: [
-              Parameter(name: 'x', internalName: null, type: stringType),
-            ],
+            params: [Parameter(name: 'x', type: stringType)],
           ),
         ],
       );

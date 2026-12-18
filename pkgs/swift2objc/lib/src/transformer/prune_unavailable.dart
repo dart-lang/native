@@ -11,12 +11,15 @@ class PruneUnavailableVisitation extends Visitation {
       items.where((item) => !item.isUnconditionallyUnavailable).toList();
 
   @override
+  void visitDeclaration(Declaration node) {}
+
+  @override
   void visitCompoundDeclaration(CompoundDeclaration node) {
     node.methods = _availableOnly(node.methods);
     node.properties = _availableOnly(node.properties);
     node.initializers = _availableOnly(node.initializers);
     node.nestedDeclarations = _availableOnly(node.nestedDeclarations);
-    node.visitChildren(visitor);
+    visitor.visitAll(node.nestedDeclarations);
   }
 
   @override
@@ -30,6 +33,5 @@ class PruneUnavailableVisitation extends Visitation {
     node.methods = _availableOnly(node.methods);
     node.properties = _availableOnly(node.properties);
     node.initializers = _availableOnly(node.initializers);
-    node.visitChildren(visitor);
   }
 }
