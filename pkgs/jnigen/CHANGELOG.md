@@ -1,5 +1,8 @@
 ## 1.1.3-wip
 
+- Rename Java methods called `isSameObject` in generated bindings, so they
+  don't shadow `JObject.isSameObject`.
+- Bump required `package:jni` version to `1.4`.
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
 
