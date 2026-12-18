@@ -141,4 +141,32 @@ classes:
       );
     });
   });
+
+  group('DartOutput named constructors', () {
+    test('singleFile sets the structure', () {
+      final output = DartOutput.singleFile(Uri.file('lib/foo.dart'));
+      expect(output.structure, OutputStructure.singleFile);
+      expect(output.path, Uri.file('lib/foo.dart'));
+    });
+
+    test('singleFile rejects a path not ending with .dart', () {
+      expect(
+        () => DartOutput.singleFile(Uri.file('lib/foo/')),
+        throwsA(isA<ConfigException>()),
+      );
+    });
+
+    test('packageStructure sets the structure', () {
+      final output = DartOutput.packageStructure(Uri.file('lib/src/'));
+      expect(output.structure, OutputStructure.packageStructure);
+      expect(output.path, Uri.file('lib/src/'));
+    });
+
+    test('packageStructure rejects a path without a trailing slash', () {
+      expect(
+        () => DartOutput.packageStructure(Uri.file('lib/foo.dart')),
+        throwsA(isA<ConfigException>()),
+      );
+    });
+  });
 }
