@@ -2,6 +2,10 @@
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
+- Find classes in every `classPath` and `sourcePath` entry when a package is
+  split across several of them, instead of only the first entry that has it
+  (#3865). The summarizer now logs how many files each entry contributed and
+  warns about entries that don't exist and directories that match nothing.
 
 ## 1.1.2
 

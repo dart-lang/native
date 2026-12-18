@@ -74,7 +74,7 @@ public class ClassFinder {
     return children.isEmpty() ? Optional.empty() : Optional.of(children);
   }
 
-  public static <E> void findFilesInPath(
+  public static <E> int findFilesInPath(
       Map<String, List<E>> classes,
       String searchLocation,
       String suffix,
@@ -91,22 +91,22 @@ public class ClassFinder {
       throw new RuntimeException(e);
     }
 
+    int found = 0;
     for (var className : classes.keySet()) {
-      if (classes.get(className) != null) { // Already found by other method of searching
-        continue;
-      }
       var resultPaths = findClassAndChildren(filePaths, className, File.separator, suffix);
       if (resultPaths.isPresent()) {
         // [filePaths] and [resultPaths] are relativized to searchPath.
         // perform opposite operation (resolve) to get full paths.
         var fullPaths =
             resultPaths.get().stream().map(searchPath::resolve).collect(Collectors.toList());
-        classes.put(className, mapper.apply(fullPaths));
+        classes.computeIfAbsent(className, k -> new ArrayList<>()).addAll(mapper.apply(fullPaths));
+        found += fullPaths.size();
       }
     }
+    return found;
   }
 
-  public static <E> boolean findFilesInJar(
+  public static <E> int findFilesInJar(
       Map<String, List<E>> classes,
       JarFile jar,
       String suffix,
@@ -116,17 +116,16 @@ public class ClassFinder {
     var jarSeparator = "/";
     var entryNames =
         jar.stream().map(JarEntry::getName).collect(Collectors.toCollection(TreeSet::new));
-    boolean foundClassesInThisJar = false;
+    int found = 0;
     for (var fqn : classes.keySet()) {
       var resultPaths = findClassAndChildren(entryNames, fqn, jarSeparator, suffix);
       if (resultPaths.isPresent()) {
         var jarEntries = resultPaths.get().stream().map(jar::getEntry).collect(Collectors.toList());
-        classes.putIfAbsent(fqn, new ArrayList<>());
-        classes.get(fqn).addAll(mapper.apply(jar, jarEntries));
-        foundClassesInThisJar = true;
+        classes.computeIfAbsent(fqn, k -> new ArrayList<>()).addAll(mapper.apply(jar, jarEntries));
+        found += jarEntries.size();
       }
     }
-    return foundClassesInThisJar;
+    return found;
   }
 
   public static <T> void find(
@@ -138,13 +137,21 @@ public class ClassFinder {
     for (var searchPath : searchPaths) {
       File searchFile = new File(searchPath);
       if (searchFile.isDirectory()) {
-        findFilesInPath(classes, searchPath, suffix, fileMapper);
+        int found = findFilesInPath(classes, searchPath, suffix, fileMapper);
+        if (found == 0) {
+          Log.warning("No %s files for the requested classes in %s", suffix, searchPath);
+        } else {
+          Log.info("Found %d %s files in %s", found, suffix, searchPath);
+        }
       } else if (searchFile.isFile() && searchPath.endsWith(".jar")) {
         var jarFile = wrapCheckedException(JarFile::new, searchPath);
-        var useful = findFilesInJar(classes, jarFile, suffix, entryMapper);
-        if (!useful) {
+        int found = findFilesInJar(classes, jarFile, suffix, entryMapper);
+        Log.info("Found %d %s files in %s", found, suffix, searchPath);
+        if (found == 0) {
           wrapCheckedException(jarFile::close);
         }
+      } else {
+        Log.warning("Skipping %s, it is not a directory or a .jar file", searchPath);
       }
     }
   }
