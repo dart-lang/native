@@ -13,7 +13,6 @@ import 'transform_enum.dart';
 import 'transform_extension.dart';
 import 'transform_globals.dart';
 import 'unique_namer.dart';
-import 'utils.dart';
 
 class TransformationState {
   // Map from untransformed decleration to its transformed declaration, or null
