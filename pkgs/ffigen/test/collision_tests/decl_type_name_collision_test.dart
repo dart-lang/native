@@ -37,7 +37,7 @@ ${strings.headers}:
           'test',
           'collision_tests',
           'expected_bindings',
-          '_expected_decl_type_name_collision_bindings.dart',
+          '_expected_decl_type_name_collision_bindings.g.dart',
         ],
       );
     });

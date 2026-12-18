@@ -13,7 +13,7 @@ import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
-import 'global_test_bindings.dart';
+import 'global_test_bindings.g.dart';
 import 'util.dart';
 
 void main() {
