@@ -29,50 +29,27 @@ void main() {
       return false;
     }
 
-    // Error / LocalizedError conformance extensions emit iOS 8.0 availability
-    // inside newer error types, and CustomNSError redeclares `errorDomain`:
-    // https://github.com/dart-lang/native/issues/3921
-    const errorExtensionProperties = {
-      'errorDomain',
-      'localizedDescription',
-      'errorDescription',
-      'failureReason',
-      'recoverySuggestion',
-      'helpAnchor',
-    };
-
-    bool shouldIncludeCompound(Compound node) =>
-        !isGenericOrNestedInGeneric(node) && !hasDoublyNestedTypes(node);
+    void excludeGeneric(Compound node) {
+      if (isGenericOrNestedInGeneric(node)) {
+        node.isIncluded = false;
+      }
+    }
 
     await generateAndVerifyAppleFramework(
       module: 'ActivityKit',
       target: await Target.iOSArm64Latest(),
-      visitors: [
-        Visitor(
-          swiftClass: (node) {
-            if (shouldIncludeCompound(node)) node.isIncluded = true;
-          },
-          struct: (node) {
-            if (shouldIncludeCompound(node)) node.isIncluded = true;
-          },
-          enumClass: (node) {
-            if (shouldIncludeCompound(node)) node.isIncluded = true;
-          },
-          func: (node) => node.isIncluded = true,
-          global: (node) => node.isIncluded = true,
-          property: (node) {
-            if (node.parent is Extension &&
-                errorExtensionProperties.contains(node.originalName)) {
-              node.isIncluded = false;
-            }
-          },
-          initializer: (node) {
-            if (isImplicitStructInitializer(node)) {
-              node.isIncluded = false;
-            }
-          },
-        ),
-      ],
+      visitor: Visitor(
+        swiftClass: excludeGeneric,
+        struct: excludeGeneric,
+        enumClass: excludeGeneric,
+        property: (node) {
+          // CustomNSError conformance extension redeclares `errorDomain`:
+          // https://github.com/dart-lang/native/issues/3921
+          if (node.parent is Extension && node.originalName == 'errorDomain') {
+            node.isIncluded = false;
+          }
+        },
+      ),
       expectedSymbols: const [
         'ActivityAuthorizationInfoWrapper',
         'ActivityAuthorizationErrorWrapper',
