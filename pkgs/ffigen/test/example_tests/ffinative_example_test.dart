@@ -26,7 +26,7 @@ void main() {
         context,
         library,
         'example_ffinative.dart',
-        ['example', 'ffinative', 'lib', 'generated_bindings.dart'],
+        ['example', 'ffinative', 'lib', 'bindings.g.dart'],
       );
     });
   });

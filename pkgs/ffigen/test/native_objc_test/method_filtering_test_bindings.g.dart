@@ -13,7 +13,7 @@ const _$objcVersionCheck = objc.ObjCVersionCheck(9, 7);
 @ffi.Native<
   instancetype Function(ffi.Pointer<objc.ObjCObjectImpl>, ffi.Pointer<ffi.Void>)
 >()
-external instancetype _n85dd5_protocolTrampoline_1mbt9g9(
+external instancetype _1rvg0nm_protocolTrampoline_1mbt9g9(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
 );
@@ -180,7 +180,7 @@ interface class MethodFilteringTestProtocol$Builder {
                   ffi.Pointer<ffi.Void>,
                 )
               >
-            >(_n85dd5_protocolTrampoline_1mbt9g9)
+            >(_1rvg0nm_protocolTrampoline_1mbt9g9)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_MethodFilteringTestProtocol,
@@ -399,7 +399,7 @@ final _objc_msgSend_e3qsqz = objc.msgSendPointer
       )
     >();
 @ffi.Native<ffi.Pointer<objc.ObjCProtocolImpl> Function()>(
-  symbol: '_n85dd5_MethodFilteringTestProtocol',
+  symbol: '_1rvg0nm_MethodFilteringTestProtocol',
 )
 external ffi.Pointer<objc.ObjCProtocolImpl>
 _protocol_MethodFilteringTestProtocol_raw();

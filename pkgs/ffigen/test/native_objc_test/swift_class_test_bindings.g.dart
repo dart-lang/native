@@ -13,7 +13,7 @@ const _$objcVersionCheck = objc.ObjCVersionCheck(9, 7);
 @ffi.Native<
   NSInteger Function(ffi.Pointer<objc.ObjCObjectImpl>, ffi.Pointer<ffi.Void>)
 >()
-external int _pyqkbm_protocolTrampoline_fai2e9(
+external int _1xhnxsr_protocolTrampoline_fai2e9(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
 );
@@ -176,7 +176,7 @@ interface class MySwiftProtocol$Builder {
               ffi.Pointer<ffi.Void>,
             )
           >
-        >(_pyqkbm_protocolTrampoline_fai2e9)
+        >(_1xhnxsr_protocolTrampoline_fai2e9)
         .cast(),
     objc.getProtocolMethodSignature(
       _protocol_MySwiftProtocol,
@@ -402,7 +402,7 @@ final _objc_msgSend_e3qsqz = objc.msgSendPointer
       )
     >();
 @ffi.Native<ffi.Pointer<objc.ObjCProtocolImpl> Function()>(
-  symbol: '_pyqkbm_MySwiftProtocol',
+  symbol: '_1xhnxsr_MySwiftProtocol',
 )
 external ffi.Pointer<objc.ObjCProtocolImpl> _protocol_MySwiftProtocol_raw();
 final _protocol_MySwiftProtocol = objc.getProtocol(

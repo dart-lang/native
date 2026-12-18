@@ -12,7 +12,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   return FfiGenerator(
     output: Output(
       dart: DartOutput(
-        path: testDir.resolve('memory_edge_cases_bindings.dart'),
+        path: testDir.resolve('memory_edge_cases_bindings.g.dart'),
       ),
       style: const NativeExternalBindings(assetId: 'package:ffigen/cpp_test'),
     ),

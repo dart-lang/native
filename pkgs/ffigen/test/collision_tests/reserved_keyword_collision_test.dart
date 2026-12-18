@@ -55,7 +55,7 @@ void main() {
           'test',
           'collision_tests',
           'expected_bindings',
-          '_expected_reserved_keyword_collision_bindings.dart',
+          '_expected_reserved_keyword_collision_bindings.g.dart',
         ],
       );
     });

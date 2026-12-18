@@ -9,7 +9,7 @@ import 'package:jni_flutter/jni_flutter.dart';
 // The hierarchy created in generated code will mirror the java package
 // structure. This is an implementation convenience and we may allow
 // more customization in future.
-import 'package:notification_plugin/notifications.dart';
+import 'package:notification_plugin/notifications.g.dart';
 
 int i = 0;
 

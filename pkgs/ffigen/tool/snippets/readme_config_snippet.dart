@@ -17,7 +17,7 @@ Future<void> main() async {
     // Required. Output path and options for the generated bindings.
     output: Output(
       dart: DartOutput(
-        path: packageRoot.resolve('lib/src/generated_bindings.dart'),
+        path: packageRoot.resolve('lib/src/bindings.g.dart'),
       ),
     ),
     // Where to look for header files.

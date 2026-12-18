@@ -31,7 +31,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
       .toFilePath();
   return FfiGenerator(
     output: Output(
-      dart: DartOutput(path: packageRoot.resolve('generated_bindings.dart')),
+      dart: DartOutput(path: packageRoot.resolve('bindings.g.dart')),
       style: const DynamicLibraryBindings(
         wrapperName: 'LibClang',
         wrapperDocComment: 'Holds bindings to LibClang.',
