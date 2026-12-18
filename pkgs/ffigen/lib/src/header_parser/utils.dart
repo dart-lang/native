@@ -26,6 +26,35 @@ const exceptionalVisitorReturn =
 typedef _CursorVisitorCallback =
     Int32 Function(clang_types.CXCursor, clang_types.CXCursor, Pointer<Void>);
 
+String _formatDiagnostic(clang_types.CXDiagnostic diag) => clang
+    .clang_formatDiagnostic(
+      diag,
+      clang_types
+              .CXDiagnosticDisplayOptions
+              .CXDiagnostic_DisplaySourceLocation |
+          clang_types.CXDiagnosticDisplayOptions.CXDiagnostic_DisplayColumn |
+          clang_types
+              .CXDiagnosticDisplayOptions
+              .CXDiagnostic_DisplayCategoryName,
+    )
+    .toStringAndDispose();
+
+/// Returns the warnings/errors clang found in a translation unit, formatted the
+/// same way as in [logTuDiagnostics].
+List<String> sourceErrors(Pointer<clang_types.CXTranslationUnitImpl> tu) {
+  final errors = <String>[];
+  final total = clang.clang_getNumDiagnostics(tu);
+  for (var i = 0; i < total; i++) {
+    final diag = clang.clang_getDiagnostic(tu, i);
+    if (clang.clang_getDiagnosticSeverity(diag) >=
+        clang_types.CXDiagnosticSeverity.CXDiagnostic_Warning) {
+      errors.add(_formatDiagnostic(diag));
+    }
+    clang.clang_disposeDiagnostic(diag);
+  }
+  return errors;
+}
+
 /// Logs the warnings/errors returned by clang for a translation unit.
 void logTuDiagnostics(
   Pointer<clang_types.CXTranslationUnitImpl> tu,
@@ -47,17 +76,7 @@ void logTuDiagnostics(
         clang_types.CXDiagnosticSeverity.CXDiagnostic_Warning) {
       context.hasSourceErrors = true;
     }
-    final cxstring = clang.clang_formatDiagnostic(
-      diag,
-      clang_types
-              .CXDiagnosticDisplayOptions
-              .CXDiagnostic_DisplaySourceLocation |
-          clang_types.CXDiagnosticDisplayOptions.CXDiagnostic_DisplayColumn |
-          clang_types
-              .CXDiagnosticDisplayOptions
-              .CXDiagnostic_DisplayCategoryName,
-    );
-    context.logger.log(logLevel, '    ${cxstring.toStringAndDispose()}');
+    context.logger.log(logLevel, '    ${_formatDiagnostic(diag)}');
     clang.clang_disposeDiagnostic(diag);
   }
 }
