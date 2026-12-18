@@ -12,9 +12,7 @@ import 'dart:isolate';
 import 'package:ffi/ffi.dart';
 import 'package:objective_c/objective_c.dart' hide ObjCProtocolImpl, getClass;
 import 'package:objective_c/src/internal.dart' show getProtocol;
-import 'package:objective_c/src/runtime_bindings_generated.dart'
-    as r
-    show getClass;
+import 'package:objective_c/src/runtime_bindings.g.dart' as r show getClass;
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
