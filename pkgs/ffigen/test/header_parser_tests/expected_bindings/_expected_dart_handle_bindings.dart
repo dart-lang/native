@@ -19,22 +19,22 @@ class NativeLibrary {
     ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName) lookup,
   ) : _lookup = lookup;
 
-  void func1(Object arg0) {
+  void func1(Object? arg0) {
     return _func1(arg0);
   }
 
   late final _func1Ptr =
       _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Handle)>>('func1');
-  late final _func1 = _func1Ptr.asFunction<void Function(Object)>();
+  late final _func1 = _func1Ptr.asFunction<void Function(Object?)>();
 
-  Object func2() {
+  Object? func2() {
     return _func2();
   }
 
   late final _func2Ptr = _lookup<ffi.NativeFunction<ffi.Handle Function()>>(
     'func2',
   );
-  late final _func2 = _func2Ptr.asFunction<Object Function()>();
+  late final _func2 = _func2Ptr.asFunction<Object? Function()>();
 
   ffi.Pointer<ffi.Pointer<ffi.Handle>> func3(ffi.Pointer<ffi.Handle> arg0) {
     return _func3(arg0);
@@ -73,4 +73,4 @@ final class Struct2 extends ffi.Struct {
 
 typedef Typedef1 = ffi.Pointer<ffi.NativeFunction<Typedef1Function>>;
 typedef Typedef1Function = ffi.Void Function(ffi.Handle);
-typedef DartTypedef1Function = void Function(Object);
+typedef DartTypedef1Function = void Function(Object?);
