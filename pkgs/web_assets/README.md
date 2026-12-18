@@ -7,11 +7,28 @@ A library to use in build (`hook/build.dart`) and link (`hook/link.dart`) hooks
 for building and bundling assets for Dart web applications.
 
 When a Dart application is built for the web, web assets are included as part
-of the generated bundle and their URI can be resolved at runtime. Essentially,
-these assets are files in a `web/` directory that can be contributed by
-packages.
+of the generated bundle and their URI can be resolved at runtime. These assets
+are files contributed by packages and addressed by asset ID rather than a fixed
+path.
 
-Data assets can be added in a build hook as follows:
+Embedders may relocate or rename bundled asset files in the output bundle (for
+example, adding content hashes such as `<stem>.<hash><ext>` for immutable HTTP
+caching). File names, asset names, directory layouts, and relative paths
+between separate `WebUriAsset`s are not guaranteed to be preserved. However,
+embedders should preserve `WebUriAsset.file`'s extension so static hosts can
+infer the HTTP `Content-Type` header required for strict MIME checks (such as
+`.mjs` and `.wasm`), unless they serve the equivalent `Content-Type` explicitly:
+
+- Always resolve each asset's runtime URI using its asset ID
+  (`package:<package>/<name>`) instead of assuming a path or file name.
+- Do not rely on relative imports or URLs between separate `WebUriAsset`s (such
+  as `import './helper.mjs'` or `new URL('./module.wasm', import.meta.url)`).
+  For multi-file outputs (such as JS modules with companion `.wasm` files),
+  either bundle them into a single file in the hook, or emit each file as its
+  own `WebUriAsset` and pass the resolved URIs into JavaScript to load via
+  dynamic `import(uri)` or a callback like Emscripten's `locateFile`.
+
+Web URI assets can be added in a build hook as follows:
 
 <!-- file://./example/api/web_assets_snippet.dart -->
 ```dart
