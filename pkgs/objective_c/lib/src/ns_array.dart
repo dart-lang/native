@@ -6,7 +6,7 @@ import 'dart:collection';
 
 import 'converter.dart';
 import 'internal.dart';
-import 'objective_c_bindings_generated.dart';
+import 'objective_c_bindings.g.dart';
 
 class _NSArrayAdapter with ListBase<ObjCObject> {
   final NSArray _array;

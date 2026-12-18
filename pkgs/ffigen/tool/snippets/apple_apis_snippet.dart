@@ -19,7 +19,7 @@ void appleApisExample() {
         ),
       ],
     ),
-    output: Output(dart: DartOutput(path: Uri.file('nsdate.dart'))),
+    output: Output(dart: DartOutput(path: Uri.file('nsdate.g.dart'))),
   );
   // snippet-end#apple_apis
 }

@@ -23,7 +23,7 @@ Future<String> generate({bool includeTransitiveObjCCategories = true}) async {
             packagePathForTests,
             'test',
             'native_objc_test',
-            'transitive_test_bindings.dart',
+            'transitive_test_bindings.g.dart',
           ),
         ),
       ),
@@ -70,7 +70,7 @@ Future<String> generate({bool includeTransitiveObjCCategories = true}) async {
     packagePathForTests,
     'test',
     'native_objc_test',
-    'transitive_test_bindings.dart',
+    'transitive_test_bindings.g.dart',
   );
   expectNoAnalysisErrors(file);
   return File(file).readAsStringSync();

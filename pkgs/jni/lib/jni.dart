@@ -66,7 +66,7 @@ import 'src/jni.dart' show Jni;
 export 'package:ffi/ffi.dart' show Arena, using;
 
 export 'src/converter.dart';
-export 'src/core_bindings.dart'
+export 'src/core_bindings.g.dart'
     show
         $JCollection,
         $JIterator,

@@ -1,3 +1,5 @@
+## 1.3.1-wip
+
 ## 1.3.0
 
 - Eagerly free references in conversion utils and add a `releaseOriginal` param.

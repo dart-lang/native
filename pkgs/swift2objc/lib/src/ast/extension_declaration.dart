@@ -33,6 +33,8 @@ class ExtensionDeclaration extends AstNode implements Declaration {
   List<MethodDeclaration> methods;
   List<InitializerDeclaration> initializers;
 
+  bool isIncluded;
+
   ExtensionDeclaration({
     required this.id,
     required this.name,
@@ -43,6 +45,7 @@ class ExtensionDeclaration extends AstNode implements Declaration {
     this.properties = const [],
     this.methods = const [],
     this.initializers = const [],
+    this.isIncluded = false,
   });
 
   @override

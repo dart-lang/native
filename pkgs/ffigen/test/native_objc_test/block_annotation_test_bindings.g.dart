@@ -17,7 +17,7 @@ const _$objcVersionCheck = objc.ObjCVersionCheck(9, 7);
     ffi.Pointer<objc.ObjCObjectImpl>,
   )
 >()
-external void _z0xonr_protocolTrampoline_18v1jvf(
+external void _jkrzds_protocolTrampoline_18v1jvf(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
   ffi.Pointer<objc.ObjCObjectImpl> arg1,
@@ -29,7 +29,7 @@ external void _z0xonr_protocolTrampoline_18v1jvf(
     ffi.Pointer<ffi.Void>,
   )
 >()
-external ffi.Pointer<objc.ObjCObjectImpl> _z0xonr_protocolTrampoline_1mbt9g9(
+external ffi.Pointer<objc.ObjCObjectImpl> _jkrzds_protocolTrampoline_1mbt9g9(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
 );
@@ -41,7 +41,7 @@ external ffi.Pointer<objc.ObjCObjectImpl> _z0xonr_protocolTrampoline_1mbt9g9(
     ffi.Pointer<objc.ObjCObjectImpl>,
   )
 >()
-external void _z0xonr_protocolTrampoline_6yc3kd(
+external void _jkrzds_protocolTrampoline_6yc3kd(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
   ffi.Pointer<objc.ObjCObjectImpl> arg1,
@@ -54,7 +54,7 @@ external void _z0xonr_protocolTrampoline_6yc3kd(
     ffi.Pointer<objc.ObjCObjectImpl>,
   )
 >()
-external ffi.Pointer<objc.ObjCObjectImpl> _z0xonr_protocolTrampoline_cww6wh(
+external ffi.Pointer<objc.ObjCObjectImpl> _jkrzds_protocolTrampoline_cww6wh(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
   ffi.Pointer<objc.ObjCObjectImpl> arg1,
@@ -67,7 +67,7 @@ external ffi.Pointer<objc.ObjCObjectImpl> _z0xonr_protocolTrampoline_cww6wh(
     ffi.Pointer<objc.ObjCObjectImpl>,
   )
 >()
-external ffi.Pointer<objc.ObjCObjectImpl> _z0xonr_protocolTrampoline_xr62hr(
+external ffi.Pointer<objc.ObjCObjectImpl> _jkrzds_protocolTrampoline_xr62hr(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
   ffi.Pointer<objc.ObjCObjectImpl> arg1,
@@ -76,7 +76,7 @@ external ffi.Pointer<objc.ObjCObjectImpl> _z0xonr_protocolTrampoline_xr62hr(
 @ffi.Native<
   EmptyBlock Function(ffi.Pointer<objc.ObjCObjectImpl>, ffi.Pointer<ffi.Void>)
 >()
-external EmptyBlock _z0xonr_protocolTrampoline_zb0vvk(
+external EmptyBlock _jkrzds_protocolTrampoline_zb0vvk(
   ffi.Pointer<objc.ObjCObjectImpl> target,
   ffi.Pointer<ffi.Void> arg0,
 );
@@ -92,7 +92,7 @@ external EmptyBlock _z0xonr_protocolTrampoline_zb0vvk(
     >,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapBlockingBlock_18v1jvf(
+external ffi.Pointer<objc.ObjCBlockImpl> _jkrzds_wrapBlockingBlock_18v1jvf(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
   ffi.Pointer<
@@ -112,7 +112,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapBlockingBlock_18v1jvf(
     >,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapBlockingBlock_1pl9qdv(
+external ffi.Pointer<objc.ObjCBlockImpl> _jkrzds_wrapBlockingBlock_1pl9qdv(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
   ffi.Pointer<
@@ -132,7 +132,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapBlockingBlock_1pl9qdv(
     >,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapBlockingBlock_6yc3kd(
+external ffi.Pointer<objc.ObjCBlockImpl> _jkrzds_wrapBlockingBlock_6yc3kd(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
   ffi.Pointer<
@@ -147,7 +147,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapBlockingBlock_6yc3kd(
     ffi.Pointer<objc.DOBJC_Context>,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapListenerBlock_18v1jvf(
+external ffi.Pointer<objc.ObjCBlockImpl> _jkrzds_wrapListenerBlock_18v1jvf(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
 );
@@ -158,7 +158,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapListenerBlock_18v1jvf(
     ffi.Pointer<objc.DOBJC_Context>,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapListenerBlock_1pl9qdv(
+external ffi.Pointer<objc.ObjCBlockImpl> _jkrzds_wrapListenerBlock_1pl9qdv(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
 );
@@ -169,7 +169,7 @@ external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapListenerBlock_1pl9qdv(
     ffi.Pointer<objc.DOBJC_Context>,
   )
 >(isLeaf: true)
-external ffi.Pointer<objc.ObjCBlockImpl> _z0xonr_wrapListenerBlock_6yc3kd(
+external ffi.Pointer<objc.ObjCBlockImpl> _jkrzds_wrapListenerBlock_6yc3kd(
   int port,
   ffi.Pointer<objc.DOBJC_Context> context,
 );
@@ -916,7 +916,7 @@ interface class BlockAnnotationTestProtocol$Builder {
                   ffi.Pointer<objc.ObjCObjectImpl>,
                 )
               >
-            >(_z0xonr_protocolTrampoline_6yc3kd)
+            >(_jkrzds_protocolTrampoline_6yc3kd)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_BlockAnnotationTestProtocol,
@@ -951,7 +951,7 @@ interface class BlockAnnotationTestProtocol$Builder {
                   ffi.Pointer<objc.ObjCObjectImpl>,
                 )
               >
-            >(_z0xonr_protocolTrampoline_18v1jvf)
+            >(_jkrzds_protocolTrampoline_18v1jvf)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_BlockAnnotationTestProtocol,
@@ -985,7 +985,7 @@ interface class BlockAnnotationTestProtocol$Builder {
                   ffi.Pointer<ffi.Void>,
                 )
               >
-            >(_z0xonr_protocolTrampoline_zb0vvk)
+            >(_jkrzds_protocolTrampoline_zb0vvk)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_BlockAnnotationTestProtocol,
@@ -1010,7 +1010,7 @@ interface class BlockAnnotationTestProtocol$Builder {
               ffi.Pointer<ffi.Void>,
             )
           >
-        >(_z0xonr_protocolTrampoline_1mbt9g9)
+        >(_jkrzds_protocolTrampoline_1mbt9g9)
         .cast(),
     objc.getProtocolMethodSignature(
       _protocol_BlockAnnotationTestProtocol,
@@ -1035,7 +1035,7 @@ interface class BlockAnnotationTestProtocol$Builder {
                   ffi.Pointer<ffi.Void>,
                 )
               >
-            >(_z0xonr_protocolTrampoline_zb0vvk)
+            >(_jkrzds_protocolTrampoline_zb0vvk)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_BlockAnnotationTestProtocol,
@@ -1061,7 +1061,7 @@ interface class BlockAnnotationTestProtocol$Builder {
                   ffi.Pointer<ffi.Void>,
                 )
               >
-            >(_z0xonr_protocolTrampoline_1mbt9g9)
+            >(_jkrzds_protocolTrampoline_1mbt9g9)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_BlockAnnotationTestProtocol,
@@ -1088,7 +1088,7 @@ interface class BlockAnnotationTestProtocol$Builder {
                   ffi.Pointer<objc.ObjCObjectImpl>,
                 )
               >
-            >(_z0xonr_protocolTrampoline_cww6wh)
+            >(_jkrzds_protocolTrampoline_cww6wh)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_BlockAnnotationTestProtocol,
@@ -1115,7 +1115,7 @@ interface class BlockAnnotationTestProtocol$Builder {
                   ffi.Pointer<objc.ObjCObjectImpl>,
                 )
               >
-            >(_z0xonr_protocolTrampoline_xr62hr)
+            >(_jkrzds_protocolTrampoline_xr62hr)
             .cast(),
         objc.getProtocolMethodSignature(
           _protocol_BlockAnnotationTestProtocol,
@@ -2503,7 +2503,7 @@ abstract final class ObjCBlock_ffiVoid {
   }) {
     return objc.ObjCBlock<ffi.Void Function()>(
       objc.newBlockPort(
-        _z0xonr_wrapListenerBlock_1pl9qdv,
+        _jkrzds_wrapListenerBlock_1pl9qdv,
         (ffi.Pointer<objc.ObjCObjectImpl> rawArgs) => fn(),
         keepIsolateAlive,
       ),
@@ -2528,7 +2528,7 @@ abstract final class ObjCBlock_ffiVoid {
   }) {
     return objc.ObjCBlock<ffi.Void Function()>(
       objc.newBlockingBlockPort(
-        _z0xonr_wrapBlockingBlock_1pl9qdv,
+        _jkrzds_wrapBlockingBlock_1pl9qdv,
         (ffi.Pointer<objc.ObjCObjectImpl> rawArgs) => fn(),
         keepIsolateAlive,
       ),
@@ -2650,7 +2650,7 @@ abstract final class ObjCBlock_ffiVoid_ffiVoid_EmptyObject {
     return objc.ObjCBlock<
       ffi.Void Function(ffi.Pointer<ffi.Void>, EmptyObject)
     >(
-      objc.newBlockPort(_z0xonr_wrapListenerBlock_18v1jvf, (
+      objc.newBlockPort(_jkrzds_wrapListenerBlock_18v1jvf, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_1wgsnfr.fromPointer(
@@ -2684,7 +2684,7 @@ abstract final class ObjCBlock_ffiVoid_ffiVoid_EmptyObject {
     return objc.ObjCBlock<
       ffi.Void Function(ffi.Pointer<ffi.Void>, EmptyObject)
     >(
-      objc.newBlockingBlockPort(_z0xonr_wrapBlockingBlock_18v1jvf, (
+      objc.newBlockingBlockPort(_jkrzds_wrapBlockingBlock_18v1jvf, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_1wgsnfr.fromPointer(
@@ -2862,7 +2862,7 @@ abstract final class ObjCBlock_ffiVoid_ffiVoid_EmptyObject$1 {
     return objc.ObjCBlock<
       ffi.Void Function(ffi.Pointer<ffi.Void>, objc.Consumed<EmptyObject>)
     >(
-      objc.newBlockPort(_z0xonr_wrapListenerBlock_6yc3kd, (
+      objc.newBlockPort(_jkrzds_wrapListenerBlock_6yc3kd, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_o9cz58.fromPointer(
@@ -2898,7 +2898,7 @@ abstract final class ObjCBlock_ffiVoid_ffiVoid_EmptyObject$1 {
     return objc.ObjCBlock<
       ffi.Void Function(ffi.Pointer<ffi.Void>, objc.Consumed<EmptyObject>)
     >(
-      objc.newBlockingBlockPort(_z0xonr_wrapBlockingBlock_6yc3kd, (
+      objc.newBlockingBlockPort(_jkrzds_wrapBlockingBlock_6yc3kd, (
         ffi.Pointer<objc.ObjCObjectImpl> rawArgs,
       ) {
         final args = _BlockArgs_o9cz58.fromPointer(
@@ -3123,31 +3123,31 @@ final _class_NSThread = objc.getClass(
   ).cast(),
 );
 @ffi.Native<ffi.Pointer<objc.ObjCObjectImpl>>(
-  symbol: 'OBJC_CLASS_\$__z0xonr_BlockArgs_18v1jvf',
+  symbol: 'OBJC_CLASS_\$__jkrzds_BlockArgs_18v1jvf',
 )
 external ffi.Pointer<objc.ObjCObjectImpl> _class__BlockArgs_1wgsnfr_raw;
 final _class__BlockArgs_1wgsnfr = objc.getClass(
-  "_z0xonr_BlockArgs_18v1jvf",
+  "_jkrzds_BlockArgs_18v1jvf",
   () => ffi.Native.addressOf<ffi.Pointer<objc.ObjCObjectImpl>>(
     _class__BlockArgs_1wgsnfr_raw,
   ).cast(),
 );
 @ffi.Native<ffi.Pointer<objc.ObjCObjectImpl>>(
-  symbol: 'OBJC_CLASS_\$__z0xonr_BlockArgs_1pl9qdv',
+  symbol: 'OBJC_CLASS_\$__jkrzds_BlockArgs_1pl9qdv',
 )
 external ffi.Pointer<objc.ObjCObjectImpl> _class__BlockArgs_ii17hk_raw;
 final _class__BlockArgs_ii17hk = objc.getClass(
-  "_z0xonr_BlockArgs_1pl9qdv",
+  "_jkrzds_BlockArgs_1pl9qdv",
   () => ffi.Native.addressOf<ffi.Pointer<objc.ObjCObjectImpl>>(
     _class__BlockArgs_ii17hk_raw,
   ).cast(),
 );
 @ffi.Native<ffi.Pointer<objc.ObjCObjectImpl>>(
-  symbol: 'OBJC_CLASS_\$__z0xonr_BlockArgs_6yc3kd',
+  symbol: 'OBJC_CLASS_\$__jkrzds_BlockArgs_6yc3kd',
 )
 external ffi.Pointer<objc.ObjCObjectImpl> _class__BlockArgs_o9cz58_raw;
 final _class__BlockArgs_o9cz58 = objc.getClass(
-  "_z0xonr_BlockArgs_6yc3kd",
+  "_jkrzds_BlockArgs_6yc3kd",
   () => ffi.Native.addressOf<ffi.Pointer<objc.ObjCObjectImpl>>(
     _class__BlockArgs_o9cz58_raw,
   ).cast(),
@@ -3568,7 +3568,7 @@ final _objc_msgSend_xw2lbc = objc.msgSendPointer
       )
     >();
 @ffi.Native<ffi.Pointer<objc.ObjCProtocolImpl> Function()>(
-  symbol: '_z0xonr_BlockAnnotationTestProtocol',
+  symbol: '_jkrzds_BlockAnnotationTestProtocol',
 )
 external ffi.Pointer<objc.ObjCProtocolImpl>
 _protocol_BlockAnnotationTestProtocol_raw();

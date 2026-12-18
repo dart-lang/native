@@ -8,7 +8,7 @@ import 'package:ffi/ffi.dart';
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
-import 'cpp_class_test_bindings.dart';
+import 'cpp_class_test_bindings.g.dart';
 
 // Expose the symbol so we can pass its address as a custom finalizer in tests.
 @Native<Void Function(Pointer<Void>)>(

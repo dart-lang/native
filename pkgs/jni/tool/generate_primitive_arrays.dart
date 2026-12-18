@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// Generates lib/src/primitive_jarrays.dart.
+// Generates lib/src/primitive_jarrays.g.dart.
 
 import 'dart:io';
 
@@ -56,7 +56,7 @@ class PrimitiveType {
 
 void main() {
   final outputUri =
-      Platform.script.resolve('../lib/src/primitive_jarrays.dart');
+      Platform.script.resolve('../lib/src/primitive_jarrays.g.dart');
   final outputFile = File.fromUri(outputUri);
   final s = StringBuffer();
   s.writeln('''

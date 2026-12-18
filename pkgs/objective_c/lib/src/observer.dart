@@ -4,7 +4,7 @@
 
 import 'dart:ffi';
 
-import 'objective_c_bindings_generated.dart';
+import 'objective_c_bindings.g.dart';
 
 extension Observed on NSObject {
   /// Registers the [Observer] to receive KVO notifications for the key path

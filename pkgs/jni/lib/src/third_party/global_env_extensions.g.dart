@@ -35,7 +35,7 @@
 import 'dart:ffi' as ffi;
 
 import '../accessors.dart';
-import 'jni_bindings_generated.dart';
+import 'jni_bindings.g.dart';
 
 /// Wraps over `Pointer<GlobalJniEnvStruct>` and exposes function pointer fields
 /// as methods.

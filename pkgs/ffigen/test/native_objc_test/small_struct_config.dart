@@ -12,7 +12,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   return FfiGenerator(
     output: Output(
       dart: DartOutput(
-        path: testDir.resolve('small_struct_test_bindings.dart'),
+        path: testDir.resolve('small_struct_test_bindings.g.dart'),
       ),
       objectiveCFile: testDir.resolve('small_struct_test_bindings.m'),
       style: const NativeExternalBindings(assetId: 'package:ffigen/objc_test'),
