@@ -22,12 +22,26 @@ transformMembers({
   required PropertyDeclaration wrappedInstance,
   required UniqueNamer namer,
   required TransformationState state,
+  List<SubscriptDeclaration> subscripts = const [],
+  UniqueNamer? subscriptNamer,
   bool initializersAreConvenience = false,
 }) {
   final transformedMethods = methods
       .map((m) => transformMethod(m, wrappedInstance, namer, state))
       .nonNulls
       .toList();
+
+  // Subscripts are lowered to getValue/setValue methods. Name them in source
+  // order, so the numeric suffixes are deterministic.
+  final transformedSubscripts = subscripts.sortedById().expand(
+    (s) => transformSubscript(
+      s,
+      wrappedInstance,
+      namer,
+      subscriptNamer ?? UniqueNamer(),
+      state,
+    ),
+  );
 
   final transformedProperties = properties
       .map((p) => transformProperty(p, wrappedInstance, namer, state))
@@ -48,6 +62,7 @@ transformMembers({
 
   final allTransformed = [
     ...transformedMethods,
+    ...transformedSubscripts,
     ...transformedProperties,
     ...transformedInitializers,
   ];

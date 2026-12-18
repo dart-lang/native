@@ -86,10 +86,10 @@ abstract class Visitation {
       visitDeclaration(node);
   void visitInitializerDeclaration(InitializerDeclaration node) =>
       visitDeclaration(node);
-  void visitSubscriptDeclaration(SubscriptDeclaration node) =>
-      visitDeclaration(node);
   void visitFunctionDeclaration(FunctionDeclaration node) =>
       visitDeclaration(node);
+  void visitSubscriptDeclaration(SubscriptDeclaration node) =>
+      visitFunctionDeclaration(node);
   void visitMethodDeclaration(MethodDeclaration node) =>
       visitFunctionDeclaration(node);
   void visitGlobalFunctionDeclaration(GlobalFunctionDeclaration node) =>

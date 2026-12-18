@@ -5,8 +5,8 @@
 import '../config.dart';
 import 'ast_node.dart';
 import 'availability.dart';
-import 'compound_memeber.dart';
 import 'function_declaration.dart';
+import 'is_extension_member.dart';
 import 'objc_annotatable.dart';
 import 'parameter.dart';
 import 'referred_type.dart';
@@ -16,10 +16,10 @@ import 'referred_type.dart';
 ///
 /// A subscript is function-like (params, return type, throws, async), so it
 /// implements [FunctionDeclaration] and shares the function transformation
-/// path. Unlike a method it can have a setter, so [statements] holds the
-/// getter body and [setterStatements] holds the setter body.
+/// path. Unlike a method it can have a setter. The transformer lowers every
+/// subscript to uniquely named `getValue` and `setValue` methods.
 class SubscriptDeclaration extends AstNode
-    implements FunctionDeclaration, ObjCAnnotatable, CompoundMemeber {
+    implements FunctionDeclaration, ObjCAnnotatable, IsExtensionMember {
   @override
   String id;
 
@@ -53,19 +53,15 @@ class SubscriptDeclaration extends AstNode
   @override
   bool async;
 
-  @override
   bool isStatic;
 
-  bool mutating;
+  @override
+  bool isExtensionMember;
 
   bool hasSetter;
 
-  /// The getter body.
   @override
   List<String> statements;
-
-  /// The setter body. Only used if [hasSetter] is true.
-  List<String> setterStatements;
 
   SubscriptDeclaration({
     required this.id,
@@ -79,10 +75,9 @@ class SubscriptDeclaration extends AstNode
     this.throws = false,
     this.async = false,
     this.isStatic = false,
-    this.mutating = false,
+    this.isExtensionMember = false,
     this.hasSetter = false,
     this.statements = const [],
-    this.setterStatements = const [],
   });
 
   @override

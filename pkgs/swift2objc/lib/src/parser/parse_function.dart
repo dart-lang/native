@@ -86,7 +86,7 @@ SubscriptDeclaration parseSubscriptDeclaration(
     isStatic: isStatic,
     throws: info.throws,
     async: info.async,
-    mutating: info.mutating,
+    isExtensionMember: isExtensionMember(symbol.json),
     hasSetter: info.hasSetter,
   );
 }

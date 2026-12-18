@@ -10,6 +10,7 @@ import 'initializer_declaration.dart';
 import 'method_declaration.dart';
 import 'property_declaration.dart';
 import 'referred_type.dart';
+import 'subscript_declaration.dart';
 
 class ExtensionDeclaration extends AstNode implements Declaration {
   @override
@@ -31,6 +32,7 @@ class ExtensionDeclaration extends AstNode implements Declaration {
 
   List<PropertyDeclaration> properties;
   List<MethodDeclaration> methods;
+  List<SubscriptDeclaration> subscripts;
   List<InitializerDeclaration> initializers;
 
   bool isIncluded;
@@ -44,6 +46,7 @@ class ExtensionDeclaration extends AstNode implements Declaration {
     this.lineNumber,
     this.properties = const [],
     this.methods = const [],
+    this.subscripts = const [],
     this.initializers = const [],
     this.isIncluded = false,
   });
@@ -58,6 +61,7 @@ class ExtensionDeclaration extends AstNode implements Declaration {
     visitor.visit(extendedType);
     visitor.visitAll(properties);
     visitor.visitAll(methods);
+    visitor.visitAll(subscripts);
     visitor.visitAll(initializers);
   }
 }

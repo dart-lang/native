@@ -28,8 +28,16 @@ ExtensionDeclaration? transformExtension(
     properties: extDecl.properties,
     initializers: extDecl.initializers,
     methods: extDecl.methods,
+    subscripts: extDecl.subscripts,
     wrappedInstance: wrappedInstance,
     namer: parentNamer,
+    // Avoid clashing with members that the wrapper class already has.
+    subscriptNamer: UniqueNamer([
+      ...transformedTarget.methods.map((m) => m.name),
+      ...transformedTarget.properties.map((p) => p.name),
+      ...extDecl.methods.map((m) => m.name),
+      ...extDecl.properties.map((p) => p.name),
+    ]),
     state: state,
     initializersAreConvenience: true,
   );

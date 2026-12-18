@@ -85,6 +85,9 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
           availability: compound.availability,
           extendedType: compound.asDeclaredType,
           methods: extensionMembers.whereType<MethodDeclaration>().toList(),
+          subscripts: extensionMembers
+              .whereType<SubscriptDeclaration>()
+              .toList(),
           properties: extensionMembers
               .whereType<PropertyDeclaration>()
               .toList(),

@@ -71,121 +71,77 @@ MethodDeclaration transformGlobalFunction(
   );
 }
 
-/// Transforms a subscript.
+/// Transforms a subscript into a `getValue` method, plus a `setValue` method
+/// if it has a setter.
 ///
-/// A subscript that ObjC can represent (a single non-optional ObjC-compatible
-/// index, not static, not throwing or async) stays a subscript. Any other
-/// subscript becomes a `getValue` method, plus a `setValue` method if it has a
-/// setter. `getValue` is generated the same way as any other method.
-List<Declaration> transformSubscript(
+/// Every subscript is lowered to methods rather than an `@objc subscript`.
+/// [methodNamer] makes the method names unique within the wrapper class, so
+/// that two subscripts, or a subscript and an existing `getValue` member, never
+/// produce the same ObjC selector. The getter and setter share a numeric
+/// suffix (`getValue1` and `setValue1`).
+List<MethodDeclaration> transformSubscript(
   SubscriptDeclaration originalSubscript,
   PropertyDeclaration wrappedClassInstance,
   UniqueNamer globalNamer,
+  UniqueNamer methodNamer,
   TransformationState state,
 ) {
   final target = originalSubscript.isStatic
       ? wrappedClassInstance.type.swiftType
       : wrappedClassInstance.name;
 
-  if (_isSubscriptRepresentable(originalSubscript)) {
-    return [
-      _transformRepresentableSubscript(
-        originalSubscript,
-        target,
-        globalNamer,
-        state,
-      ),
-    ];
-  }
-
+  final getterName = methodNamer.makeUnique('getValue');
   final getter = _transformFunction(
     originalSubscript,
     globalNamer,
     state,
     id: originalSubscript.id.addIdSuffix('getValue'),
-    wrapperMethodName: 'getValue',
+    wrapperMethodName: getterName,
     originalCallStatementGenerator: (arguments) => '$target[$arguments]',
   );
   if (!originalSubscript.hasSetter) return [getter];
+
+  // Swift doesn't allow a subscript with a setter to be async or throwing.
+  assert(!originalSubscript.throws && !originalSubscript.async);
 
   final arguments = generateInvocationParams(
     UniqueNamer(),
     originalSubscript.params,
     getter.params,
   );
-  final (newValue, _) = maybeUnwrapValue(getter.returnType, 'newValue');
-  var setterCall = '$target[$arguments] = $newValue';
-  if (originalSubscript.async) setterCall = 'await $setterCall';
-  if (originalSubscript.throws) setterCall = 'try $setterCall';
 
-  final setter = MethodDeclaration(
-    id: originalSubscript.id.addIdSuffix('setValue'),
-    name: 'setValue',
-    source: originalSubscript.source,
-    availability: originalSubscript.availability,
-    returnType: voidType,
-    params: [
-      ...getter.params,
-      Parameter(name: 'newValue', internalName: null, type: getter.returnType),
-    ],
-    hasObjCAnnotation: true,
-    isStatic: originalSubscript.isStatic,
-    throws: originalSubscript.throws,
-    async: originalSubscript.async,
-    statements: [setterCall],
-  );
-  return [getter, setter];
+  // The setter's value parameter must not clash with an index parameter that
+  // is also called newValue.
+  final newValueName = UniqueNamer([
+    for (final p in getter.params) p.internalName ?? p.name,
+  ]).makeUnique('newValue');
+  final (newValue, _) = maybeUnwrapValue(getter.returnType, newValueName);
+
+  final suffix = getterName.substring('getValue'.length);
+  return [
+    getter,
+    MethodDeclaration(
+      id: originalSubscript.id.addIdSuffix('setValue'),
+      name: methodNamer.makeUnique('setValue$suffix'),
+      source: originalSubscript.source,
+      availability: originalSubscript.availability,
+      returnType: voidType,
+      params: [
+        ...getter.params,
+        Parameter(
+          name: 'newValue',
+          internalName: newValueName == 'newValue' ? null : newValueName,
+          type: getter.returnType,
+        ),
+      ],
+      hasObjCAnnotation: true,
+      isStatic: originalSubscript.isStatic,
+      statements: ['$target[$arguments] = $newValue'],
+    ),
+  ];
 }
 
 // -------------------------- Core Implementation --------------------------
-
-bool _isSubscriptRepresentable(SubscriptDeclaration subscript) {
-  if (subscript.isStatic || subscript.throws || subscript.async) return false;
-  if (subscript.params.length != 1) return false;
-  final paramType = subscript.params.single.type;
-  return paramType.sameAs(intType) ||
-      (paramType.isObjCRepresentable && paramType is! OptionalType);
-}
-
-SubscriptDeclaration _transformRepresentableSubscript(
-  SubscriptDeclaration originalSubscript,
-  String target,
-  UniqueNamer globalNamer,
-  TransformationState state,
-) {
-  final originalParam = originalSubscript.params.single;
-  final paramName =
-      originalParam.internalName ??
-      (originalParam.name == '_' ? 'index' : originalParam.name);
-  final paramType = transformReferredType(
-    originalParam.type,
-    globalNamer,
-    state,
-  );
-  final (index, _) = maybeUnwrapValue(paramType, paramName);
-
-  final resultName = UniqueNamer().makeUnique('result');
-  final (wrappedResult, returnType) = maybeWrapValue(
-    originalSubscript.returnType,
-    resultName,
-    globalNamer,
-    state,
-  );
-  final (newValue, _) = maybeUnwrapValue(returnType, 'newValue');
-
-  return SubscriptDeclaration(
-    id: originalSubscript.id,
-    source: originalSubscript.source,
-    lineNumber: originalSubscript.lineNumber,
-    availability: originalSubscript.availability,
-    returnType: returnType,
-    params: [Parameter(name: '_', internalName: paramName, type: paramType)],
-    hasObjCAnnotation: true,
-    hasSetter: originalSubscript.hasSetter,
-    statements: ['let $resultName = $target[$index]', 'return $wrappedResult'],
-    setterStatements: ['$target[$index] = $newValue'],
-  );
-}
 
 Parameter _transformParam(
   int index,
