@@ -5,6 +5,7 @@
 import '../ast/ast.dart';
 import '../context.dart';
 import '../parser/utils.dart';
+import 'dedupe_members.dart';
 import 'dependencies.dart';
 import 'prune_unavailable.dart';
 import 'synthesize_implicit_struct_initializers.dart';
@@ -46,6 +47,7 @@ List<Declaration> transform(
     declarations,
   );
   visit(context, PruneUnavailableVisitation(), declarations);
+  visit(context, DedupeMembersVisitation(), declarations);
   final includes = visit(
     context,
     FindIncludesVisitation(filter),

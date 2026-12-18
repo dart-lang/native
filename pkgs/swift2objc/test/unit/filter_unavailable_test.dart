@@ -9,6 +9,8 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:swift2objc/src/ast/ast.dart';
 import 'package:swift2objc/src/context.dart';
+import 'package:swift2objc/src/parser/json.dart';
+import 'package:swift2objc/src/parser/parser.dart';
 import 'package:swift2objc/src/transformer/transformer.dart';
 import 'package:swift2objc/swift2objc.dart';
 import 'package:test/test.dart';
@@ -124,6 +126,7 @@ MethodDeclaration _makeMethod(
   String name,
   ReferredType returnType, {
   List<AvailabilityInfo> availability = const [],
+  List<Parameter> params = const [],
   bool isExtensionMember = false,
 }) => MethodDeclaration(
   id: id,
@@ -131,7 +134,7 @@ MethodDeclaration _makeMethod(
   source: null,
   availability: availability,
   returnType: returnType,
-  params: [],
+  params: params,
   isExtensionMember: isExtensionMember,
 );
 
@@ -163,6 +166,130 @@ ExtensionDeclaration _makeExtension(
   extendedType: target.asDeclaredType,
   methods: methods,
 );
+
+Map<String, Object?> _typeFragment(String name, String preciseId) => {
+  'kind': 'typeIdentifier',
+  'spelling': name,
+  'preciseIdentifier': preciseId,
+};
+
+Map<String, Object?> _memberOfRelation(String sourceId, String targetId) => {
+  'kind': 'memberOf',
+  'source': sourceId,
+  'target': targetId,
+};
+
+Map<String, Object?> _compoundSymbolJson({
+  required String kind,
+  required String keyword,
+  required String id,
+  required String name,
+}) => {
+  'kind': {'identifier': kind},
+  'identifier': {'precise': id},
+  'declarationFragments': [
+    {'kind': 'keyword', 'spelling': keyword},
+    {'kind': 'text', 'spelling': ' '},
+    {'kind': 'identifier', 'spelling': name},
+  ],
+};
+
+Map<String, Object?> _methodSymbolJson({
+  required String id,
+  required String name,
+  required String paramName,
+  required String paramType,
+  required String paramTypeId,
+  bool unavailable = false,
+}) => {
+  'kind': {'identifier': 'swift.method'},
+  'identifier': {'precise': id},
+  'declarationFragments': [
+    {'kind': 'keyword', 'spelling': 'func'},
+    {'kind': 'text', 'spelling': ' '},
+    {'kind': 'identifier', 'spelling': name},
+    {'kind': 'text', 'spelling': '('},
+    {'kind': 'externalParam', 'spelling': paramName},
+    {'kind': 'text', 'spelling': ': '},
+    _typeFragment(paramType, paramTypeId),
+    {'kind': 'text', 'spelling': ') -> '},
+    _typeFragment('Int', 's:Si'),
+  ],
+  'functionSignature': {
+    'returns': [_typeFragment('Int', 's:Si')],
+  },
+  if (unavailable)
+    'availability': [
+      {'domain': '*', 'isUnconditionallyUnavailable': true},
+    ],
+};
+
+Map<String, Object?> _initSymbolJson({
+  required String id,
+  required String paramName,
+  required String paramType,
+  required String paramTypeId,
+  bool unavailable = false,
+}) => {
+  'kind': {'identifier': 'swift.init'},
+  'identifier': {'precise': id},
+  'declarationFragments': [
+    {'kind': 'keyword', 'spelling': 'init'},
+    {'kind': 'text', 'spelling': '('},
+    {'kind': 'externalParam', 'spelling': paramName},
+    {'kind': 'text', 'spelling': ': '},
+    _typeFragment(paramType, paramTypeId),
+    {'kind': 'text', 'spelling': ')'},
+  ],
+  if (unavailable)
+    'availability': [
+      {'domain': '*', 'isUnconditionallyUnavailable': true},
+    ],
+};
+
+Map<String, Object?> _storedPropertySymbolJson({
+  required String id,
+  required String name,
+  required String typeName,
+  required String typeId,
+}) {
+  final fragments = [
+    {'kind': 'keyword', 'spelling': 'var'},
+    {'kind': 'text', 'spelling': ' '},
+    {'kind': 'identifier', 'spelling': name},
+    {'kind': 'text', 'spelling': ': '},
+    _typeFragment(typeName, typeId),
+  ];
+  return {
+    'kind': {'identifier': 'swift.property'},
+    'identifier': {'precise': id},
+    'declarationFragments': fragments,
+    'names': {'subHeading': fragments},
+  };
+}
+
+List<Declaration> _parseAndTransformSymbolgraph(
+  Context context, {
+  required List<Map<String, Object?>> symbols,
+  required List<Map<String, Object?>> relationships,
+}) {
+  final inputConfig = JsonFileInputConfig(
+    jsonFile: Uri.file('test.symbols.json'),
+  );
+  final symbolgraph = ParsedSymbolgraph()
+    ..merge(
+      parseSymbolgraph(
+        inputConfig,
+        Json({
+          'module': {'name': 'TestModule'},
+          'symbols': symbols,
+          'relationships': relationships,
+        }),
+      ),
+    );
+  final declarations = parseDeclarations(context, symbolgraph);
+  return transform(context, declarations, filter: (_) => true);
+}
 
 void main() {
   final context = Context(Logger.root);
@@ -602,6 +729,249 @@ void main() {
       ], filter: (d) => d != extDep);
 
       expect(result, isEmpty);
+    });
+  });
+
+  group('overload deduplication with unavailable siblings', () {
+    void expectMethodOverloadPreserved({required bool availableFirst}) {
+      const classId = 'c:Host';
+      const availId = 'c:Host:fooInt';
+      const unavailId = 'c:Host:fooString';
+      final orderedIds = availableFirst
+          ? [availId, unavailId]
+          : [unavailId, availId];
+
+      final result = _parseAndTransformSymbolgraph(
+        context,
+        symbols: [
+          _compoundSymbolJson(
+            kind: 'swift.class',
+            keyword: 'class',
+            id: classId,
+            name: 'Host',
+          ),
+          _methodSymbolJson(
+            id: availId,
+            name: 'foo',
+            paramName: 'x',
+            paramType: 'Int',
+            paramTypeId: 's:Si',
+          ),
+          _methodSymbolJson(
+            id: unavailId,
+            name: 'foo',
+            paramName: 'x',
+            paramType: 'String',
+            paramTypeId: 's:SS',
+            unavailable: true,
+          ),
+        ],
+        relationships: [
+          for (final id in orderedIds) _memberOfRelation(id, classId),
+        ],
+      );
+
+      final wrapper = result.whereType<ClassDeclaration>().single;
+      expect(wrapper.name, equals('HostWrapper'));
+      expect(wrapper.methods, hasLength(1));
+      final method = wrapper.methods.single;
+      expect(method.fullName, equals('foo:x'));
+      expect(method.params.single.type.sameAs(intType), isTrue);
+    }
+
+    test('preserves available method overload when it appears before an '
+        'unavailable overload with the same fullName', () {
+      expectMethodOverloadPreserved(availableFirst: true);
+    });
+
+    test('preserves available method overload when it appears after an '
+        'unavailable overload with the same fullName', () {
+      expectMethodOverloadPreserved(availableFirst: false);
+    });
+
+    void expectInitializerOverloadPreserved({required bool availableFirst}) {
+      const structId = 's:Box';
+      const propId = 's:Box:v';
+      const availId = 's:Box:initInt';
+      const unavailId = 's:Box:initString';
+      final orderedInitIds = availableFirst
+          ? [availId, unavailId]
+          : [unavailId, availId];
+
+      final result = _parseAndTransformSymbolgraph(
+        context,
+        symbols: [
+          _compoundSymbolJson(
+            kind: 'swift.struct',
+            keyword: 'struct',
+            id: structId,
+            name: 'Box',
+          ),
+          _storedPropertySymbolJson(
+            id: propId,
+            name: 'v',
+            typeName: 'Int',
+            typeId: 's:Si',
+          ),
+          _initSymbolJson(
+            id: availId,
+            paramName: 'x',
+            paramType: 'Int',
+            paramTypeId: 's:Si',
+          ),
+          _initSymbolJson(
+            id: unavailId,
+            paramName: 'x',
+            paramType: 'String',
+            paramTypeId: 's:SS',
+            unavailable: true,
+          ),
+        ],
+        relationships: [
+          _memberOfRelation(propId, structId),
+          for (final id in orderedInitIds) _memberOfRelation(id, structId),
+        ],
+      );
+
+      final wrapper = result.whereType<ClassDeclaration>().single;
+      expect(wrapper.name, equals('BoxWrapper'));
+      expect(wrapper.initializers, hasLength(1));
+      final init = wrapper.initializers.single;
+      expect(init.fullName, equals('init:x'));
+      expect(init.params.single.type.sameAs(intType), isTrue);
+    }
+
+    test('preserves available initializer overload when it appears before an '
+        'unavailable overload with the same fullName', () {
+      expectInitializerOverloadPreserved(availableFirst: true);
+    });
+
+    test('preserves available initializer overload when it appears after an '
+        'unavailable overload with the same fullName', () {
+      expectInitializerOverloadPreserved(availableFirst: false);
+    });
+
+    test('does not pull in parameter type of dropped duplicate overload as a '
+        'transitive dependency', () {
+      final droppedDep = _makeClass('DroppedDep');
+      final host = _makeClass(
+        'Host',
+        methods: [
+          _makeMethod(
+            'c:Host:fooDropped',
+            'foo',
+            voidType,
+            params: [
+              Parameter(
+                name: 'x',
+                internalName: null,
+                type: droppedDep.asDeclaredType,
+              ),
+            ],
+          ),
+          _makeMethod(
+            'c:Host:fooInt',
+            'foo',
+            voidType,
+            params: [Parameter(name: 'x', internalName: null, type: intType)],
+          ),
+        ],
+        initializers: [
+          _makeInit(
+            'c:Host:initDropped',
+            params: [
+              Parameter(
+                name: 'x',
+                internalName: null,
+                type: droppedDep.asDeclaredType,
+              ),
+            ],
+          ),
+          _makeInit(
+            'c:Host:initInt',
+            params: [Parameter(name: 'x', internalName: null, type: intType)],
+          ),
+        ],
+      );
+
+      final result = transform(context, [
+        host,
+        droppedDep,
+      ], filter: (d) => d == host);
+
+      expect(result.map((d) => d.name), equals(['HostWrapper']));
+      final wrapper = result.whereType<ClassDeclaration>().single;
+      expect(wrapper.methods, hasLength(1));
+      expect(wrapper.methods.single.params.single.type.sameAs(intType), isTrue);
+      expect(wrapper.initializers, hasLength(1));
+      expect(
+        wrapper.initializers.single.params.single.type.sameAs(intType),
+        isTrue,
+      );
+    });
+
+    test('deduplicates overloads on manually constructed AST including nested '
+        'compounds', () {
+      final inner = _makeClass(
+        'Inner',
+        methods: [
+          _makeMethod(
+            'c:Inner:barInt',
+            'bar',
+            voidType,
+            params: [Parameter(name: 'x', internalName: null, type: intType)],
+          ),
+          _makeMethod(
+            'c:Inner:barDouble',
+            'bar',
+            voidType,
+            params: [
+              Parameter(name: 'x', internalName: null, type: doubleType),
+            ],
+          ),
+          _makeMethod(
+            'c:Inner:barUnavail',
+            'bar',
+            voidType,
+            availability: [_unconditionallyUnavailable],
+            params: [
+              Parameter(name: 'x', internalName: null, type: stringType),
+            ],
+          ),
+        ],
+        initializers: [
+          _makeInit(
+            'c:Inner:initInt',
+            params: [Parameter(name: 'x', internalName: null, type: intType)],
+          ),
+          _makeInit(
+            'c:Inner:initUnavail',
+            availability: [_unconditionallyUnavailable],
+            params: [
+              Parameter(name: 'x', internalName: null, type: stringType),
+            ],
+          ),
+        ],
+      );
+      final outer = _makeClass('Outer', nestedDeclarations: [inner]);
+      outer.nestedDeclarations.fillNestingParents(outer);
+
+      final result = transform(context, [outer], filter: (_) => true);
+
+      final outerWrapper = result.whereType<ClassDeclaration>().single;
+      final innerWrapper =
+          outerWrapper.nestedDeclarations.single as ClassDeclaration;
+      expect(innerWrapper.name, equals('InnerWrapper'));
+      expect(innerWrapper.methods, hasLength(1));
+      expect(
+        innerWrapper.methods.single.params.single.type.sameAs(doubleType),
+        isTrue,
+      );
+      expect(innerWrapper.initializers, hasLength(1));
+      expect(
+        innerWrapper.initializers.single.params.single.type.sameAs(intType),
+        isTrue,
+      );
     });
   });
 
