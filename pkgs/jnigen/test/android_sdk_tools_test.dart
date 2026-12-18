@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:jnigen/src/config/config.dart';
 import 'package:jnigen/src/tools/android_sdk_tools.dart';
 import 'package:path/path.dart' hide equals;
 import 'package:test/test.dart';
@@ -134,5 +135,38 @@ void main() {
       () => AndroidSdkTools.getGradleClasspaths(androidProject: tempDir.uri),
       throwsA(isA<GradleException>()),
     );
+  });
+
+  group('Android SDK root', () {
+    test('is not required by AndroidSdk when versions are given', () {
+      final androidSdk = AndroidSdk(versions: [35]);
+      expect(androidSdk.sdkRoot, isNull);
+    });
+
+    test('is found using ANDROID_HOME', () {
+      expect(AndroidSdkTools.getAndroidSdkRoot({'ANDROID_HOME': 'home'}),
+          Uri.directory('home'));
+    });
+
+    test('falls back to ANDROID_SDK_ROOT', () {
+      expect(AndroidSdkTools.getAndroidSdkRoot({'ANDROID_SDK_ROOT': 'root'}),
+          Uri.directory('root'));
+      expect(
+          AndroidSdkTools.getAndroidSdkRoot(
+              {'ANDROID_HOME': '', 'ANDROID_SDK_ROOT': 'root'}),
+          Uri.directory('root'));
+    });
+
+    test('prefers ANDROID_HOME over ANDROID_SDK_ROOT', () {
+      expect(
+          AndroidSdkTools.getAndroidSdkRoot(
+              {'ANDROID_HOME': 'home', 'ANDROID_SDK_ROOT': 'root'}),
+          Uri.directory('home'));
+    });
+
+    test('throws SdkNotFoundException when neither variable is set', () {
+      expect(() => AndroidSdkTools.getAndroidSdkRoot({}),
+          throwsA(isA<SdkNotFoundException>()));
+    });
   });
 }

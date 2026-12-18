@@ -2,6 +2,8 @@
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
+- `AndroidSdk(versions: ...)` no longer requires `sdkRoot`. The Android SDK is
+  found using `ANDROID_HOME`, then `ANDROID_SDK_ROOT` (#3873).
 
 ## 1.1.2
 

@@ -34,17 +34,26 @@ class GradleException extends _AndroidToolsException {
 
 /// Utilities for locating Android SDK components and running Gradle stubs.
 class AndroidSdkTools {
-  /// Locates and returns the Android SDK root directory from the
-  /// `ANDROID_SDK_ROOT` environment variable.
-  static Uri getAndroidSdkRoot() {
-    final envVar = Platform.environment['ANDROID_SDK_ROOT'];
-    if (envVar == null) {
-      throw SdkNotFoundException('Android SDK not found. Please set '
-          'ANDROID_SDK_ROOT environment variable or specify through command '
-          'line override.');
+  /// Returns the Android SDK root directory from the `ANDROID_HOME` environment
+  /// variable or, if that is not set, the deprecated `ANDROID_SDK_ROOT`.
+  ///
+  /// Returns `null` if neither is set.
+  static Uri? findAndroidSdkRoot([Map<String, String>? environment]) {
+    environment ??= Platform.environment;
+    for (final name in const ['ANDROID_HOME', 'ANDROID_SDK_ROOT']) {
+      final value = environment[name];
+      if (value != null && value.isNotEmpty) return Uri.directory(value);
     }
-    return Uri.directory(envVar);
+    return null;
   }
+
+  /// Like [findAndroidSdkRoot], but throws an [SdkNotFoundException] if the
+  /// Android SDK is not found.
+  static Uri getAndroidSdkRoot([Map<String, String>? environment]) =>
+      findAndroidSdkRoot(environment) ??
+      (throw SdkNotFoundException('Android SDK not found. Please set the '
+          'ANDROID_HOME environment variable or specify the SDK root in the '
+          'JNIgen config.'));
 
   static Future<String?> _getVersionDir(
       String relative, Uri sdkRoot, List<int> versionOrder) async {
