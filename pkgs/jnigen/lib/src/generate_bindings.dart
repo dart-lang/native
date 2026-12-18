@@ -100,6 +100,8 @@ extension JniGenGenerator on JniGenerator {
     try {
       await classes.accept(DartGenerator(this));
       log.info('Completed');
+    } on DartFormatException catch (e) {
+      log.fatal(e.message);
     } on Exception catch (e, trace) {
       stderr.writeln(trace);
       log.fatal('Error while writing bindings: $e');
