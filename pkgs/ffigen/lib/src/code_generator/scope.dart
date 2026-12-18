@@ -40,7 +40,7 @@ class Scope {
   /// type-like names (classes, typedefs, import prefixes) and private
   /// (`_`-prefixed) helper names of its ancestors, rather than all their names.
   /// This is for scopes whose generated code never refers to ancestor public
-  /// functions or variables, such as struct fields.
+  /// functions or variables, such as struct fields or enum values.
   ///
   /// [fillNames] must not have been called yet.
   Scope addChild(
@@ -86,31 +86,44 @@ class Scope {
   /// Fill in the names of all the [Symbol]s in this [Scope] and its children.
   void fillNames() {
     assert(_parent == null);
-    _fillNames(null);
+    _fillNames(const {}, const {});
   }
 
-  void _fillNames(Namer? parentNamer) {
+  /// [parentUsedNames] is every name used in the parent scope and its
+  /// ancestors. [parentTypeNames] is the subset of those that are type-like
+  /// names (see [SymbolKind.isType]) or private (`_`-prefixed) names. Private
+  /// names are included because generated code often refers to private
+  /// top-level helpers (eg ObjC selectors) from inside classes.
+  void _fillNames(Set<String> parentUsedNames, Set<String> parentTypeNames) {
     assert(!_filled);
-    final inherited = parentNamer == null
-        ? const <String>{}
-        : _inheritTypeNamesOnly
-        ? parentNamer._typeNames
-        : parentNamer._used;
     final namer = Namer(
-      inherited.union(_preUsedNames),
-      typeNames: {...?parentNamer?._typeNames},
+      (_inheritTypeNamesOnly ? parentTypeNames : parentUsedNames).union(
+        _preUsedNames,
+      ),
     );
     _namer = namer;
+    final typeNames = {
+      ...parentTypeNames,
+      ..._preUsedNames.where((n) => n.startsWith('_')),
+    };
+    void markTypeName(String name, SymbolKind kind) {
+      if (kind.isType || name.startsWith('_')) typeNames.add(name);
+    }
+
     for (final symbol in _symbols) {
       if (symbol._name == null) {
-        symbol._name = symbol.isImported
-            ? symbol.oldName
-            : namer.add(symbol.oldName, symbol.kind);
+        if (symbol.isImported) {
+          symbol._name = symbol.oldName;
+        } else {
+          symbol._name = namer.add(symbol.oldName, symbol.kind);
+          markTypeName(symbol._name!, symbol.kind);
+        }
       } else {
         // Symbol already has a name. This can happen if the symbol is in
         // multiple scopes. It's fine as long as the name isn't used by a
         // different symbol earlier in this scope.
-        namer.markUsed(symbol._name!, symbol.kind);
+        namer.markUsed(symbol._name!);
+        markTypeName(symbol._name!, symbol.kind);
         assert(
           !_symbols.any((s) => s != symbol && s._name == symbol._name),
           symbol.oldName,
@@ -118,7 +131,7 @@ class Scope {
       }
     }
     for (final ns in _children) {
-      ns._fillNames(namer);
+      ns._fillNames(namer._used, typeNames);
     }
   }
 
@@ -154,13 +167,7 @@ class Scope {
 class Namer {
   final Set<String> _used;
 
-  /// The subset of [_used] that are type-like names (see [SymbolKind.isType])
-  /// or private names. Private names are kept because generated code often
-  /// refers to private top-level helpers (eg ObjC selectors) from inside
-  /// classes.
-  final Set<String> _typeNames;
-
-  Namer(this._used, {Set<String>? typeNames}) : _typeNames = typeNames ?? {};
+  Namer(this._used);
 
   String add(String name, SymbolKind kind) {
     if (name.isEmpty) name = 'unnamed';
@@ -171,15 +178,12 @@ class Namer {
       newName = '$name\$$i';
     }
 
-    markUsed(newName, kind);
+    markUsed(newName);
     return newName;
   }
 
   bool isUsed(String name) => _used.contains(name);
-  void markUsed(String name, [SymbolKind kind = SymbolKind.field]) {
-    _used.add(name);
-    if (kind.isType || name.startsWith('_')) _typeNames.add(name);
-  }
+  void markUsed(String name) => _used.add(name);
 
   /// Returns a version of [name] that can safely be used in C code. Not
   /// guaranteed to be unique.

@@ -3,7 +3,6 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../code_generator/binding.dart';
-import '../code_generator/compound.dart';
 import '../code_generator/cpp_class.dart';
 import '../code_generator/func_type.dart';
 import '../code_generator/objc_built_in_functions.dart';
@@ -12,6 +11,7 @@ import '../code_generator/objc_interface.dart';
 import '../code_generator/objc_methods.dart';
 import '../code_generator/objc_protocol.dart';
 import '../code_generator/scope.dart';
+import '../code_generator/type.dart';
 import '../context.dart';
 import 'ast.dart';
 
@@ -59,12 +59,12 @@ class CreateScopesVisitation extends Visitation {
       node,
       context.rootScope,
       debugName,
-      // Struct and union fields, and C++ class members, only need to avoid
-      // shadowing the type names used in their declarations. Their generated
-      // code never refers to public top-level functions or globals, so a
-      // member can share a name with one
-      // (https://github.com/dart-lang/native/issues/2850).
-      inheritTypeNamesOnly: node is Compound || node is CppClass,
+      // Members of binding types (struct and union fields, enum values, C++
+      // class members, ObjC block params) only need to avoid shadowing the
+      // type names used in their declarations. Their generated code never
+      // refers to public top-level functions or globals, so a member can share
+      // a name with one (https://github.com/dart-lang/native/issues/2850).
+      inheritTypeNamesOnly: node is BindingType,
     );
     node.visitChildren(visitor);
   }
