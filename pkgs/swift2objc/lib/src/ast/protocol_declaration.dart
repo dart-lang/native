@@ -11,6 +11,7 @@ import 'method_declaration.dart';
 import 'nestable_declaration.dart';
 import 'property_declaration.dart';
 import 'referred_type.dart';
+import 'subscript_declaration.dart';
 
 /// Describes the declaration of a Swift protocol.
 class ProtocolDeclaration extends AstNode implements CompoundDeclaration {
@@ -34,6 +35,9 @@ class ProtocolDeclaration extends AstNode implements CompoundDeclaration {
 
   @override
   List<MethodDeclaration> methods;
+
+  @override
+  List<SubscriptDeclaration> subscripts;
 
   @override
   List<DeclaredType<ProtocolDeclaration>> conformedProtocols;
@@ -64,6 +68,7 @@ class ProtocolDeclaration extends AstNode implements CompoundDeclaration {
     required this.availability,
     required this.properties,
     required this.methods,
+    this.subscripts = const [],
     required this.initializers,
     required this.conformedProtocols,
     required this.typeParams,
@@ -82,6 +87,7 @@ class ProtocolDeclaration extends AstNode implements CompoundDeclaration {
     super.visitChildren(visitor);
     visitor.visitAll(properties);
     visitor.visitAll(methods);
+    visitor.visitAll(subscripts);
     visitor.visitAll(conformedProtocols);
     visitor.visitAll(typeParams);
     visitor.visitAll(initializers);

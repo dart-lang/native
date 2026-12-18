@@ -85,6 +85,9 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
           availability: compound.availability,
           extendedType: compound.asDeclaredType,
           methods: extensionMembers.whereType<MethodDeclaration>().toList(),
+          subscripts: extensionMembers
+              .whereType<SubscriptDeclaration>()
+              .toList(),
           properties: extensionMembers
               .whereType<PropertyDeclaration>()
               .toList(),
@@ -100,6 +103,9 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
     memberDeclarations.removeWhereType<MethodDeclaration>().dedupeBy(
       (m) => m.fullName,
     ),
+  );
+  compound.subscripts.addAll(
+    memberDeclarations.removeWhereType<SubscriptDeclaration>(),
   );
   compound.properties.addAll(
     memberDeclarations.removeWhereType<PropertyDeclaration>(),
@@ -141,6 +147,7 @@ List<Declaration> parseClassDeclaration(
       availability: availability,
       properties: [],
       methods: [],
+      subscripts: [],
       initializers: [],
       nestedDeclarations: [],
     ),
@@ -168,6 +175,7 @@ List<Declaration> parseStructDeclaration(
       availability: availability,
       properties: [],
       methods: [],
+      subscripts: [],
       initializers: [],
       nestedDeclarations: [],
     ),

@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../ast/ast.dart';
+import '../parser/utils.dart';
 import 'const.dart';
 import 'transform_referred_type.dart';
 import 'transformer.dart';
@@ -70,6 +71,76 @@ MethodDeclaration transformGlobalFunction(
   );
 }
 
+/// Transforms a subscript into a `getValue` method, plus a `setValue` method
+/// if it has a setter.
+///
+/// Every subscript is lowered to methods rather than an `@objc subscript`.
+/// [methodNamer] makes the method names unique within the wrapper class, so
+/// that two subscripts, or a subscript and an existing `getValue` member, never
+/// produce the same ObjC selector. The getter and setter share a numeric
+/// suffix (`getValue1` and `setValue1`).
+List<MethodDeclaration> transformSubscript(
+  SubscriptDeclaration originalSubscript,
+  PropertyDeclaration wrappedClassInstance,
+  UniqueNamer globalNamer,
+  UniqueNamer methodNamer,
+  TransformationState state,
+) {
+  final target = originalSubscript.isStatic
+      ? wrappedClassInstance.type.swiftType
+      : wrappedClassInstance.name;
+
+  final getterName = methodNamer.makeUnique('getValue');
+  final getter = _transformFunction(
+    originalSubscript,
+    globalNamer,
+    state,
+    id: originalSubscript.id.addIdSuffix('getValue'),
+    wrapperMethodName: getterName,
+    originalCallStatementGenerator: (arguments) => '$target[$arguments]',
+  );
+  if (!originalSubscript.hasSetter) return [getter];
+
+  // Swift doesn't allow a subscript with a setter to be async or throwing.
+  assert(!originalSubscript.throws && !originalSubscript.async);
+
+  final arguments = generateInvocationParams(
+    UniqueNamer(),
+    originalSubscript.params,
+    getter.params,
+  );
+
+  // The setter's value parameter must not clash with an index parameter that
+  // is also called newValue.
+  final newValueName = UniqueNamer([
+    for (final p in getter.params) p.internalName ?? p.name,
+  ]).makeUnique('newValue');
+  final (newValue, _) = maybeUnwrapValue(getter.returnType, newValueName);
+
+  final suffix = getterName.substring('getValue'.length);
+  return [
+    getter,
+    MethodDeclaration(
+      id: originalSubscript.id.addIdSuffix('setValue'),
+      name: methodNamer.makeUnique('setValue$suffix'),
+      source: originalSubscript.source,
+      availability: originalSubscript.availability,
+      returnType: voidType,
+      params: [
+        ...getter.params,
+        Parameter(
+          name: 'newValue',
+          internalName: newValueName == 'newValue' ? null : newValueName,
+          type: getter.returnType,
+        ),
+      ],
+      hasObjCAnnotation: true,
+      isStatic: originalSubscript.isStatic,
+      statements: ['$target[$arguments] = $newValue'],
+    ),
+  ];
+}
+
 // -------------------------- Core Implementation --------------------------
 
 Parameter _transformParam(
@@ -89,6 +160,7 @@ MethodDeclaration _transformFunction(
   FunctionDeclaration originalFunction,
   UniqueNamer globalNamer,
   TransformationState state, {
+  String? id,
   required String wrapperMethodName,
   required String Function(String arguments) originalCallStatementGenerator,
 }) {
@@ -109,16 +181,18 @@ MethodDeclaration _transformFunction(
   );
 
   final transformedMethod = MethodDeclaration(
-    id: originalFunction.id,
+    id: id ?? originalFunction.id,
     name: wrapperMethodName,
     source: originalFunction.source,
     availability: originalFunction.availability,
     returnType: type,
     params: transformedParams,
     hasObjCAnnotation: true,
-    isStatic: originalFunction is MethodDeclaration
-        ? originalFunction.isStatic
-        : true,
+    isStatic: switch (originalFunction) {
+      MethodDeclaration(:final isStatic) => isStatic,
+      SubscriptDeclaration(:final isStatic) => isStatic,
+      _ => true,
+    },
     throws: originalFunction.throws,
     async: originalFunction.async,
   );

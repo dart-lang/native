@@ -62,8 +62,10 @@ ClassDeclaration transformCompound(
       properties: originalCompound.properties,
       initializers: originalCompound.initializers,
       methods: originalCompound.methods,
+      subscripts: originalCompound.subscripts,
       wrappedInstance: wrappedCompoundInstance,
       namer: parentNamer,
+      subscriptNamer: compoundNamer,
       state: state,
     );
 
