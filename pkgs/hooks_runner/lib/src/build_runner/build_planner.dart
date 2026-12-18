@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:developer';
 
@@ -230,6 +231,14 @@ class NativeAssetsBuildPlanner {
   }
 }
 
+/// Retaining dependency information for a package reachable from workspace
+/// roots.
+typedef RetainingInfo = ({
+  List<String> dependencyPath,
+  bool isDevDependency,
+  List<String> retainingRoots,
+});
+
 /// A graph of package dependencies.
 ///
 /// This is encoded as a mapping from package name to list of package
@@ -354,6 +363,103 @@ class PackageGraph {
             if (visited.contains(neighbor)) neighbor,
         ],
     }, roots: validRoots);
+  }
+
+  /// Computes retaining dependency information from [roots] to each reachable
+  /// package, preferring regular `dependencies` over `dev_dependencies`.
+  ///
+  /// For each reachable package:
+  /// * `dependencyPath` is a shortest dependency path starting from a root in
+  ///   [roots] and ending with the package itself, preferring regular
+  ///   `dependencies` over `dev_dependencies` (with alphabetical tie-breaking).
+  /// * `isDevDependency` is `true` iff the package is reachable only via a
+  ///   root's `dev_dependencies`.
+  /// * `retainingRoots` is the sorted list of all roots in [roots] that can
+  ///   reach the package (respecting [includeDevDependencies]).
+  Map<String, RetainingInfo> retainingInfoFromRoots({
+    required bool includeDevDependencies,
+  }) {
+    final validRoots = roots.where(map.containsKey).toSet().toList()..sort();
+    if (validRoots.isEmpty) {
+      return const {};
+    }
+
+    final shortestPaths =
+        <String, ({List<String> path, bool isDevDependency})>{};
+
+    void bfs(Queue<String> queue, {required bool isDevDependency}) {
+      while (queue.isNotEmpty) {
+        final current = queue.removeFirst();
+        final currentPath = shortestPaths[current]!.path;
+        final neighbors = map[current]!.toList()..sort();
+        for (final neighbor in neighbors) {
+          if (map.containsKey(neighbor) &&
+              !shortestPaths.containsKey(neighbor)) {
+            shortestPaths[neighbor] = (
+              path: [...currentPath, neighbor],
+              isDevDependency: isDevDependency,
+            );
+            queue.add(neighbor);
+          }
+        }
+      }
+    }
+
+    // Pass 1: regular dependencies from all roots.
+    final regularQueue = Queue<String>();
+    for (final root in validRoots) {
+      shortestPaths[root] = (path: [root], isDevDependency: false);
+      regularQueue.add(root);
+    }
+    bfs(regularQueue, isDevDependency: false);
+
+    // Pass 2: dev_dependencies of roots (only for packages not already reached
+    // via regular dependencies).
+    if (includeDevDependencies) {
+      final devQueue = Queue<String>();
+      for (final root in validRoots) {
+        final devDeps = (devDependencies[root] ?? const []).toList()..sort();
+        for (final devDep in devDeps) {
+          if (map.containsKey(devDep) && !shortestPaths.containsKey(devDep)) {
+            shortestPaths[devDep] = (
+              path: [root, devDep],
+              isDevDependency: true,
+            );
+            devQueue.add(devDep);
+          }
+        }
+      }
+      bfs(devQueue, isDevDependency: true);
+    }
+
+    // Compute which workspace roots can reach each package. Because validRoots
+    // is already sorted, each list in retainingRoots is sorted and unique.
+    final retainingRoots = <String, List<String>>{};
+    for (final root in validRoots) {
+      final visited = <String>{root};
+      final stack = <String>[root];
+      while (stack.isNotEmpty) {
+        final current = stack.removeLast();
+        (retainingRoots[current] ??= []).add(root);
+        final neighbors = current == root && includeDevDependencies
+            ? [...map[current]!, ...?devDependencies[current]]
+            : map[current]!;
+        for (final neighbor in neighbors) {
+          if (map.containsKey(neighbor) && visited.add(neighbor)) {
+            stack.add(neighbor);
+          }
+        }
+      }
+    }
+
+    return {
+      for (final entry in shortestPaths.entries)
+        entry.key: (
+          dependencyPath: entry.value.path,
+          isDevDependency: entry.value.isDevDependency,
+          retainingRoots: retainingRoots[entry.key]!,
+        ),
+    };
   }
 
   // coverage:ignore-start
