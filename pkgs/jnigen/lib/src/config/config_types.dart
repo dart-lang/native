@@ -224,8 +224,8 @@ enum OutputStructure {
 
   /// Generate all public Dart bindings into a single file.
   ///
-  /// Private library-level declarations may be generated in a
-  /// separate part file.
+  /// Internal library-level declarations are generated in a
+  /// separate companion part file.
   singleFile,
 }
 
@@ -259,8 +259,14 @@ class DartOutput {
   /// When [structure] is [OutputStructure.packageStructure] (the default),
   /// this must be a directory path ending with a trailing slash (`/`).
   /// When [structure] is [OutputStructure.singleFile], this must be a file
-  /// path ending with `.dart`. Private library-level declarations may be
-  /// written to a companion part file in the same directory.
+  /// path ending with `.dart`.
+  ///
+  /// Internal declarations are written to companion part files when needed
+  /// in package structure mode, and always in single file mode.
+  ///
+  /// Companion part files are generated in the same directory as their
+  /// corresponding library files. For example, `foo.dart` produces
+  /// `foo.internal.dart`, and `foo.g.dart` produces `foo.internal.g.dart`.
   Uri path;
 
   /// File structure of the generated Dart bindings.

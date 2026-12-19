@@ -8,6 +8,7 @@ library;
 import 'dart:io';
 
 import 'package:jnigen/jnigen.dart';
+import 'package:jnigen/src/util/part_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -53,15 +54,16 @@ Future<void> main() async {
     await generator.generate();
 
     // Check for diffs.
-    // Check for diffs.
     final expDir = p.join(pkgDir, 'test', 'large_java_test', 'lib');
     final actDir = p.join(pkgDir, 'test', 'large_java_test', 'temp');
 
+    const bindingFileName = 'large_bindings.g.dart';
+
     for (final fileName in [
-      'large_bindings.g.dart',
-      'large_bindings.internal.g.dart',
+      bindingFileName,
+      partFileUri(Uri(path: bindingFileName)).pathSegments.last,
     ]) {
-      final expPath = p.join(expDir, fileName);
+            final expPath = p.join(expDir, fileName);
       final actPath = p.join(actDir, fileName);
 
       if (update) {
@@ -72,7 +74,6 @@ Future<void> main() async {
         File(actPath).deleteSync();
       }
     }
-    // Run dart analyze.
     // Run dart analyze.
     final analyzeResult = await Process.run(
         'dart', ['analyze', 'test/large_java_test/lib'],

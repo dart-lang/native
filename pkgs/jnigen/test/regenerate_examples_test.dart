@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:io/io.dart';
 import 'package:jni_util/jni_util.dart' as jni_util;
+import 'package:jnigen/src/util/part_file.dart';
 import 'package:path/path.dart' hide equals;
 import 'package:test/test.dart';
 
@@ -45,7 +46,7 @@ void testDartApiExample({
 
       if (FileSystemEntity.isFileSync(targetPath)) {
         targetPaths.add(
-          '${withoutExtension(targetPath)}.internal.dart',
+          partFileUri(File(targetPath).uri).toFilePath(),
         );
       }
 

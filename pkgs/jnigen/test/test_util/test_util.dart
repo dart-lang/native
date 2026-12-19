@@ -9,6 +9,7 @@ import 'package:jnigen/jnigen.dart';
 import 'package:jnigen/src/logging/logging.dart';
 import 'package:jnigen/src/util/dart_executable.dart';
 import 'package:jnigen/src/util/find_package.dart' hide findPackageRoot;
+import 'package:jnigen/src/util/part_file.dart';
 import 'package:native_test_helpers/native_test_helpers.dart';
 import 'package:path/path.dart' hide equals;
 import 'package:test/test.dart';
@@ -152,16 +153,8 @@ Future<void> generateAndCompareBindings(JniGenerator config) async {
     comparePaths(dartReferenceBindings, tempLib.toFilePath());
 
     if (singleFile) {
-      final partFileName =
-          '${fileName.substring(0, fileName.length - '.dart'.length)}'
-          '.internal.dart';
-
-      final referencePart =
-          referenceUri.resolve(Uri.encodeComponent(partFileName));
-
-      final generatedPart =
-          tempDir.uri.resolve(Uri.encodeComponent(partFileName));
-
+      final referencePart = partFileUri(referenceUri);
+      final generatedPart = partFileUri(tempLib);
       expect(File.fromUri(referencePart).existsSync(), isTrue);
       expect(File.fromUri(generatedPart).existsSync(), isTrue);
 

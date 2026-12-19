@@ -9,6 +9,7 @@ import 'package:jnigen/src/bindings/dart_generator.dart';
 import 'package:jnigen/src/bindings/linker.dart';
 import 'package:jnigen/src/bindings/renamer.dart';
 import 'package:jnigen/src/elements/elements.dart' as ast;
+import 'package:jnigen/src/util/part_file.dart';
 import 'package:test/test.dart';
 
 extension on Iterable<ast.Method> {
@@ -298,9 +299,13 @@ void main() {
     addTearDown(() => tempDirectory.deleteSync(recursive: true));
 
     final output = tempDirectory.uri.resolve('bindings.dart');
+    const preamble = '// Custom license header.\n'
+        '// coverage:ignore-file\n'
+        '// ignore_for_file: unused_element\n';
     final config = JniGenerator(
       input: Input(classes: []),
       output: Output(
+        preamble: preamble,
         dart: DartOutput(
           path: output,
           structure: OutputStructure.singleFile,
@@ -338,8 +343,11 @@ void main() {
 
     final content = File.fromUri(output).readAsStringSync();
     final internalContent = File.fromUri(
-      output.resolve('bindings.internal.dart'),
+      partFileUri(output),
     ).readAsStringSync();
+
+    expect(content, contains(preamble));
+    expect(internalContent, contains(preamble));
 
     expect(
       content,
