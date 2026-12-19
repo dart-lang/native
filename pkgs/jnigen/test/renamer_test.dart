@@ -157,6 +157,60 @@ void main() {
     expect(renamedFields, [r'duck$1']);
   });
 
+  test('Constructors are not numbered after the superclass constructors',
+      () async {
+    final classes = Classes({
+      'Base': ClassDecl(
+        binaryName: 'Base',
+        declKind: DeclKind.classKind,
+        superclass: DeclaredType.object,
+        methods: [
+          Method(name: '<init>', returnType: DeclaredType.object),
+          Method(
+            name: '<init>',
+            returnType: DeclaredType.object,
+            params: [Param(name: 'x', type: DeclaredType.object)],
+          ),
+        ],
+      ),
+      'Child': ClassDecl(
+        binaryName: 'Child',
+        declKind: DeclKind.classKind,
+        superclass: DeclaredType(binaryName: 'Base'),
+        methods: [
+          // Same signature as the second constructor of Base.
+          Method(
+            name: '<init>',
+            returnType: DeclaredType.object,
+            params: [Param(name: 'x', type: DeclaredType.object)],
+          ),
+          Method(name: '<init>', returnType: DeclaredType.object),
+        ],
+      ),
+      'OnlyChild': ClassDecl(
+        binaryName: 'OnlyChild',
+        declKind: DeclKind.classKind,
+        superclass: DeclaredType(binaryName: 'Base'),
+        methods: [
+          Method(
+            name: '<init>',
+            returnType: DeclaredType.object,
+            params: [
+              Param(name: 'x', type: DeclaredType.object),
+              Param(name: 'y', type: DeclaredType.object),
+            ],
+          ),
+        ],
+      ),
+    });
+    await rename(classes);
+
+    expect(classes.decls['Base']!.methods.finalNames, [r'new$', r'new$1']);
+    expect(classes.decls['Child']!.methods.finalNames, [r'new$', r'new$1']);
+    // The only constructor is the unnamed one.
+    expect(classes.decls['OnlyChild']!.methods.finalNames, [r'new$']);
+  });
+
   test('Keywords in names', () async {
     final classes = Classes({
       'Foo': ClassDecl(
