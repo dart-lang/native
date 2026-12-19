@@ -2,6 +2,7 @@
 
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
+- Parse implicitly unwrapped optional types (`T!`) as optionals.
 
 ## 0.3.1
 
