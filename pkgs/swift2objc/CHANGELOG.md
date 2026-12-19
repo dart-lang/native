@@ -2,6 +2,8 @@
 
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
+- Fix parsing of properties whose type starts with punctuation, such as
+  tuples (`var pair: (Int, String)`).
 
 ## 0.3.1
 
