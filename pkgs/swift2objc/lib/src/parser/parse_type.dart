@@ -294,6 +294,9 @@ typedef SuffixParselet =
 
 Map<String, SuffixParselet> _suffixParsets = {
   'text: ?': _optionalParselet,
+  // Implicitly unwrapped optionals (`T!`) are optionals as far as the
+  // wrapper is concerned.
+  'text: !': _optionalParselet,
   'text: .': _nestedTypeParselet,
   'text: <': _genericParamParselet,
 };

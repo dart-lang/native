@@ -516,6 +516,50 @@ void main() {
     });
   });
 
+  group('Implicitly unwrapped optionals', () {
+    test('Params with implicitly unwrapped optional types', () {
+      final json = Json(
+        jsonDecode('''
+        [
+          { "kind": "keyword", "spelling": "func" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "identifier", "spelling": "foo" },
+          { "kind": "text", "spelling": "(" },
+          { "kind": "externalParam", "spelling": "a" },
+          { "kind": "text", "spelling": ": " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "Int",
+            "preciseIdentifier": "s:Si"
+          },
+          { "kind": "text", "spelling": "!, " },
+          { "kind": "externalParam", "spelling": "b" },
+          { "kind": "text", "spelling": ": " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "Int",
+            "preciseIdentifier": "s:Si"
+          },
+          { "kind": "text", "spelling": "!) -> " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "Int",
+            "preciseIdentifier": "s:Si"
+          },
+          { "kind": "text", "spelling": "!" }
+        ]
+        '''),
+      );
+
+      final info = parseFunctionInfo(context, json, emptySymbolgraph);
+
+      expectEqualParams(info.params, [
+        Parameter(name: 'a', type: OptionalType(intType)),
+        Parameter(name: 'b', type: OptionalType(intType)),
+      ]);
+    });
+  });
+
   group('Invalid json', () {
     test('Parameter with no outer label', () {
       final json = Json(
