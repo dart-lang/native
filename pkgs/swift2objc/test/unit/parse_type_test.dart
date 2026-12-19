@@ -11,6 +11,7 @@ import 'package:swift2objc/src/parser/json.dart';
 import 'package:swift2objc/src/parser/parse_type.dart';
 import 'package:swift2objc/src/parser/parsed_symbolgraph.dart';
 import 'package:swift2objc/src/parser/token_list.dart';
+import 'package:swift2objc/src/parser/utils.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -506,5 +507,65 @@ void main() {
 
     expect(type, voidType);
     expect(remaining.length, 0);
+  });
+
+  group('parseTypeAfterSeparator', () {
+    test('Separator glued to the start of the type', () {
+      // The subHeading of `var pair: (Int, String)`. The compiler emits the
+      // separator and the opening paren of the tuple as a single token.
+      final fragments = Json(
+        jsonDecode('''
+      [
+        {"kind": "keyword", "spelling": "var"},
+        {"kind": "text", "spelling": " "},
+        {"kind": "identifier", "spelling": "pair"},
+        {"kind": "text", "spelling": ": ("},
+        {"kind": "typeIdentifier", "spelling": "Int", "preciseIdentifier": "s:Si"},
+        {"kind": "text", "spelling": ", "},
+        {"kind": "typeIdentifier", "spelling": "String", "preciseIdentifier": "s:SS"},
+        {"kind": "text", "spelling": ")"}
+      ]
+    '''),
+      );
+
+      final type = parseTypeAfterSeparator(
+        context,
+        TokenList(fragments),
+        parsedSymbols,
+      );
+
+      expect(type, isA<TupleType>());
+      final tuple = type as TupleType;
+      expect(tuple.elements.length, 2);
+      expect(tuple.elements[0].type.sameAs(intType), isTrue);
+      expect(tuple.elements[1].type.swiftType, 'String');
+    });
+
+    test('Missing separator throws', () {
+      final fragments = Json(
+        jsonDecode('''
+      [
+        {"kind": "keyword", "spelling": "var"},
+        {"kind": "text", "spelling": " "},
+        {"kind": "identifier", "spelling": "pair"}
+      ]
+    '''),
+      );
+
+      expect(
+        () => parseTypeAfterSeparator(
+          context,
+          TokenList(fragments),
+          parsedSymbols,
+        ),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'message',
+            contains('Expected a ":"'),
+          ),
+        ),
+      );
+    });
   });
 }
