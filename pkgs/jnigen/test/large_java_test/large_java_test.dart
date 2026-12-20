@@ -63,7 +63,7 @@ Future<void> main() async {
       bindingFileName,
       partFileUri(Uri(path: bindingFileName)).pathSegments.last,
     ]) {
-            final expPath = p.join(expDir, fileName);
+      final expPath = p.join(expDir, fileName);
       final actPath = p.join(actDir, fileName);
 
       if (update) {
@@ -78,7 +78,7 @@ Future<void> main() async {
     final analyzeResult = await Process.run(
         'dart', ['analyze', 'test/large_java_test/lib'],
         workingDirectory: pkgDir);
-            expect(analyzeResult.exitCode, 0,
+    expect(analyzeResult.exitCode, 0,
         reason: 'Dart analysis failed:\n'
             'STDOUT: ${analyzeResult.stdout}\n'
             'STDERR: ${analyzeResult.stderr}');
