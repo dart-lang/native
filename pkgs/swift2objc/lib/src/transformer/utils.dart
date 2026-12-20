@@ -8,6 +8,12 @@ import 'transform_referred_type.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
 
+/// Removes Swift's backtick escapes from an escaped identifier.
+String stripBackticks(String name) =>
+    name.length >= 2 && name.startsWith('`') && name.endsWith('`')
+    ? name.substring(1, name.length - 1)
+    : name;
+
 // TODO(https://github.com/dart-lang/native/issues/1358): These functions should
 // probably be methods on ReferredType, but the transformDeclaration call makes
 // that weird. Refactor this as part of the transformer refactor.

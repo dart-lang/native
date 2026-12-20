@@ -64,7 +64,9 @@ MethodDeclaration transformGlobalFunction(
     globalFunction,
     globalNamer,
     state,
-    wrapperMethodName: globalNamer.makeUnique('${globalFunction.name}Wrapper'),
+    wrapperMethodName: globalNamer.makeUnique(
+      '${stripBackticks(globalFunction.name)}Wrapper',
+    ),
     originalCallStatementGenerator: (arguments) =>
         '${globalFunction.name}($arguments)',
   );

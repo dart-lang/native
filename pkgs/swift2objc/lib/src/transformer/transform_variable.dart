@@ -49,7 +49,7 @@ Declaration transformGlobalVariable(
     globalNamer,
     state,
     wrapperPropertyName: globalNamer.makeUnique(
-      '${globalVariable.name}Wrapper',
+      '${stripBackticks(globalVariable.name)}Wrapper',
     ),
     variableReferenceExpression: globalVariable.name,
   );
