@@ -501,15 +501,15 @@ class _ClassGenerator extends Visitor<ClassDecl, void> {
     String classRef, {
     required StringSink staticSink,
     required StringSink instanceSink,
-    required StringSink staticPrivateSink,
-    required StringSink instancePrivateSink,
+    required StringSink accessorSink,
+    String accessorPrefix = '',
   }) {
-    final instanceClassRef = '${node.finalName}.$classRef';
     final staticFieldGenerator = _FieldGenerator(
       config,
       resolver,
       staticSink,
-      accessorSink: staticPrivateSink,
+      accessorSink: accessorSink,
+      accessorPrefix: accessorPrefix,
       isTopLevel: node.isTopLevel,
       classRef: classRef,
     );
@@ -517,9 +517,10 @@ class _ClassGenerator extends Visitor<ClassDecl, void> {
       config,
       resolver,
       instanceSink,
-      accessorSink: instancePrivateSink,
+      accessorSink: accessorSink,
+      accessorPrefix: accessorPrefix,
       isTopLevel: node.isTopLevel,
-      classRef: instanceClassRef,
+      classRef: classRef,
     );
     for (final field in node.fields) {
       field.accept(
@@ -529,7 +530,8 @@ class _ClassGenerator extends Visitor<ClassDecl, void> {
       config,
       resolver,
       staticSink,
-      accessorSink: staticPrivateSink,
+      accessorSink: accessorSink,
+      accessorPrefix: accessorPrefix,
       mavenJavadocUrl: mavenJavadocUrl,
       isTopLevel: node.isTopLevel,
       classRef: classRef,
@@ -538,10 +540,11 @@ class _ClassGenerator extends Visitor<ClassDecl, void> {
       config,
       resolver,
       instanceSink,
-      accessorSink: instancePrivateSink,
+      accessorSink: accessorSink,
+      accessorPrefix: accessorPrefix,
       mavenJavadocUrl: mavenJavadocUrl,
       isTopLevel: node.isTopLevel,
-      classRef: instanceClassRef,
+      classRef: classRef,
     );
     for (final method in node.methods) {
       method.accept(method.isStatic || method.isConstructor
@@ -586,8 +589,7 @@ ${modifier}final $classRef = $_jni.JClass.forName(r'$internalName');
         classRef,
         staticSink: s,
         instanceSink: sink,
-        staticPrivateSink: filePrivateSink,
-        instancePrivateSink: filePrivateSink,
+        accessorSink: filePrivateSink,
       );
       s.write(sink);
       return;
@@ -598,6 +600,7 @@ ${modifier}final $classRef = $_jni.JClass.forName(r'$internalName');
 
     // Class definition.
     final name = node.finalName;
+    final helperName = '_\$$name\$';
     final superName = node.superclass!.accept(
       _TypeGenerator(resolver, includeNullability: false),
     );
@@ -620,8 +623,8 @@ ${modifier}final $classRef = $_jni.JClass.forName(r'$internalName');
 extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsClause {
 ''');
 
-    final staticPrivateSink = StringBuffer();
-    final classRef = writeClassRef(node, staticPrivateSink);
+    final helperSink = StringBuffer();
+    final classRef = writeClassRef(node, helperSink);
 
     // Static TypeClass getter.
     s.writeln(
@@ -633,18 +636,15 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
 ''');
 
     final instanceSink = StringBuffer();
-    final instancePrivateSink = StringBuffer();
 
-    // Fields and Methods
     generateFieldsAndMethods(
       node,
-      classRef,
+      '$helperName.$classRef',
       staticSink: s,
       instanceSink: instanceSink,
-      staticPrivateSink: staticPrivateSink,
-      instancePrivateSink: instancePrivateSink,
+      accessorSink: helperSink,
+      accessorPrefix: '$helperName.',
     );
-
     // Operators
     for (final MapEntry(key: operator, value: method)
         in node.operators.entries) {
@@ -656,12 +656,12 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
     if (node.declKind == DeclKind.interfaceKind) {
       final interfaceMixinName = node.finalInterfaceMixinName;
 
-      staticPrivateSink.write('''
+      helperSink.write('''
   /// Maps a specific port to the implemented interface.
   static final $_core.Map<$_core.int, $interfaceMixinName> _\$impls = {};
 ''');
 
-      staticPrivateSink.write('''
+      helperSink.write('''
   static $_jni.JObjectPtr _\$invoke(
     $_core.int port,
     $_jni.JObjectPtr descriptor,
@@ -694,14 +694,14 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
 
       final proxyMethodIf = _InterfaceMethodIf(
         resolver,
-        staticPrivateSink,
+        helperSink,
       );
 
       for (final method in node.methods) {
         method.accept(proxyMethodIf);
       }
 
-      staticPrivateSink.write('''
+      helperSink.write('''
     } catch (e) {
       return $_protectedExtension.newDartException(e);
     }
@@ -718,12 +718,12 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
     late final $_jni.RawReceivePort \$p;
     \$p = $_jni.RawReceivePort((\$m) {
       if (\$m == null) {
-        _\$impls.remove(\$p.sendPort.nativePort);
+        $helperName._\$impls.remove(\$p.sendPort.nativePort);
         \$p.close();
         return;
       }
       final \$i = $_methodInvocation.fromMessage(\$m);
-      final \$r = _\$invokeMethod(\$p.sendPort.nativePort, \$i);
+      final \$r = $helperName._\$invokeMethod(\$p.sendPort.nativePort, \$i);
       \$i.args?.release();
       $_protectedExtension.returnResult(\$i.result, \$r);
 
@@ -731,7 +731,7 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
     implementer.add(
       r'${node.binaryName}',
       \$p,
-      _\$invokePointer,
+      $helperName._\$invokePointer,
       [
 ''');
 
@@ -749,7 +749,7 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
       ],
     );
     final \$a = \$p.sendPort.nativePort;
-    _\$impls[\$a] = \$impl;
+    $helperName._\$impls[\$a] = \$impl;
   }
 
   factory $name.implement(
@@ -768,7 +768,11 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
       s.writeln(customBody);
     }
 
-    s.write(staticPrivateSink);
+    filePrivateSink.write('''
+    abstract final class $helperName {
+      $helperSink
+    }
+    ''');
 
     s.write('''
 }
@@ -779,7 +783,6 @@ extension type $name$typeParamsDef._($_jObject _\$this) implements $implementsCl
       s.write('''
   extension $name\$\$Methods$typeParamsDef on $name$typeParamsCall {
     $instanceMethods
-    $instancePrivateSink
   }
   ''');
     }
@@ -873,7 +876,7 @@ extension type $name._($_jObject _\$this) implements $implementsClause {
     final typeClassName = node.typeClassName;
     final signature = node.signature;
 
-    s.write('''
+    filePrivateSink.write('''
 final class $typeClassName extends $_jType<$name> {
   $_internal
   const $typeClassName();
@@ -1238,6 +1241,7 @@ class _FieldGenerator extends Visitor<Field, void> {
   final Resolver resolver;
   final StringSink s;
   final StringSink accessorSink;
+  final String accessorPrefix;
   final bool isTopLevel;
   final String classRef;
 
@@ -1246,6 +1250,7 @@ class _FieldGenerator extends Visitor<Field, void> {
     this.resolver,
     this.s, {
     required this.accessorSink,
+    required this.accessorPrefix,
     required this.isTopLevel,
     required this.classRef,
   });
@@ -1277,7 +1282,7 @@ ${modifier}final _id_$name =
       typeClass = '$type.type';
     }
     final getter = node.type.isNullable ? 'getNullable' : 'get';
-    return '_id_$name.$getter($self, $typeClass)';
+    return '${accessorPrefix}_id_$name.$getter($self, $typeClass)';
   }
 
   String setter(Field node) {
@@ -1291,7 +1296,7 @@ ${modifier}final _id_$name =
           typeErasure: true, includeNullability: false));
       typeClass = '$type.type';
     }
-    return '_id_$name.set($self, $typeClass, value)';
+    return '${accessorPrefix}_id_$name.set($self, $typeClass, value)';
   }
 
   void writeDocs(Field node, {required bool writeReleaseInstructions}) {
@@ -1370,6 +1375,7 @@ class _MethodGenerator extends Visitor<Method, void> {
   final Resolver resolver;
   final StringSink s;
   final StringSink accessorSink;
+  final String accessorPrefix;
   final String? mavenJavadocUrl;
   final bool isTopLevel;
   final String classRef;
@@ -1379,6 +1385,7 @@ class _MethodGenerator extends Visitor<Method, void> {
     this.resolver,
     this.s, {
     required this.accessorSink,
+    required this.accessorPrefix,
     required this.mavenJavadocUrl,
     required this.isTopLevel,
     required this.classRef,
@@ -1456,7 +1463,7 @@ ${modifier}final _id_$idName = $classRef.${kind}Id(
 
     accessorSink.write('''
 
-${modifier}final _$idName = $_protectedExtension
+${modifier}final _call\$$idName = $_protectedExtension
     .lookup<$_jni.NativeFunction<$ffiSig>>('$methodName')
     .asFunction<$dartSig>();
 ''');
@@ -1466,14 +1473,14 @@ ${modifier}final _$idName = $_protectedExtension
     final idName = _idName(node);
     final params = [
       '$_classRefVar.pointer',
-      '_id_$idName.pointer',
+      '${accessorPrefix}_id_$idName.pointer',
       ...node.params.accept(const _ParamCall()),
     ].join(', ');
     final typeParamsCall = node.classDecl.allTypeParams
         .map((typeParam) => '$_typeParamPrefix${typeParam.name}')
         .join(', ')
         .encloseIfNotEmpty('<', '>');
-    return '_$idName($params).object'
+    return '${accessorPrefix}_call\$$idName($params).object'
         '<${node.classDecl.finalName}$typeParamsCall>()';
   }
 
@@ -1481,11 +1488,11 @@ ${modifier}final _$idName = $_protectedExtension
     final idName = _idName(node);
     final params = [
       node.isStatic ? '$_classRefVar.pointer' : '$_selfRefVar.nonNullPointer',
-      '_id_$idName.pointer',
+      '${accessorPrefix}_id_$idName.pointer',
       ...node.params.accept(const _ParamCall()),
     ].join(', ');
     final resultGetter = node.returnType.accept(_JniResultGetter(resolver));
-    return '_$idName($params).$resultGetter';
+    return '${accessorPrefix}_call\$$idName($params).$resultGetter';
   }
 
   @override
@@ -1955,10 +1962,14 @@ class _InterfaceMethodIf extends Visitor<Method, void> {
     final params = node.paramsMaybeAsync;
     final out = StringBuffer();
     out.write('_\$impls[\$p]!.$name(');
+
     for (var i = 0; i < params.length; ++i) {
-      params[i].accept(_InterfaceParamCast(resolver, out, paramIndex: i));
+      params[i].accept(
+        _InterfaceParamCast(resolver, out, paramIndex: i),
+      );
       out.writeln(',');
     }
+
     out.write(')');
     return out.toString();
   }

@@ -2,6 +2,8 @@
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
+- Improve the readability of generated bindings by moving internal
+  declarations into separate `.internal.dart` part files.
 
 ## 1.1.2
 
