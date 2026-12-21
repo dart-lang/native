@@ -23,3 +23,6 @@ The following examples showcase individual features of of `package:hooks`:
   and bundle code assets, such as C libraries, into Dart applications.
 * [link/](link/) contains examples on how to treeshake unused assets from a Dart
   application using the `hook/link.dart` script.
+* [doctor/](doctor/) contains an example on how to use `hook/doctor.dart` to
+  validate that external tools required by `hook/build.dart` are installed on
+  the host system.
