@@ -2,8 +2,50 @@
 
 import Foundation
 
+@objc public class GlobalsWrapper: NSObject {
+  @objc static public var globalPairWrapper: Tuple_Int_String {
+    get {
+      Tuple_Int_String(globalPair)
+    }
+  }
+
+}
+
 @objc public class TupleTestWrapper: NSObject {
   var wrappedInstance: TupleTest
+
+  @objc static public var staticPair: Tuple_Int_String {
+    get {
+      Tuple_Int_String(TupleTest.staticPair)
+    }
+    set {
+      TupleTest.staticPair = newValue.wrappedInstance
+    }
+  }
+
+  @objc public var labeledPair: Tuple_id_Int_name_String {
+    get {
+      Tuple_id_Int_name_String(wrappedInstance.labeledPair)
+    }
+  }
+
+  @objc public var nestedLabeled: Tuple_outer_aIntbString_count_Int {
+    get {
+      Tuple_outer_aIntbString_count_Int(wrappedInstance.nestedLabeled)
+    }
+    set {
+      wrappedInstance.nestedLabeled = newValue.wrappedInstance
+    }
+  }
+
+  @objc public var pair: Tuple_Int_String {
+    get {
+      Tuple_Int_String(wrappedInstance.pair)
+    }
+    set {
+      wrappedInstance.pair = newValue.wrappedInstance
+    }
+  }
 
   init(_ wrappedInstance: TupleTest) {
     self.wrappedInstance = wrappedInstance
@@ -27,6 +69,11 @@ import Foundation
   @objc public func getRepeatedNestedTuple() -> Tuple_IntString_IntString {
     let result = wrappedInstance.getRepeatedNestedTuple()
     return Tuple_IntString_IntString(result)
+  }
+
+  @objc public func takeTuple(x: Tuple_Int_String) -> Tuple_Int_String {
+    let result = wrappedInstance.takeTuple(x: x.wrappedInstance)
+    return Tuple_Int_String(result)
   }
 
   @objc public func getLargeTuple() -> Tuple_Int_Int_Int_Int_Int {
@@ -374,6 +421,33 @@ import Foundation
 
 }
 
+@objc public class Tuple_a_Int_b_String: NSObject {
+  var wrappedInstance: (a: Int, b: String)
+
+  @objc public var a: Int {
+    get {
+      wrappedInstance.a
+    }
+    set {
+      wrappedInstance.a = newValue
+    }
+  }
+
+  @objc public var b: String {
+    get {
+      wrappedInstance.b
+    }
+    set {
+      wrappedInstance.b = newValue
+    }
+  }
+
+  init(_ wrappedInstance: (a: Int, b: String)) {
+    self.wrappedInstance = wrappedInstance
+  }
+
+}
+
 @objc public class Tuple_id_Int_name_String: NSObject {
   var wrappedInstance: (id: Int, name: String)
 
@@ -396,6 +470,33 @@ import Foundation
   }
 
   init(_ wrappedInstance: (id: Int, name: String)) {
+    self.wrappedInstance = wrappedInstance
+  }
+
+}
+
+@objc public class Tuple_outer_aIntbString_count_Int: NSObject {
+  var wrappedInstance: (outer: (a: Int, b: String), count: Int)
+
+  @objc public var outer: Tuple_a_Int_b_String {
+    get {
+      Tuple_a_Int_b_String(wrappedInstance.outer)
+    }
+    set {
+      wrappedInstance.outer = newValue.wrappedInstance
+    }
+  }
+
+  @objc public var count: Int {
+    get {
+      wrappedInstance.count
+    }
+    set {
+      wrappedInstance.count = newValue
+    }
+  }
+
+  init(_ wrappedInstance: (outer: (a: Int, b: String), count: Int)) {
     self.wrappedInstance = wrappedInstance
   }
 

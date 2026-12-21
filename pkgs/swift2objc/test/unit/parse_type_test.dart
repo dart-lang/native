@@ -541,6 +541,66 @@ void main() {
       expect(tuple.elements[1].type.swiftType, 'String');
     });
 
+    test('Separator glued to the tuple and its first label', () {
+      // The subHeading swiftc emits for `let labeledPair: (id: Int, name: String)`.
+      final fragments = Json(
+        jsonDecode('''
+      [
+        {"kind": "keyword", "spelling": "let"},
+        {"kind": "text", "spelling": " "},
+        {"kind": "identifier", "spelling": "labeledPair"},
+        {"kind": "text", "spelling": ": (id"},
+        {"kind": "text", "spelling": ": "},
+        {"kind": "typeIdentifier", "spelling": "Int", "preciseIdentifier": "s:Si"},
+        {"kind": "text", "spelling": ", name"},
+        {"kind": "text", "spelling": ": "},
+        {"kind": "typeIdentifier", "spelling": "String", "preciseIdentifier": "s:SS"},
+        {"kind": "text", "spelling": ")"}
+      ]
+    '''),
+      );
+
+      final type = parseTypeAfterSeparator(
+        context,
+        TokenList(fragments),
+        parsedSymbols,
+      );
+
+      expect(type, isA<TupleType>());
+      final tuple = type as TupleType;
+      expect(tuple.elements.length, 2);
+      expect(tuple.elements[0].label, 'id');
+      expect(tuple.elements[0].type.sameAs(intType), isTrue);
+      expect(tuple.elements[1].label, 'name');
+      expect(tuple.elements[1].type.swiftType, 'String');
+    });
+
+    test('Missing separator before a valid type throws', () {
+      // Without the check, slicing from index -1 + 1 parsed this as `Int`.
+      final fragments = Json(
+        jsonDecode('''
+      [
+        {"kind": "typeIdentifier", "spelling": "Int", "preciseIdentifier": "s:Si"}
+      ]
+    '''),
+      );
+
+      expect(
+        () => parseTypeAfterSeparator(
+          context,
+          TokenList(fragments),
+          parsedSymbols,
+        ),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'message',
+            contains('Expected a ":"'),
+          ),
+        ),
+      );
+    });
+
     test('Missing separator throws', () {
       final fragments = Json(
         jsonDecode('''

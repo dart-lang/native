@@ -52,6 +52,17 @@ public class TupleTest {
         }
     }
 
+    // Tuple properties, whose type starts with punctuation after the ':'
+    public var pair: (Int, String) = (1, "a")
+    public let labeledPair: (id: Int, name: String) = (id: 2, name: "b")
+    public var nestedLabeled: (outer: (a: Int, b: String), count: Int) = (outer: (a: 3, b: "c"), count: 4)
+    public static var staticPair: (Int, String) = (5, "d")
+
+    // Tuple parameter
+    public func takeTuple(x: (Int, String)) -> (Int, String) {
+        return x
+    }
+
     // Test repeated nested tuples (both elements have the same tuple type)
     public func getRepeatedNestedTuple() -> ((Int, String), (Int, String)) {
         return ((1, "a"), (2, "b"))
@@ -88,3 +99,5 @@ public class TupleTest {
 //     }
 // }
 }
+
+public var globalPair: (Int, String) = (6, "e")
