@@ -6,7 +6,9 @@ import '../ast/ast.dart';
 import '../context.dart';
 import '../parser/utils.dart';
 import 'apply_filters.dart';
+import 'dedupe_members.dart';
 import 'dependencies.dart';
+import 'prune_unavailable.dart';
 import 'synthesize_implicit_struct_initializers.dart';
 import 'transform_compound.dart';
 import 'transform_enum.dart';
@@ -45,10 +47,12 @@ List<Declaration> transform(
     SynthesizeImplicitStructInitializersVisitation(),
     declarations,
   );
+  visit(context, PruneUnavailableVisitation(), declarations);
   if (filter != null) {
     visit(context, ApplyConfigFilterVisitation(filter), declarations);
   }
   visit(context, ApplyFiltersVisitation(), declarations);
+  visit(context, DedupeMembersVisitation(), declarations);
   final includes = visit(
     context,
     FindIncludesVisitation(),

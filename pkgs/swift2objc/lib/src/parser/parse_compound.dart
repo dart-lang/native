@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../ast/ast.dart';
+import '../collection_utils.dart';
 import '../config.dart';
 import '../context.dart';
 import 'parse_declarations.dart';
@@ -97,17 +98,13 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
   }
 
   compound.methods.addAll(
-    memberDeclarations.removeWhereType<MethodDeclaration>().dedupeBy(
-      (m) => m.fullName,
-    ),
+    memberDeclarations.removeWhereType<MethodDeclaration>(),
   );
   compound.properties.addAll(
     memberDeclarations.removeWhereType<PropertyDeclaration>(),
   );
   compound.initializers.addAll(
-    memberDeclarations.removeWhereType<InitializerDeclaration>().dedupeBy(
-      (m) => m.fullName,
-    ),
+    memberDeclarations.removeWhereType<InitializerDeclaration>(),
   );
   compound.nestedDeclarations.addAll(
     memberDeclarations.removeWhereType<InnerNestableDeclaration>(),
