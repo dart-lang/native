@@ -73,10 +73,12 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
     if (isExternal) {
       // TODO(https://github.com/dart-lang/native/issues/3228): Support
       // extensions on external types.
-      context.logger.warning(
-        'Extension on external type ${compound.name} is not '
-        'supported yet.',
-      );
+      if (symbol.source != builtInInputConfig) {
+        context.logger.warning(
+          'Extension on external type ${compound.name} is not '
+          'supported yet.',
+        );
+      }
     } else {
       symbol.declarations.add(
         ExtensionDeclaration(

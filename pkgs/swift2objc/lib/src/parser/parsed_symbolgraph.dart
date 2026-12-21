@@ -67,6 +67,12 @@ class ParsedSymbol {
   List<Declaration> declarations;
   Declaration get primaryDeclaration => declarations.first;
 
+  /// Whether `tryParseDeclaration` has already failed to parse this symbol.
+  ///
+  /// Members are visited both through their parent and on their own, so this
+  /// stops the same failure from being logged twice.
+  bool parseFailed = false;
+
   ParsedSymbol({
     required this.source,
     required this.json,

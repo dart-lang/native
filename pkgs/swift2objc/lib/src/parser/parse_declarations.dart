@@ -137,9 +137,12 @@ List<Declaration> tryParseDeclaration(
   ParsedSymbol parsedSymbol,
   ParsedSymbolgraph symbolgraph,
 ) {
+  if (parsedSymbol.parseFailed) return [];
+
   try {
     return parseDeclaration(context, parsedSymbol, symbolgraph);
   } catch (e) {
+    parsedSymbol.parseFailed = true;
     if (parsedSymbol.source != builtInInputConfig) {
       if (e is UnsupportedSymbolException && e.isWarning) {
         context.logger.warning('$e');
