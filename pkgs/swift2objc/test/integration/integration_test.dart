@@ -77,7 +77,7 @@ void main([List<String>? args]) {
           preamble: '// Test preamble text',
           visitors: [
             Visitor(
-              swiftClass: (c) => c.isIncluded = true,
+              classDecl: (c) => c.isIncluded = true,
               struct: (s) => s.isIncluded = true,
               enumClass: (e) => e.isIncluded = true,
               func: (f) => f.isIncluded = true,

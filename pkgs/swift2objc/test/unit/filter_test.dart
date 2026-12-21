@@ -64,7 +64,7 @@ void main([List<String>? args]) {
     ]);
 
     filterTest('B: Filtering by type', 'filter_test_output_b.swift', [
-      Visitor(swiftClass: (c) => c.isIncluded = true),
+      Visitor(classDecl: (c) => c.isIncluded = true),
     ]);
 
     filterTest('C: Nonexistent declaration', 'filter_test_output_c.swift', [

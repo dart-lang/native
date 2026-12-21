@@ -908,12 +908,12 @@ void main() {
         [clsA, clsB],
         visitors: [
           public_ast.Visitor(
-            swiftClass: (c) {
+            classDecl: (c) {
               if (c.name == 'ClassA') c.isIncluded = true;
             },
           ),
           public_ast.Visitor(
-            swiftClass: (c) {
+            classDecl: (c) {
               observedInSecond[c.name] = c.isIncluded;
               if (c.name == 'ClassB') c.isIncluded = true;
             },
@@ -982,7 +982,7 @@ void main() {
         [host, keptDep, droppedDep],
         visitors: [
           public_ast.Visitor(
-            swiftClass: (c) {
+            classDecl: (c) {
               if (c.name == 'Host') c.isIncluded = true;
             },
             property: (p) {
@@ -1022,7 +1022,7 @@ void main() {
         [userClass, builtInClass, builtInFunc, builtInVar],
         visitors: [
           public_ast.Visitor(
-            swiftClass: (c) {
+            classDecl: (c) {
               visitedNames.add(c.name);
               c.isIncluded = true;
             },

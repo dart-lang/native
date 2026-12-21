@@ -5,6 +5,7 @@
 export 'package:swift2objc/swift2objc.dart'
     show
         AstNode,
+        ClassDecl,
         Compound,
         DeclNode,
         EnumCase,
@@ -12,13 +13,13 @@ export 'package:swift2objc/swift2objc.dart'
         Extension,
         Func,
         Global,
+        HasMembers,
         Initializer,
         Method,
         NamedNode,
         Param,
         Property,
         Struct,
-        SwiftClass,
         Visitor;
 
 export 'src/config.dart'

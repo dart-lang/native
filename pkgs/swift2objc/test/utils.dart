@@ -10,7 +10,7 @@ import 'package:swift2objc/swift2objc.dart';
 import 'package:test/test.dart';
 
 Visitor includeByName(Set<String> names) => Visitor(
-  swiftClass: (c) {
+  classDecl: (c) {
     if (names.contains(c.name)) c.isIncluded = true;
   },
   struct: (s) {

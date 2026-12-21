@@ -5,8 +5,7 @@
 import '../ast/ast.dart';
 import '../context.dart';
 import '../parser/utils.dart';
-import '../public_ast/public_ast_builder.dart';
-import '../public_ast/public_visitor.dart' as public_ast;
+import '../public_ast/public_ast.dart' as public_ast;
 import 'apply_filters.dart';
 import 'dedupe_members.dart';
 import 'dependencies.dart';
@@ -50,7 +49,7 @@ List<Declaration> transform(
   );
   visit(context, PruneUnavailableVisitation(), declarations);
   if (visitors.isNotEmpty) {
-    final publicNodes = buildPublicAst(declarations);
+    final publicNodes = public_ast.buildPublicAst(declarations);
     for (final visitor in visitors) {
       visitor.visitAll(publicNodes);
     }

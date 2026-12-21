@@ -724,7 +724,7 @@ public class MemberFilteredApi {
       () async {
         final output = await generateFiltered('member_filtered.swift', [
           Visitor(
-            swiftClass: (c) {
+            classDecl: (c) {
               if (c.name == 'MemberFilteredApi') c.isIncluded = true;
             },
             property: (p) {
@@ -775,7 +775,7 @@ public class MemberFilteredApi {
       () async {
         final output = await generateFiltered('no_extensions.swift', [
           Visitor(
-            swiftClass: (c) {
+            classDecl: (c) {
               if (c.name == 'RootApi') {
                 c.isIncluded = true;
                 c.includeExtensions = false;

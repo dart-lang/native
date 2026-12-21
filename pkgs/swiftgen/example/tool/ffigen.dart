@@ -26,7 +26,7 @@ Future<void> main() async {
     inputs: const [SwiftModuleInput(module: 'AVFAudio')],
     visitors: [
       Visitor(
-        swiftClass: (node) {
+        classDecl: (node) {
           if (node.name == 'AVAudioPlayer') {
             node.isIncluded = true;
           }

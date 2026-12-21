@@ -67,7 +67,7 @@ class TestGenerator {
         ],
         visitors: [
           Visitor(
-            swiftClass: (node) {
+            classDecl: (node) {
               if (node.name.startsWith('Test')) {
                 node.isIncluded = true;
               }
