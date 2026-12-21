@@ -11,6 +11,12 @@ public class OuterClass {
       public static func makeInnermost() -> InnermostClass {
         return InnermostClass();
       }
+
+      public class DeepestClass {
+        public static func makeDeepest() -> DeepestClass {
+          return DeepestClass();
+        }
+      }
     }
   }
 
@@ -45,5 +51,13 @@ public struct OuterStruct {
 
   public func makeOther() -> OuterClass.InnerClass {
     return OuterClass.InnerClass();
+  }
+
+  public func makeInnermost() -> OuterClass.InnerClass.InnermostClass {
+    return OuterClass.InnerClass.InnermostClass();
+  }
+
+  public func makeDeepest() -> OuterClass.InnerClass.InnermostClass.DeepestClass {
+    return OuterClass.InnerClass.InnermostClass.DeepestClass();
   }
 }

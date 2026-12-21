@@ -63,6 +63,20 @@ import Foundation
         return InnermostClassWrapper(result)
       }
 
+      @objc public class DeepestClassWrapper: NSObject {
+        var wrappedInstance: OuterClass.InnerClass.InnermostClass.DeepestClass
+
+        init(_ wrappedInstance: OuterClass.InnerClass.InnermostClass.DeepestClass) {
+          self.wrappedInstance = wrappedInstance
+        }
+
+        @objc static public func makeDeepest() -> OuterClassWrapper.InnerClassWrapper.InnermostClassWrapper.DeepestClassWrapper {
+          let result = OuterClass.InnerClass.InnermostClass.DeepestClass.makeDeepest()
+          return DeepestClassWrapper(result)
+        }
+
+      }
+
     }
 
   }
@@ -103,6 +117,16 @@ import Foundation
   @objc static public func makeInnerStruct() -> OuterStructWrapper.InnerStructWrapper {
     let result = OuterStruct.makeInnerStruct()
     return OuterStructWrapper.InnerStructWrapper(result)
+  }
+
+  @objc public func makeDeepest() -> OuterClassWrapper.InnerClassWrapper.InnermostClassWrapper.DeepestClassWrapper {
+    let result = wrappedInstance.makeDeepest()
+    return OuterClassWrapper.InnerClassWrapper.InnermostClassWrapper.DeepestClassWrapper(result)
+  }
+
+  @objc public func makeInnermost() -> OuterClassWrapper.InnerClassWrapper.InnermostClassWrapper {
+    let result = wrappedInstance.makeInnermost()
+    return OuterClassWrapper.InnerClassWrapper.InnermostClassWrapper(result)
   }
 
   @objc static public func makeInnerClass() -> OuterStructWrapper.InnerClassWrapper {
