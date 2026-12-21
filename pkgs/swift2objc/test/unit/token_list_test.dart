@@ -99,6 +99,40 @@ void main() {
       '["<", ">", "(", ")"]',
     );
 
+    expect(spelling(split('{ "kind": "text", "spelling": "!" }')), '["!"]');
+    expect(
+      spelling(split('{ "kind": "text", "spelling": "!)" }')),
+      '["!", ")"]',
+    );
+    expect(
+      spelling(split('{ "kind": "text", "spelling": "!, " }')),
+      '["!", ","]',
+    );
+    expect(
+      spelling(split('{ "kind": "text", "spelling": "!) -> ()" }')),
+      '["!", ")", "->", "(", ")"]',
+    );
+    expect(
+      spelling(split('{ "kind": "text", "spelling": ">!," }')),
+      '[">", "!", ","]',
+    );
+    expect(
+      spelling(split('{ "kind": "text", "spelling": ")!" }')),
+      '[")", "!"]',
+    );
+    expect(
+      spelling(split('{ "kind": "text", "spelling": "!(" }')),
+      '["!", "("]',
+    );
+    expect(
+      spelling(split('{ "kind": "text", "spelling": "! { " }')),
+      '["!", "{"]',
+    );
+    expect(
+      spelling(split('{ "kind": "typeIdentifier", "spelling": "!)" }')),
+      '["!)"]',
+    );
+
     // splitToken gives up as soon as it finds a non-matching prefix. Ideally
     // we'd keep splitting out any other tokens we find in the text, but that's
     // more complicated to implement (we're writing a full tokenizer at that

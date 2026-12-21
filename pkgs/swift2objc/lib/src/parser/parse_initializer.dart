@@ -7,6 +7,7 @@ import '../context.dart';
 import 'json.dart';
 import 'parse_function.dart';
 import 'parsed_symbolgraph.dart';
+import 'token_list.dart';
 import 'utils.dart';
 
 InitializerDeclaration parseInitializerDeclaration(
@@ -42,5 +43,8 @@ InitializerDeclaration parseInitializerDeclaration(
   );
 }
 
-bool parseIsFailableInit(String id, Json declarationFragments) =>
-    matchFragment(declarationFragments[1], 'text', '?(');
+bool parseIsFailableInit(String id, Json declarationFragments) {
+  // `init?(`, `init!(`, and the 0-arg `init?()` and `init!()`.
+  final token = TokenList(declarationFragments)[1];
+  return matchFragment(token, 'text', '?') || matchFragment(token, 'text', '!');
+}

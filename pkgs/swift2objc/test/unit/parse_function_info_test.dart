@@ -540,13 +540,7 @@ void main() {
             "spelling": "Int",
             "preciseIdentifier": "s:Si"
           },
-          { "kind": "text", "spelling": "!) -> " },
-          {
-            "kind": "typeIdentifier",
-            "spelling": "Int",
-            "preciseIdentifier": "s:Si"
-          },
-          { "kind": "text", "spelling": "!" }
+          { "kind": "text", "spelling": "!)" }
         ]
         '''),
       );
