@@ -3,6 +3,8 @@
 - **Breaking**: Replace `Swift2ObjCGenerator.include` with opt-in `visitors`
   using the new public AST and `Visitor` API, and remove the internal
   `Declaration` export.
+- Return `Swift2ObjCResult` (with `includedInterfaces`) from
+  `Swift2ObjCGenerator.generate()`.
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
 

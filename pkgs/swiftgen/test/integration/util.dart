@@ -89,22 +89,24 @@ class TestGenerator {
 // coverage:ignore-file
 ''',
         ),
-        ffigen: FfiGeneratorOptions(
-          visitors: [
-            fg.Visitor(
-              objCInterface: (node) {
-                if (node.name.startsWith('Test')) {
-                  node.isIncluded = true;
-                }
-              },
-              objCProtocol: (node) {
-                if (node.name.startsWith('Test')) {
-                  node.isIncluded = true;
-                }
-              },
-            ),
-          ],
-        ),
+        ffigen: isObjCCompatible
+            ? FfiGeneratorOptions(
+                visitors: [
+                  fg.Visitor(
+                    objCInterface: (node) {
+                      if (node.name.startsWith('Test')) {
+                        node.isIncluded = true;
+                      }
+                    },
+                    objCProtocol: (node) {
+                      if (node.name.startsWith('Test')) {
+                        node.isIncluded = true;
+                      }
+                    },
+                  ),
+                ],
+              )
+            : const FfiGeneratorOptions(),
       ).generate(
         logger: Logger.root..level = Level.SEVERE,
         tempDirectory: Uri.directory(tempDir),

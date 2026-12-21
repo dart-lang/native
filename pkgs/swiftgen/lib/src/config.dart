@@ -45,6 +45,10 @@ class SwiftGenerator {
   final Output output;
 
   /// Configuration for the FFIgen pass.
+  ///
+  /// Any `swift2objc`-generated wrappers are automatically included before
+  /// [FfiGeneratorOptions.visitors] runs, so custom visitors can still
+  /// override or customize them.
   final FfiGeneratorOptions ffigen;
 
   const SwiftGenerator({
@@ -52,7 +56,7 @@ class SwiftGenerator {
     required this.inputs,
     this.visitors = const [],
     required this.output,
-    required this.ffigen,
+    this.ffigen = const FfiGeneratorOptions(),
   });
 }
 

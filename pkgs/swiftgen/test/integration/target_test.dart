@@ -132,7 +132,7 @@ public class TestIOSHelper {
         visitors: [
           fg.Visitor(
             objCInterface: (node) {
-              if (node.name.startsWith('TestIOS')) {
+              if (node.name == 'TestIOSView' || node.name == 'UIView') {
                 node.isIncluded = true;
               }
             },
@@ -147,10 +147,14 @@ public class TestIOSHelper {
 
     final dartBindings = dartFile.readAsStringSync();
     expect(dartBindings, contains('extension type TestIOSView'));
+    expect(dartBindings, contains('"ios_target.TestIOSView"'));
     expect(dartBindings, contains('makeInsets'));
     expect(dartBindings, contains('UIEdgeInsets'));
-    expect(dartBindings, contains('UIView'));
+    expect(dartBindings, contains('extension type UIView'));
+    expect(dartBindings, contains('"UIView"'));
+    expect(dartBindings, isNot(contains('ios_target.UIView')));
     expect(dartBindings, contains('extension type TestIOSHelperWrapper'));
+    expect(dartBindings, contains('"ios_target.TestIOSHelperWrapper"'));
     expect(dartBindings, contains('insetTop'));
 
     final sdkPath = p.absolute(iosTarget.sdk.toFilePath());
@@ -214,5 +218,65 @@ public class TestIOSHelper {
       lipoResult.stdout.toString().split(':').last,
       equalsIgnoringWhitespace('arm64'),
     );
+  });
+
+  test('Auto-bridges swift2objc outputs when ffigen is omitted', () async {
+    final tempDir = Directory.systemTemp.createTempSync('swiftgen_autobridge_');
+    addTearDown(() => tempDir.deleteSync(recursive: true));
+
+    final swiftFile = File(p.join(tempDir.path, 'bridge.swift'))
+      ..writeAsStringSync('''
+import Foundation
+
+public class StubDep {
+  public var value: Int = 1
+}
+
+public class UnreferencedClass {
+  public var secret: Int = 2
+}
+
+public class IncludedClass {
+  public static func makeDep() -> StubDep {
+    return StubDep()
+  }
+}
+''');
+
+    final wrapperFile = File(p.join(tempDir.path, 'bridge_wrapper.swift'));
+    final dartFile = File(p.join(tempDir.path, 'bridge_bindings.dart'));
+    final objcFile = File(p.join(tempDir.path, 'bridge_bindings.m'));
+
+    await SwiftGenerator(
+      target: await Target.host(),
+      inputs: [
+        SwiftFileInput(files: [swiftFile.uri], tempModuleName: 'bridge_mod'),
+      ],
+      visitors: [
+        Visitor(
+          classDecl: (node) {
+            if (node.name == 'IncludedClass') {
+              node.isIncluded = true;
+            }
+          },
+        ),
+      ],
+      output: Output(
+        swiftWrapperFile: SwiftWrapperFile(path: wrapperFile.uri),
+        module: 'bridge_mod',
+        dartFile: dartFile.uri,
+        objectiveCFile: objcFile.uri,
+      ),
+    ).generate(logger: null, tempDirectory: tempDir.uri);
+
+    expect(dartFile.existsSync(), isTrue);
+
+    final dartBindings = dartFile.readAsStringSync();
+    expect(dartBindings, contains('extension type IncludedClassWrapper'));
+    expect(dartBindings, contains('"bridge_mod.IncludedClassWrapper"'));
+    expect(dartBindings, contains('makeDep'));
+    expect(dartBindings, contains('WARNING: StubDepWrapper is a stub.'));
+    expect(dartBindings, contains('extension type StubDepWrapper'));
+    expect(dartBindings, isNot(contains('UnreferencedClass')));
   });
 }
