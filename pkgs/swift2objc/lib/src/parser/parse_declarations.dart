@@ -143,6 +143,12 @@ List<Declaration> tryParseDeclaration(
     return parseDeclaration(context, parsedSymbol, symbolgraph);
   } catch (e) {
     parsedSymbol.parseFailed = true;
+    if (e is ObsoleteException &&
+        e.symbol == parseSymbolId(parsedSymbol.json)) {
+      // Obsolete symbols are skipped on purpose. If a different symbol is the
+      // obsolete one, this symbol depends on it, which is still a failure.
+      return [];
+    }
     if (parsedSymbol.source != builtInInputConfig) {
       if (e is UnsupportedSymbolException && e.isWarning) {
         context.logger.warning('$e');

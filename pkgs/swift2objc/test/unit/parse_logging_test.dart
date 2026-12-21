@@ -73,23 +73,68 @@ void main() {
 
     expect(logs, isEmpty);
   });
+
+  group('Obsolete symbol', () {
+    test('is skipped without logging', () {
+      final declarations = parse(
+        [
+          _symbol('Foo', 'swift.class'),
+          _symbol('Old', 'swift.class', obsolete: true),
+          _property('old', type: 'Foo', obsolete: true),
+        ],
+        memberOf: {'old': 'Foo'},
+      );
+
+      expect(logs, isEmpty);
+      final foo = declarations.single as ClassDeclaration;
+      expect(foo.name, 'Foo');
+      expect(foo.properties, isEmpty);
+    });
+
+    test('is still logged when used by a symbol that is not obsolete', () {
+      parse(
+        [
+          _symbol('Foo', 'swift.class'),
+          _symbol('Old', 'swift.class', obsolete: true),
+          _property('usesOld', type: 'Old'),
+        ],
+        memberOf: {'usesOld': 'Foo'},
+      );
+
+      expect(logs, hasLength(1));
+      expect(logs.single.level, Level.SEVERE);
+      expect(logs.single.message, contains('Symbol is obsolete: Old'));
+    });
+  });
 }
 
-Map<String, Object?> _symbol(String name, String kind) => {
+Map<String, Object?> _symbol(
+  String name,
+  String kind, {
+  bool obsolete = false,
+}) => {
   'identifier': {'precise': name},
   'names': {'title': name},
   'kind': {'identifier': kind},
   'declarationFragments': [
     {'kind': 'identifier', 'spelling': name},
   ],
+  if (obsolete)
+    'availability': [
+      {
+        'domain': 'Swift',
+        'obsoleted': {'major': 5, 'minor': 0, 'patch': 0},
+      },
+    ],
 };
 
 Map<String, Object?> _property(
   String name, {
   required String type,
   bool isExtension = false,
+  bool obsolete = false,
 }) => {
-  ..._symbol(name, 'swift.property'),
+  ..._symbol(name, 'swift.property', obsolete: obsolete),
   'names': {
     'title': name,
     'subHeading': [

@@ -2,8 +2,9 @@
 
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
-- Reduce log noise: failed symbols are only logged once, and extensions in the
-  built in `Foundation` input no longer log a warning.
+- Reduce log noise: failed symbols are only logged once, obsolete symbols are
+  skipped without logging, and extensions in the built in `Foundation` input no
+  longer log a warning.
 
 ## 0.3.1
 
