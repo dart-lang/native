@@ -1,6 +1,6 @@
 ---
 name: dart-coding-conventions
-description: Use when designing, writing, refactoring, or reviewing Dart code to apply architecture, layering, interface, data modeling, idiomatic Dart, YAGNI, DRY, testing, comment preservation, and copyright header conventions.
+description: Use when designing, writing, refactoring, or reviewing Dart code.
 ---
 
 # Dart Coding Conventions & Software Engineering Principles
