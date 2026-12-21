@@ -35,6 +35,11 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
 
   List<EnumCaseDeclaration> cases;
 
+  /// Whether the source enum declares any cases (including unparsed or
+  /// filtered ones). Caseless enums are uninhabited and cannot be
+  /// instantiated.
+  bool hasCases;
+
   @override
   List<PropertyDeclaration> properties;
 
@@ -69,6 +74,7 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
     required this.availability,
     this.lineNumber,
     required this.cases,
+    required this.hasCases,
     required this.properties,
     required this.methods,
     required this.initializers,

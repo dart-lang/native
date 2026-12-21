@@ -17,17 +17,21 @@ import 'utils.dart';
 
 Declaration? transformProperty(
   PropertyDeclaration originalProperty,
-  PropertyDeclaration wrappedClassInstance,
+  ClassDeclaration wrapper,
   UniqueNamer globalNamer,
   TransformationState state,
 ) {
+  final wrappedClassInstance = wrapper.wrappedInstance;
   if (disallowedMethods.contains(originalProperty.name)) {
+    return null;
+  }
+  if (wrappedClassInstance == null && !originalProperty.isStatic) {
     return null;
   }
 
   final propertySource = originalProperty.isStatic
-      ? wrappedClassInstance.type.swiftType
-      : wrappedClassInstance.name;
+      ? wrapper.wrappedType!.swiftType
+      : wrappedClassInstance!.name;
 
   return _transformVariable(
     originalProperty,
@@ -39,7 +43,7 @@ Declaration? transformProperty(
   );
 }
 
-Declaration transformGlobalVariable(
+Declaration? transformGlobalVariable(
   GlobalVariableDeclaration globalVariable,
   UniqueNamer globalNamer,
   TransformationState state,
@@ -57,7 +61,7 @@ Declaration transformGlobalVariable(
 
 // -------------------------- Core Implementation --------------------------
 
-Declaration _transformVariable(
+Declaration? _transformVariable(
   VariableDeclaration originalVariable,
   UniqueNamer globalNamer,
   TransformationState state, {
@@ -65,6 +69,9 @@ Declaration _transformVariable(
   required String wrapperPropertyName,
   required String variableReferenceExpression,
 }) {
+  if (containsUninhabitedType(originalVariable.type)) {
+    return null;
+  }
   final transformedType = transformReferredType(
     originalVariable.type,
     globalNamer,

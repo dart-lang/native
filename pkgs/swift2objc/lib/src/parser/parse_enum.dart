@@ -30,6 +30,7 @@ List<Declaration> parseEnumDeclaration(
       source: source,
       availability: availability,
       cases: [],
+      hasCases: false,
       properties: [],
       methods: [],
       initializers: [],
@@ -39,6 +40,7 @@ List<Declaration> parseEnumDeclaration(
       enumDecl.cases.addAll(
         excessMembers.removeWhereType<EnumCaseDeclaration>(),
       );
+      enumDecl.hasCases = enumDecl.cases.isNotEmpty;
     },
   );
 }

@@ -19,32 +19,36 @@ transformMembers({
   required List<PropertyDeclaration> properties,
   required List<InitializerDeclaration> initializers,
   required List<MethodDeclaration> methods,
-  required PropertyDeclaration wrappedInstance,
+  required ClassDeclaration wrapper,
   required UniqueNamer namer,
   required TransformationState state,
   bool initializersAreConvenience = false,
 }) {
+  final wrappedInstance = wrapper.wrappedInstance;
   final transformedMethods = methods
-      .map((m) => transformMethod(m, wrappedInstance, namer, state))
+      .map((m) => transformMethod(m, wrapper, namer, state))
       .nonNulls
       .toList();
 
   final transformedProperties = properties
-      .map((p) => transformProperty(p, wrappedInstance, namer, state))
+      .map((p) => transformProperty(p, wrapper, namer, state))
       .nonNulls
       .toList();
 
-  final transformedInitializers = initializers
-      .map(
-        (i) => transformInitializer(
-          i,
-          wrappedInstance,
-          namer,
-          state,
-          isConvenience: initializersAreConvenience,
-        ),
-      )
-      .toList();
+  final transformedInitializers = wrappedInstance == null
+      ? const <Declaration>[]
+      : initializers
+            .map(
+              (i) => transformInitializer(
+                i,
+                wrappedInstance,
+                namer,
+                state,
+                isConvenience: initializersAreConvenience,
+              ),
+            )
+            .nonNulls
+            .toList();
 
   final allTransformed = [
     ...transformedMethods,

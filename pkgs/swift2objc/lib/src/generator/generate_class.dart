@@ -23,7 +23,7 @@ List<String> generateClass(ClassDeclaration declaration) {
 }
 
 List<String> _generateStubComment(ClassDeclaration declaration) {
-  final wrappedType = declaration.wrappedInstance!.type.swiftType;
+  final wrappedType = declaration.wrappedType!.swiftType;
   return [
     '// This wrapper is a stub. To generate the full wrapper, add $wrappedType',
     "// to your config's include function.",

@@ -16,8 +16,13 @@ ClassDeclaration transformEnum(
   UniqueNamer parentNamer,
   TransformationState state,
 ) {
-  final wrapper = transformCompound(enumDecl, parentNamer, state);
-  if (wrapper.isStub) return wrapper;
+  final wrapper = transformCompound(
+    enumDecl,
+    parentNamer,
+    state,
+    hasWrappedInstance: enumDecl.hasCases,
+  );
+  if (wrapper.isStub || !enumDecl.hasCases) return wrapper;
 
   // Transform enum cases to methods and properties. If the case has
   // associated values it becomes a method, otherwise it becomes a property.
@@ -42,6 +47,7 @@ Declaration? _transformEnumCase(
   UniqueNamer parentNamer,
   TransformationState state,
 ) {
+  final enumType = enumDecl.asDeclaredType;
   if (caseDecl.params.isEmpty) {
     return transformProperty(
       PropertyDeclaration(
@@ -49,12 +55,12 @@ Declaration? _transformEnumCase(
         name: caseDecl.name,
         source: caseDecl.source,
         availability: caseDecl.availability,
-        type: enumDecl.asDeclaredType,
+        type: enumType,
         hasSetter: false,
         isConstant: true,
         isStatic: true,
       ),
-      wrapper.wrappedInstance!,
+      wrapper,
       parentNamer,
       state,
     );
@@ -65,13 +71,13 @@ Declaration? _transformEnumCase(
         name: caseDecl.name,
         source: caseDecl.source,
         availability: caseDecl.availability,
-        returnType: enumDecl.asDeclaredType,
+        returnType: enumType,
         params: caseDecl.params
             .map((param) => Parameter(name: param.name, type: param.type))
             .toList(),
         isStatic: true,
       ),
-      wrapper.wrappedInstance!,
+      wrapper,
       parentNamer,
       state,
     );

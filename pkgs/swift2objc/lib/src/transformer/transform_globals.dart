@@ -17,6 +17,20 @@ ClassDeclaration? transformGlobals(
 ) {
   if (globals.variables.isEmpty && globals.functions.isEmpty) return null;
 
+  final transformedProperties = globals.variables
+      .map((variable) => transformGlobalVariable(variable, globalNamer, state))
+      .nonNulls
+      .toList();
+
+  final transformedMethods = globals.functions
+      .map((function) => transformGlobalFunction(function, globalNamer, state))
+      .nonNulls
+      .toList();
+
+  if (transformedProperties.isEmpty && transformedMethods.isEmpty) {
+    return null;
+  }
+
   final transformedGlobals = ClassDeclaration(
     id: 'globals'.addIdSuffix('wrapper'),
     name: globalNamer.makeUnique('GlobalsWrapper'),
@@ -26,14 +40,6 @@ ClassDeclaration? transformGlobals(
     superClass: objectType,
     isWrapper: true,
   );
-
-  final transformedProperties = globals.variables
-      .map((variable) => transformGlobalVariable(variable, globalNamer, state))
-      .toList();
-
-  final transformedMethods = globals.functions
-      .map((function) => transformGlobalFunction(function, globalNamer, state))
-      .toList();
 
   transformedGlobals.properties = transformedProperties
       .removeWhereType<PropertyDeclaration>()
