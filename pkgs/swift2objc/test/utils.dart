@@ -21,9 +21,13 @@ String testDir = p.normalize(
   p.join(findPackageRoot('swift2objc').toFilePath(), 'test'),
 );
 
-Future<void> expectValidSwift(List<String> files) async {
+Future<void> expectValidSwift(
+  List<String> files, {
+  List<String> extraArgs = const [],
+}) async {
   final processResult = await Process.run('swiftc', [
     ...files,
+    ...extraArgs,
     '-emit-module',
     '-emit-symbol-graph',
     '-emit-symbol-graph-dir',

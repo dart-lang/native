@@ -2,12 +2,18 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:io';
+
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
 import 'package:swift2objc/src/ast/ast.dart';
 import 'package:swift2objc/src/config.dart';
 import 'package:swift2objc/src/context.dart';
 import 'package:swift2objc/src/transformer/transformer.dart';
+import 'package:swift2objc/swift2objc.dart';
 import 'package:test/test.dart';
+
+import '../utils.dart';
 
 void main() {
   final context = Context(Logger.root);
@@ -322,5 +328,174 @@ void main() {
         expect(result.initializers, isEmpty);
       },
     );
+
+    StructDeclaration pointStruct(InputConfig source) => StructDeclaration(
+      id: 'PointStruct',
+      name: 'Point',
+      source: source,
+      availability: [],
+      properties: [
+        PropertyDeclaration(
+          id: 'PointStruct::x',
+          name: 'x',
+          source: source,
+          availability: [],
+          type: intType,
+          hasSetter: true,
+          isStatic: false,
+        ),
+      ],
+    );
+
+    test('skips structs from external ModuleInputConfig', () {
+      final struct = pointStruct(
+        const ModuleInputConfig(module: 'ExternalModule'),
+      );
+
+      final result =
+          transform(context, [struct], filter: (_) => true).single
+              as ClassDeclaration;
+
+      expect(result.initializers, isEmpty);
+    });
+
+    test('skips structs from external JsonFileInputConfig', () {
+      final struct = pointStruct(
+        JsonFileInputConfig(jsonFile: Uri.file('external.symbols.json')),
+      );
+
+      final result =
+          transform(context, [struct], filter: (_) => true).single
+              as ClassDeclaration;
+
+      expect(result.initializers, isEmpty);
+    });
+
+    test('skips nested structs from external module', () {
+      const externalSource = ModuleInputConfig(module: 'ExternalModule');
+      final nestedStruct = StructDeclaration(
+        id: 'ExternalOuter::Inner',
+        name: 'Inner',
+        source: externalSource,
+        availability: [],
+        properties: [
+          PropertyDeclaration(
+            id: 'ExternalOuter::Inner::value',
+            name: 'value',
+            source: externalSource,
+            availability: [],
+            type: intType,
+            hasSetter: true,
+            isStatic: false,
+          ),
+        ],
+      );
+      final outerStruct = StructDeclaration(
+        id: 'ExternalOuter',
+        name: 'ExternalOuter',
+        source: externalSource,
+        availability: [],
+        properties: [
+          PropertyDeclaration(
+            id: 'ExternalOuter::id',
+            name: 'id',
+            source: externalSource,
+            availability: [],
+            type: intType,
+            hasSetter: true,
+            isStatic: false,
+          ),
+        ],
+        nestedDeclarations: [nestedStruct],
+      );
+      nestedStruct.nestingParent = outerStruct;
+
+      final outerResult =
+          transform(context, [outerStruct], filter: (_) => true).single
+              as ClassDeclaration;
+
+      expect(outerResult.initializers, isEmpty);
+      final innerResult =
+          outerResult.nestedDeclarations.single as ClassDeclaration;
+      expect(innerResult.initializers, isEmpty);
+    });
+
+    test('synthesizes implicit init for struct from FilesInputConfig', () {
+      final struct = pointStruct(
+        FilesInputConfig(files: [Uri.file('local.swift')]),
+      );
+
+      final result =
+          transform(context, [struct], filter: (_) => true).single
+              as ClassDeclaration;
+
+      expect(result.initializers.length, equals(1));
+      expect(result.initializers.first.id, equals('PointStruct-implicit_init'));
+      expect(result.initializers.first.params.map((p) => p.name), ['x']);
+    });
+  });
+
+  group('External Module Implicit Initializer', testOn: 'mac-os', () {
+    test('wrapper for external module struct compiles without synthesizing '
+        'inaccessible memberwise init', () async {
+      final tempDir = Directory.systemTemp.createTempSync(
+        'swift2objc_external_struct_init_',
+      );
+      addTearDown(() {
+        if (tempDir.existsSync()) {
+          tempDir.deleteSync(recursive: true);
+        }
+      });
+
+      final externalSwiftFile = p.join(tempDir.path, 'external.swift');
+      File(externalSwiftFile).writeAsStringSync('''
+public struct ExternalPoint {
+  public var x: Int
+  public var y: Int
+}
+
+public struct ExternalWithExplicitInit {
+  public var x: Int
+  public init(x: Int) {
+    self.x = x
+  }
+}
+''');
+
+      final compileResult = await Process.run('swiftc', [
+        externalSwiftFile,
+        '-emit-module',
+        '-emit-module-path',
+        p.join(tempDir.path, 'ExternalMod.swiftmodule'),
+        '-emit-symbol-graph',
+        '-emit-symbol-graph-dir',
+        tempDir.path,
+        '-module-name',
+        'ExternalMod',
+      ], workingDirectory: tempDir.path);
+      expect(
+        compileResult.exitCode,
+        0,
+        reason: '${compileResult.stdout}\n${compileResult.stderr}',
+      );
+
+      final symbolGraphPath = p.join(tempDir.path, 'ExternalMod.symbols.json');
+      final outputFile = p.join(tempDir.path, 'wrapper.swift');
+      final workDir = Directory(p.join(tempDir.path, 'work'));
+
+      await Swift2ObjCGenerator(
+        inputs: [JsonFileInputConfig(jsonFile: Uri.file(symbolGraphPath))],
+        outputFile: Uri.file(outputFile),
+        tempDir: workDir.uri,
+      ).generate(logger: Logger.root);
+
+      await expectValidSwift([outputFile], extraArgs: ['-I', tempDir.path]);
+
+      final generated = File(outputFile).readAsStringSync();
+      expect(generated, contains('class ExternalPointWrapper'));
+      expect(generated, isNot(contains('ExternalPoint(x:')));
+      expect(generated, contains('class ExternalWithExplicitInitWrapper'));
+      expect(generated, contains('ExternalWithExplicitInit(x:'));
+    });
   });
 }
