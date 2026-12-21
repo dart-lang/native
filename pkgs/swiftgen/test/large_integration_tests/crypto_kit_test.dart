@@ -26,9 +26,7 @@ void main() {
     await generateAndVerifyAppleFramework(
       module: 'CryptoKit',
       visitor: Visitor(
-        swiftClass: excludeGeneric,
-        struct: excludeGeneric,
-        enumClass: excludeGeneric,
+        compound: excludeGeneric,
         method: (node) {
           // Conflicts with NSObject.finalize() ObjC selector:
           // https://github.com/dart-lang/native/issues/3921

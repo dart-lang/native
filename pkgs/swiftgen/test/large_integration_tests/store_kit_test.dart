@@ -79,7 +79,7 @@ void main() {
     await generateAndVerifyAppleFramework(
       module: 'StoreKit',
       visitor: Visitor(
-        swiftClass: excludeCompound,
+        compound: excludeCompound,
         struct: (node) {
           excludeCompound(node);
           // OptionSet/SetAlgebra extension methods take `Self` as a
@@ -88,7 +88,6 @@ void main() {
             node.includeExtensions = false;
           }
         },
-        enumClass: excludeCompound,
         property: (node) {
           // Extension on SKError redeclares `errorDomain` and emits duplicate
           // `errorCode` properties:

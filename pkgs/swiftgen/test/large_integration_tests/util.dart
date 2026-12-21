@@ -81,7 +81,7 @@ Future<void> generateAndVerifyAppleFramework({
     if (isIncluded) boundDecls++;
   }
 
-  void countMember(AstNode parent, bool isIncluded) {
+  void countMember(HasMembers parent, bool isIncluded) {
     final parentIncluded = switch (parent) {
       final Compound c => c.isIncluded,
       final Extension e =>
@@ -94,9 +94,7 @@ Future<void> generateAndVerifyAppleFramework({
   }
 
   final statsVisitor = Visitor(
-    swiftClass: (node) => countDecl(node.isIncluded),
-    struct: (node) => countDecl(node.isIncluded),
-    enumClass: (node) => countDecl(node.isIncluded),
+    compound: (node) => countDecl(node.isIncluded),
     func: (node) => countDecl(node.isIncluded),
     global: (node) => countDecl(node.isIncluded),
     property: (node) => countMember(node.parent, node.isIncluded),
@@ -213,9 +211,7 @@ const _localizedErrorProperties = {
 /// Default visitor that includes all declarations except known global
 /// `swift2objc` workarounds.
 final Visitor _defaultVisitor = Visitor(
-  swiftClass: _includeCompound,
-  struct: _includeCompound,
-  enumClass: _includeCompound,
+  compound: _includeCompound,
   func: (node) => node.isIncluded = true,
   global: (node) => node.isIncluded = true,
   initializer: (node) {
@@ -254,8 +250,8 @@ String qualifiedName(Compound node) {
 
 /// Returns the fully qualified Swift name of the enclosing [Compound] for a
 /// member's [parent] (either a [Compound] directly or an [Extension]'s
-/// extended type), or `null` for non-compound parents.
-String? ownerName(AstNode parent) => switch (parent) {
+/// extended type), or `null` for other [HasMembers] parents.
+String? ownerName(HasMembers parent) => switch (parent) {
   final Compound c => qualifiedName(c),
   final Extension e => qualifiedName(e.extendedType),
   _ => null,

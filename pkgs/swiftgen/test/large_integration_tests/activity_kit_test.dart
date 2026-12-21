@@ -39,9 +39,7 @@ void main() {
       module: 'ActivityKit',
       target: await Target.iOSArm64Latest(),
       visitor: Visitor(
-        swiftClass: excludeGeneric,
-        struct: excludeGeneric,
-        enumClass: excludeGeneric,
+        compound: excludeGeneric,
         property: (node) {
           // CustomNSError conformance extension redeclares `errorDomain`:
           // https://github.com/dart-lang/native/issues/3921
