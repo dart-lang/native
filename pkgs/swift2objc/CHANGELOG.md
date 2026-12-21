@@ -2,6 +2,8 @@
 
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
+- Fix [a bug](https://github.com/dart-lang/native/issues/3922) where implicit
+  struct memberwise initializers were synthesized for external modules.
 
 ## 0.3.1
 
