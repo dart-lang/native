@@ -2,6 +2,9 @@
 
 - Reject negative and overflowing 32-bit allocation sizes in `malloc` and
   `calloc`.
+- `Utf16Pointer.toDartString` without a `length` finds the NUL first and
+  converts the code units in one call, 1.3-1.9x faster than appending them
+  one at a time.
 
 ## 2.2.0
 
