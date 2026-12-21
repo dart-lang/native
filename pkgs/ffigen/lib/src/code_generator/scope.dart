@@ -21,19 +21,35 @@ class Scope {
   final _children = <Scope>[];
   final Scope? _parent;
   final Set<String> _preUsedNames;
+  final bool _inheritTypeNamesOnly;
   Namer? _namer;
 
-  Scope._(this._parent, this._debugName, this._preUsedNames);
+  Scope._(
+    this._parent,
+    this._debugName,
+    this._preUsedNames,
+    this._inheritTypeNamesOnly,
+  );
 
   static Scope createRoot(String debugName) =>
-      Scope._(null, debugName, const {});
+      Scope._(null, debugName, const {}, false);
 
   /// Create a new [Scope] as a child of this one.
   ///
+  /// If [inheritTypeNamesOnly] is true, names in this child only avoid the
+  /// type-like names (classes, typedefs, import prefixes) and private
+  /// (`_`-prefixed) helper names of its ancestors, rather than all their names.
+  /// This is for scopes whose generated code never refers to ancestor public
+  /// functions or variables, such as struct fields or enum values.
+  ///
   /// [fillNames] must not have been called yet.
-  Scope addChild(String debugName, {Set<String> preUsedNames = const {}}) {
+  Scope addChild(
+    String debugName, {
+    Set<String> preUsedNames = const {},
+    bool inheritTypeNamesOnly = false,
+  }) {
     assert(!_filled);
-    final ns = Scope._(this, debugName, preUsedNames);
+    final ns = Scope._(this, debugName, preUsedNames, inheritTypeNamesOnly);
     _children.add(ns);
     return ns;
   }
@@ -70,23 +86,44 @@ class Scope {
   /// Fill in the names of all the [Symbol]s in this [Scope] and its children.
   void fillNames() {
     assert(_parent == null);
-    _fillNames(const {});
+    _fillNames(const {}, const {});
   }
 
-  void _fillNames(Set<String> parentUsedNames) {
+  /// [parentUsedNames] is every name used in the parent scope and its
+  /// ancestors. [parentTypeNames] is the subset of those that are type-like
+  /// names (see [SymbolKind.isType]) or private (`_`-prefixed) names. Private
+  /// names are included because generated code often refers to private
+  /// top-level helpers (eg ObjC selectors) from inside classes.
+  void _fillNames(Set<String> parentUsedNames, Set<String> parentTypeNames) {
     assert(!_filled);
-    final namer = Namer(parentUsedNames.union(_preUsedNames));
+    final namer = Namer(
+      (_inheritTypeNamesOnly ? parentTypeNames : parentUsedNames).union(
+        _preUsedNames,
+      ),
+    );
     _namer = namer;
+    final typeNames = {
+      ...parentTypeNames,
+      ..._preUsedNames.where((n) => n.startsWith('_')),
+    };
+    void markTypeName(String name, SymbolKind kind) {
+      if (kind.isType || name.startsWith('_')) typeNames.add(name);
+    }
+
     for (final symbol in _symbols) {
       if (symbol._name == null) {
-        symbol._name = symbol.isImported
-            ? symbol.oldName
-            : namer.add(symbol.oldName, symbol.kind);
+        if (symbol.isImported) {
+          symbol._name = symbol.oldName;
+        } else {
+          symbol._name = namer.add(symbol.oldName, symbol.kind);
+          markTypeName(symbol._name!, symbol.kind);
+        }
       } else {
         // Symbol already has a name. This can happen if the symbol is in
         // multiple scopes. It's fine as long as the name isn't used by a
         // different symbol earlier in this scope.
         namer.markUsed(symbol._name!);
+        markTypeName(symbol._name!, symbol.kind);
         assert(
           !_symbols.any((s) => s != symbol && s._name == symbol._name),
           symbol.oldName,
@@ -94,7 +131,7 @@ class Scope {
       }
     }
     for (final ns in _children) {
-      ns._fillNames(namer._used);
+      ns._fillNames(namer._used, typeNames);
     }
   }
 
@@ -233,6 +270,10 @@ enum SymbolKind {
   const SymbolKind(this.mask);
 
   final int mask;
+
+  /// Whether this kind of name can appear in a type position, so it must not
+  /// be shadowed by a member (eg a struct field) that refers to it.
+  bool get isType => this == klass || this == lib;
 }
 
 // Source: https://dart.dev/language/keywords

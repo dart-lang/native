@@ -30,6 +30,12 @@
   which was emitted with an extra `*`.
 - Add code generator support for C++ class pointers in struct fields (generating
   wrapper getters/setters) and global variables.
+- Fix [a bug](https://github.com/dart-lang/native/issues/2850) where struct
+  and union fields, enum values, and C++ and ObjC methods were incorrectly
+  renamed with a `$1` suffix when a top-level function or global variable in
+  the same bindings had the same name.
+  This may rename such members in existing generated bindings (eg
+  `FindClass$1` becomes `FindClass`).
 
 ## 23.0.0
 

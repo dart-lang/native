@@ -147,5 +147,93 @@ void main() {
       expect(childSymbol.name, 'bar\$2');
       expect(uncleSymbol.name, 'bar');
     });
+    test('inheritTypeNamesOnly', () {
+      final root = Scope.createRoot('root');
+      final typesOnly = root.addChild('typesOnly', inheritTypeNamesOnly: true);
+      final grandchild = typesOnly.addChild('grandchild');
+      final normal = root.addChild('normal');
+
+      final rootType = Symbol('Foo', SymbolKind.klass);
+      final rootPrefix = Symbol('ffi', SymbolKind.lib);
+      final rootFunc = Symbol('bar', SymbolKind.method);
+      final rootGlobal = Symbol('baz', SymbolKind.field);
+      final rootPrivate = Symbol('_qux', SymbolKind.field);
+      root
+        ..add(rootType)
+        ..add(rootPrefix)
+        ..add(rootFunc)
+        ..add(rootGlobal)
+        ..add(rootPrivate);
+
+      Symbol field(String name) => Symbol(name, SymbolKind.field);
+      final typesOnlyFields = [
+        field('Foo'),
+        field('ffi'),
+        field('bar'),
+        field('_qux'),
+      ];
+      final typesOnlyGlobal = field('baz');
+      final grandchildFields = [field('Foo'), field('bar')];
+      final normalFields = [field('Foo'), field('bar')];
+      typesOnlyFields.forEach(typesOnly.add);
+      typesOnly.add(typesOnlyGlobal);
+      grandchildFields.forEach(grandchild.add);
+      normalFields.forEach(normal.add);
+
+      root.fillNames();
+
+      // Type names and import prefixes are still avoided...
+      expect(typesOnlyFields[0].name, 'Foo\$1');
+      expect(typesOnlyFields[1].name, 'ffi\$1');
+      // ...as are private names, which may be internal helpers...
+      expect(typesOnlyFields[3].name, '_qux\$1');
+      // ...but public functions and variables in the parent are not.
+      expect(typesOnlyFields[2].name, 'bar');
+      expect(typesOnlyGlobal.name, 'baz');
+      // Grandchildren inherit all names from the types-only scope itself, and
+      // the type names from further up.
+      expect(grandchildFields[0].name, 'Foo\$2');
+      expect(grandchildFields[1].name, 'bar\$1');
+      // Normal children are unaffected.
+      expect(normalFields[0].name, 'Foo\$1');
+      expect(normalFields[1].name, 'bar\$1');
+      // Parent names never change.
+      expect(rootType.name, 'Foo');
+      expect(rootFunc.name, 'bar');
+    });
+
+    test('inheritTypeNamesOnly keeps private names', () {
+      // Private names can be internal helpers that generated code refers to,
+      // so types-only scopes must avoid them wherever they come from.
+      final root = Scope.createRoot('root');
+      final parent = root.addChild(
+        'parent',
+        preUsedNames: {'_reserved'},
+        inheritTypeNamesOnly: true,
+      );
+      final child = parent.addChild('child', inheritTypeNamesOnly: true);
+      final privateGlobal = Symbol('_helper', SymbolKind.field);
+      final publicGlobal = Symbol('bar', SymbolKind.field);
+      parent
+        ..add(privateGlobal)
+        ..add(publicGlobal);
+
+      final reserved = Symbol('_reserved', SymbolKind.field);
+      final helper = Symbol('_helper', SymbolKind.field);
+      final publicField = Symbol('bar', SymbolKind.field);
+      child
+        ..add(reserved)
+        ..add(helper)
+        ..add(publicField);
+
+      root.fillNames();
+
+      // A private name that the parent only reserved up front is avoided...
+      expect(reserved.name, '_reserved\$1');
+      // ...as is a private symbol the parent defined...
+      expect(helper.name, '_helper\$1');
+      // ...but a public non-type name isn't.
+      expect(publicField.name, 'bar');
+    });
   });
 }
