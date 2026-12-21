@@ -114,12 +114,19 @@ public enum Namespace {
 public enum EmptyNamespace {}
 
 // Members and globals referencing a caseless enum must be skipped cleanly.
+public typealias NamespaceAlias = Namespace
+
 public class NamespaceConsumer {
     public init() {}
     public init(ns: Namespace?) {}
     public var optNamespace: Namespace? = nil
+    public var arrayNamespace: Array<Namespace> = []
     public func takeNamespace(_ x: Namespace) {}
     public func takeOptional(_ x: Namespace?) -> Namespace? { return x }
+    public func takeInout(_ x: inout Namespace?) {}
+    public func returnTuple() -> (Int, Namespace?) { return (0, nil) }
+    public func takeAlias(_ x: NamespaceAlias) {}
+    public func takeArray(_ x: Array<Namespace>) {}
     public func ping() -> Int { return 1 }
 }
 

@@ -9,6 +9,7 @@ import 'package:swift2objc/src/ast/ast.dart';
 import 'package:swift2objc/src/context.dart';
 import 'package:swift2objc/src/generator/generator.dart';
 import 'package:swift2objc/src/transformer/transformer.dart';
+import 'package:swift2objc/src/transformer/utils.dart';
 import 'package:test/test.dart';
 
 import 'ast_test_utils.dart';
@@ -297,6 +298,22 @@ void main() {
         target: nsType,
       );
       final nsAliasType = nsAlias.asDeclaredType;
+      const arrayDecl = BuiltInDeclaration(id: 's:Sa', name: 'Array');
+      final nsArray = DeclaredType(
+        id: arrayDecl.id,
+        declaration: arrayDecl,
+        typeParams: [nsType],
+      );
+      final nsOptArray = DeclaredType(
+        id: arrayDecl.id,
+        declaration: arrayDecl,
+        typeParams: [nsOpt],
+      );
+      final intArray = DeclaredType(
+        id: arrayDecl.id,
+        declaration: arrayDecl,
+        typeParams: [intType],
+      );
 
       final consumerClass = makeClass(
         'Consumer',
@@ -305,6 +322,9 @@ void main() {
           makeProp('c:Consumer:pOpt', 'pOpt', nsOpt, hasSetter: true),
           makeProp('c:Consumer:pTuple', 'pTuple', nsTuple),
           makeProp('c:Consumer:pAlias', 'pAlias', nsAliasType),
+          makeProp('c:Consumer:pArray', 'pArray', nsArray),
+          makeProp('c:Consumer:pOptArray', 'pOptArray', nsOptArray),
+          makeProp('c:Consumer:pIntArray', 'pIntArray', intArray),
           makeProp('c:Consumer:pOk', 'pOk', intType),
         ],
         methods: [
@@ -339,12 +359,33 @@ void main() {
             nsAliasType,
             params: [Parameter(name: 'x', type: nsAliasType)],
           ),
+          makeMethod(
+            'c:Consumer:mArrayParam',
+            'mArrayParam',
+            voidType,
+            params: [Parameter(name: 'x', type: nsArray)],
+          ),
+          makeMethod(
+            'c:Consumer:mOptArrayReturn',
+            'mOptArrayReturn',
+            nsOptArray,
+          ),
+          makeMethod(
+            'c:Consumer:mIntArray',
+            'mIntArray',
+            intArray,
+            params: [Parameter(name: 'x', type: intArray)],
+          ),
           makeMethod('c:Consumer:mOk', 'mOk', intType),
         ],
         initializers: [
           makeInit(
             'c:Consumer:initNs',
             params: [Parameter(name: 'x', type: nsOpt)],
+          ),
+          makeInit(
+            'c:Consumer:initNsArray',
+            params: [Parameter(name: 'x', type: nsArray)],
           ),
           makeInit('c:Consumer:initOk'),
         ],
@@ -358,6 +399,11 @@ void main() {
             'e:HolderEnum:bad',
             'bad',
             params: [EnumCaseParam(name: '', type: nsOpt)],
+          ),
+          makeEnumCase(
+            'e:HolderEnum:badArray',
+            'badArray',
+            params: [EnumCaseParam(name: '', type: nsArray)],
           ),
           makeEnumCase('e:HolderEnum:good', 'good'),
         ],
@@ -373,9 +419,23 @@ void main() {
         returnType: voidType,
         isIncluded: true,
       );
+      final badArrayGlobalFunc = GlobalFunctionDeclaration(
+        id: 'gf:takeNsArray',
+        name: 'takeNsArray',
+        source: null,
+        availability: const [],
+        params: [Parameter(name: 'x', type: nsArray)],
+        returnType: voidType,
+        isIncluded: true,
+      );
       final badGlobalVar = makeGlobalVar(
         'nsVar',
         type: nsAliasType,
+        isIncluded: true,
+      );
+      final badArrayGlobalVar = makeGlobalVar(
+        'nsArrayVar',
+        type: nsOptArray,
         isIncluded: true,
       );
 
@@ -385,7 +445,9 @@ void main() {
         consumerClass,
         holderEnum,
         badGlobalFunc,
+        badArrayGlobalFunc,
         badGlobalVar,
+        badArrayGlobalVar,
       ]);
 
       final classes = result.whereType<ClassDeclaration>().toList();
@@ -394,8 +456,14 @@ void main() {
       final consumerWrapper = classes.singleWhere(
         (c) => c.name == 'ConsumerWrapper',
       );
-      expect(consumerWrapper.properties.map((p) => p.name), equals(['pOk']));
-      expect(consumerWrapper.methods.map((m) => m.name), equals(['mOk']));
+      expect(
+        consumerWrapper.properties.map((p) => p.name),
+        equals(['pIntArray', 'pOk']),
+      );
+      expect(
+        consumerWrapper.methods.map((m) => m.name),
+        equals(['mIntArray', 'mOk']),
+      );
       expect(consumerWrapper.initializers, hasLength(1));
       expect(consumerWrapper.initializers.single.params, isEmpty);
 
@@ -404,6 +472,93 @@ void main() {
       );
       expect(holderWrapper.properties.map((p) => p.name), equals(['good']));
       expect(holderWrapper.methods, isEmpty);
+    });
+
+    test('containsUninhabitedType covers all ReferredType variants', () {
+      final caselessEnum = makeEnum('Empty');
+      final inhabitedEnum = makeEnum(
+        'NonEmpty',
+        cases: [makeEnumCase('e:NonEmpty:a', 'a')],
+      );
+      final caselessType = caselessEnum.asDeclaredType;
+      final inhabitedType = inhabitedEnum.asDeclaredType;
+      const arrayDecl = BuiltInDeclaration(id: 's:Sa', name: 'Array');
+      final aliasToCaseless = TypealiasDeclaration(
+        id: 'ta:EmptyAlias',
+        name: 'EmptyAlias',
+        source: null,
+        availability: const [],
+        target: caselessType,
+      ).asDeclaredType;
+      final aliasToInhabited = TypealiasDeclaration(
+        id: 'ta:IntAlias',
+        name: 'IntAlias',
+        source: null,
+        availability: const [],
+        target: intType,
+      ).asDeclaredType;
+
+      expect(containsUninhabitedType(caselessType), isTrue);
+      expect(containsUninhabitedType(inhabitedType), isFalse);
+      expect(containsUninhabitedType(intType), isFalse);
+      expect(containsUninhabitedType(aliasToCaseless), isTrue);
+      expect(containsUninhabitedType(aliasToInhabited), isFalse);
+      expect(
+        containsUninhabitedType(
+          DeclaredType(
+            id: arrayDecl.id,
+            declaration: arrayDecl,
+            typeParams: [caselessType],
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        containsUninhabitedType(
+          DeclaredType(
+            id: arrayDecl.id,
+            declaration: arrayDecl,
+            typeParams: [OptionalType(caselessType)],
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        containsUninhabitedType(
+          DeclaredType(
+            id: arrayDecl.id,
+            declaration: arrayDecl,
+            typeParams: [intType],
+          ),
+        ),
+        isFalse,
+      );
+      expect(containsUninhabitedType(OptionalType(caselessType)), isTrue);
+      expect(containsUninhabitedType(OptionalType(intType)), isFalse);
+      expect(containsUninhabitedType(InoutType(caselessType)), isTrue);
+      expect(containsUninhabitedType(InoutType(intType)), isFalse);
+      expect(
+        containsUninhabitedType(
+          TupleType([
+            TupleElement(type: intType),
+            TupleElement(type: caselessType),
+          ]),
+        ),
+        isTrue,
+      );
+      expect(
+        containsUninhabitedType(
+          TupleType([
+            TupleElement(type: intType),
+            TupleElement(type: inhabitedType),
+          ]),
+        ),
+        isFalse,
+      );
+      expect(
+        containsUninhabitedType(const GenericType(id: 'g:T', name: 'T')),
+        isFalse,
+      );
     });
   });
 }
