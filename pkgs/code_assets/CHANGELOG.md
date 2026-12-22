@@ -3,6 +3,7 @@
 - Add experimental `CodeConfigBase`, `IOSCodeConfigBase`,
   `DoctorCCompilerStatus`, `DoctorCodeAssetExtension`, `DoctorCodeConfig`, and
   `DoctorIOSCodeConfig` for `hook/doctor.dart`.
+- Add `hook/doctor.dart` to `example/sqlite_prebuilt/`.
 
 ## 2.2.0
 
