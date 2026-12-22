@@ -542,7 +542,8 @@ void main() {
     });
 
     test('Separator glued to the tuple and its first label', () {
-      // The subHeading swiftc emits for `let labeledPair: (id: Int, name: String)`.
+      // The subHeading swiftc emits for
+      // `let labeledPair: (id: Int, name: String)`.
       final fragments = Json(
         jsonDecode('''
       [
