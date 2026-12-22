@@ -43,24 +43,25 @@ Future<void> buildApiSummarizer() async {
     '-q' // quiet
   ];
 
-  try {
-    final gradleProc = await Process.run(
-        gradleWrapper!.toFilePath(), gradleArgs,
-        workingDirectory: _toolPath,
-        runInShell: true,
-        environment: jni_util.javaEnvironment);
-    final exitCode = gradleProc.exitCode;
-    if (exitCode == 0) {
-      final sourceJar = File.fromUri(pkg.resolve(_builtJarPath));
-      final targetJar = await sourceJar.copy(_targetJarFile);
-      // File.copy doesn't preserve timestamps on every platform.
-      await targetJar.setLastModified(await sourceJar.lastModified());
-    } else {
-      printError(gradleProc.stdout);
-      printError(gradleProc.stderr);
-      printError('gradle exited with $exitCode');
-    }
-  } finally {}
+  final gradleProc = await Process.run(gradleWrapper!.toFilePath(), gradleArgs,
+      workingDirectory: _toolPath,
+      runInShell: true,
+      environment: jni_util.javaEnvironment);
+  final exitCode = gradleProc.exitCode;
+  if (exitCode == 0) {
+    await _copyJar(File.fromUri(pkg.resolve(_builtJarPath)));
+  } else {
+    printError(gradleProc.stdout);
+    printError(gradleProc.stderr);
+    printError('gradle exited with $exitCode');
+  }
+}
+
+Future<void> _copyJar(File sourceJar) async {
+  await Directory(_toolPath).create(recursive: true);
+  final targetJar = await sourceJar.copy(_targetJarFile);
+  // File.copy doesn't preserve timestamps on every platform.
+  await targetJar.setLastModified(await sourceJar.lastModified());
 }
 
 /// Builds the ApiSummarizer JAR if it has not been built or is stale.
@@ -70,26 +71,28 @@ Future<void> buildSummarizerIfNotExists({bool force = false}) async {
   // that when one process is building summarizer JAR, other process waits using
   // exponential backoff.
   final pkg = await _packageRoot();
-  final built = await File.fromUri(pkg.resolve(_builtJarPath)).stat();
-  final target = await File(_targetJarFile).stat();
-  final jarExists = built.type == FileSystemEntityType.file;
-  final targetIsCurrent = target.type == FileSystemEntityType.file &&
-      target.modified == built.modified &&
-      target.size == built.size;
-  final isJarStale = jarExists &&
-      await isPackageModifiedAfter('jnigen', built.modified, 'java/');
-  if (isJarStale) {
-    log.info('Rebuilding ApiSummarizer component since sources '
-        'have changed. This might take some time.');
-  }
-  if (!jarExists) {
+  final sourceJar = File.fromUri(pkg.resolve(_builtJarPath));
+  final built = await sourceJar.stat();
+  if (force) {
+    log.info('Rebuilding ApiSummarizer component as requested.');
+  } else if (built.type != FileSystemEntityType.file) {
     log.info('Building ApiSummarizer component. '
         'This might take some time. '
         'The build will be cached for subsequent runs.');
-  }
-  if (!jarExists || !targetIsCurrent || isJarStale || force) {
-    await buildApiSummarizer();
+  } else if (await isPackageModifiedAfter('jnigen', built.modified, 'java/')) {
+    log.info('Rebuilding ApiSummarizer component since sources '
+        'have changed. This might take some time.');
   } else {
-    log.info('ApiSummarizer.jar exists. Skipping build..');
+    final target = await File(_targetJarFile).stat();
+    if (target.type != FileSystemEntityType.file ||
+        target.modified != built.modified ||
+        target.size != built.size) {
+      log.info('Copying the existing ApiSummarizer.jar to the project.');
+      await _copyJar(sourceJar);
+    } else {
+      log.info('ApiSummarizer.jar exists. Skipping build..');
+    }
+    return;
   }
+  await buildApiSummarizer();
 }
