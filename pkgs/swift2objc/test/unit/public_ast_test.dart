@@ -560,6 +560,63 @@ void main() {
       },
     );
 
+    test('deterministically sorts roots with mixed null and non-null '
+        'lineNumbers regardless of input order', () {
+      // With an intransitive comparator that compares lineNumber only when both
+      // are non-null and falls back to id otherwise, these three declarations
+      // form a cycle: a < b (by id), b < c (by id), c < a (by lineNumber).
+      final declA = internal.GlobalVariableDeclaration(
+        id: 'a',
+        name: 'a',
+        source: null,
+        lineNumber: 20,
+        availability: const [],
+        type: internal.intType,
+        isConstant: true,
+        throws: false,
+        async: false,
+      );
+      final declB = internal.ClassDeclaration(
+        id: 'b',
+        name: 'b',
+        source: null,
+        lineNumber: null,
+        availability: const [],
+      );
+      final declC = internal.GlobalVariableDeclaration(
+        id: 'c',
+        name: 'c',
+        source: null,
+        lineNumber: 10,
+        availability: const [],
+        type: internal.intType,
+        isConstant: true,
+        throws: false,
+        async: false,
+      );
+
+      List<String> rootUsrs(List<internal.Declaration> input) =>
+          buildPublicAst(input).map((n) => (n as DeclNode).usr).toList();
+
+      const expected = ['c', 'a', 'b'];
+      for (final permutation in [
+        [declA, declB, declC],
+        [declA, declC, declB],
+        [declB, declA, declC],
+        [declB, declC, declA],
+        [declC, declA, declB],
+        [declC, declB, declA],
+      ]) {
+        expect(
+          rootUsrs(permutation),
+          expected,
+          reason:
+              'input order ${permutation.map((d) => d.id).toList()} should '
+              'sort non-null lineNumbers ascending before null',
+        );
+      }
+    });
+
     test('exposes HasMembers hierarchy and tightened parent types', () {
       final f = _SampleFixture();
 
