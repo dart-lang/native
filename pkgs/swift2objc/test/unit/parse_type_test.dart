@@ -41,6 +41,12 @@ void main() {
     },
   );
 
+  (ReferredType, TokenList) parseJson(String fragmentsJson) => parseType(
+    context,
+    parsedSymbols,
+    TokenList(Json(jsonDecode(fragmentsJson))),
+  );
+
   test('Type identifier', () {
     final fragments = Json(
       jsonDecode('''
@@ -506,5 +512,214 @@ void main() {
 
     expect(type, voidType);
     expect(remaining.length, 0);
+  });
+
+  group('Existential, opaque, and composition types', () {
+    test('any and some prefixes erase to the underlying type', () {
+      for (final keyword in ['any', 'some']) {
+        final (type, remaining) = parseJson('''
+        [
+          {"kind": "keyword", "spelling": "$keyword"},
+          {"kind": "text", "spelling": " "},
+          {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"}
+        ]
+        ''');
+
+        expect(type.sameAs(classFoo.asDeclaredType), isTrue);
+        expect(remaining.length, 0);
+      }
+    });
+
+    test('any and some prefixes without a space token', () {
+      for (final keyword in ['any', 'some']) {
+        final (type, remaining) = parseJson('''
+        [
+          {"kind": "keyword", "spelling": "$keyword"},
+          {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"}
+        ]
+        ''');
+
+        expect(type.sameAs(classFoo.asDeclaredType), isTrue);
+        expect(remaining.length, 0);
+      }
+    });
+
+    test('protocol composition erases to its first component', () {
+      final (type, remaining) = parseJson('''
+      [
+        {"kind": "keyword", "spelling": "any"},
+        {"kind": "text", "spelling": " "},
+        {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+        {"kind": "text", "spelling": " & "},
+        {"kind": "typeIdentifier", "spelling": "Bar", "preciseIdentifier": "Bar"}
+      ]
+      ''');
+
+      expect(type.sameAs(classFoo.asDeclaredType), isTrue);
+      expect(remaining.length, 0);
+    });
+
+    test('composition with multiple components', () {
+      final (type, remaining) = parseJson('''
+      [
+        {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+        {"kind": "text", "spelling": " & "},
+        {"kind": "typeIdentifier", "spelling": "Bar", "preciseIdentifier": "Bar"},
+        {"kind": "text", "spelling": " & "},
+        {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"}
+      ]
+      ''');
+
+      expect(type.sameAs(classFoo.asDeclaredType), isTrue);
+      expect(remaining.length, 0);
+    });
+
+    test('optionals on qualified and composed types', () {
+      for (final json in [
+        '''
+        [
+          {"kind": "keyword", "spelling": "any"},
+          {"kind": "text", "spelling": " "},
+          {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+          {"kind": "text", "spelling": "?"}
+        ]
+        ''',
+        '''
+        [
+          {"kind": "text", "spelling": "("},
+          {"kind": "keyword", "spelling": "any"},
+          {"kind": "text", "spelling": " "},
+          {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+          {"kind": "text", "spelling": " & "},
+          {"kind": "typeIdentifier", "spelling": "Bar", "preciseIdentifier": "Bar"},
+          {"kind": "text", "spelling": ")"},
+          {"kind": "text", "spelling": "?"}
+        ]
+        ''',
+        '''
+        [
+          {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+          {"kind": "text", "spelling": " & "},
+          {"kind": "typeIdentifier", "spelling": "Bar", "preciseIdentifier": "Bar"},
+          {"kind": "text", "spelling": "?"}
+        ]
+        ''',
+      ]) {
+        final (type, remaining) = parseJson(json);
+        expect(type.sameAs(OptionalType(classFoo.asDeclaredType)), isTrue);
+        expect(remaining.length, 0);
+      }
+    });
+
+    test('nested generic arguments', () {
+      final (type, remaining) = parseJson('''
+      [
+        {"kind": "typeIdentifier", "spelling": "Array", "preciseIdentifier": "s:Sa"},
+        {"kind": "text", "spelling": "<"},
+        {"kind": "keyword", "spelling": "any"},
+        {"kind": "text", "spelling": " "},
+        {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+        {"kind": "text", "spelling": " & "},
+        {"kind": "typeIdentifier", "spelling": "Bar", "preciseIdentifier": "Bar"},
+        {"kind": "text", "spelling": ">"}
+      ]
+      ''');
+
+      expect(type is DeclaredType, isTrue);
+      final declared = type as DeclaredType;
+      expect(declared.id, 's:Sa');
+      expect(declared.typeParams.length, 1);
+      expect(
+        declared.typeParams.single.sameAs(classFoo.asDeclaredType),
+        isTrue,
+      );
+      expect(declared.swiftType, 'Array<Foo>');
+      expect(remaining.length, 0);
+    });
+
+    test('qualifiers with inout, borrowing, and consuming', () {
+      final (inoutType, inoutRemaining) = parseJson('''
+      [
+        {"kind": "keyword", "spelling": "inout"},
+        {"kind": "text", "spelling": " "},
+        {"kind": "keyword", "spelling": "any"},
+        {"kind": "text", "spelling": " "},
+        {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+        {"kind": "text", "spelling": " & "},
+        {"kind": "typeIdentifier", "spelling": "Bar", "preciseIdentifier": "Bar"}
+      ]
+      ''');
+      expect(inoutType.sameAs(InoutType(classFoo.asDeclaredType)), isTrue);
+      expect(inoutRemaining.length, 0);
+
+      for (final keyword in ['borrowing', 'consuming']) {
+        final (type, remaining) = parseJson('''
+        [
+          {"kind": "keyword", "spelling": "$keyword"},
+          {"kind": "text", "spelling": " "},
+          {"kind": "keyword", "spelling": "some"},
+          {"kind": "text", "spelling": " "},
+          {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"}
+        ]
+        ''');
+        expect(type.sameAs(classFoo.asDeclaredType), isTrue);
+        expect(remaining.length, 0);
+      }
+    });
+
+    test('malformed qualified and composed types throw', () {
+      for (final json in [
+        '[{"kind": "keyword", "spelling": "any"}]',
+        '[{"kind": "keyword", "spelling": "some"}, '
+            '{"kind": "text", "spelling": " "}]',
+        '[{"kind": "typeIdentifier", "spelling": "Foo", '
+            '"preciseIdentifier": "Foo"}, {"kind": "text", "spelling": " & "}]',
+        '[{"kind": "typeIdentifier", "spelling": "Foo", '
+            '"preciseIdentifier": "Foo"}, '
+            '{"kind": "text", "spelling": " & "}, '
+            '{"kind": "typeIdentifier", "spelling": "Bar", '
+            '"preciseIdentifier": "Bar"}, '
+            '{"kind": "text", "spelling": " & "}]',
+        '[{"kind": "keyword", "spelling": "any"}, '
+            '{"kind": "text", "spelling": " "}, '
+            '{"kind": "text", "spelling": "&"}]',
+        '[{"kind": "typeIdentifier", "spelling": "Foo", '
+            '"preciseIdentifier": "Foo"}, '
+            '{"kind": "text", "spelling": " & )"}]',
+      ]) {
+        expect(() => parseJson(json), throwsA(isA<Exception>()), reason: json);
+      }
+    });
+
+    test('trailing non-type token stops parsing', () {
+      final (type, remaining) = parseJson('''
+      [
+        {"kind": "keyword", "spelling": "any"},
+        {"kind": "text", "spelling": " "},
+        {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+        {"kind": "text", "spelling": ","}
+      ]
+      ''');
+
+      expect(type.sameAs(classFoo.asDeclaredType), isTrue);
+      expect(remaining.length, 1);
+    });
+
+    test('unaffected plain types still parse', () {
+      final (plain, plainRemaining) = parseJson('''
+      [{"kind": "typeIdentifier", "spelling": "Int", "preciseIdentifier": "s:Si"}]
+      ''');
+      expect(plain.sameAs(intType), isTrue);
+      expect(plainRemaining.length, 0);
+
+      final (optional, optionalRemaining) = parseJson('''
+      [
+        {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+        {"kind": "text", "spelling": "?"}
+      ]
+      ''');
+      expect(optional.sameAs(OptionalType(classFoo.asDeclaredType)), isTrue);
+      expect(optionalRemaining.length, 0);
+    });
   });
 }

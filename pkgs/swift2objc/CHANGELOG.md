@@ -2,6 +2,10 @@
 
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
+- Parse existential (`any`), opaque (`some`), and protocol composition (`&`)
+  types instead of failing to parse declarations that use them. These types
+  are currently erased to their first component type at the wrapper boundary
+  because the wrapper AST does not represent existential or opaque types yet.
 
 ## 0.3.1
 
