@@ -9,23 +9,21 @@ import 'package:path/path.dart' as p;
 import 'package:swift2objc/swift2objc.dart';
 import 'package:test/test.dart';
 
-Visitor includeByName(Set<String> names) => Visitor(
-  classDecl: (c) {
-    if (names.contains(c.name)) c.isIncluded = true;
-  },
-  struct: (s) {
-    if (names.contains(s.name)) s.isIncluded = true;
-  },
-  enumClass: (e) {
-    if (names.contains(e.name)) e.isIncluded = true;
+Visitor includeWhere(bool Function(String name) test) => Visitor(
+  compound: (c) {
+    if (test(c.name)) c.isIncluded = true;
   },
   func: (f) {
-    if (names.contains(f.name)) f.isIncluded = true;
+    if (test(f.name)) f.isIncluded = true;
   },
   global: (g) {
-    if (names.contains(g.name)) g.isIncluded = true;
+    if (test(g.name)) g.isIncluded = true;
   },
 );
+
+final includeAll = includeWhere((_) => true);
+
+Visitor includeByName(Set<String> names) => includeWhere(names.contains);
 
 final _whitespace = RegExp(r'\s+');
 

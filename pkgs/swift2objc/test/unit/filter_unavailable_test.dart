@@ -304,7 +304,7 @@ List<Declaration> _parseAndTransformSymbolgraph(
       ),
     );
   final declarations = parseDeclarations(context, symbolgraph);
-  return transform(context, declarations, filter: (_) => true);
+  return transform(context, declarations, visitors: [includeAll]);
 }
 
 void main() {
@@ -394,21 +394,25 @@ void main() {
           ],
         );
 
-        final result = transform(context, [
-          availableClass,
-          unavailClass,
-          unavailStruct,
-          unavailEnum,
-          unavailFunc,
-          unavailVar,
-          unavailExt,
-          depFromClass,
-          depFromStruct,
-          depFromEnum,
-          depFromFunc,
-          depFromVar,
-          depFromExt,
-        ], filter: (d) => !d.name.startsWith('DepFrom'));
+        final result = transform(
+          context,
+          [
+            availableClass,
+            unavailClass,
+            unavailStruct,
+            unavailEnum,
+            unavailFunc,
+            unavailVar,
+            unavailExt,
+            depFromClass,
+            depFromStruct,
+            depFromEnum,
+            depFromFunc,
+            depFromVar,
+            depFromExt,
+          ],
+          visitors: [includeWhere((name) => !name.startsWith('DepFrom'))],
+        );
 
         expect(result.whereType<ExtensionDeclaration>(), isEmpty);
         expect(
@@ -585,20 +589,24 @@ void main() {
           ],
         );
 
-        final result = transform(context, [
-          hostClass,
-          hostEnum,
-          hostExt,
-          methodDep,
-          propDep,
-          initDep,
-          caseDep,
-          nestedDep,
-          extMethodParamDep,
-          extMethodReturnDep,
-          extPropDep,
-          extInitDep,
-        ], filter: (d) => !d.name.endsWith('Dep'));
+        final result = transform(
+          context,
+          [
+            hostClass,
+            hostEnum,
+            hostExt,
+            methodDep,
+            propDep,
+            initDep,
+            caseDep,
+            nestedDep,
+            extMethodParamDep,
+            extMethodReturnDep,
+            extPropDep,
+            extInitDep,
+          ],
+          visitors: [includeWhere((name) => !name.endsWith('Dep'))],
+        );
 
         final classes = result.whereType<ClassDeclaration>().toList();
         expect(
@@ -709,17 +717,23 @@ void main() {
         ],
       );
 
-      final result = transform(context, [
-        includedHost,
-        excludedHost,
-        includedHostExt,
-        excludedHostExt,
-        methodParamDep,
-        methodReturnDep,
-        propDep,
-        initDep,
-        excludedExtDep,
-      ], filter: (d) => d == includedHost);
+      final result = transform(
+        context,
+        [
+          includedHost,
+          excludedHost,
+          includedHostExt,
+          excludedHostExt,
+          methodParamDep,
+          methodReturnDep,
+          propDep,
+          initDep,
+          excludedExtDep,
+        ],
+        visitors: [
+          includeByName({'IncludedHost'}),
+        ],
+      );
 
       expect(result.whereType<ExtensionDeclaration>(), isEmpty);
       expect(
@@ -751,7 +765,7 @@ void main() {
         );
 
         final result =
-            transform(context, [struct], filter: (_) => true).single
+            transform(context, [struct], visitors: [includeAll]).single
                 as ClassDeclaration;
 
         expect(result.initializers, isEmpty);
@@ -776,11 +790,11 @@ void main() {
           availability: [_wildcardDeprecated],
         );
 
-        final result = transform(context, [
-          mixed,
-          iosUnavail,
-          deprecated,
-        ], filter: (_) => true);
+        final result = transform(
+          context,
+          [mixed, iosUnavail, deprecated],
+          visitors: [includeAll],
+        );
 
         expect(
           result.whereType<ClassDeclaration>().map((c) => c.name),
@@ -810,10 +824,11 @@ void main() {
         ],
       );
 
-      final result = transform(context, [
-        normalExtOnUnavail,
-        unavailClass,
-      ], filter: (_) => true);
+      final result = transform(
+        context,
+        [normalExtOnUnavail, unavailClass],
+        visitors: [includeAll],
+      );
 
       expect(result, isEmpty);
     });
@@ -827,7 +842,7 @@ void main() {
       );
       inner.nestingParent = outer;
 
-      final result = transform(context, [outer], filter: (_) => true);
+      final result = transform(context, [outer], visitors: [includeAll]);
 
       expect(result, isEmpty);
     });
@@ -855,11 +870,11 @@ void main() {
         ],
       );
 
-      final result = transform(context, [
-        extOnInner,
-        outer,
-        extDep,
-      ], filter: (d) => d != extDep);
+      final result = transform(
+        context,
+        [extOnInner, outer, extDep],
+        visitors: [includeWhere((name) => name != 'ExtDep')],
+      );
 
       expect(result, isEmpty);
     });
@@ -1015,10 +1030,13 @@ void main() {
         ],
       );
 
-      final result = transform(context, [
-        host,
-        droppedDep,
-      ], filter: (d) => d == host);
+      final result = transform(
+        context,
+        [host, droppedDep],
+        visitors: [
+          includeByName({'Host'}),
+        ],
+      );
 
       expect(result.map((d) => d.name), equals(['HostWrapper']));
       final wrapper = result.whereType<ClassDeclaration>().single;
@@ -1071,7 +1089,7 @@ void main() {
       final outer = _makeClass('Outer', nestedDeclarations: [inner]);
       outer.nestedDeclarations.fillNestingParents(outer);
 
-      final result = transform(context, [outer], filter: (_) => true);
+      final result = transform(context, [outer], visitors: [includeAll]);
 
       final outerWrapper = result.whereType<ClassDeclaration>().single;
       final innerWrapper =
@@ -1476,6 +1494,7 @@ public struct StructWithUnavailComputedProp {
         inputs: [JsonFileInputConfig(jsonFile: mutatedJsonFile.uri)],
         outputFile: Uri.file(outputFile),
         tempDir: workDir.uri,
+        visitors: [includeAll],
       ).generate(logger: logger);
 
       expect(severeLogs, isEmpty);
