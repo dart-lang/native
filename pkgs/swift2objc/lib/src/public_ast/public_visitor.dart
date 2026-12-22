@@ -25,6 +25,7 @@ abstract base class Visitor {
     void Function(Extension)? extension,
     void Function(Func)? func,
     void Function(Global)? global,
+    void Function(Typealias)? typealias,
     void Function(Method)? method,
     void Function(Property)? property,
     void Function(Initializer)? initializer,
@@ -45,6 +46,7 @@ abstract base class Visitor {
   void visitExtension(Extension node) {}
   void visitFunc(Func node) {}
   void visitGlobal(Global node) {}
+  void visitTypealias(Typealias node) {}
   void visitMethod(Method node) {}
   void visitProperty(Property node) {}
   void visitInitializer(Initializer node) {}
@@ -60,6 +62,7 @@ final class _CallbackVisitor extends Visitor {
   final void Function(Extension)? _extension;
   final void Function(Func)? _func;
   final void Function(Global)? _global;
+  final void Function(Typealias)? _typealias;
   final void Function(Method)? _method;
   final void Function(Property)? _property;
   final void Function(Initializer)? _initializer;
@@ -74,6 +77,7 @@ final class _CallbackVisitor extends Visitor {
     void Function(Extension)? extension,
     void Function(Func)? func,
     void Function(Global)? global,
+    void Function(Typealias)? typealias,
     void Function(Method)? method,
     void Function(Property)? property,
     void Function(Initializer)? initializer,
@@ -86,6 +90,7 @@ final class _CallbackVisitor extends Visitor {
        _extension = extension,
        _func = func,
        _global = global,
+       _typealias = typealias,
        _method = method,
        _property = property,
        _initializer = initializer,
@@ -113,6 +118,9 @@ final class _CallbackVisitor extends Visitor {
 
   @override
   void visitGlobal(Global node) => _global?.call(node);
+
+  @override
+  void visitTypealias(Typealias node) => _typealias?.call(node);
 
   @override
   void visitMethod(Method node) => _method?.call(node);
