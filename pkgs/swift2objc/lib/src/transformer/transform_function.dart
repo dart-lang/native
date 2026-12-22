@@ -38,6 +38,7 @@ MethodDeclaration? transformMethod(
     globalNamer,
     state,
     wrapperMethodName: wrapperMethodName,
+    enclosingType: wrappedClassInstance.type,
     originalCallStatementGenerator: (arguments) {
       final methodSource = originalMethod.isStatic
           ? wrappedClassInstance.type.swiftType
@@ -76,13 +77,19 @@ Parameter _transformParam(
   int index,
   Parameter p,
   UniqueNamer globalNamer,
-  TransformationState state,
-) => Parameter(
+  TransformationState state, {
+  ReferredType? enclosingType,
+}) => Parameter(
   name: p.name.isEmpty ? '_' : p.name,
   internalName: p.name.isEmpty && p.internalName == null
       ? 'arg$index'
       : p.internalName,
-  type: transformReferredType(p.type, globalNamer, state),
+  type: transformReferredType(
+    p.type,
+    globalNamer,
+    state,
+    enclosingType: enclosingType,
+  ),
 );
 
 MethodDeclaration _transformFunction(
@@ -91,10 +98,17 @@ MethodDeclaration _transformFunction(
   TransformationState state, {
   required String wrapperMethodName,
   required String Function(String arguments) originalCallStatementGenerator,
+  ReferredType? enclosingType,
 }) {
   final transformedParams = [
     for (var i = 0; i < originalFunction.params.length; ++i)
-      _transformParam(i, originalFunction.params[i], globalNamer, state),
+      _transformParam(
+        i,
+        originalFunction.params[i],
+        globalNamer,
+        state,
+        enclosingType: enclosingType,
+      ),
   ];
 
   final localNamer = UniqueNamer();
@@ -106,6 +120,7 @@ MethodDeclaration _transformFunction(
     globalNamer,
     state,
     shouldWrapPrimitives: originalFunction.throws,
+    enclosingType: enclosingType,
   );
 
   final transformedMethod = MethodDeclaration(
@@ -132,6 +147,7 @@ MethodDeclaration _transformFunction(
     wrapperResult,
     state,
     originalCallGenerator: originalCallStatementGenerator,
+    enclosingType: enclosingType,
   );
 
   return transformedMethod;
@@ -140,8 +156,9 @@ MethodDeclaration _transformFunction(
 String generateInvocationParams(
   UniqueNamer localNamer,
   List<Parameter> originalParams,
-  List<Parameter> transformedParams,
-) {
+  List<Parameter> transformedParams, {
+  ReferredType? enclosingType,
+}) {
   assert(originalParams.length == transformedParams.length);
 
   final argumentsList = <String>[];
@@ -158,7 +175,9 @@ String generateInvocationParams(
       transformedParamName,
     );
 
-    assert(unwrappedType.sameAs(originalParam.type));
+    assert(
+      unwrappedType.sameAs(resolveSelfType(originalParam.type, enclosingType)),
+    );
     final invocationValue = originalParam.type is InoutType
         ? '&$unwrappedParamValue'
         : unwrappedParamValue;
@@ -181,11 +200,13 @@ List<String> _generateStatements(
   String wrappedResult,
   TransformationState state, {
   required String Function(String arguments) originalCallGenerator,
+  ReferredType? enclosingType,
 }) {
   final arguments = generateInvocationParams(
     localNamer,
     originalFunction.params,
     transformedMethod.params,
+    enclosingType: enclosingType,
   );
 
   var originalMethodCall = originalCallGenerator(arguments);
@@ -197,7 +218,10 @@ List<String> _generateStatements(
     originalMethodCall = 'try $originalMethodCall';
   }
 
-  if (originalFunction.returnType.sameAs(transformedMethod.returnType)) {
+  if (resolveSelfType(
+    originalFunction.returnType,
+    enclosingType,
+  ).sameAs(transformedMethod.returnType)) {
     return ['return $originalMethodCall'];
   }
 

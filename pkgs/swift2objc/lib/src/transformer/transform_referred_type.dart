@@ -11,11 +11,53 @@ import 'utils.dart';
 // TODO(https://github.com/dart-lang/native/issues/1358): Refactor this as a
 // transformer or visitor.
 
+/// Replaces Swift's `Self` type with [enclosingType] if one is available.
+ReferredType resolveSelfType(ReferredType type, ReferredType? enclosingType) {
+  if (enclosingType == null) return type;
+
+  if (type is DeclaredType) {
+    if (type.sameAs(selfType)) return enclosingType;
+    if (type.typeParams.isEmpty) return type;
+    var changed = false;
+    final typeParams = <ReferredType>[];
+    for (final typeParam in type.typeParams) {
+      final resolved = resolveSelfType(typeParam, enclosingType);
+      changed |= !identical(resolved, typeParam);
+      typeParams.add(resolved);
+    }
+    return changed
+        ? DeclaredType(
+            id: type.id,
+            declaration: type.declaration,
+            typeParams: typeParams,
+          )
+        : type;
+  } else if (type is OptionalType) {
+    final child = resolveSelfType(type.child, enclosingType);
+    return identical(child, type.child) ? type : OptionalType(child);
+  } else if (type is InoutType) {
+    final child = resolveSelfType(type.child, enclosingType);
+    return identical(child, type.child) ? type : InoutType(child);
+  } else if (type is TupleType) {
+    var changed = false;
+    final elements = <TupleElement>[];
+    for (final element in type.elements) {
+      final resolved = resolveSelfType(element.type, enclosingType);
+      changed |= !identical(resolved, element.type);
+      elements.add(TupleElement(label: element.label, type: resolved));
+    }
+    return changed ? TupleType(elements) : type;
+  }
+  return type;
+}
+
 ReferredType transformReferredType(
   ReferredType type,
   UniqueNamer globalNamer,
-  TransformationState state,
-) {
+  TransformationState state, {
+  ReferredType? enclosingType,
+}) {
+  type = resolveSelfType(type, enclosingType);
   if (type is OptionalType) {
     final (wrappedChildType, childIsPrimitive) = maybeGetPrimitiveWrapper(
       type.child,
@@ -36,23 +78,47 @@ ReferredType transformReferredType(
     if (hasWrappedPrimitive) {
       return InoutType(wrappedPrimitive);
     }
-    return InoutType(transformReferredType(type.child, globalNamer, state));
+    return InoutType(
+      transformReferredType(
+        type.child,
+        globalNamer,
+        state,
+        enclosingType: enclosingType,
+      ),
+    );
   }
 
   if (type.isObjCRepresentable) return type;
 
   if (type is TupleType) {
-    return _transformTupleType(type, globalNamer, state);
+    return _transformTupleType(
+      type,
+      globalNamer,
+      state,
+      enclosingType: enclosingType,
+    );
   } else if (type is GenericType) {
     throw UnimplementedError('Generic types are not supported yet');
   } else if (type is DeclaredType) {
     final decl = type.declaration;
     if (decl is TypealiasDeclaration) {
-      return transformReferredType(decl.target, globalNamer, state);
+      return transformReferredType(
+        decl.target,
+        globalNamer,
+        state,
+        enclosingType: enclosingType,
+      );
     }
     return transformDeclaration(decl, globalNamer, state).asDeclaredType;
   } else if (type is OptionalType) {
-    return OptionalType(transformReferredType(type.child, globalNamer, state));
+    return OptionalType(
+      transformReferredType(
+        type.child,
+        globalNamer,
+        state,
+        enclosingType: enclosingType,
+      ),
+    );
   } else {
     throw UnimplementedError('Unknown type: $type');
   }
@@ -61,8 +127,9 @@ ReferredType transformReferredType(
 DeclaredType _transformTupleType(
   TupleType tupleType,
   UniqueNamer globalNamer,
-  TransformationState state,
-) {
+  TransformationState state, {
+  ReferredType? enclosingType,
+}) {
   final signature = tupleType.swiftType;
 
   if (state.tupleWrappers.containsKey(signature)) {
@@ -76,6 +143,7 @@ DeclaredType _transformTupleType(
     className,
     globalNamer,
     state,
+    enclosingType: enclosingType,
   );
 
   return wrapperClass.asDeclaredType;
@@ -112,8 +180,9 @@ ClassDeclaration _generateTupleWrapperClass(
   TupleType tupleType,
   String className,
   UniqueNamer globalNamer,
-  TransformationState state,
-) {
+  TransformationState state, {
+  ReferredType? enclosingType,
+}) {
   final wrappedInstanceProperty = PropertyDeclaration(
     id: 'tuple_${className}_wrappedInstance',
     name: 'wrappedInstance',
@@ -154,6 +223,7 @@ ClassDeclaration _generateTupleWrapperClass(
       element.type,
       globalNamer,
       state,
+      enclosingType: enclosingType,
     );
 
     final property = PropertyDeclaration(
@@ -182,6 +252,7 @@ ClassDeclaration _generateTupleWrapperClass(
       accessor,
       globalNamer,
       state,
+      enclosingType: enclosingType,
     );
 
     property.getter = PropertyStatements([wrappedValue]);

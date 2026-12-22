@@ -2,6 +2,8 @@
 
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
+- Fix wrapper generation for methods that use `Self` as a parameter or return
+  type.
 
 ## 0.3.1
 
