@@ -7,6 +7,7 @@ import 'transform_function.dart';
 import 'transform_referred_type.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
+import 'utils.dart';
 
 Declaration transformInitializer(
   InitializerDeclaration originalInitializer,
@@ -47,6 +48,7 @@ Declaration transformInitializer(
         wrappedClassInstance,
         methodReturnType,
         transformedParams,
+        state,
       ),
       throws: originalInitializer.throws,
       async: originalInitializer.async,
@@ -73,6 +75,7 @@ Declaration transformInitializer(
     originalInitializer,
     wrappedClassInstance,
     transformedInitializer,
+    state,
     isConvenience: isConvenience,
   );
 
@@ -82,13 +85,15 @@ Declaration transformInitializer(
 List<String> _generateInitializerStatements(
   InitializerDeclaration originalInitializer,
   PropertyDeclaration wrappedClassInstance,
-  InitializerDeclaration transformedInitializer, {
+  InitializerDeclaration transformedInitializer,
+  TransformationState state, {
   bool isConvenience = false,
 }) {
   final (instanceConstruction, localNamer) = _generateInstanceConstruction(
     originalInitializer,
     wrappedClassInstance,
     transformedInitializer.params,
+    state,
   );
   if (isConvenience) {
     if (originalInitializer.isFailable) {
@@ -123,11 +128,13 @@ List<String> _generateMethodStatements(
   PropertyDeclaration wrappedClassInstance,
   ReferredType wrapperClass,
   List<Parameter> transformedParams,
+  TransformationState state,
 ) {
   final (instanceConstruction, localNamer) = _generateInstanceConstruction(
     originalInitializer,
     wrappedClassInstance,
     transformedParams,
+    state,
   );
   final instance = localNamer.makeUnique('instance');
   if (originalInitializer.isFailable) {
@@ -150,6 +157,7 @@ List<String> _generateMethodStatements(
   InitializerDeclaration originalInitializer,
   PropertyDeclaration wrappedClassInstance,
   List<Parameter> transformedParams,
+  TransformationState state,
 ) {
   final localNamer = UniqueNamer();
   final arguments = generateInvocationParams(
@@ -158,7 +166,7 @@ List<String> _generateMethodStatements(
     transformedParams,
   );
   var instanceConstruction =
-      '${wrappedClassInstance.type.swiftType}($arguments)';
+      '${wrappedTypeReference(wrappedClassInstance, state)}($arguments)';
   if (originalInitializer.async) {
     instanceConstruction = 'await $instanceConstruction';
   }

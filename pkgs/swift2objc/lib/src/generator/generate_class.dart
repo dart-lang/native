@@ -12,6 +12,7 @@ List<String> generateClass(ClassDeclaration declaration) {
     ...generateAvailability(declaration),
     '${_generateClassHeader(declaration)} {',
     ...[
+      _generateClassWrappedTypeAlias(declaration),
       _generateClassWrappedInstance(declaration),
       ..._generateClassProperties(declaration),
       ..._generateInitializers(declaration),
@@ -51,6 +52,15 @@ String _generateClassHeader(ClassDeclaration declaration) {
   }
 
   return header.toString();
+}
+
+String? _generateClassWrappedTypeAlias(ClassDeclaration declaration) {
+  final aliasName = declaration.wrappedTypeAliasName;
+  final wrappedInstance = declaration.wrappedInstance;
+
+  if (aliasName == null || wrappedInstance == null) return null;
+
+  return 'private typealias $aliasName = ${wrappedInstance.type.swiftType}\n';
 }
 
 String? _generateClassWrappedInstance(ClassDeclaration declaration) {

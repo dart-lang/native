@@ -17,13 +17,20 @@ ClassDeclaration transformCompound(
   final isStub = state.stubs.contains(originalCompound);
   final compoundNamer = UniqueNamer.inCompound(originalCompound);
 
+  final wrappedType = originalCompound.asDeclaredType;
   final wrappedCompoundInstance = PropertyDeclaration(
     id: originalCompound.id.addIdSuffix('wrappedInstance'),
     name: compoundNamer.makeUnique('wrappedInstance'),
     source: originalCompound.source,
     availability: const [],
-    type: originalCompound.asDeclaredType,
+    type: wrappedType,
   );
+
+  // Backtick-escaped identifiers can be parsed as metatypes in expression
+  // position, so refer to them through a private typealias instead.
+  final wrappedTypeAliasName = wrappedType.swiftType.contains('`')
+      ? compoundNamer.makeUnique('_Wrapped')
+      : null;
 
   final transformedCompound = ClassDeclaration(
     id: originalCompound.id.addIdSuffix('wrapper'),
@@ -38,6 +45,7 @@ ClassDeclaration transformCompound(
     isStub: isStub,
     wrappedInstance: wrappedCompoundInstance,
     wrapperInitializer: buildWrapperInitializer(wrappedCompoundInstance),
+    wrappedTypeAliasName: wrappedTypeAliasName,
   );
 
   state.map[originalCompound] = transformedCompound;

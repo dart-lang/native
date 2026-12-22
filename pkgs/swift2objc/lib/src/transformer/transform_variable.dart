@@ -26,7 +26,7 @@ Declaration? transformProperty(
   }
 
   final propertySource = originalProperty.isStatic
-      ? wrappedClassInstance.type.swiftType
+      ? wrappedTypeReference(wrappedClassInstance, state)
       : wrappedClassInstance.name;
 
   return _transformVariable(
