@@ -58,5 +58,6 @@ Future<bool> isPackageModifiedAfter(String packageName, DateTime time,
 bool isAllowedSourceFile(FileSystemEntity entry) {
   return entry.path.endsWith('.dart') ||
       entry.path.endsWith('.java') ||
-      entry.path.endsWith('.kt');
+      entry.path.endsWith('.kt') ||
+      entry.path.endsWith('.gradle.kts');
 }
