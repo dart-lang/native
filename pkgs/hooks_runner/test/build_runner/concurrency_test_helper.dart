@@ -28,8 +28,6 @@ void main(List<String> args) async {
   final packageLayout = await PackageLayout.fromWorkingDirectory(
     const LocalFileSystem(),
     packageUri,
-    packageName,
-    includeDevDependencies: false,
   );
   final result =
       await NativeAssetsBuildRunner(
@@ -54,6 +52,8 @@ void main(List<String> args) async {
           DataAssetsExtension(),
         ],
         linkingEnabled: false,
+        runPackageName: packageName,
+        includeDevDependencies: false,
       );
   if (result.isFailure) {
     throw Error();

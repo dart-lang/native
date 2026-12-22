@@ -1,0 +1,67 @@
+// Copyright (c) 2024, the Dart project authors. Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
+import 'package:collection/collection.dart';
+
+import '../ast/ast.dart';
+import '../parser/utils.dart';
+import 'transformer.dart';
+import 'utils.dart';
+
+final _primitiveWrappers = List<(ReferredType, ReferredType)>.unmodifiable([
+  (intType, _createWrapperClass(intType)),
+  (floatType, _createWrapperClass(floatType)),
+  (doubleType, _createWrapperClass(doubleType)),
+  (boolType, _createWrapperClass(boolType)),
+]);
+
+ReferredType _createWrapperClass(DeclaredType primitiveType) {
+  final availability = primitiveType.declaration.availability;
+  final property = PropertyDeclaration(
+    id: primitiveType.id.addIdSuffix('wrappedInstance'),
+    name: 'wrappedInstance',
+    source: primitiveType.declaration.source,
+    availability: availability,
+    type: primitiveType,
+    hasObjCAnnotation: true,
+  );
+  return ClassDeclaration(
+    id: primitiveType.id.addIdSuffix('wrapper'),
+    name: '${primitiveType.name}Wrapper',
+    source: primitiveType.declaration.source,
+    availability: availability,
+    hasObjCAnnotation: true,
+    superClass: objectType,
+    isWrapper: true,
+    wrappedInstance: property,
+    wrapperInitializer: buildWrapperInitializer(property),
+  ).asDeclaredType;
+}
+
+// Support Optional primitives as return Type
+// TODO(https://github.com/dart-lang/native/issues/1743)
+
+(ReferredType, bool) maybeGetPrimitiveWrapper(
+  ReferredType type,
+  bool shouldWrapPrimitives,
+  TransformationState state,
+) {
+  if (type is! DeclaredType || !shouldWrapPrimitives) {
+    return (type, false);
+  }
+
+  final wrapper = _getPrimitiveWrapper(type);
+  if (wrapper == null) {
+    return (type, false);
+  }
+
+  state.map[type.declaration] = (wrapper as DeclaredType).declaration;
+  return (wrapper, true);
+}
+
+ReferredType? _getPrimitiveWrapper(DeclaredType other) {
+  return _primitiveWrappers
+      .firstWhereOrNull((pair) => pair.$1.sameAs(other))
+      ?.$2;
+}

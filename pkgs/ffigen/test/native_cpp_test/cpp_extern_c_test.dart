@@ -6,7 +6,7 @@ import 'dart:ffi' as ffi;
 
 import 'package:test/test.dart';
 
-import 'cpp_extern_c_test_bindings.dart';
+import 'cpp_extern_c_test_bindings.g.dart';
 
 void main() {
   group('CppExternC', () {

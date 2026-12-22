@@ -86,7 +86,10 @@ extension SwiftGenGenerator on SwiftGenerator {
         style: fg.NativeExternalBindings(assetId: output.assetId),
       ),
       objectiveC: fg.ObjectiveC(
-        externalVersions: ffigen.objectiveC.externalVersions,
+        externalVersions: ffigen.externalVersions,
+        target: target.triple,
+        sdk: target.sdk,
+        enableModules: true,
       ),
       visitors: [
         ...ffigen.visitors,
@@ -95,11 +98,7 @@ extension SwiftGenGenerator on SwiftGenerator {
           objCProtocol: (node) => node.module ??= output.module,
         ),
       ],
-      input: fg.Input(
-        entryPoints: [Uri.file(objcHeader)],
-        compilerOptions: ['-Wno-nullability-completeness'],
-        appendCompilerOptions: true,
-      ),
+      input: fg.Input(entryPoints: [Uri.file(objcHeader)]),
     );
     await generator.generate(logger: logger);
   }

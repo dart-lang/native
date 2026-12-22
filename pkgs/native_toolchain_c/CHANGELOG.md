@@ -1,4 +1,4 @@
-## 0.20.0-wip
+## 0.19.7
 
 - Add `trackDependencies` option to `CBuilder`, `CLinker`, and `CLibrary`
   for disabling automatic dependency tracking.
@@ -11,6 +11,13 @@
   own. Symlinks that keep the name are still resolved. Tools looked for next
   to such a kept tool (`llvm-ar`, `ld.lld`) are looked for next to the file
   it links to when there are none beside it.
+- Don't look for Visual Studio on hosts other than Windows. Resolving clang
+  on other hosts, such as Linux, warned that no Visual Studio installation
+  was found.
+- Fix `environmentFromBatchFile` on Windows with Dart 3.15+ by invoking
+  `cmd.exe` directly with `runInShell: false` instead of passing a shell
+  pipeline as `executable` with `runInShell: true`
+  ([#4008](https://github.com/dart-lang/native/issues/4008)).
 
 ## 0.19.6
 

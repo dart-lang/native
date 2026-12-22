@@ -1,5 +1,15 @@
-## 23.1.0-wip
+## 24.0.0-wip
 
+- __Breaking change__: Generate `Object?` instead of `Object` for `Dart_Handle`
+  (`ffi.Handle`) (#3995).
+- Add `target`, `sdk`, and `enableModules` options to `ObjectiveC` for targeting
+  non-host Apple SDKs and Clang modules (`enableModules` disables macro
+  extraction to work around an LLVM 23 hang/OOM on Apple SDK frameworks), and
+  omit host macOS stdlib `-I` defaults when `ObjectiveC` mode is enabled
+  (#3932).
+- Remove dependency on `package:quiver` (#3996).
+- Handle C++ diamond inheritance by qualifying inherited member calls with direct
+  base class names (#3544).
 - Add `ffigen` to `executables` in `pubspec.yaml` and support running `ffigen`
   as a standalone AOT-compiled executable (`dart install` / `dart run ffigen@`).
 - When generating typedefs for `NativeFunction<Function>`, also generate a

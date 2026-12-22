@@ -1,10 +1,31 @@
-## 2.0.1-wip
+## 3.0.0-wip
 
+- **Breaking change**: Move `runPackageName` and `includeDevDependencies` from
+  `PackageLayout` to `NativeAssetsBuildRunner.build`,
+  `NativeAssetsBuildRunner.link`,
+  `NativeAssetsBuildRunner.packagesWithBuildHooks`, and
+  `NativeAssetsBuildRunner.packagesWithLinkHooks`
+  ([#3748](https://github.com/dart-lang/native/issues/3748)).
+- Add `NativeAssetsBuildRunner.packagesWithLinkHooks` to allow callers to query
+  transitive dependencies that define a `hook/link.dart` (including link-only
+  packages without a `hook/build.dart`).
 - Add `DEVELOPER_DIR`, `SDKROOT`, and `JAVA_HOME` to the environment variables
   allowlist.
 - Add `PUB_HOSTED_URL` and `PUB_CACHE` to the environment variables allowlist.
+- Include the path of the modified file in the "File modified during build"
+  error ([#3852](https://github.com/dart-lang/native/issues/3852)).
 - Return `HooksRunnerFailure.infra` instead of throwing an unhandled
   `TimeoutException` or `FileSystemException` when directory locking fails.
+- Close child process `stdin` immediately in `runProcess` so hooks and child
+  processes reading `stdin` receive EOF instead of hanging
+  ([#3974](https://github.com/dart-lang/native/issues/3974)).
+- Verify a matching `pubspec.yaml` workspace root in
+  `PackageLayout.findPackageConfig` following pub's workspace resolution rules,
+  avoiding stray ancestor `.dart_tool/` directories and unresolved nested
+  projects ([#3973](https://github.com/dart-lang/native/issues/3973)).
+- Read `package_config.json` through the provided `FileSystem` in
+  `PackageLayout.fromWorkingDirectory`, and throw a `StateError` when
+  `package_config.json` or a sibling `package_graph.json` is missing.
 
 ## 2.0.0
 

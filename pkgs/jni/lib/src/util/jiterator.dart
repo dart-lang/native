@@ -4,7 +4,7 @@
 
 import 'package:meta/meta.dart' show internal;
 
-import '../core_bindings.dart';
+import '../core_bindings.g.dart';
 import '../jobject.dart';
 
 extension JIteratorToAdapter<E extends JObject?> on JIterator<E> {

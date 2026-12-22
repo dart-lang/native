@@ -293,7 +293,7 @@ static const ${tagProperty}Value = '$tagValue';
   String _generateValidateMethod() {
     final validateCalls = [
       for (final property in classInfo.properties)
-        '...${property.validateName}()',
+        if (!property.isOverride) '...${property.validateName}()',
       if (classInfo.extraValidation.isNotEmpty)
         '..._validateExtraRules${classInfo.name}()',
     ];

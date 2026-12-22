@@ -29,14 +29,31 @@ Future<Map<String, String>> environmentFromBatchFile(
     // [ProcessManager.run] takes the executable and its arguments as a single
     // list, with the first element treated as the executable.
     //
+    // Invoke `cmd.exe` directly with `runInShell: false` and pass each shell
+    // token as a separate argument: Dart 3.15+ (dart-lang/sdk#65014) rejects
+    // passing a full shell command line as `executable` with `runInShell: true`
+    // and escapes shell metacharacters like `&&` and `>` when `runInShell` is
+    // `true`.
+    //
     // Run the batch file as `.\$fileName`: cmd.exe doesn't search the working
     // directory for a bare command name if `NoDefaultCurrentDirectoryInExePath`
     // is set.
     [
-      'set && echo $separator && .\\$fileName ${arguments.join(' ')} > nul '
-          '&& set',
+      _cmdExecutable(),
+      '/d',
+      '/c',
+      'set',
+      '&&',
+      'echo',
+      separator,
+      '&&',
+      '.\\$fileName',
+      ...arguments,
+      '>',
+      'nul',
+      '&&',
+      'set',
     ],
-    runInShell: true,
     workingDirectory: dir.toFilePath(),
   );
   if (processResult.exitCode != 0) {
@@ -62,6 +79,21 @@ Future<Map<String, String>> environmentFromBatchFile(
     }
   }
   return result;
+}
+
+/// Returns the path to `cmd.exe`, matching `dart:io`'s
+/// `%WINDIR%\System32\cmd.exe` lookup when `WINDIR` or `SystemRoot` is set
+/// (both are preserved in filtered hook environments), and falling back to
+/// `cmd.exe`.
+String _cmdExecutable() {
+  for (final key in const ['WINDIR', 'SystemRoot']) {
+    final value = Platform.environment[key];
+    if (value != null && value.isNotEmpty) {
+      final trailing = value.endsWith(r'\') || value.endsWith('/') ? '' : r'\';
+      return '$value${trailing}System32\\cmd.exe';
+    }
+  }
+  return 'cmd.exe';
 }
 
 /// Parses a string of defines.
