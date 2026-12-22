@@ -26,6 +26,14 @@ Future<void> _generateWrapper(
   Swift2ObjCGenerator config,
   Context context,
 ) async {
+  if (config.visitors.isEmpty) {
+    context.logger.severe(
+      'No visitors were provided. Top-level declarations are excluded by '
+      'default, so no declarations will be generated. Provide at least one '
+      'Visitor that sets `isIncluded = true` to include declarations.',
+    );
+  }
+
   final Directory tempDir;
   final bool deleteTempDirWhenDone;
 

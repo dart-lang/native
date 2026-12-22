@@ -59,7 +59,7 @@ class Swift2ObjCGenerator {
     this.sdk,
     this.tempDir,
     this.preamble,
-    this.visitors = const [],
+    required this.visitors,
   });
 }
 

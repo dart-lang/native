@@ -110,5 +110,40 @@ void main([List<String>? args]) {
         includeByName({'listGarageVehicles'}),
       ],
     );
+
+    test(
+      'Empty visitors logs severe error and produces empty wrapper',
+      () async {
+        final actualOutputFile = p.join(tempDir, 'empty_visitors.g.swift');
+        final records = <LogRecord>[];
+        final logger = Logger.detached('empty_visitors_test')
+          ..level = Level.ALL;
+        logger.onRecord.listen(records.add);
+
+        await Swift2ObjCGenerator(
+          inputs: [
+            FilesInputConfig(files: [Uri.file(inputFile)]),
+          ],
+          outputFile: Uri.file(actualOutputFile),
+          tempDir: Directory(tempDir).uri,
+          preamble: '// Test preamble text',
+          visitors: const [],
+        ).generate(logger: logger);
+
+        final severeLogs = records
+            .where((r) => r.level == Level.SEVERE)
+            .map((r) => r.message)
+            .toList();
+        expect(severeLogs, contains(contains('No visitors were provided')));
+
+        final actualOutput = File(actualOutputFile).readAsStringSync();
+        final expectedOutput = File(
+          p.join(thisDir, 'filter_test_output_c.swift'),
+        ).readAsStringSync();
+        expectString(actualOutput, expectedOutput);
+        await expectValidSwift([inputFile, actualOutputFile]);
+      },
+      timeout: const Timeout(Duration(minutes: 5)),
+    );
   });
 }
