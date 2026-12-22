@@ -6,15 +6,16 @@ Swift code.
 ## Architecture
 
 `Swift2ObjCGenerator.generate`
-([generate_wrapper.dart](lib/src/generate_wrapper.dart)) runs a 4-stage pipeline
+([generate_wrapper.dart](lib/src/generate_wrapper.dart)) runs a 5-stage pipeline
 from Swift inputs to generated `@objc` wrapper source:
 
 ```
-InputConfig
+List<InputConfig> (+ built-ins)
   -> [1. Extraction & Merging] -> ParsedSymbolgraph
   -> [2. Parsing]              -> Untransformed Swift AST (List<Declaration>)
-  -> [3. Transformation]       -> @objc Wrapper AST (List<Declaration>)
-  -> [4. Code Generation]      -> Swift wrapper source (String)
+  -> [3. AST Visitor Passes]   -> Normalized Swift AST + binding metadata
+  -> [4. Wrapper Lowering]     -> @objc Wrapper AST (List<Declaration>)
+  -> [5. Code Generation]      -> Swift wrapper source (String)
 ```
 
 ### 1. Symbolgraph Extraction & Merging
@@ -22,56 +23,86 @@ InputConfig
 Entrypoint: [generate_wrapper.dart](lib/src/generate_wrapper.dart),
 [parser.dart](lib/src/parser/parser.dart) (`parseSymbolgraph`).
 
-- **In -> Out**: `InputConfig` -> `ParsedSymbolgraph`.
-- Extracts (or loads) symbolgraph JSON, indexes symbols and `memberOf`
-  relations, and merges graphs in deterministic precedence order: built-ins,
-  then user inputs, then `Foundation` last.
+- **In -> Out**: `List<InputConfig>` (plus built-in inputs) ->
+  `ParsedSymbolgraph`.
+- Extracts (or loads) symbolgraph JSON, indexes symbols and relations, and
+  merges them into a single `ParsedSymbolgraph`.
+- **Belongs here**: input configuration handling, symbolgraph tool invocation,
+  and raw JSON symbol/relation indexing.
 - **Invariants**:
-  - No AST nodes are parsed during this stage.
+  - Does not parse symbolgraph records into AST declarations.
 
 ### 2. Parsing
 
-Entrypoint: [parse_declarations.dart](lib/src/parser/parse_declarations.dart).
+Entrypoint: [parse_declarations.dart](lib/src/parser/parse_declarations.dart)
+([lib/src/parser/](lib/src/parser/)).
 
-- **In -> Out**: `ParsedSymbolgraph` -> untransformed Swift AST
-  (`List<Declaration>`).
-- Converts raw symbolgraph records into typed Swift AST declarations. Parsing
-  is demand-driven and memoized on `ParsedSymbol.declarations`: when parsing a
-  compound declaration, the empty declaration is registered on
-  `symbol.declarations` before recursively parsing its members and their
-  referenced types, so cyclic type references resolve to the already-registered
-  declaration immediately instead of re-parsing it.
+- **In -> Out**: `ParsedSymbolgraph` -> untransformed Swift AST (top-level
+  `List<Declaration>` with members and nested types attached).
+- Converts raw symbolgraph records into typed Swift AST declarations, resolving
+  cyclic type references.
+- **Belongs here**: parsing Swift declaration kinds, types, modifiers, and
+  symbolgraph fields into AST nodes.
 - **Invariants**:
   - `ParsedSymbolgraph` and raw JSON are discarded after this stage.
-  - Inclusion filtering is not applied (`isIncluded` stays at defaults: `false`
-    for top-level declarations, `true` for members).
-  - Implicit declarations (such as struct memberwise initializers), wrapper
-    metadata, and executable method/property/initializer bodies remain unset.
+  - Does not apply inclusion filtering, run dependency analysis, or synthesize
+    implicit declarations.
+  - Wrapper metadata and executable bodies remain unset.
 
-### 3. Transformation
+### 3. AST Visitor Passes
 
-Entrypoint: [transformer.dart](lib/src/transformer/transformer.dart).
+Entrypoint: `transform()` in
+[transformer.dart](lib/src/transformer/transformer.dart), running `Visitation`
+passes defined in [lib/src/transformer/](lib/src/transformer/) via `visit()` in
+[visitor.dart](lib/src/ast/visitor.dart).
 
-- **In -> Out**: untransformed Swift AST -> `@objc` wrapper AST
-  (`List<Declaration>`).
-- Resolves everything Stage 2 leaves unset: applies inclusion filters, prunes
-  excluded members, resolves transitive dependencies (turning transitively
-  referenced but non-included types into memberless stubs), synthesizes
-  implicit declarations (such as struct memberwise initializers), lowers Swift
-  constructs into `@objc` wrappers, and generates all method, property, and
-  initializer body statements.
+- **In -> Out**: untransformed Swift AST -> normalized Swift AST + inclusion and
+  dependency metadata (full bindings vs stubs).
+- Runs `Visitation` passes over the Swift AST for in-place normalization,
+  filtering, and dependency analysis (for example, synthesizing implicit
+  declarations, applying filters, and computing transitive dependencies/stubs).
+- **Belongs here**: new `Visitation` passes that normalize, filter, prune, or
+  analyze the Swift AST in place.
 - **Invariants**:
-  - Breaks type and wrapper cycles before recursing into members.
-  - Never mutates or depends on symbolgraph JSON.
+  - Operates on the Swift AST in place (may add, remove, or rewrite Swift
+    declarations), but does not construct `@objc` wrapper declarations or
+    executable bodies.
+  - Passes that add, remove, or rewrite declarations must run before inclusion
+    and dependency analysis.
+  - Never depends on symbolgraph JSON.
+
+### 4. Wrapper Lowering
+
+Entrypoint: standalone lowering functions in
+[lib/src/transformer/](lib/src/transformer/) invoked by `transform()` in
+[transformer.dart](lib/src/transformer/transformer.dart).
+
+- **In -> Out**: normalized Swift AST + metadata -> `@objc` wrapper AST
+  (`List<Declaration>`).
+- Runs standalone lowering functions (not visitors) to construct new `@objc`
+  wrapper declarations, lower Swift constructs and types, break wrapper cycles,
+  and populate executable bodies.
+- **Belongs here**: lowering Swift declarations, members, and types into
+  `@objc` wrappers, wrapper naming/uniquing, and synthesizing method, property,
+  and initializer bodies.
+- **Invariants**:
+  - Treats the input Swift AST as read-only: constructs new `@objc` wrapper AST
+    nodes rather than mutating input declarations in place (normalization and
+    filtering belong in Stage 3).
+  - Memoizes cyclic wrapper type declarations before lowering their members so
+    cyclic references resolve to the same wrapper.
   - Every top-level output declaration is strictly a `ClassDeclaration` or
     `ExtensionDeclaration` ready for formatting.
+  - Does not depend on symbolgraph JSON.
 
-### 4. Code Generation
+### 5. Code Generation
 
-Entrypoint: [generator.dart](lib/src/generator/generator.dart).
+Entrypoint: [generator.dart](lib/src/generator/generator.dart)
+([lib/src/generator/](lib/src/generator/)).
 
 - **In -> Out**: `@objc` wrapper AST -> Swift wrapper source (`String`).
 - Formats the wrapper AST into the final Swift source string.
+- **Belongs here**: Swift syntax formatting for wrapper AST nodes.
 - **Invariants**:
   - Pure string formatter: performs no AST mutation, type resolution, or body
     synthesis.
