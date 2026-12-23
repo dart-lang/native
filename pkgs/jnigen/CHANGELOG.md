@@ -2,6 +2,8 @@
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
+- Show the output of `dart format` when formatting the generated bindings
+  fails (#3867).
 
 ## 1.1.2
 

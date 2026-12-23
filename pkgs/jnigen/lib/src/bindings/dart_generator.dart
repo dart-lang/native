@@ -162,6 +162,47 @@ String escapeDartString(String value) {
   return result.toString();
 }
 
+/// Thrown when `dart format` fails on the generated bindings.
+class DartFormatException implements Exception {
+  DartFormatException(ProcessResult result)
+      : message = _dartFormatErrorMessage(result);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// The error reported when `dart format` fails on the generated bindings.
+///
+/// Includes the output of `dart format` itself, because it names the actual
+/// cause, which is often not a bug in JNIgen.
+String _dartFormatErrorMessage(ProcessResult result) {
+  final message = StringBuffer()
+    ..writeln('Dart format completed with exit code ${result.exitCode}.');
+  final stdout = result.stdout as String;
+  final stderr = result.stderr as String;
+  final output = '${stdout.trim()}\n${stderr.trim()}'.trim();
+  if (output.isNotEmpty) {
+    message.writeln(output);
+  }
+  if (output.contains("'inline-class'")) {
+    message.writeln(
+      'The generated bindings use extension types, which require a minimum '
+      'Dart SDK version of 3.3.0 (for example `sdk: ^3.3.0`). Check the '
+      '`environment: sdk:` constraint in your pubspec.yaml.',
+    );
+  } else {
+    message
+      ..writeln("This usually means there's a syntax error in bindings.")
+      ..writeln('Please look at the generated files and report a bug:')
+      ..writeln(
+        'https://github.com/dart-lang/native/issues/new?labels=package%3Ajnigen',
+      );
+  }
+  return message.toString();
+}
+
 /// **Naming Convention**
 ///
 /// Let's take the following code as an example:
@@ -249,12 +290,7 @@ const _\$jniVersionCheck =
     final formatRes = await Process.run(dartExecutable, ['format', path]);
     // if negative exit code, likely due to an interrupt.
     if (formatRes.exitCode > 0) {
-      log.fatal(
-        'Dart format completed with exit code ${formatRes.exitCode} '
-        'This usually means there\'s a syntax error in bindings.\n'
-        'Please look at the generated files and report a bug: \n'
-        'https://github.com/dart-lang/native/issues/new?labels=package%3Ajnigen\n',
-      );
+      throw DartFormatException(formatRes);
     }
   }
 
