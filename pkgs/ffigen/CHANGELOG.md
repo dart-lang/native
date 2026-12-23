@@ -34,6 +34,9 @@
   wrapper getters/setters) and global variables.
 - Fix globals holding a C++ class by value to return a non-owning wrapper
   without generating a setter.
+- Fix a bug where an included Objective-C category with class methods extending
+  a stubbed interface did not emit the parent class object, causing broken
+  generated bindings.
 
 ## 23.0.0
 

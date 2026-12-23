@@ -28,8 +28,9 @@ void main([List<String>? args]) {
     void filterTest(
       String name,
       String expectedOutputFile,
-      List<Visitor> visitors,
-    ) {
+      List<Visitor> visitors, {
+      required Set<String> expectedIncluded,
+    }) {
       test(name, () async {
         final output = p.join(thisDir, expectedOutputFile);
         final actualOutputFile = p.join(
@@ -37,7 +38,7 @@ void main([List<String>? args]) {
           '${p.basenameWithoutExtension(output)}.g.swift',
         );
 
-        await Swift2ObjCGenerator(
+        final result = await Swift2ObjCGenerator(
           inputs: [
             FilesInputConfig(files: [Uri.file(inputFile)]),
           ],
@@ -46,6 +47,9 @@ void main([List<String>? args]) {
           preamble: '// Test preamble text',
           visitors: visitors,
         ).generate(logger: Logger.root);
+
+        expect(result.includedInterfaces, expectedIncluded);
+        expect(result.includedExtensionTargets, isEmpty);
 
         if (regen) {
           File(actualOutputFile).copySync(output);
@@ -59,21 +63,41 @@ void main([List<String>? args]) {
       }, timeout: const Timeout(Duration(minutes: 5)));
     }
 
-    filterTest('A: Filtering by name', 'filter_test_output_a.swift', [
-      includeByName({'Engine'}),
-    ]);
+    filterTest(
+      'A: Filtering by name',
+      'filter_test_output_a.swift',
+      [
+        includeByName({'Engine'}),
+      ],
+      expectedIncluded: {'EngineWrapper'},
+    );
 
-    filterTest('B: Filtering by type', 'filter_test_output_b.swift', [
-      Visitor(classDecl: (c) => c.isIncluded = true),
-    ]);
+    filterTest(
+      'B: Filtering by type',
+      'filter_test_output_b.swift',
+      [Visitor(classDecl: (c) => c.isIncluded = true)],
+      expectedIncluded: {
+        'ElectricCarWrapper',
+        'CarWrapper',
+        'GarageWrapper',
+        'DoorWrapper',
+        'BicycleWrapper',
+        'VehicleWrapper',
+      },
+    );
 
     filterTest('C: Nonexistent declaration', 'filter_test_output_c.swift', [
       includeByName({'Ship'}),
-    ]);
+    ], expectedIncluded: const {});
 
-    filterTest('D: Stubbed declarations', 'filter_test_output_d.swift', [
-      includeByName({'Vehicle'}),
-    ]);
+    filterTest(
+      'D: Stubbed declarations',
+      'filter_test_output_d.swift',
+      [
+        includeByName({'Vehicle'}),
+      ],
+      expectedIncluded: {'VehicleWrapper'},
+    );
 
     // Parent should be stubbed.
     filterTest(
@@ -82,6 +106,7 @@ void main([List<String>? args]) {
       [
         includeByName({'Door'}),
       ],
+      expectedIncluded: {'DoorWrapper'},
     );
 
     // Parent should be stubbed.
@@ -91,6 +116,7 @@ void main([List<String>? args]) {
       [
         includeByName({'openDoor'}),
       ],
+      expectedIncluded: {'GlobalsWrapper'},
     );
 
     // Child should be stubbed.
@@ -100,6 +126,7 @@ void main([List<String>? args]) {
       [
         includeByName({'Garage'}),
       ],
+      expectedIncluded: {'GarageWrapper'},
     );
 
     // Child should be omitted.
@@ -109,6 +136,7 @@ void main([List<String>? args]) {
       [
         includeByName({'listGarageVehicles'}),
       ],
+      expectedIncluded: {'GlobalsWrapper'},
     );
 
     test(
@@ -120,7 +148,7 @@ void main([List<String>? args]) {
           ..level = Level.ALL;
         logger.onRecord.listen(records.add);
 
-        await Swift2ObjCGenerator(
+        final result = await Swift2ObjCGenerator(
           inputs: [
             FilesInputConfig(files: [Uri.file(inputFile)]),
           ],
@@ -129,6 +157,8 @@ void main([List<String>? args]) {
           preamble: '// Test preamble text',
           visitors: const [],
         ).generate(logger: logger);
+
+        expect(result.includedInterfaces, isEmpty);
 
         final severeLogs = records
             .where((r) => r.level == Level.SEVERE)
@@ -145,5 +175,114 @@ void main([List<String>? args]) {
       },
       timeout: const Timeout(Duration(minutes: 5)),
     );
+
+    test('Tuple wrappers are reported in includedInterfaces', () async {
+      final tupleDir = Directory.systemTemp.createTempSync(
+        'swift2objc_tuple_result_',
+      );
+      addTearDown(() => tupleDir.deleteSync(recursive: true));
+      final tupleInput = File(p.join(tupleDir.path, 'input.swift'))
+        ..writeAsStringSync('''
+import Foundation
+
+public class TupleHost {
+  public func pair() -> (Int, String) {
+    return (1, "a")
+  }
+}
+''');
+      final tupleOutput = File(p.join(tupleDir.path, 'output.swift'));
+
+      final result = await Swift2ObjCGenerator(
+        inputs: [
+          FilesInputConfig(files: [tupleInput.uri]),
+        ],
+        outputFile: tupleOutput.uri,
+        tempDir: tupleDir.uri,
+        visitors: [
+          includeByName({'TupleHost'}),
+        ],
+      ).generate(logger: Logger.root);
+
+      expect(
+        result.includedInterfaces,
+        unorderedEquals(['TupleHostWrapper', startsWith('Tuple_')]),
+      );
+      expect(result.includedExtensionTargets, isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 5)));
+
+    test('Extension targets on included and stubbed types are reported in '
+        'includedExtensionTargets', () async {
+      final extDir = Directory.systemTemp.createTempSync(
+        'swift2objc_ext_result_',
+      );
+      addTearDown(() => extDir.deleteSync(recursive: true));
+      final extInput = File(p.join(extDir.path, 'input.swift'))
+        ..writeAsStringSync('''
+import Foundation
+
+public class IncludedHost {
+  public var value: Int = 1
+}
+
+public extension IncludedHost {
+  func extra() -> Int { value }
+}
+
+public class StubbedHost {
+  public var value: Int = 2
+}
+
+public extension StubbedHost {
+  func stubExtra() -> Int { value }
+}
+
+public class ExcludedHost {
+  public var value: Int = 3
+}
+
+public extension ExcludedHost {
+  func excludedExtra() -> Int { value }
+}
+''');
+      final extOutput = File(p.join(extDir.path, 'output.swift'));
+
+      final result = await Swift2ObjCGenerator(
+        inputs: [
+          FilesInputConfig(files: [extInput.uri]),
+        ],
+        outputFile: extOutput.uri,
+        tempDir: extDir.uri,
+        visitors: [
+          Visitor(
+            classDecl: (node) {
+              if (node.name == 'IncludedHost') {
+                node.isIncluded = true;
+              }
+            },
+            extension: (node) {
+              if (node.extendedType.name == 'IncludedHost' ||
+                  node.extendedType.name == 'StubbedHost') {
+                node.isIncluded = true;
+              }
+            },
+          ),
+        ],
+      ).generate(logger: Logger.root);
+
+      expect(result.includedInterfaces, {'IncludedHostWrapper'});
+      expect(result.includedExtensionTargets, {
+        'IncludedHostWrapper',
+        'StubbedHostWrapper',
+      });
+      expect(
+        () => result.includedInterfaces.add('Mutated'),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => result.includedExtensionTargets.add('Mutated'),
+        throwsUnsupportedError,
+      );
+    }, timeout: const Timeout(Duration(minutes: 5)));
   });
 }
