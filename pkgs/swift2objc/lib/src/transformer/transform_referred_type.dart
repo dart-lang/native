@@ -91,7 +91,9 @@ String _generateTupleClassName(
   for (var i = 0; i < tuple.elements.length; i++) {
     final element = tuple.elements[i];
     if (element.label != null) {
-      parts.add('${element.label}_${_sanitizeTypeName(element.type)}');
+      parts.add(
+        '${stripBackticks(element.label!)}_${_sanitizeTypeName(element.type)}',
+      );
     } else {
       parts.add(_sanitizeTypeName(element.type));
     }

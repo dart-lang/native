@@ -26,7 +26,7 @@ Declaration? transformProperty(
   }
 
   final propertySource = originalProperty.isStatic
-      ? wrappedClassInstance.type.swiftType
+      ? wrappedTypeReference(wrappedClassInstance, state)
       : wrappedClassInstance.name;
 
   return _transformVariable(
@@ -49,7 +49,7 @@ Declaration transformGlobalVariable(
     globalNamer,
     state,
     wrapperPropertyName: globalNamer.makeUnique(
-      '${globalVariable.name}Wrapper',
+      '${stripBackticks(globalVariable.name)}Wrapper',
     ),
     variableReferenceExpression: globalVariable.name,
   );

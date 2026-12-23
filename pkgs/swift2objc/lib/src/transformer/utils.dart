@@ -8,6 +8,37 @@ import 'transform_referred_type.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
 
+/// Removes Swift's surrounding backtick escapes from an identifier.
+///
+/// Use this only when deriving new identifiers, such as generated wrapper
+/// names (`${stripBackticks(name)}Wrapper`). Never use it when referring to the
+/// original Swift symbol: those references must keep their backticks so escaped
+/// Swift keywords remain valid Swift.
+String stripBackticks(String name) =>
+    name.length >= 2 && name.startsWith('`') && name.endsWith('`')
+    ? name.substring(1, name.length - 1)
+    : name;
+
+/// Returns the expression to use when accessing static members of, or
+/// constructing, the type wrapped by [wrappedClassInstance].
+///
+/// Wrapper classes for backtick-escaped types declare a private typealias,
+/// which avoids metatype syntax like ``Outer.`Type` `` being parsed as
+/// `Outer.Type` in expression position.
+String wrappedTypeReference(
+  PropertyDeclaration wrappedClassInstance,
+  TransformationState state,
+) {
+  final wrappedType = wrappedClassInstance.type;
+  if (wrappedType is DeclaredType) {
+    final wrapper = state.map[wrappedType.declaration];
+    if (wrapper is ClassDeclaration && wrapper.wrappedTypeAliasName != null) {
+      return wrapper.wrappedTypeAliasName!;
+    }
+  }
+  return wrappedType.swiftType;
+}
+
 // TODO(https://github.com/dart-lang/native/issues/1358): These functions should
 // probably be methods on ReferredType, but the transformDeclaration call makes
 // that weird. Refactor this as part of the transformer refactor.

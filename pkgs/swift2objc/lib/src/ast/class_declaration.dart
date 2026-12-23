@@ -65,6 +65,10 @@ class ClassDeclaration extends AstNode
   /// An initializer that accepts an instance of the original being wrapped
   InitializerDeclaration? wrapperInitializer;
 
+  /// The name of a private typealias emitted in this wrapper class that aliases
+  /// the wrapped type for use in expression position, if needed.
+  String? wrappedTypeAliasName;
+
   @override
   List<InitializerDeclaration> initializers;
 
@@ -98,6 +102,7 @@ class ClassDeclaration extends AstNode
     this.isStub = false,
     this.wrappedInstance,
     this.wrapperInitializer,
+    this.wrappedTypeAliasName,
     this.initializers = const [],
     this.isIncluded = false,
     this.includeExtensions = true,

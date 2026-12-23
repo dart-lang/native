@@ -1,5 +1,7 @@
 ## 0.3.2-wip
 
+- Fix wrapper generation for backtick-escaped Swift identifiers (for example,
+  a nested enum named `` `Type` ``).
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
 
