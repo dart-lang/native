@@ -18,7 +18,9 @@ import 'unique_namer.dart';
   UniqueNamer globalNamer,
   TransformationState state, {
   bool shouldWrapPrimitives = false,
+  ReferredType? enclosingType,
 }) {
+  type = resolveSelfType(type, enclosingType);
   if (type is InoutType) {
     final (newValue, newType) = maybeWrapValue(
       type.child,
@@ -26,13 +28,20 @@ import 'unique_namer.dart';
       globalNamer,
       state,
       shouldWrapPrimitives: shouldWrapPrimitives,
+      enclosingType: enclosingType,
     );
     return (newValue, InoutType(newType));
   }
 
   // Handle tuple types first
   if (type is TupleType) {
-    return _wrapTupleValue(type, value, globalNamer, state);
+    return _wrapTupleValue(
+      type,
+      value,
+      globalNamer,
+      state,
+      enclosingType: enclosingType,
+    );
   }
 
   final (wrappedPrimitiveType, returnsWrappedPrimitive) =
@@ -74,6 +83,7 @@ import 'unique_namer.dart';
         globalNamer,
         state,
         shouldWrapPrimitives: shouldWrapPrimitives,
+        enclosingType: enclosingType,
       );
     }
 
@@ -93,6 +103,7 @@ import 'unique_namer.dart';
       '$value!',
       globalNamer,
       state,
+      enclosingType: enclosingType,
     );
     return ('$value == nil ? nil : $newValue', OptionalType(newType));
   } else {
@@ -104,9 +115,15 @@ import 'unique_namer.dart';
   TupleType tupleType,
   String tupleExpression,
   UniqueNamer globalNamer,
-  TransformationState state,
-) {
-  final wrapperType = transformReferredType(tupleType, globalNamer, state);
+  TransformationState state, {
+  ReferredType? enclosingType,
+}) {
+  final wrapperType = transformReferredType(
+    tupleType,
+    globalNamer,
+    state,
+    enclosingType: enclosingType,
+  );
   final wrapperClass =
       (wrapperType as DeclaredType).declaration as ClassDeclaration;
 

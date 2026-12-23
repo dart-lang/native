@@ -36,6 +36,7 @@ Declaration? transformProperty(
     property: true,
     wrapperPropertyName: originalProperty.name,
     variableReferenceExpression: '$propertySource.${originalProperty.name}',
+    enclosingType: wrappedClassInstance.type,
   );
 }
 
@@ -64,11 +65,13 @@ Declaration _transformVariable(
   bool property = false,
   required String wrapperPropertyName,
   required String variableReferenceExpression,
+  ReferredType? enclosingType,
 }) {
   final transformedType = transformReferredType(
     originalVariable.type,
     globalNamer,
     state,
+    enclosingType: enclosingType,
   );
 
   final shouldGenerateSetter = originalVariable is PropertyDeclaration
@@ -91,6 +94,7 @@ Declaration _transformVariable(
       globalNamer,
       state,
       shouldWrapPrimitives: originalVariable.throws,
+      enclosingType: enclosingType,
     );
 
     return MethodDeclaration(
@@ -144,6 +148,7 @@ Declaration _transformVariable(
     transformedProperty,
     globalNamer,
     state,
+    enclosingType: enclosingType,
   );
   transformedProperty.getter = PropertyStatements(getterStatements);
 
@@ -154,6 +159,7 @@ Declaration _transformVariable(
       transformedProperty,
       globalNamer,
       state,
+      enclosingType: enclosingType,
     );
     transformedProperty.setter = PropertyStatements(setterStatements);
   }
@@ -166,13 +172,15 @@ List<String> _generateGetterStatements(
   String variableReferenceExpression,
   PropertyDeclaration transformedProperty,
   UniqueNamer globalNamer,
-  TransformationState state,
-) {
+  TransformationState state, {
+  ReferredType? enclosingType,
+}) {
   final (wrappedValue, wrapperType) = maybeWrapValue(
     originalVariable.type,
     variableReferenceExpression,
     globalNamer,
     state,
+    enclosingType: enclosingType,
   );
 
   assert(wrapperType.sameAs(transformedProperty.type));
@@ -185,15 +193,16 @@ List<String> _generateSetterStatements(
   String variableReference,
   PropertyDeclaration transformedProperty,
   UniqueNamer globalNamer,
-  TransformationState state,
-) {
+  TransformationState state, {
+  ReferredType? enclosingType,
+}) {
   final (unwrappedValue, unwrappedType) = maybeUnwrapValue(
     transformedProperty.type,
     'newValue',
   );
 
   assert(
-    unwrappedType.sameAs(originalVariable.type),
+    unwrappedType.sameAs(resolveSelfType(originalVariable.type, enclosingType)),
     '$unwrappedType\tvs\t${originalVariable.type}',
   );
 

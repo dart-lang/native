@@ -20,7 +20,12 @@ Declaration transformInitializer(
         (param) => Parameter(
           name: param.name,
           internalName: param.internalName,
-          type: transformReferredType(param.type, globalNamer, state),
+          type: transformReferredType(
+            param.type,
+            globalNamer,
+            state,
+            enclosingType: wrappedClassInstance.type,
+          ),
         ),
       )
       .toList();
@@ -156,6 +161,7 @@ List<String> _generateMethodStatements(
     localNamer,
     originalInitializer.params,
     transformedParams,
+    enclosingType: wrappedClassInstance.type,
   );
   var instanceConstruction =
       '${wrappedClassInstance.type.swiftType}($arguments)';
