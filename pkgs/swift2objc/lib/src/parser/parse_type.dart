@@ -8,6 +8,7 @@ import 'json.dart';
 import 'parse_declarations.dart';
 import 'parsed_symbolgraph.dart';
 import 'token_list.dart';
+import 'utils.dart';
 
 /// Parse a type from a list of Json fragments.
 ///
@@ -16,12 +17,14 @@ import 'token_list.dart';
 (ReferredType, TokenList) parseType(
   Context context,
   ParsedSymbolgraph symbolgraph,
-  TokenList fragments,
-) {
+  TokenList fragments, {
+  Map<String, ReferredType> genericTypes = const {},
+}) {
   var (type, suffix) = _parsePrefixTypeExpression(
     context,
     symbolgraph,
     fragments,
+    genericTypes: genericTypes,
   );
   while (true) {
     final (nextType, nextSuffix) = _maybeParseSuffixTypeExpression(
@@ -29,6 +32,7 @@ import 'token_list.dart';
       symbolgraph,
       type,
       suffix,
+      genericTypes: genericTypes,
     );
     if (nextType == null) break;
     type = nextType;
@@ -43,12 +47,34 @@ import 'token_list.dart';
 (ReferredType, TokenList) _parsePrefixTypeExpression(
   Context context,
   ParsedSymbolgraph symbolgraph,
-  TokenList fragments,
-) {
+  TokenList fragments, {
+  required Map<String, ReferredType> genericTypes,
+}) {
   if (fragments.isEmpty) {
     throw Exception('Unexpected end of type fragments');
   }
   final token = fragments[0];
+  final kind = token['kind'].get<String>();
+  final spelling = getSpellingForKind(token, kind);
+  if (spelling != null && genericTypes.containsKey(spelling)) {
+    if (kind == 'genericParameter' ||
+        (kind == 'typeIdentifier' && !token['preciseIdentifier'].exists) ||
+        kind == 'identifier' ||
+        kind == 'text') {
+      return (genericTypes[spelling]!, fragments.slice(1));
+    }
+  }
+  if (kind == 'genericParameter' && spelling != null) {
+    return (
+      GenericType(
+        id: token['preciseIdentifier'].exists
+            ? token['preciseIdentifier'].get<String>()
+            : 'generic:$spelling',
+        name: spelling,
+      ),
+      fragments.slice(1),
+    );
+  }
   final parselet = _prefixParsets[_tokenId(token)];
   if (parselet == null) {
     throw Exception('Invalid type at "${token.path}": $token');
@@ -63,13 +89,21 @@ import 'token_list.dart';
   Context context,
   ParsedSymbolgraph symbolgraph,
   ReferredType prefixType,
-  TokenList fragments,
-) {
+  TokenList fragments, {
+  required Map<String, ReferredType> genericTypes,
+}) {
   if (fragments.isEmpty) return (null, fragments);
   final token = fragments[0];
   final parselet = _suffixParsets[_tokenId(token)];
   if (parselet == null) return (null, fragments);
-  return parselet(context, symbolgraph, prefixType, token, fragments.slice(1));
+  return parselet(
+    context,
+    symbolgraph,
+    prefixType,
+    token,
+    fragments.slice(1),
+    genericTypes: genericTypes,
+  );
 }
 
 // For most tokens, we only care about the kind. But some tokens just have a
@@ -91,15 +125,17 @@ typedef PrefixParselet =
       Context context,
       ParsedSymbolgraph symbolgraph,
       Json token,
-      TokenList fragments,
-    );
+      TokenList fragments, {
+      Map<String, ReferredType> genericTypes,
+    });
 
 (ReferredType, TokenList) _typeIdentifierParselet(
   Context context,
   ParsedSymbolgraph symbolgraph,
   Json token,
-  TokenList fragments,
-) {
+  TokenList fragments, {
+  Map<String, ReferredType> genericTypes = const {},
+}) {
   final preciseIdJson = token['preciseIdentifier'];
   if (!preciseIdJson.exists) {
     final spelling = token['spelling'].get<String>();
@@ -129,8 +165,9 @@ typedef PrefixParselet =
   Context context,
   ParsedSymbolgraph symbolgraph,
   Json token,
-  TokenList fragments,
-) {
+  TokenList fragments, {
+  Map<String, ReferredType> genericTypes = const {},
+}) {
   var currentFragments = fragments;
   final elements = <TupleElement>[];
 
@@ -148,6 +185,7 @@ typedef PrefixParselet =
       context,
       symbolgraph,
       currentFragments,
+      genericTypes: genericTypes,
     );
 
     elements.add(TupleElement(label: label, type: elementType));
@@ -181,8 +219,9 @@ typedef PrefixParselet =
   Context context,
   ParsedSymbolgraph symbolgraph,
   Json token,
-  TokenList fragments,
-) {
+  TokenList fragments, {
+  Map<String, ReferredType> genericTypes = const {},
+}) {
   if (fragments.isNotEmpty && _tokenId(fragments[0]) == 'text: ') {
     fragments = fragments.slice(1);
   }
@@ -193,13 +232,15 @@ typedef PrefixParselet =
   Context context,
   ParsedSymbolgraph symbolgraph,
   Json token,
-  TokenList fragments,
-) {
+  TokenList fragments, {
+  Map<String, ReferredType> genericTypes = const {},
+}) {
   final (type, suffix) = _ignorePrefixParselet(
     context,
     symbolgraph,
     token,
     fragments,
+    genericTypes: genericTypes,
   );
   return (InoutType(type), suffix);
 }
@@ -222,28 +263,31 @@ typedef SuffixParselet =
       ParsedSymbolgraph symbolgraph,
       ReferredType prefixType,
       Json token,
-      TokenList fragments,
-    );
+      TokenList fragments, {
+      Map<String, ReferredType> genericTypes,
+    });
 
 (ReferredType, TokenList) _optionalParselet(
   Context context,
   ParsedSymbolgraph symbolgraph,
   ReferredType prefixType,
   Json token,
-  TokenList fragments,
-) => (OptionalType(prefixType), fragments);
+  TokenList fragments, {
+  Map<String, ReferredType> genericTypes = const {},
+}) => (OptionalType(prefixType), fragments);
 
 (ReferredType, TokenList) _nestedTypeParselet(
   Context context,
   ParsedSymbolgraph symbolgraph,
   ReferredType prefixType,
   Json token,
-  TokenList fragments,
-) {
+  TokenList fragments, {
+  Map<String, ReferredType> genericTypes = const {},
+}) {
   // Parsing Foo.Bar. Foo is in prefixType, and the token is ".". Bar's ID
   // is a globally uniquely identifier. We don't need to use Foo as a namespace.
   // So we can actually completely discard Foo and just parse Bar.
-  return parseType(context, symbolgraph, fragments);
+  return parseType(context, symbolgraph, fragments, genericTypes: genericTypes);
 }
 
 (ReferredType, TokenList) _genericParamParselet(
@@ -251,8 +295,9 @@ typedef SuffixParselet =
   ParsedSymbolgraph symbolgraph,
   ReferredType prefixType,
   Json token,
-  TokenList fragments,
-) {
+  TokenList fragments, {
+  Map<String, ReferredType> genericTypes = const {},
+}) {
   if (prefixType is! DeclaredType) {
     throw Exception(
       'Only DeclaredTypes are parsed before parsing generic parameters, '
@@ -267,7 +312,12 @@ typedef SuffixParselet =
   );
 
   while (fragments.isNotEmpty) {
-    final (type, nextFragments) = parseType(context, symbolgraph, fragments);
+    final (type, nextFragments) = parseType(
+      context,
+      symbolgraph,
+      fragments,
+      genericTypes: genericTypes,
+    );
     parsedTypes.add(type);
     fragments = nextFragments;
 

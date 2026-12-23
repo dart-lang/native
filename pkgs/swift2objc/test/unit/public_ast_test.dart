@@ -35,6 +35,10 @@ final class _RecordingVisitor extends Visitor {
   void visitGlobal(Global node) => log.add('Global:${node.originalName}');
 
   @override
+  void visitTypealias(Typealias node) =>
+      log.add('Typealias:${node.originalName}');
+
+  @override
   void visitMethod(Method node) => log.add('Method:${node.originalName}');
 
   @override
@@ -89,6 +93,7 @@ class _SampleFixture {
   final internal.StructDeclaration structDecl;
   final internal.GlobalFunctionDeclaration funcDecl;
   final internal.GlobalVariableDeclaration globalDecl;
+  final internal.TypealiasDeclaration typealiasDecl;
   final List<AstNode> roots;
 
   _SampleFixture._({
@@ -106,6 +111,7 @@ class _SampleFixture {
     required this.structDecl,
     required this.funcDecl,
     required this.globalDecl,
+    required this.typealiasDecl,
     required this.roots,
   });
 
@@ -265,6 +271,7 @@ class _SampleFixture {
       structDecl: structDecl,
       funcDecl: funcDecl,
       globalDecl: globalDecl,
+      typealiasDecl: typealiasDecl,
       roots: roots,
     );
   }
@@ -276,6 +283,7 @@ class _SampleFixture {
   Struct get point => roots.whereType<Struct>().single;
   Func get func => roots.whereType<Func>().single;
   Global get global => roots.whereType<Global>().single;
+  Typealias get typealias => roots.whereType<Typealias>().single;
 }
 
 void main() {
@@ -284,8 +292,8 @@ void main() {
         'exposes defaults and metadata', () {
       final f = _SampleFixture();
 
-      // Protocol, typealias, and built-ins are filtered out.
-      expect(f.roots, hasLength(6));
+      // Protocol and built-ins are filtered out; typealiases are exposed.
+      expect(f.roots, hasLength(7));
 
       // Roots are deterministically sorted by ID.
       expect(
@@ -303,6 +311,7 @@ void main() {
           'gf:doWork',
           'gv:version',
           's:Point',
+          'ta:Alias',
         ],
       );
 
@@ -336,6 +345,10 @@ void main() {
       expect(f.global.isConstant, isTrue);
       expect(f.global.throws, isTrue);
       expect(f.global.isAsync, isTrue);
+      expect(f.typealias.usr, 'ta:Alias');
+      expect(f.typealias.name, 'Alias');
+      expect(f.typealias.isGeneric, isFalse);
+      expect(f.typealias.parent, isNull);
 
       final publicProp = f.outer.properties.single;
       expect(publicProp.name, 'prop');
@@ -690,6 +703,71 @@ void main() {
       expectUnmodifiable(f.outer.initializers.first.params);
       expectUnmodifiable(f.myEnum.cases.first.params);
     });
+    test('exposes top-level generic typealiases', () {
+      final genericAlias = internal.TypealiasDeclaration(
+        id: 'ta:Generic',
+        name: 'Generic',
+        source: null,
+        availability: const [],
+        target: const internal.GenericType(id: 'ta:Generic.T', name: 'T'),
+        typeParams: [const internal.GenericType(id: 'ta:Generic.T', name: 'T')],
+      );
+
+      final roots = buildPublicAst([genericAlias]);
+      final node = roots.single as Typealias;
+      expect(node.usr, 'ta:Generic');
+      expect(node.originalName, 'Generic');
+      expect(node.isGeneric, isTrue);
+      expect(node.parent, isNull);
+    });
+
+    test('exposes nested typealiases in compound nested declarations sorted '
+        'with nested compounds', () {
+      final nestedAlias = internal.TypealiasDeclaration(
+        id: 'ta:0_NestedAlias',
+        name: 'NestedAlias',
+        source: null,
+        availability: const [],
+        target: internal.intType,
+      );
+      final innerStruct = makeStruct('Inner');
+      final outer = makeClass(
+        'Outer',
+        nestedDeclarations: [nestedAlias, innerStruct],
+      );
+      nestedAlias.nestingParent = outer;
+      innerStruct.nestingParent = outer;
+
+      final roots = buildPublicAst([outer]);
+      final outerNode = roots.single as ClassDecl;
+      expect(outerNode.nestedDeclarations, hasLength(2));
+      expect(outerNode.nestedDeclarations[0], isA<Struct>());
+      final aliasNode = outerNode.nestedDeclarations[1] as Typealias;
+      expect(aliasNode.usr, 'ta:0_NestedAlias');
+      expect(aliasNode.originalName, 'NestedAlias');
+      expect(aliasNode.parent, same(outerNode));
+    });
+
+    test('visits typealiases via subclass and callback visitors', () {
+      final alias = internal.TypealiasDeclaration(
+        id: 'ta:Alias',
+        name: 'Alias',
+        source: null,
+        availability: const [],
+        target: internal.intType,
+      );
+      final roots = buildPublicAst([alias]);
+
+      final recorder = _RecordingVisitor();
+      recorder.visitAll(roots);
+      expect(recorder.log, ['Typealias:Alias']);
+
+      final callbackLog = <String>[];
+      Visitor(
+        typealias: (n) => callbackLog.add('Typealias:${n.originalName}'),
+      ).visitAll(roots);
+      expect(callbackLog, ['Typealias:Alias']);
+    });
   });
 
   group('inclusion mutations', () {
@@ -749,6 +827,7 @@ void main() {
         'Param:n',
         'Global:version',
         'Struct:Point',
+        'Typealias:Alias',
       ]);
 
       final callbackLog = <String>[];
@@ -760,6 +839,7 @@ void main() {
             callbackLog.add('Extension:${n.extendedType.originalName}'),
         func: (n) => callbackLog.add('Func:${n.originalName}'),
         global: (n) => callbackLog.add('Global:${n.originalName}'),
+        typealias: (n) => callbackLog.add('Typealias:${n.originalName}'),
         method: (n) => callbackLog.add('Method:${n.originalName}'),
         property: (n) => callbackLog.add('Property:${n.originalName}'),
         initializer: (n) => callbackLog.add('Initializer:${n.originalName}'),

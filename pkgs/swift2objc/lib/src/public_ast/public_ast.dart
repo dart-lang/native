@@ -36,6 +36,11 @@ abstract base class DeclNode extends NamedNode {
 
   /// USR identifier for this declaration.
   String get usr;
+
+  /// Parent node of this declaration, if any.
+  ///
+  /// Top-level declarations have a `null` parent.
+  AstNode? get parent => null;
 }
 
 /// Base class for AST nodes that contain Swift members ([Compound] and
@@ -74,6 +79,7 @@ abstract base class Compound extends DeclNode implements HasMembers {
   final internal.CompoundDeclaration _compound;
 
   /// Enclosing [Compound] if this is a nested type, or `null` if top-level.
+  @override
   final Compound? parent;
 
   @override
@@ -91,10 +97,11 @@ abstract base class Compound extends DeclNode implements HasMembers {
     _compound.initializers.sortedById().map((i) => Initializer._(this, i)),
   );
 
-  late final List<Compound> _nestedDeclarations;
+  late final List<DeclNode> _nestedDeclarations;
 
-  /// Nested type declarations inside this compound declaration.
-  List<Compound> get nestedDeclarations => _nestedDeclarations;
+  /// Nested declarations (compound types and type aliases) inside this
+  /// compound declaration.
+  List<DeclNode> get nestedDeclarations => _nestedDeclarations;
 
   Compound._(this._compound, {this.parent}) : super._();
 
@@ -273,6 +280,30 @@ final class Global extends DeclNode {
   void accept(Visitor visitor) => visitor.visitGlobal(this);
 }
 
+/// A Swift typealias declaration.
+final class Typealias extends DeclNode {
+  final internal.TypealiasDeclaration _typealias;
+
+  /// Enclosing [Compound] if this is a nested typealias, or `null` if
+  /// top-level.
+  @override
+  final Compound? parent;
+
+  Typealias._(this._typealias, {this.parent}) : super._();
+
+  @override
+  String get usr => _typealias.id;
+
+  @override
+  String get originalName => _typealias.name;
+
+  /// Whether this typealias declares generic parameters.
+  bool get isGeneric => _typealias.typeParams.isNotEmpty;
+
+  @override
+  void accept(Visitor visitor) => visitor.visitTypealias(this);
+}
+
 /// A Swift method declaration on a [HasMembers] node ([Compound] or
 /// [Extension]).
 final class Method extends DeclNode {
@@ -280,6 +311,7 @@ final class Method extends DeclNode {
 
   /// The parent [HasMembers] node containing this method (a [Compound] or
   /// [Extension]).
+  @override
   final HasMembers parent;
 
   /// The parameters of this method.
@@ -320,6 +352,7 @@ final class Property extends DeclNode {
 
   /// The parent [HasMembers] node containing this property (a [Compound] or
   /// [Extension]).
+  @override
   final HasMembers parent;
 
   Property._(this.parent, this._property) : super._();
@@ -353,6 +386,7 @@ final class Initializer extends DeclNode {
 
   /// The parent [HasMembers] node containing this initializer (a [Compound] or
   /// [Extension]).
+  @override
   final HasMembers parent;
 
   /// The parameters of this initializer.
@@ -390,6 +424,7 @@ final class EnumCase extends DeclNode {
   final internal.EnumCaseDeclaration _enumCase;
 
   /// The parent [EnumClass] containing this case.
+  @override
   final EnumClass parent;
 
   /// The associated value parameters of this enum case.

@@ -7,9 +7,11 @@ import 'ast_node.dart';
 import 'availability.dart';
 import 'nestable_declaration.dart';
 import 'referred_type.dart';
+import 'type_parameterizable.dart';
 
 /// Describes the declaration of a Swift class.
-class TypealiasDeclaration extends AstNode implements InnerNestableDeclaration {
+class TypealiasDeclaration extends AstNode
+    implements InnerNestableDeclaration, TypeParameterizable {
   @override
   final String id;
 
@@ -25,7 +27,18 @@ class TypealiasDeclaration extends AstNode implements InnerNestableDeclaration {
   @override
   List<AvailabilityInfo> availability;
 
+  /// The type this alias resolves to.
+  ///
+  /// For generic aliases, generic parameter references are represented as
+  /// [GenericType]s.
   final ReferredType target;
+
+  /// Generic parameters declared by this typealias, if any.
+  ///
+  /// Generic parameter constraints (`where` clauses and inline constraints)
+  /// are not represented in the AST yet.
+  @override
+  final List<GenericType> typeParams;
 
   @override
   OuterNestableDeclaration? nestingParent;
@@ -37,6 +50,7 @@ class TypealiasDeclaration extends AstNode implements InnerNestableDeclaration {
     this.lineNumber,
     required this.target,
     required this.availability,
+    this.typeParams = const [],
   });
 
   @override
@@ -47,5 +61,6 @@ class TypealiasDeclaration extends AstNode implements InnerNestableDeclaration {
   void visitChildren(Visitor visitor) {
     super.visitChildren(visitor);
     visitor.visit(target);
+    visitor.visitAll(typeParams);
   }
 }

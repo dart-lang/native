@@ -30,11 +30,15 @@ List<AstNode> buildPublicAst(Iterable<internal.Declaration> declarations) {
     compounds[decl] = node;
 
     node._nestedDeclarations = List.unmodifiable([
-      for (final child
-          in decl.nestedDeclarations
-              .whereType<internal.CompoundDeclaration>()
-              .sortedById())
-        ?buildCompound(child, parent: node),
+      for (final child in decl.nestedDeclarations.sortedById())
+        ?switch (child) {
+          final internal.CompoundDeclaration c => buildCompound(
+            c,
+            parent: node,
+          ),
+          final internal.TypealiasDeclaration t => Typealias._(t, parent: node),
+          _ => null,
+        },
     ]);
 
     return node;
@@ -58,6 +62,7 @@ List<AstNode> buildPublicAst(Iterable<internal.Declaration> declarations) {
           compounds[c],
         final internal.GlobalFunctionDeclaration f => Func._(f),
         final internal.GlobalVariableDeclaration g => Global._(g),
+        final internal.TypealiasDeclaration t => Typealias._(t),
         final internal.ExtensionDeclaration e => _buildExtension(e, compounds),
         _ => null,
       },
