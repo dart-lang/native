@@ -214,6 +214,9 @@ class _ClassRenamer implements Visitor<ClassDecl, void> {
     final superClass = (node.superclass! as DeclaredType).classDecl;
     superClass.accept(this);
     nameCounts[node]!.addAll(nameCounts[superClass] ?? {});
+    // Constructors are not inherited, so their names can't conflict with the
+    // superclass constructors.
+    nameCounts[node]!.remove('new');
 
     if (node.outerClass case final outerClass?) {
       outerClass.accept(this);
@@ -379,7 +382,8 @@ class _MethodRenamer implements Visitor<Method, void> {
       final sig = node.javaSig;
       // If node is in super class, assign its number, overriding it.
       final superClass = (node.classDecl.superclass! as DeclaredType).classDecl;
-      final superNum = superClass.methodNumsAfterRenaming[sig];
+      final superNum =
+          node.isConstructor ? null : superClass.methodNumsAfterRenaming[sig];
       if (superNum != null) {
         // Don't rename if superNum == 0
         // Unless the node name is a keyword.

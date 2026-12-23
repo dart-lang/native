@@ -2,6 +2,9 @@
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
+- Stop numbering constructors after the superclass constructors. A subclass
+  constructor no longer gets a name like `new$1` just because its superclass
+  also has constructors (#3875).
 
 ## 1.1.2
 
