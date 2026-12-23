@@ -31,7 +31,9 @@ ClassDeclaration? transformGlobals(
       .toList();
 
   final transformedMethods = globals.functions
-      .map((function) => transformGlobalFunction(function, globalNamer, state))
+      .expand(
+        (function) => transformGlobalFunction(function, globalNamer, state),
+      )
       .toList();
 
   transformedGlobals.properties = transformedProperties

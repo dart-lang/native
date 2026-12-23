@@ -585,6 +585,113 @@ void main() {
     });
   });
 
+  group('Default param values', () {
+    // A function with one param, followed by the given tokens.
+    Json oneParamJson(String type, List<Object> afterType) => Json(
+      jsonDecode(
+        jsonEncode([
+          {'kind': 'keyword', 'spelling': 'func'},
+          {'kind': 'text', 'spelling': ' '},
+          {'kind': 'identifier', 'spelling': 'f'},
+          {'kind': 'text', 'spelling': '('},
+          {'kind': 'externalParam', 'spelling': 'a'},
+          {'kind': 'text', 'spelling': ': '},
+          {
+            'kind': 'typeIdentifier',
+            'spelling': type,
+            'preciseIdentifier': 's:Si',
+          },
+          ...afterType,
+        ]),
+      ),
+    );
+
+    test('Values containing separators', () {
+      // func f(a: Int = max(1, 2), b: Int, s: String = "a, b)") throws
+      final json = Json(
+        jsonDecode(r'''
+        [
+          { "kind": "keyword", "spelling": "func" },
+          { "kind": "text", "spelling": " " },
+          { "kind": "identifier", "spelling": "f" },
+          { "kind": "text", "spelling": "(" },
+          { "kind": "externalParam", "spelling": "a" },
+          { "kind": "text", "spelling": ": " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "Int",
+            "preciseIdentifier": "s:Si"
+          },
+          { "kind": "text", "spelling": " = max(1, 2), " },
+          { "kind": "externalParam", "spelling": "b" },
+          { "kind": "text", "spelling": ": " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "Int",
+            "preciseIdentifier": "s:Si"
+          },
+          { "kind": "text", "spelling": ", " },
+          { "kind": "externalParam", "spelling": "s" },
+          { "kind": "text", "spelling": ": " },
+          {
+            "kind": "typeIdentifier",
+            "spelling": "String",
+            "preciseIdentifier": "s:SS"
+          },
+          { "kind": "text", "spelling": " = \"a, b)\") " },
+          { "kind": "keyword", "spelling": "throws" }
+        ]
+        '''),
+      );
+
+      final info = parseFunctionInfo(context, json, emptySymbolgraph);
+
+      expect(info.params.map((p) => p.name), ['a', 'b', 's']);
+      expect(info.params.map((p) => p.hasDefaultValue), [true, false, true]);
+      expect(info.throws, isTrue);
+    });
+
+    test('Literal value in its own token', () {
+      // func f(a: Int = #line)
+      final json = oneParamJson('Int', [
+        {'kind': 'text', 'spelling': ' = '},
+        {'kind': 'keyword', 'spelling': '#line'},
+        {'kind': 'text', 'spelling': ')'},
+      ]);
+
+      final info = parseFunctionInfo(context, json, emptySymbolgraph);
+
+      expect(info.params.single.hasDefaultValue, isTrue);
+    });
+
+    test('Optional param', () {
+      // func f(a: Int? = nil)
+      final json = oneParamJson('Int', [
+        {'kind': 'text', 'spelling': '? = nil)'},
+      ]);
+
+      final info = parseFunctionInfo(context, json, emptySymbolgraph);
+
+      final param = info.params.single;
+      expect(param.hasDefaultValue, isTrue);
+      expect(param.type, isA<OptionalType>());
+    });
+
+    test('Unrecognized value tokens', () {
+      // func f(a: Int = g(x: #line))
+      final json = oneParamJson('Int', [
+        {'kind': 'text', 'spelling': ' = g(x: '},
+        {'kind': 'keyword', 'spelling': '#line'},
+        {'kind': 'text', 'spelling': '))'},
+      ]);
+
+      expect(
+        () => parseFunctionInfo(context, json, emptySymbolgraph),
+        throwsA(isA<Exception>()),
+      );
+    });
+  });
+
   group('Operator functions', () {
     test('Operator with two params (internalParam only)', () {
       final json = Json(

@@ -24,8 +24,7 @@ transformMembers({
   bool initializersAreConvenience = false,
 }) {
   final transformedMethods = methods
-      .map((m) => transformMethod(m, wrappedInstance, namer, state))
-      .nonNulls
+      .expand((m) => transformMethod(m, wrappedInstance, namer, state))
       .toList();
 
   final transformedProperties = properties
@@ -34,7 +33,7 @@ transformMembers({
       .toList();
 
   final transformedInitializers = initializers
-      .map(
+      .expand(
         (i) => transformInitializer(
           i,
           wrappedInstance,

@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../ast/ast.dart';
+import '../parser/utils.dart';
 import 'const.dart';
 import 'transform_referred_type.dart';
 import 'transformer.dart';
@@ -15,25 +16,27 @@ import 'utils.dart';
 // wrapped class instance in the wrapper class. In global function case,
 // it can be referenced directly since it's not a member of any entity.
 
-MethodDeclaration? transformMethod(
+/// Returns the wrappers for [originalMethod]. There's more than one if it has
+/// default param values. See [overloadParamLists].
+List<MethodDeclaration> transformMethod(
   MethodDeclaration originalMethod,
   PropertyDeclaration wrappedClassInstance,
   UniqueNamer globalNamer,
   TransformationState state,
 ) {
   if (disallowedMethods.contains(originalMethod.name)) {
-    return null;
+    return [];
   }
   if (originalMethod.isOperator &&
       originalMethod.params.any((p) => p.type.sameAs(selfType))) {
-    return null;
+    return [];
   }
 
   final wrapperMethodName = originalMethod.isOperator
       ? globalNamer.makeUnique(originalMethod.name)
       : originalMethod.name;
 
-  return _transformFunction(
+  return _transformFunctionOverloads(
     originalMethod,
     globalNamer,
     state,
@@ -55,12 +58,14 @@ MethodDeclaration? transformMethod(
   );
 }
 
-MethodDeclaration transformGlobalFunction(
+/// Returns the wrappers for [globalFunction]. There's more than one if it has
+/// default param values. See [overloadParamLists].
+List<MethodDeclaration> transformGlobalFunction(
   GlobalFunctionDeclaration globalFunction,
   UniqueNamer globalNamer,
   TransformationState state,
 ) {
-  return _transformFunction(
+  return _transformFunctionOverloads(
     globalFunction,
     globalNamer,
     state,
@@ -71,6 +76,71 @@ MethodDeclaration transformGlobalFunction(
 }
 
 // -------------------------- Core Implementation --------------------------
+
+/// Returns the parameter lists of the wrappers to generate for a function.
+///
+/// ObjC doesn't support default parameter values, so for a function with N
+/// omittable params we generate up to N + 1 overloads, omitting one more of
+/// them in each overload, starting from the last. Named params can be omitted
+/// in any combination, but supporting all of them would take 2^N overloads.
+///
+/// The wrappers don't pass the omitted params to the original function, so
+/// their default values are evaluated by Swift as usual.
+List<List<Parameter>> overloadParamLists(List<Parameter> params) {
+  final omittable = [
+    for (var i = 0; i < params.length; ++i)
+      if (_isOmittable(params, i)) i,
+  ];
+  final paramLists = [params];
+  for (var n = 1; n <= omittable.length; ++n) {
+    final omitted = omittable.sublist(omittable.length - n);
+    paramLists.add([
+      for (var i = 0; i < params.length; ++i)
+        if (!omitted.contains(i)) params[i],
+    ]);
+  }
+  return paramLists;
+}
+
+/// The id of the wrapper at [index] in the result of [overloadParamLists].
+String overloadId(String id, int index) =>
+    index == 0 ? id : id.addIdSuffix('overload$index');
+
+bool _isUnnamed(Parameter p) => p.name.isEmpty || p.name == '_';
+
+// An unnamed param can't be omitted if it's followed by an unnamed param that
+// doesn't have a default value, because Swift would match the argument to the
+// first of them.
+bool _isOmittable(List<Parameter> params, int index) {
+  final param = params[index];
+  if (!param.hasDefaultValue) return false;
+  if (!_isUnnamed(param)) return true;
+  return !params
+      .skip(index + 1)
+      .any((p) => _isUnnamed(p) && !p.hasDefaultValue);
+}
+
+List<MethodDeclaration> _transformFunctionOverloads(
+  FunctionDeclaration originalFunction,
+  UniqueNamer globalNamer,
+  TransformationState state, {
+  required String wrapperMethodName,
+  required String Function(String arguments) originalCallStatementGenerator,
+}) {
+  final paramLists = overloadParamLists(originalFunction.params);
+  return [
+    for (final (i, params) in paramLists.indexed)
+      _transformFunction(
+        originalFunction,
+        params,
+        globalNamer,
+        state,
+        id: overloadId(originalFunction.id, i),
+        wrapperMethodName: wrapperMethodName,
+        originalCallStatementGenerator: originalCallStatementGenerator,
+      ),
+  ];
+}
 
 Parameter _transformParam(
   int index,
@@ -87,14 +157,16 @@ Parameter _transformParam(
 
 MethodDeclaration _transformFunction(
   FunctionDeclaration originalFunction,
+  List<Parameter> originalParams,
   UniqueNamer globalNamer,
   TransformationState state, {
+  required String id,
   required String wrapperMethodName,
   required String Function(String arguments) originalCallStatementGenerator,
 }) {
   final transformedParams = [
-    for (var i = 0; i < originalFunction.params.length; ++i)
-      _transformParam(i, originalFunction.params[i], globalNamer, state),
+    for (var i = 0; i < originalParams.length; ++i)
+      _transformParam(i, originalParams[i], globalNamer, state),
   ];
 
   final localNamer = UniqueNamer();
@@ -109,7 +181,7 @@ MethodDeclaration _transformFunction(
   );
 
   final transformedMethod = MethodDeclaration(
-    id: originalFunction.id,
+    id: id,
     name: wrapperMethodName,
     source: originalFunction.source,
     availability: originalFunction.availability,
@@ -125,6 +197,7 @@ MethodDeclaration _transformFunction(
 
   transformedMethod.statements = _generateStatements(
     originalFunction,
+    originalParams,
     transformedMethod,
     globalNamer,
     localNamer,
@@ -174,6 +247,7 @@ String generateInvocationParams(
 
 List<String> _generateStatements(
   FunctionDeclaration originalFunction,
+  List<Parameter> originalParams,
   MethodDeclaration transformedMethod,
   UniqueNamer globalNamer,
   UniqueNamer localNamer,
@@ -184,7 +258,7 @@ List<String> _generateStatements(
 }) {
   final arguments = generateInvocationParams(
     localNamer,
-    originalFunction.params,
+    originalParams,
     transformedMethod.params,
   );
 

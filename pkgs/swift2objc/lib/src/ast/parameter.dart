@@ -11,7 +11,15 @@ class Parameter extends AstNode {
   String? internalName;
   ReferredType type;
 
-  Parameter({required this.name, this.internalName, required this.type});
+  /// Whether the parameter has a default value, so callers can omit it.
+  bool hasDefaultValue;
+
+  Parameter({
+    required this.name,
+    this.internalName,
+    required this.type,
+    this.hasDefaultValue = false,
+  });
 
   @override
   String toString() => '$name $internalName: $type';
