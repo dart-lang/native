@@ -7,6 +7,8 @@
   `includedExtensionTargets`) from `Swift2ObjCGenerator.generate()`.
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
+- Fix references to types nested more than one level deep (e.g. `A.B.C`),
+  which were missing the outer type names.
 - Fix [a bug](https://github.com/dart-lang/native/issues/4028) where caseless
   enums generated a `wrappedInstance` property and wrapper initializer.
 
