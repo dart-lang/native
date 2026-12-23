@@ -9,6 +9,7 @@ import 'package:jnigen/src/bindings/dart_generator.dart';
 import 'package:jnigen/src/bindings/linker.dart';
 import 'package:jnigen/src/bindings/renamer.dart';
 import 'package:jnigen/src/elements/elements.dart' as ast;
+import 'package:jnigen/src/util/part_file.dart';
 import 'package:test/test.dart';
 
 extension on Iterable<ast.Method> {
@@ -298,9 +299,13 @@ void main() {
     addTearDown(() => tempDirectory.deleteSync(recursive: true));
 
     final output = tempDirectory.uri.resolve('bindings.dart');
+    const preamble = '// Custom license header.\n'
+        '// coverage:ignore-file\n'
+        '// ignore_for_file: unused_element\n';
     final config = JniGenerator(
       input: Input(classes: []),
       output: Output(
+        preamble: preamble,
         dart: DartOutput(
           path: output,
           structure: OutputStructure.singleFile,
@@ -337,6 +342,59 @@ void main() {
     await classes.accept(DartGenerator(config));
 
     final content = File.fromUri(output).readAsStringSync();
+    final internalContent = File.fromUri(
+      partFileUri(output),
+    ).readAsStringSync();
+
+    expect(content, contains(preamble));
+    expect(internalContent, contains(preamble));
+
+    expect(
+      internalContent,
+      contains(r'abstract final class _$Foo$'),
+    );
+    expect(
+      content,
+      isNot(contains(r'abstract final class _$Foo$')),
+    );
+
+    for (final declaration in [
+      r'final _class =',
+      r'final _id_run =',
+      r'final _call$run =',
+      r'_$impls =',
+      r'_$invoke(',
+      r'_$invokeMethod(',
+      r'_$invokePointer =',
+    ]) {
+      expect(internalContent, contains(declaration));
+    }
+
+    for (final declaration in [
+      r'final _class =',
+      r'final _id_run =',
+      r'final _call$run =',
+      r'_$impls =',
+      r'final _$invokePointer =',
+    ]) {
+      expect(content, isNot(contains(declaration)));
+    }
+
+    expect(content, contains(r'_$Foo$._$impls'));
+    expect(content, contains(r'_$Foo$._call$run'));
+
+    expect(
+      internalContent,
+      contains(r'final class $Foo$Type$'),
+    );
+    expect(
+      content,
+      isNot(contains(r'final class $Foo$Type$')),
+    );
+    expect(
+      content,
+      contains(r'static const jni$_.JType<Foo> type = $Foo$Type$();'),
+    );
 
     expect(
       content,
@@ -344,7 +402,19 @@ void main() {
     );
     expect(
       content,
+      contains("part 'bindings.internal.dart';"),
+    );
+    expect(
+      internalContent,
+      contains("part of 'bindings.dart';"),
+    );
+    expect(
+      internalContent,
       contains('final class _FooInterface with FooInterface'),
+    );
+    expect(
+      content,
+      isNot(contains('final class _FooInterface with FooInterface')),
     );
     expect(
       content,
@@ -353,6 +423,185 @@ void main() {
     expect(
       content,
       isNot(contains(r'abstract base mixin class $Foo')),
+    );
+  });
+
+  test('Package structure emits a companion part file', () async {
+    final tempDirectory = Directory.systemTemp.createTempSync(
+      'jnigen_package_part_test_',
+    );
+    addTearDown(() => tempDirectory.deleteSync(recursive: true));
+
+    final config = JniGenerator(
+      input: Input(classes: []),
+      output: Output(
+        dart: DartOutput(
+          path: tempDirectory.uri,
+          structure: OutputStructure.packageStructure,
+        ),
+      ),
+    );
+
+    final classes = ast.Classes({
+      'com.example.Foo': ast.ClassDecl(
+        binaryName: 'com.example.Foo',
+        declKind: ast.DeclKind.classKind,
+        superclass: ast.DeclaredType.object,
+        methods: [
+          ast.Method(
+            name: 'run',
+            returnType: ast.PrimitiveType.fromJson({'name': 'void'}),
+          ),
+        ],
+      ),
+    });
+
+    await classes.accept(Linker(config));
+    classes.accept(Renamer(config));
+    await classes.accept(DartGenerator(config));
+
+    final output = tempDirectory.uri.resolve('com/example/Foo.dart');
+    final library = File.fromUri(output);
+    final part = File.fromUri(partFileUri(output));
+
+    expect(library.existsSync(), isTrue);
+    expect(part.existsSync(), isTrue);
+
+    final content = library.readAsStringSync();
+    final internalContent = part.readAsStringSync();
+
+    expect(content, contains("part 'Foo.internal.dart';"));
+    expect(internalContent, contains("part of 'Foo.dart';"));
+    expect(internalContent, contains(r'abstract final class _$Foo$'));
+    expect(content, isNot(contains(r'abstract final class _$Foo$')));
+  });
+
+  group('Part file overwrite protection', () {
+    late Directory tempDirectory;
+    late Uri output;
+    late File part;
+    late JniGenerator config;
+
+    setUp(() {
+      tempDirectory = Directory.systemTemp.createTempSync(
+        'jnigen_part_guard_test_',
+      );
+      output = tempDirectory.uri.resolve('bindings.dart');
+      part = File.fromUri(partFileUri(output));
+
+      config = JniGenerator(
+        input: Input(classes: []),
+        output: Output(
+          dart: DartOutput(
+            path: output,
+            structure: OutputStructure.singleFile,
+          ),
+        ),
+      );
+    });
+
+    tearDown(() {
+      tempDirectory.deleteSync(recursive: true);
+    });
+
+    test('Rejects a non-generated part file', () async {
+      const originalContent = '// Handwritten Dart file';
+      part.writeAsStringSync(originalContent);
+
+      await expectLater(
+        const ast.Classes({}).accept(DartGenerator(config)),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('Cannot overwrite non-generated file'),
+          ),
+        ),
+      );
+
+      expect(part.readAsStringSync(), originalContent);
+      expect(File.fromUri(output).existsSync(), isFalse);
+    });
+
+    test('Rejects a directory at the part file path', () async {
+      final directory = Directory(part.path);
+      directory.createSync();
+
+      await expectLater(
+        const ast.Classes({}).accept(DartGenerator(config)),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('not a regular file'),
+          ),
+        ),
+      );
+
+      expect(directory.existsSync(), isTrue);
+      expect(File.fromUri(output).existsSync(), isFalse);
+    });
+  });
+  test('Private field IDs and method lookups do not collide', () async {
+    final tempDirectory = Directory.systemTemp.createTempSync(
+      'jnigen_accessor_collision_test_',
+    );
+    addTearDown(() => tempDirectory.deleteSync(recursive: true));
+
+    final output = tempDirectory.uri.resolve('bindings.dart');
+
+    final config = JniGenerator(
+      input: Input(classes: []),
+      output: Output(
+        dart: DartOutput(
+          path: output,
+          structure: OutputStructure.singleFile,
+        ),
+      ),
+    );
+
+    final classes = ast.Classes({
+      'com.example.Foo': ast.ClassDecl(
+        binaryName: 'com.example.Foo',
+        declKind: ast.DeclKind.classKind,
+        superclass: ast.DeclaredType.object,
+        fields: [
+          ast.Field(
+            name: 'foo',
+            modifiers: {'static'},
+            type: ast.PrimitiveType.fromJson({'name': 'int'}),
+          ),
+        ],
+        methods: [
+          ast.Method(
+            name: 'id_foo',
+            returnType: ast.PrimitiveType.fromJson({'name': 'void'}),
+          ),
+        ],
+      ),
+    });
+
+    await classes.accept(Linker(config));
+    classes.accept(Renamer(config));
+    await classes.accept(DartGenerator(config));
+
+    final content = File.fromUri(output).readAsStringSync();
+    final internalContent =
+        File.fromUri(partFileUri(output)).readAsStringSync();
+
+    expect(
+      'final _id_foo ='.allMatches(internalContent),
+      hasLength(1),
+    );
+
+    expect(internalContent, contains(r'final _id_id_foo ='));
+    expect(internalContent, contains(r'final _call$id_foo ='));
+
+    expect(content, contains(r'_$Foo$._id_foo'));
+    expect(content, contains(r'_$Foo$._id_id_foo'));
+    expect(
+      content,
+      matches(RegExp(r'_\$Foo\$\s*\._call\$id_foo\(')),
     );
   });
 }

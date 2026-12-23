@@ -130,13 +130,13 @@ JniGenerator getConfig({
     ),
     customClassBody: {
       'com.github.dart_lang.jnigen.interfaces.MyConsumer': r'''
-  static core$_.Map<core$_.int, $MyConsumer> get $impls => _$impls;
+static core$_.Map<core$_.int, $MyConsumer> get $impls => _$MyConsumer$._$impls;
 ''',
       'com.github.dart_lang.jnigen.interfaces.MyInterface': r'''
-  static core$_.Map<core$_.int, $MyInterface> get $impls => _$impls;
+static core$_.Map<core$_.int, $MyInterface> get $impls => _$MyInterface$._$impls;
 ''',
       'com.github.dart_lang.jnigen.interfaces.MyRunnable': r'''
-  static core$_.Map<core$_.int, $MyRunnable> get $impls => _$impls;
+static core$_.Map<core$_.int, $MyRunnable> get $impls => _$MyRunnable$._$impls;
 '''
     },
   );

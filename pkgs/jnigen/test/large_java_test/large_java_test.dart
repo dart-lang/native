@@ -8,6 +8,7 @@ library;
 import 'dart:io';
 
 import 'package:jnigen/jnigen.dart';
+import 'package:jnigen/src/util/part_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -53,21 +54,29 @@ Future<void> main() async {
     await generator.generate();
 
     // Check for diffs.
-    final expPath = p.join(
-        pkgDir, 'test', 'large_java_test', 'lib', 'large_bindings.g.dart');
-    final actPath = p.join(
-        pkgDir, 'test', 'large_java_test', 'temp', 'large_bindings.g.dart');
-    if (update) {
-      print('Updating $expPath');
-      File(actPath).renameSync(expPath);
-    } else {
-      comparePaths(expPath, actPath);
-      File(actPath).deleteSync();
-    }
+    final expDir = p.join(pkgDir, 'test', 'large_java_test', 'lib');
+    final actDir = p.join(pkgDir, 'test', 'large_java_test', 'temp');
 
+    const bindingFileName = 'large_bindings.g.dart';
+
+    for (final fileName in [
+      bindingFileName,
+      partFileUri(Uri(path: bindingFileName)).pathSegments.last,
+    ]) {
+      final expPath = p.join(expDir, fileName);
+      final actPath = p.join(actDir, fileName);
+
+      if (update) {
+        print('Updating $expPath');
+        File(actPath).renameSync(expPath);
+      } else {
+        comparePaths(expPath, actPath);
+        File(actPath).deleteSync();
+      }
+    }
     // Run dart analyze.
     final analyzeResult = await Process.run(
-        'dart', ['analyze', 'test/large_java_test/lib/large_bindings.g.dart'],
+        'dart', ['analyze', 'test/large_java_test/lib'],
         workingDirectory: pkgDir);
     expect(analyzeResult.exitCode, 0,
         reason: 'Dart analysis failed:\n'
