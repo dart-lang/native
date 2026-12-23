@@ -1,5 +1,8 @@
 ## 1.1.3-wip
 
+- Avoid invoking Gradle again when the cached API summarizer in a consuming
+  project is already up to date (#3878).
+
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
 

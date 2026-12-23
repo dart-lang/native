@@ -19,15 +19,20 @@ import '../util/find_package.dart';
 import 'gradle_tools.dart';
 
 final _toolPath = join('.', '.dart_tool', 'jnigen');
-final _jarFile = join('.', 'java', 'build', 'libs', 'ApiSummarizer.jar');
+const _builtJarPath = 'java/build/libs/ApiSummarizer.jar';
 final _targetJarFile = join(_toolPath, 'ApiSummarizer.jar');
 
-/// Builds the ApiSummarizer JAR using Gradle.
-Future<void> buildApiSummarizer() async {
+Future<Uri> _packageRoot() async {
   final pkg = await findPackageRoot('jnigen');
   if (pkg == null) {
     log.fatal('package jnigen not found!');
   }
+  return pkg;
+}
+
+/// Builds the ApiSummarizer JAR using Gradle.
+Future<void> buildApiSummarizer() async {
+  final pkg = await _packageRoot();
   final gradleWrapper = await GradleTools.getGradleWExecutable();
   await Directory(_toolPath).create(recursive: true);
   final gradleArgs = [
@@ -38,26 +43,25 @@ Future<void> buildApiSummarizer() async {
     '-q' // quiet
   ];
 
-  try {
-    final gradleProc = await Process.run(
-        gradleWrapper!.toFilePath(), gradleArgs,
-        workingDirectory: _toolPath,
-        runInShell: true,
-        environment: jni_util.javaEnvironment);
-    final exitCode = gradleProc.exitCode;
-    final sourceJar = File(pkg
-        .resolve('java/build/libs/ApiSummarizer.jar')
-        .toFilePath(windows: Platform.isWindows));
+  final gradleProc = await Process.run(gradleWrapper!.toFilePath(), gradleArgs,
+      workingDirectory: _toolPath,
+      runInShell: true,
+      environment: jni_util.javaEnvironment);
+  final exitCode = gradleProc.exitCode;
+  if (exitCode == 0) {
+    await _copyJar(File.fromUri(pkg.resolve(_builtJarPath)));
+  } else {
+    printError(gradleProc.stdout);
+    printError(gradleProc.stderr);
+    printError('gradle exited with $exitCode');
+  }
+}
 
-    if (exitCode == 0) {
-      sourceJar.copySync(
-          File(_targetJarFile).uri.toFilePath(windows: Platform.isWindows));
-    } else {
-      printError(gradleProc.stdout);
-      printError(gradleProc.stderr);
-      printError('gradle exited with $exitCode');
-    }
-  } finally {}
+Future<void> _copyJar(File sourceJar) async {
+  await Directory(_toolPath).create(recursive: true);
+  final targetJar = await sourceJar.copy(_targetJarFile);
+  // File.copy doesn't preserve timestamps on every platform.
+  await targetJar.setLastModified(await sourceJar.lastModified());
 }
 
 /// Builds the ApiSummarizer JAR if it has not been built or is stale.
@@ -66,23 +70,29 @@ Future<void> buildSummarizerIfNotExists({bool force = false}) async {
   // will start building summarizer at once. Introduce a locking mechnanism so
   // that when one process is building summarizer JAR, other process waits using
   // exponential backoff.
-  final jarExists = await File(_jarFile).exists();
-  final targetJarExists = await File(_targetJarFile).exists();
-  final isJarStale = jarExists &&
-      await isPackageModifiedAfter(
-          'jnigen', await File(_jarFile).lastModified(), 'java/');
-  if (isJarStale) {
-    log.info('Rebuilding ApiSummarizer component since sources '
-        'have changed. This might take some time.');
-  }
-  if (!jarExists) {
+  final pkg = await _packageRoot();
+  final sourceJar = File.fromUri(pkg.resolve(_builtJarPath));
+  final built = await sourceJar.stat();
+  if (force) {
+    log.info('Rebuilding ApiSummarizer component as requested.');
+  } else if (built.type != FileSystemEntityType.file) {
     log.info('Building ApiSummarizer component. '
         'This might take some time. '
         'The build will be cached for subsequent runs.');
-  }
-  if (!jarExists || !targetJarExists || isJarStale || force) {
-    await buildApiSummarizer();
+  } else if (await isPackageModifiedAfter('jnigen', built.modified, 'java/')) {
+    log.info('Rebuilding ApiSummarizer component since sources '
+        'have changed. This might take some time.');
   } else {
-    log.info('ApiSummarizer.jar exists. Skipping build..');
+    final target = await File(_targetJarFile).stat();
+    if (target.type != FileSystemEntityType.file ||
+        target.modified != built.modified ||
+        target.size != built.size) {
+      log.info('Copying the existing ApiSummarizer.jar to the project.');
+      await _copyJar(sourceJar);
+    } else {
+      log.info('ApiSummarizer.jar exists. Skipping build..');
+    }
+    return;
   }
+  await buildApiSummarizer();
 }
