@@ -12,6 +12,7 @@ import 'nestable_declaration.dart';
 import 'property_declaration.dart';
 import 'protocol_declaration.dart';
 import 'referred_type.dart';
+import 'subscript_declaration.dart';
 
 /// Describes the declaration of a Swift struct.
 class StructDeclaration extends AstNode implements CompoundDeclaration {
@@ -35,6 +36,9 @@ class StructDeclaration extends AstNode implements CompoundDeclaration {
 
   @override
   List<MethodDeclaration> methods;
+
+  @override
+  List<SubscriptDeclaration> subscripts;
 
   @override
   List<DeclaredType<ProtocolDeclaration>> conformedProtocols;
@@ -65,6 +69,7 @@ class StructDeclaration extends AstNode implements CompoundDeclaration {
     required this.availability,
     this.properties = const [],
     this.methods = const [],
+    this.subscripts = const [],
     this.initializers = const [],
     this.conformedProtocols = const [],
     this.typeParams = const [],
@@ -82,6 +87,7 @@ class StructDeclaration extends AstNode implements CompoundDeclaration {
     super.visitChildren(visitor);
     visitor.visitAll(properties);
     visitor.visitAll(methods);
+    visitor.visitAll(subscripts);
     visitor.visitAll(conformedProtocols);
     visitor.visitAll(typeParams);
     visitor.visitAll(initializers);

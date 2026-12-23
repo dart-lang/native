@@ -29,6 +29,7 @@ export 'protocol_conformable.dart';
 export 'protocol_declaration.dart';
 export 'referred_type.dart';
 export 'struct_declaration.dart';
+export 'subscript_declaration.dart';
 export 'type_parameterizable.dart';
 export 'typealias_declaration.dart';
 export 'variable_declaration.dart';
