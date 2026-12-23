@@ -10,7 +10,6 @@ import 'dart:io';
 import 'package:args/args.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
-import 'package:swift2objc/src/ast/ast.dart';
 import 'package:swift2objc/swift2objc.dart';
 import 'package:test/test.dart';
 
@@ -29,7 +28,7 @@ void main([List<String>? args]) {
     void filterTest(
       String name,
       String expectedOutputFile,
-      bool Function(Declaration declaration) include,
+      List<Visitor> visitors,
     ) {
       test(name, () async {
         final output = p.join(thisDir, expectedOutputFile);
@@ -45,7 +44,7 @@ void main([List<String>? args]) {
           outputFile: Uri.file(actualOutputFile),
           tempDir: Directory(tempDir).uri,
           preamble: '// Test preamble text',
-          include: include,
+          visitors: visitors,
         ).generate(logger: Logger.root);
 
         if (regen) {
@@ -60,56 +59,91 @@ void main([List<String>? args]) {
       }, timeout: const Timeout(Duration(minutes: 5)));
     }
 
-    filterTest(
-      'A: Filtering by name',
-      'filter_test_output_a.swift',
-      (declaration) => declaration.name == 'Engine',
-    );
+    filterTest('A: Filtering by name', 'filter_test_output_a.swift', [
+      includeByName({'Engine'}),
+    ]);
 
-    filterTest(
-      'B: Filtering by type',
-      'filter_test_output_b.swift',
-      (declaration) => declaration is ClassDeclaration,
-    );
+    filterTest('B: Filtering by type', 'filter_test_output_b.swift', [
+      Visitor(classDecl: (c) => c.isIncluded = true),
+    ]);
 
-    filterTest(
-      'C: Nonexistent declaration',
-      'filter_test_output_c.swift',
-      (declaration) => declaration.name == 'Ship',
-    );
+    filterTest('C: Nonexistent declaration', 'filter_test_output_c.swift', [
+      includeByName({'Ship'}),
+    ]);
 
-    filterTest(
-      'D: Stubbed declarations',
-      'filter_test_output_d.swift',
-      (declaration) => declaration.name == 'Vehicle',
-    );
+    filterTest('D: Stubbed declarations', 'filter_test_output_d.swift', [
+      includeByName({'Vehicle'}),
+    ]);
 
     // Parent should be stubbed.
     filterTest(
       'E: Nested declarations, child included, parent excluded',
       'filter_test_output_e.swift',
-      (declaration) => declaration.name == 'Door',
+      [
+        includeByName({'Door'}),
+      ],
     );
 
     // Parent should be stubbed.
     filterTest(
       'F: Nested declarations, child stubbed, parent excluded',
       'filter_test_output_f.swift',
-      (declaration) => declaration.name == 'openDoor',
+      [
+        includeByName({'openDoor'}),
+      ],
     );
 
     // Child should be stubbed.
     filterTest(
       'G: Nested declarations, child excluded, parent included',
       'filter_test_output_g.swift',
-      (declaration) => declaration.name == 'Garage',
+      [
+        includeByName({'Garage'}),
+      ],
     );
 
     // Child should be omitted.
     filterTest(
       'H: Nested declarations, child excluded, parent stubbed',
       'filter_test_output_h.swift',
-      (declaration) => declaration.name == 'listGarageVehicles',
+      [
+        includeByName({'listGarageVehicles'}),
+      ],
+    );
+
+    test(
+      'Empty visitors logs severe error and produces empty wrapper',
+      () async {
+        final actualOutputFile = p.join(tempDir, 'empty_visitors.g.swift');
+        final records = <LogRecord>[];
+        final logger = Logger.detached('empty_visitors_test')
+          ..level = Level.ALL;
+        logger.onRecord.listen(records.add);
+
+        await Swift2ObjCGenerator(
+          inputs: [
+            FilesInputConfig(files: [Uri.file(inputFile)]),
+          ],
+          outputFile: Uri.file(actualOutputFile),
+          tempDir: Directory(tempDir).uri,
+          preamble: '// Test preamble text',
+          visitors: const [],
+        ).generate(logger: logger);
+
+        final severeLogs = records
+            .where((r) => r.level == Level.SEVERE)
+            .map((r) => r.message)
+            .toList();
+        expect(severeLogs, contains(contains('No visitors were provided')));
+
+        final actualOutput = File(actualOutputFile).readAsStringSync();
+        final expectedOutput = File(
+          p.join(thisDir, 'filter_test_output_c.swift'),
+        ).readAsStringSync();
+        expectString(actualOutput, expectedOutput);
+        await expectValidSwift([inputFile, actualOutputFile]);
+      },
+      timeout: const Timeout(Duration(minutes: 5)),
     );
   });
 }

@@ -1,5 +1,7 @@
 ## 24.0.0-wip
 
+- __Breaking change__: Make `FfiGenerator.visitors` required, and log a severe
+  error from `FfiGenerator.generate()` when `visitors` is empty.
 - __Breaking change__: Generate `Object?` instead of `Object` for `Dart_Handle`
   (`ffi.Handle`) (#3995).
 - Add `target`, `sdk`, and `enableModules` options to `ObjectiveC` for targeting

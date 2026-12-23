@@ -60,6 +60,14 @@ abstract base class HasMembers extends AstNode {
   List<Initializer> get initializers;
 }
 
+List<R> _buildAvailableMembers<T extends internal.Declaration, R>(
+  Iterable<T> decls,
+  R Function(T) build,
+) => List.unmodifiable([
+  for (final d in decls.sortedById())
+    if (!d.isUnconditionallyUnavailable) build(d),
+]);
+
 extension on HasMembers {
   void _acceptCommonMembers(Visitor visitor) {
     visitor.visitAll(properties);
@@ -77,18 +85,21 @@ abstract base class Compound extends DeclNode implements HasMembers {
   final Compound? parent;
 
   @override
-  late final List<Property> properties = List.unmodifiable(
-    _compound.properties.sortedById().map((p) => Property._(this, p)),
+  late final List<Property> properties = _buildAvailableMembers(
+    _compound.properties,
+    (p) => Property._(this, p),
   );
 
   @override
-  late final List<Method> methods = List.unmodifiable(
-    _compound.methods.sortedById().map((m) => Method._(this, m)),
+  late final List<Method> methods = _buildAvailableMembers(
+    _compound.methods,
+    (m) => Method._(this, m),
   );
 
   @override
-  late final List<Initializer> initializers = List.unmodifiable(
-    _compound.initializers.sortedById().map((i) => Initializer._(this, i)),
+  late final List<Initializer> initializers = _buildAvailableMembers(
+    _compound.initializers,
+    (i) => Initializer._(this, i),
   );
 
   late final List<Compound> _nestedDeclarations;
@@ -154,10 +165,9 @@ final class Struct extends Compound {
 /// A Swift enum declaration.
 final class EnumClass extends Compound {
   /// The cases belonging to this enum.
-  late final List<EnumCase> cases = List.unmodifiable(
-    (_compound as internal.EnumDeclaration).cases.sortedById().map(
-      (c) => EnumCase._(this, c),
-    ),
+  late final List<EnumCase> cases = _buildAvailableMembers(
+    (_compound as internal.EnumDeclaration).cases,
+    (c) => EnumCase._(this, c),
   );
 
   EnumClass._(internal.EnumDeclaration super._compound, {super.parent})
@@ -178,18 +188,21 @@ final class Extension extends HasMembers {
   final Compound extendedType;
 
   @override
-  late final List<Property> properties = List.unmodifiable(
-    _extension.properties.sortedById().map((p) => Property._(this, p)),
+  late final List<Property> properties = _buildAvailableMembers(
+    _extension.properties,
+    (p) => Property._(this, p),
   );
 
   @override
-  late final List<Method> methods = List.unmodifiable(
-    _extension.methods.sortedById().map((m) => Method._(this, m)),
+  late final List<Method> methods = _buildAvailableMembers(
+    _extension.methods,
+    (m) => Method._(this, m),
   );
 
   @override
-  late final List<Initializer> initializers = List.unmodifiable(
-    _extension.initializers.sortedById().map((i) => Initializer._(this, i)),
+  late final List<Initializer> initializers = _buildAvailableMembers(
+    _extension.initializers,
+    (i) => Initializer._(this, i),
   );
 
   Extension._(this._extension, {required this.extendedType}) : super._();

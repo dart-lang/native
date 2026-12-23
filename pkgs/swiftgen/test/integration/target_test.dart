@@ -113,6 +113,15 @@ public class TestIOSHelper {
           tempModuleName: 'ios_helper',
         ),
       ],
+      visitors: [
+        Visitor(
+          classDecl: (node) {
+            if (node.name.startsWith('TestIOS')) {
+              node.isIncluded = true;
+            }
+          },
+        ),
+      ],
       output: Output(
         swiftWrapperFile: SwiftWrapperFile(path: wrapperFile.uri),
         module: 'ios_target',

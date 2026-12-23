@@ -690,6 +690,163 @@ void main() {
       expectUnmodifiable(f.outer.initializers.first.params);
       expectUnmodifiable(f.myEnum.cases.first.params);
     });
+
+    test('excludes unconditionally unavailable declarations, nested types, '
+        'members, and extensions targeting unavailable compounds', () {
+      final unavail = [
+        internal.AvailabilityInfo(
+          domain: '*',
+          unavailable: true,
+          introduced: null,
+          deprecated: null,
+          obsoleted: null,
+        ),
+      ];
+
+      final availInUnavail = makeClass('AvailInUnavail');
+      final unavailClass = makeClass(
+        'UnavailClass',
+        availability: unavail,
+        nestedDeclarations: [availInUnavail],
+      );
+      availInUnavail.nestingParent = unavailClass;
+
+      final unavailStruct = makeStruct('UnavailStruct', availability: unavail);
+      final unavailEnum = makeEnum('UnavailEnum', availability: unavail);
+      final unavailFunc = makeGlobalFunc('unavailFunc', availability: unavail);
+      final unavailGlobal = makeGlobalVar(
+        'unavailGlobal',
+        availability: unavail,
+      );
+
+      final extOnUnavail = makeExtension(unavailClass);
+      final extOnNestedInUnavail = makeExtension(availInUnavail);
+
+      final unavailNested = makeClass('UnavailNested', availability: unavail);
+      final extOnUnavailNested = makeExtension(unavailNested);
+      final availNested = makeClass('AvailNested');
+
+      final availClass = makeClass(
+        'AvailClass',
+        properties: [
+          makeProp(
+            'c:AvailClass:badProp',
+            'badProp',
+            internal.intType,
+            availability: unavail,
+          ),
+          makeProp('c:AvailClass:goodProp', 'goodProp', internal.intType),
+        ],
+        methods: [
+          makeMethod(
+            'c:AvailClass:badMethod',
+            'badMethod',
+            internal.voidType,
+            availability: unavail,
+          ),
+          makeMethod(
+            'c:AvailClass:goodMethod',
+            'goodMethod',
+            internal.voidType,
+          ),
+        ],
+        initializers: [
+          makeInit('c:AvailClass:badInit', availability: unavail),
+          makeInit('c:AvailClass:goodInit'),
+        ],
+        nestedDeclarations: [unavailNested, availNested],
+      );
+      unavailNested.nestingParent = availClass;
+      availNested.nestingParent = availClass;
+
+      final unavailExt = makeExtension(availClass, availability: unavail);
+      final availExt = makeExtension(
+        availClass,
+        properties: [
+          makeProp(
+            'c:AvailClass:badExtProp',
+            'badExtProp',
+            internal.intType,
+            availability: unavail,
+            isExtensionMember: true,
+          ),
+          makeProp(
+            'c:AvailClass:goodExtProp',
+            'goodExtProp',
+            internal.intType,
+            isExtensionMember: true,
+          ),
+        ],
+        methods: [
+          makeMethod(
+            'c:AvailClass:badExtMethod',
+            'badExtMethod',
+            internal.voidType,
+            availability: unavail,
+            isExtensionMember: true,
+          ),
+          makeMethod(
+            'c:AvailClass:goodExtMethod',
+            'goodExtMethod',
+            internal.voidType,
+            isExtensionMember: true,
+          ),
+        ],
+        initializers: [
+          makeInit(
+            'c:AvailClass:badExtInit',
+            availability: unavail,
+            isExtensionMember: true,
+          ),
+          makeInit('c:AvailClass:goodExtInit', isExtensionMember: true),
+        ],
+      );
+
+      final availEnum = makeEnum(
+        'AvailEnum',
+        cases: [
+          makeEnumCase('e:AvailEnum:badCase', 'badCase', availability: unavail),
+          makeEnumCase('e:AvailEnum:goodCase', 'goodCase'),
+        ],
+      );
+
+      final roots = buildPublicAst([
+        unavailClass,
+        availInUnavail,
+        unavailStruct,
+        unavailEnum,
+        unavailFunc,
+        unavailGlobal,
+        extOnUnavail,
+        extOnNestedInUnavail,
+        extOnUnavailNested,
+        unavailNested,
+        unavailExt,
+        availClass,
+        availExt,
+        availEnum,
+      ]);
+
+      expect(roots, hasLength(3));
+      final cls = roots.whereType<ClassDecl>().single;
+      expect(cls.originalName, 'AvailClass');
+      expect(cls.properties.map((p) => p.originalName), ['goodProp']);
+      expect(cls.methods.map((m) => m.originalName), ['goodMethod']);
+      expect(cls.initializers.map((i) => i.usr), ['c:AvailClass:goodInit']);
+      expect(cls.nestedDeclarations.map((n) => n.originalName), [
+        'AvailNested',
+      ]);
+
+      final ext = roots.whereType<Extension>().single;
+      expect(ext.extendedType, same(cls));
+      expect(ext.properties.map((p) => p.originalName), ['goodExtProp']);
+      expect(ext.methods.map((m) => m.originalName), ['goodExtMethod']);
+      expect(ext.initializers.map((i) => i.usr), ['c:AvailClass:goodExtInit']);
+
+      final enm = roots.whereType<EnumClass>().single;
+      expect(enm.originalName, 'AvailEnum');
+      expect(enm.cases.map((c) => c.originalName), ['goodCase']);
+    });
   });
 
   group('inclusion mutations', () {

@@ -22,6 +22,7 @@ void main() {
     final config = FfiGenerator(
       output: Output(dart: DartOutput(path: Uri.file('unused'))),
       objectiveC: const ObjectiveC(),
+      visitors: const [],
     );
     late Context context;
     final voidType = NativeType(SupportedNativeType.voidType);
