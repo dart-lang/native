@@ -8,6 +8,7 @@ import 'package:swift2objc/src/config.dart';
 ClassDeclaration makeClass(
   String name, {
   InputConfig? source,
+  List<AvailabilityInfo> availability = const [],
   List<PropertyDeclaration> properties = const [],
   List<MethodDeclaration> methods = const [],
   List<InitializerDeclaration> initializers = const [],
@@ -18,7 +19,7 @@ ClassDeclaration makeClass(
   id: 'c:$name',
   name: name,
   source: source,
-  availability: const [],
+  availability: availability,
   properties: properties,
   methods: methods,
   initializers: initializers,
@@ -30,6 +31,7 @@ ClassDeclaration makeClass(
 StructDeclaration makeStruct(
   String name, {
   InputConfig? source,
+  List<AvailabilityInfo> availability = const [],
   List<PropertyDeclaration> properties = const [],
   List<MethodDeclaration> methods = const [],
   List<InitializerDeclaration> initializers = const [],
@@ -40,7 +42,7 @@ StructDeclaration makeStruct(
   id: 's:$name',
   name: name,
   source: source,
-  availability: const [],
+  availability: availability,
   properties: properties,
   methods: methods,
   initializers: initializers,
@@ -52,6 +54,7 @@ StructDeclaration makeStruct(
 EnumDeclaration makeEnum(
   String name, {
   InputConfig? source,
+  List<AvailabilityInfo> availability = const [],
   List<EnumCaseDeclaration> cases = const [],
   List<PropertyDeclaration> properties = const [],
   List<MethodDeclaration> methods = const [],
@@ -63,7 +66,7 @@ EnumDeclaration makeEnum(
   id: 'e:$name',
   name: name,
   source: source,
-  availability: const [],
+  availability: availability,
   cases: cases,
   properties: properties,
   methods: methods,
@@ -100,13 +103,14 @@ ProtocolDeclaration makeProtocol(
 EnumCaseDeclaration makeEnumCase(
   String id,
   String name, {
+  List<AvailabilityInfo> availability = const [],
   List<EnumCaseParam> params = const [],
   bool isIncluded = true,
 }) => EnumCaseDeclaration(
   id: id,
   name: name,
   source: null,
-  availability: const [],
+  availability: availability,
   params: params,
   isIncluded: isIncluded,
 );
@@ -115,6 +119,7 @@ PropertyDeclaration makeProp(
   String id,
   String name,
   ReferredType type, {
+  List<AvailabilityInfo> availability = const [],
   bool hasSetter = false,
   bool hasExplicitGetter = true,
   bool isStatic = false,
@@ -124,7 +129,7 @@ PropertyDeclaration makeProp(
   id: id,
   name: name,
   source: null,
-  availability: const [],
+  availability: availability,
   type: type,
   hasSetter: hasSetter,
   hasExplicitGetter: hasExplicitGetter,
@@ -137,6 +142,7 @@ MethodDeclaration makeMethod(
   String id,
   String name,
   ReferredType returnType, {
+  List<AvailabilityInfo> availability = const [],
   List<Parameter> params = const [],
   bool isExtensionMember = false,
   bool isIncluded = true,
@@ -144,7 +150,7 @@ MethodDeclaration makeMethod(
   id: id,
   name: name,
   source: null,
-  availability: const [],
+  availability: availability,
   returnType: returnType,
   params: params,
   isExtensionMember: isExtensionMember,
@@ -153,13 +159,14 @@ MethodDeclaration makeMethod(
 
 InitializerDeclaration makeInit(
   String id, {
+  List<AvailabilityInfo> availability = const [],
   List<Parameter> params = const [],
   bool isExtensionMember = false,
   bool isIncluded = true,
 }) => InitializerDeclaration(
   id: id,
   source: null,
-  availability: const [],
+  availability: availability,
   params: params,
   hasObjCAnnotation: false,
   isOverriding: false,
@@ -173,6 +180,7 @@ InitializerDeclaration makeInit(
 ExtensionDeclaration makeExtension(
   Declaration target, {
   InputConfig? source,
+  List<AvailabilityInfo> availability = const [],
   List<PropertyDeclaration> properties = const [],
   List<MethodDeclaration> methods = const [],
   List<InitializerDeclaration> initializers = const [],
@@ -181,7 +189,7 @@ ExtensionDeclaration makeExtension(
   id: '${target.id}:ext',
   name: target.name,
   source: source,
-  availability: const [],
+  availability: availability,
   extendedType: target.asDeclaredType,
   properties: properties,
   methods: methods,
@@ -192,13 +200,14 @@ ExtensionDeclaration makeExtension(
 GlobalFunctionDeclaration makeGlobalFunc(
   String name, {
   InputConfig? source,
+  List<AvailabilityInfo> availability = const [],
   ReferredType? returnType,
   bool isIncluded = false,
 }) => GlobalFunctionDeclaration(
   id: 'gf:$name',
   name: name,
   source: source,
-  availability: const [],
+  availability: availability,
   params: const [],
   returnType: returnType ?? intType,
   isIncluded: isIncluded,
@@ -207,13 +216,14 @@ GlobalFunctionDeclaration makeGlobalFunc(
 GlobalVariableDeclaration makeGlobalVar(
   String name, {
   InputConfig? source,
+  List<AvailabilityInfo> availability = const [],
   ReferredType? type,
   bool isIncluded = false,
 }) => GlobalVariableDeclaration(
   id: 'gv:$name',
   name: name,
   source: source,
-  availability: const [],
+  availability: availability,
   type: type ?? intType,
   isConstant: true,
   throws: false,

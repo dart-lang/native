@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
-import 'package:swift2objc/src/ast/ast.dart';
+import 'package:swift2objc/src/ast/ast.dart' hide Visitor;
 import 'package:swift2objc/src/context.dart';
 import 'package:swift2objc/src/parser/json.dart';
 import 'package:swift2objc/src/parser/parser.dart';
@@ -877,6 +877,94 @@ void main() {
       );
 
       expect(result, isEmpty);
+    });
+
+    test('visitors never see top-level unavailable declarations, their nested '
+        'types, or extensions targeting them', () {
+      final availClass = _makeClass('AvailClass');
+      final nestedInUnavail = _makeClass('NestedInUnavail');
+      final unavailClass = _makeClass(
+        'UnavailClass',
+        availability: [_unconditionallyUnavailable],
+        nestedDeclarations: [nestedInUnavail],
+      );
+      nestedInUnavail.nestingParent = unavailClass;
+
+      final unavailStruct = _makeStruct(
+        'UnavailStruct',
+        availability: [_unconditionallyUnavailable],
+      );
+      final unavailEnum = _makeEnum(
+        'UnavailEnum',
+        availability: [_unconditionallyUnavailable],
+      );
+      final unavailFunc = GlobalFunctionDeclaration(
+        id: 'f:unavailFunc',
+        name: 'unavailFunc',
+        source: null,
+        availability: [_unconditionallyUnavailable],
+        params: [],
+        returnType: intType,
+      );
+      final unavailVar = GlobalVariableDeclaration(
+        id: 'v:unavailVar',
+        name: 'unavailVar',
+        source: null,
+        availability: [_unconditionallyUnavailable],
+        type: intType,
+        isConstant: true,
+        throws: false,
+        async: false,
+      );
+      final unavailExtOnAvail = _makeExtension(
+        availClass,
+        availability: [_unconditionallyUnavailable],
+      );
+      final extOnUnavail = _makeExtension(unavailClass);
+      final extOnNestedInUnavail = _makeExtension(nestedInUnavail);
+
+      final visited = <String>[];
+      final result = transform(
+        context,
+        [
+          availClass,
+          unavailClass,
+          nestedInUnavail,
+          unavailStruct,
+          unavailEnum,
+          unavailFunc,
+          unavailVar,
+          unavailExtOnAvail,
+          extOnUnavail,
+          extOnNestedInUnavail,
+        ],
+        visitors: [
+          Visitor(
+            compound: (node) {
+              visited.add('Compound:${node.originalName}');
+              node.isIncluded = true;
+            },
+            func: (node) {
+              visited.add('Func:${node.originalName}');
+              node.isIncluded = true;
+            },
+            global: (node) {
+              visited.add('Global:${node.originalName}');
+              node.isIncluded = true;
+            },
+            extension: (node) {
+              visited.add('Extension:${node.extendedType.originalName}');
+              node.isIncluded = true;
+            },
+          ),
+        ],
+      );
+
+      expect(visited, equals(['Compound:AvailClass']));
+      expect(
+        result.whereType<ClassDeclaration>().map((c) => c.name),
+        equals(['AvailClassWrapper']),
+      );
     });
   });
 

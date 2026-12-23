@@ -34,6 +34,11 @@ class SwiftGenerator {
   /// and nested declarations default to `isIncluded = false` (set
   /// `isIncluded = true` to include them), while members of an included type
   /// default to `isIncluded = true` (set `isIncluded = false` to exclude them).
+  ///
+  /// If all your inputs are [ObjCCompatibleSwiftFileInput], this field is
+  /// ignored. Otherwise, when using [SwiftFileInput] or [SwiftModuleInput],
+  /// this list must include at least one visitor that sets `isIncluded = true`
+  /// on the declarations to include.
   final List<swift2objc.Visitor> visitors;
 
   /// Configuration for the output files.

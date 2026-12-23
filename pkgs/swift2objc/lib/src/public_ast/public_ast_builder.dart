@@ -6,9 +6,9 @@ part of 'public_ast.dart';
 
 /// Builds public [AstNode] wrappers from parsed internal declarations.
 ///
-/// Built-in declarations are excluded. [Compound] wrappers are cached so that
-/// [Extension.extendedType] and nested [Compound.parent] references share the
-/// exact same wrapper instance.
+/// Built-in and unconditionally unavailable declarations are excluded.
+/// [Compound] wrappers are cached so that [Extension.extendedType] and nested
+/// [Compound.parent] references share the exact same wrapper instance.
 List<AstNode> buildPublicAst(Iterable<internal.Declaration> declarations) {
   final compounds = <internal.CompoundDeclaration, Compound>{};
 
@@ -16,6 +16,8 @@ List<AstNode> buildPublicAst(Iterable<internal.Declaration> declarations) {
     internal.CompoundDeclaration decl, {
     Compound? parent,
   }) {
+    if (decl.isUnconditionallyUnavailable) return null;
+
     final existing = compounds[decl];
     if (existing != null) return existing;
 
@@ -40,19 +42,21 @@ List<AstNode> buildPublicAst(Iterable<internal.Declaration> declarations) {
     return node;
   }
 
-  final nonBuiltIn = declarations.where((d) => !d.isBuiltIn).sortedById();
+  final visibleDecls = declarations
+      .where((d) => !d.isBuiltIn && !d.isUnconditionallyUnavailable)
+      .sortedById();
 
   // First pass: register top-level compounds (and recursively their nested
   // compounds) so extensions resolve to the same Compound instance and nested
   // compounds preserve their parent regardless of ordering.
-  for (final decl in nonBuiltIn) {
+  for (final decl in visibleDecls) {
     if (decl is internal.CompoundDeclaration && decl.nestingParent == null) {
       buildCompound(decl);
     }
   }
 
   return [
-    for (final decl in nonBuiltIn)
+    for (final decl in visibleDecls)
       ?switch (decl) {
         final internal.CompoundDeclaration c when c.nestingParent == null =>
           compounds[c],
