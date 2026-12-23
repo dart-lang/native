@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
-import 'package:swift2objc/src/ast/ast.dart';
+import 'package:swift2objc/src/ast/ast.dart' hide Visitor;
 import 'package:swift2objc/src/context.dart';
 import 'package:swift2objc/src/parser/json.dart';
 import 'package:swift2objc/src/parser/parser.dart';
@@ -305,7 +305,7 @@ List<Declaration> _parseAndTransformSymbolgraph(
       ),
     );
   final declarations = parseDeclarations(context, symbolgraph);
-  return transform(context, declarations, filter: (_) => true);
+  return transform(context, declarations, visitors: [includeAll]);
 }
 
 void main() {
@@ -395,21 +395,25 @@ void main() {
           ],
         );
 
-        final result = transform(context, [
-          availableClass,
-          unavailClass,
-          unavailStruct,
-          unavailEnum,
-          unavailFunc,
-          unavailVar,
-          unavailExt,
-          depFromClass,
-          depFromStruct,
-          depFromEnum,
-          depFromFunc,
-          depFromVar,
-          depFromExt,
-        ], filter: (d) => !d.name.startsWith('DepFrom'));
+        final result = transform(
+          context,
+          [
+            availableClass,
+            unavailClass,
+            unavailStruct,
+            unavailEnum,
+            unavailFunc,
+            unavailVar,
+            unavailExt,
+            depFromClass,
+            depFromStruct,
+            depFromEnum,
+            depFromFunc,
+            depFromVar,
+            depFromExt,
+          ],
+          visitors: [includeWhere((name) => !name.startsWith('DepFrom'))],
+        );
 
         expect(result.whereType<ExtensionDeclaration>(), isEmpty);
         expect(
@@ -586,20 +590,24 @@ void main() {
           ],
         );
 
-        final result = transform(context, [
-          hostClass,
-          hostEnum,
-          hostExt,
-          methodDep,
-          propDep,
-          initDep,
-          caseDep,
-          nestedDep,
-          extMethodParamDep,
-          extMethodReturnDep,
-          extPropDep,
-          extInitDep,
-        ], filter: (d) => !d.name.endsWith('Dep'));
+        final result = transform(
+          context,
+          [
+            hostClass,
+            hostEnum,
+            hostExt,
+            methodDep,
+            propDep,
+            initDep,
+            caseDep,
+            nestedDep,
+            extMethodParamDep,
+            extMethodReturnDep,
+            extPropDep,
+            extInitDep,
+          ],
+          visitors: [includeWhere((name) => !name.endsWith('Dep'))],
+        );
 
         final classes = result.whereType<ClassDeclaration>().toList();
         expect(
@@ -710,17 +718,23 @@ void main() {
         ],
       );
 
-      final result = transform(context, [
-        includedHost,
-        excludedHost,
-        includedHostExt,
-        excludedHostExt,
-        methodParamDep,
-        methodReturnDep,
-        propDep,
-        initDep,
-        excludedExtDep,
-      ], filter: (d) => d == includedHost);
+      final result = transform(
+        context,
+        [
+          includedHost,
+          excludedHost,
+          includedHostExt,
+          excludedHostExt,
+          methodParamDep,
+          methodReturnDep,
+          propDep,
+          initDep,
+          excludedExtDep,
+        ],
+        visitors: [
+          includeByName({'IncludedHost'}),
+        ],
+      );
 
       expect(result.whereType<ExtensionDeclaration>(), isEmpty);
       expect(
@@ -752,7 +766,7 @@ void main() {
         );
 
         final result =
-            transform(context, [struct], filter: (_) => true).single
+            transform(context, [struct], visitors: [includeAll]).single
                 as ClassDeclaration;
 
         expect(result.initializers, isEmpty);
@@ -777,11 +791,11 @@ void main() {
           availability: [_wildcardDeprecated],
         );
 
-        final result = transform(context, [
-          mixed,
-          iosUnavail,
-          deprecated,
-        ], filter: (_) => true);
+        final result = transform(
+          context,
+          [mixed, iosUnavail, deprecated],
+          visitors: [includeAll],
+        );
 
         expect(
           result.whereType<ClassDeclaration>().map((c) => c.name),
@@ -811,10 +825,11 @@ void main() {
         ],
       );
 
-      final result = transform(context, [
-        normalExtOnUnavail,
-        unavailClass,
-      ], filter: (_) => true);
+      final result = transform(
+        context,
+        [normalExtOnUnavail, unavailClass],
+        visitors: [includeAll],
+      );
 
       expect(result, isEmpty);
     });
@@ -828,7 +843,7 @@ void main() {
       );
       inner.nestingParent = outer;
 
-      final result = transform(context, [outer], filter: (_) => true);
+      final result = transform(context, [outer], visitors: [includeAll]);
 
       expect(result, isEmpty);
     });
@@ -856,13 +871,101 @@ void main() {
         ],
       );
 
-      final result = transform(context, [
-        extOnInner,
-        outer,
-        extDep,
-      ], filter: (d) => d != extDep);
+      final result = transform(
+        context,
+        [extOnInner, outer, extDep],
+        visitors: [includeWhere((name) => name != 'ExtDep')],
+      );
 
       expect(result, isEmpty);
+    });
+
+    test('visitors never see top-level unavailable declarations, their nested '
+        'types, or extensions targeting them', () {
+      final availClass = _makeClass('AvailClass');
+      final nestedInUnavail = _makeClass('NestedInUnavail');
+      final unavailClass = _makeClass(
+        'UnavailClass',
+        availability: [_unconditionallyUnavailable],
+        nestedDeclarations: [nestedInUnavail],
+      );
+      nestedInUnavail.nestingParent = unavailClass;
+
+      final unavailStruct = _makeStruct(
+        'UnavailStruct',
+        availability: [_unconditionallyUnavailable],
+      );
+      final unavailEnum = _makeEnum(
+        'UnavailEnum',
+        availability: [_unconditionallyUnavailable],
+      );
+      final unavailFunc = GlobalFunctionDeclaration(
+        id: 'f:unavailFunc',
+        name: 'unavailFunc',
+        source: null,
+        availability: [_unconditionallyUnavailable],
+        params: [],
+        returnType: intType,
+      );
+      final unavailVar = GlobalVariableDeclaration(
+        id: 'v:unavailVar',
+        name: 'unavailVar',
+        source: null,
+        availability: [_unconditionallyUnavailable],
+        type: intType,
+        isConstant: true,
+        throws: false,
+        async: false,
+      );
+      final unavailExtOnAvail = _makeExtension(
+        availClass,
+        availability: [_unconditionallyUnavailable],
+      );
+      final extOnUnavail = _makeExtension(unavailClass);
+      final extOnNestedInUnavail = _makeExtension(nestedInUnavail);
+
+      final visited = <String>[];
+      final result = transform(
+        context,
+        [
+          availClass,
+          unavailClass,
+          nestedInUnavail,
+          unavailStruct,
+          unavailEnum,
+          unavailFunc,
+          unavailVar,
+          unavailExtOnAvail,
+          extOnUnavail,
+          extOnNestedInUnavail,
+        ],
+        visitors: [
+          Visitor(
+            compound: (node) {
+              visited.add('Compound:${node.originalName}');
+              node.isIncluded = true;
+            },
+            func: (node) {
+              visited.add('Func:${node.originalName}');
+              node.isIncluded = true;
+            },
+            global: (node) {
+              visited.add('Global:${node.originalName}');
+              node.isIncluded = true;
+            },
+            extension: (node) {
+              visited.add('Extension:${node.extendedType.originalName}');
+              node.isIncluded = true;
+            },
+          ),
+        ],
+      );
+
+      expect(visited, equals(['Compound:AvailClass']));
+      expect(
+        result.whereType<ClassDeclaration>().map((c) => c.name),
+        equals(['AvailClassWrapper']),
+      );
     });
   });
 
@@ -1016,10 +1119,13 @@ void main() {
         ],
       );
 
-      final result = transform(context, [
-        host,
-        droppedDep,
-      ], filter: (d) => d == host);
+      final result = transform(
+        context,
+        [host, droppedDep],
+        visitors: [
+          includeByName({'Host'}),
+        ],
+      );
 
       expect(result.map((d) => d.name), equals(['HostWrapper']));
       final wrapper = result.whereType<ClassDeclaration>().single;
@@ -1072,7 +1178,7 @@ void main() {
       final outer = _makeClass('Outer', nestedDeclarations: [inner]);
       outer.nestedDeclarations.fillNestingParents(outer);
 
-      final result = transform(context, [outer], filter: (_) => true);
+      final result = transform(context, [outer], visitors: [includeAll]);
 
       final outerWrapper = result.whereType<ClassDeclaration>().single;
       final innerWrapper =
@@ -1477,6 +1583,7 @@ public struct StructWithUnavailComputedProp {
         inputs: [JsonFileInputConfig(jsonFile: mutatedJsonFile.uri)],
         outputFile: Uri.file(outputFile),
         tempDir: workDir.uri,
+        visitors: [includeAll],
       ).generate(logger: logger);
 
       expect(severeLogs, isEmpty);

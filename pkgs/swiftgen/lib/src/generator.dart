@@ -49,7 +49,7 @@ extension SwiftGenGenerator on SwiftGenerator {
     SwiftWrapperFile swiftWrapperFile,
   ) => swift2objc.Swift2ObjCGenerator(
     inputs: swift2objcConfigs,
-    include: include,
+    visitors: visitors,
     outputFile: swiftWrapperFile.path,
     tempDir: Uri.directory(absTempDir),
     preamble: swiftWrapperFile.preamble,
