@@ -41,7 +41,7 @@ extension Utf16Pointer on Pointer<Utf16> {
     _ensureNotNullptr('toDartString');
     final codeUnits = cast<Uint16>();
     if (length == null) {
-      return _toUnknownLengthString(codeUnits);
+      return _toKnownLengthString(codeUnits, _length(codeUnits));
     } else {
       RangeError.checkNotNegative(length, 'length');
       return _toKnownLengthString(codeUnits, length);
@@ -50,19 +50,6 @@ extension Utf16Pointer on Pointer<Utf16> {
 
   static String _toKnownLengthString(Pointer<Uint16> codeUnits, int length) =>
       String.fromCharCodes(codeUnits.asTypedList(length));
-
-  static String _toUnknownLengthString(Pointer<Uint16> codeUnits) {
-    final buffer = StringBuffer();
-    var i = 0;
-    while (true) {
-      final char = (codeUnits + i).value;
-      if (char == 0) {
-        return buffer.toString();
-      }
-      buffer.writeCharCode(char);
-      i++;
-    }
-  }
 
   static int _length(Pointer<Uint16> codeUnits) {
     var length = 0;
