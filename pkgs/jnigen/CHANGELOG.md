@@ -1,7 +1,9 @@
-## 1.1.3-wip
+## 1.2.0-wip
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
+- Add `ClassDecl.generateInterfaceImplementations` to the visitor API to allow
+  skipping interface implementation boilerplate generation.
 
 ## 1.1.2
 

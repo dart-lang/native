@@ -205,7 +205,7 @@ class _ClassRenamer implements Visitor<ClassDecl, void> {
     renamed.add(node);
 
     nameCounts[node] = {..._definedSyms};
-    if (node.declKind == DeclKind.interfaceKind) {
+    if (node.shouldGenerateInterfaceImplementations) {
       nameCounts[node]!['implement'] = 1;
       nameCounts[node]!['implementIn'] = 1;
     }
@@ -232,7 +232,7 @@ class _ClassRenamer implements Visitor<ClassDecl, void> {
       _ElementKind.klass,
     );
 
-    if (node.declKind == DeclKind.interfaceKind) {
+    if (node.shouldGenerateInterfaceImplementations) {
       final interfaceMixinName = node.userDefinedInterfaceMixinName == null
           ? '\$${node.finalName}'
           : _preprocess(node.userDefinedInterfaceMixinName!);
