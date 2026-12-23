@@ -161,6 +161,9 @@ ReferredType parseTypeAfterSeparator(
   final separatorIndex = fragments.indexWhere(
     (token) => matchFragment(token, 'text', ':'),
   );
+  if (separatorIndex == -1) {
+    throw Exception('Expected a ":" before the type in $fragments');
+  }
   final (type, suffix) = parseType(
     context,
     symbolgraph,

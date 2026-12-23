@@ -78,6 +78,15 @@ void main() {
       spelling(split('{ "kind": "typeIdentifier", "spelling": "?)" }')),
       '["?)"]',
     );
+    expect(spelling(split('{ "kind": "text", "spelling": ": " }')), '[":"]');
+    expect(
+      spelling(split('{ "kind": "text", "spelling": ": (" }')),
+      '[":", "("]',
+    );
+    expect(
+      spelling(split('{ "kind": "text", "spelling": ": (id" }')),
+      '[":", "(", "id"]',
+    );
     expect(
       spelling(split('{ "kind": "text", "spelling": " >, " }')),
       '[">", ","]',
