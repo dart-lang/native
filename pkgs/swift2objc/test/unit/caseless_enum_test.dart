@@ -15,6 +15,7 @@ import 'package:swift2objc/src/transformer/prune_uninhabited.dart';
 import 'package:swift2objc/src/transformer/transformer.dart';
 import 'package:test/test.dart';
 
+import '../utils.dart';
 import 'ast_test_utils.dart';
 
 void main() {
@@ -112,9 +113,13 @@ void main() {
         );
         nestedClass.nestingParent = caselessOuter;
 
-        final result = transform(context, [
-          caselessOuter,
-        ], filter: (d) => d.name == 'NestedApi');
+        final result = transform(
+          context,
+          [caselessOuter],
+          visitors: [
+            includeByName({'NestedApi'}),
+          ],
+        );
 
         final outerWrapper = result.whereType<ClassDeclaration>().single;
         expect(outerWrapper.name, equals('OuterNamespaceWrapper'));
@@ -134,8 +139,8 @@ void main() {
         expect(
           generated,
           contains(
-            '// This wrapper is a stub. To generate the full wrapper, '
-            'add OuterNamespace',
+            '// This wrapper is a stub. To generate the full wrapper, set\n'
+            "// isIncluded = true for OuterNamespace in your config's visitors.",
           ),
         );
         expect(
@@ -861,6 +866,39 @@ void main() {
         equals(['helperWrapper']),
       );
       expect(globalsWrapper.methods, isEmpty);
+    });
+
+    test('visitors setting isIncluded = true on uninhabited top-level globals '
+        'still prunes them', () {
+      final caseless = makeEnum('Namespace');
+      final badGlobalFunc = GlobalFunctionDeclaration(
+        id: 'gf:takeNs',
+        name: 'takeNs',
+        source: null,
+        availability: const [],
+        params: [Parameter(name: 'x', type: caseless.asDeclaredType)],
+        returnType: voidType,
+      );
+      final badGlobalVar = makeGlobalVar(
+        'nsVar',
+        type: OptionalType(caseless.asDeclaredType),
+      );
+      final okGlobalVar = makeGlobalVar('okVar');
+
+      final result = transform(
+        context,
+        [caseless, badGlobalFunc, badGlobalVar, okGlobalVar],
+        visitors: [includeAll],
+      );
+
+      final globalsWrapper = result.whereType<ClassDeclaration>().singleWhere(
+        (c) => c.name == 'GlobalsWrapper',
+      );
+      expect(globalsWrapper.methods, isEmpty);
+      expect(
+        globalsWrapper.properties.map((p) => p.name),
+        equals(['okVarWrapper']),
+      );
     });
   });
 
