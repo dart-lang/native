@@ -107,17 +107,14 @@ void main() {
       'Wind': {'gust', 'speed', 'direction'},
     };
 
-    void excludeGeneric(Compound node) {
-      if (genericTypes.contains(qualifiedName(node))) {
-        node.isIncluded = false;
-      }
-    }
-
     await generateAndVerifyAppleFramework(
       module: 'WeatherKit',
       visitor: Visitor(
-        struct: excludeGeneric,
-        enumClass: excludeGeneric,
+        compound: (node) {
+          if (genericTypes.contains(qualifiedName(node))) {
+            node.isIncluded = false;
+          }
+        },
         property: (node) {
           // Properties returning generic types:
           // https://github.com/dart-lang/native/issues/3920

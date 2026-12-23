@@ -33,7 +33,7 @@ void main() {
     await generateAndVerifyAppleFramework(
       module: 'WidgetKit',
       visitor: Visitor(
-        struct: (node) {
+        compound: (node) {
           if (genericTypes.contains(qualifiedName(node))) {
             node.isIncluded = false;
           }

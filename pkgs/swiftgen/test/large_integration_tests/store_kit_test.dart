@@ -60,28 +60,24 @@ void main() {
       'Product.PurchaseOption': {'billingPlanType', 'promotionalOffer'},
     };
 
-    void excludeCompound(Compound node) {
-      final name = qualifiedName(node);
-      if (genericTypes.contains(name) ||
-          // Backtick-escaped `Type` enum collides with Swift's `.Type`
-          // metatype.
-          name == 'SKProductDiscount.`Type`' ||
-          // Both `AdvancedCommerceProduct.PurchaseOption` and
-          // `Product.PurchaseOption` emit `@interface PurchaseOptionWrapper`
-          // in Objective-C, causing a duplicate interface error in clang:
-          // https://github.com/dart-lang/native/issues/2087
-          name == 'AdvancedCommerceProduct' ||
-          name == 'AdvancedCommerceProduct.PurchaseOption') {
-        node.isIncluded = false;
-      }
-    }
-
     await generateAndVerifyAppleFramework(
       module: 'StoreKit',
       visitor: Visitor(
-        compound: excludeCompound,
-        struct: (node) {
-          excludeCompound(node);
+        compound: (node) {
+          final name = qualifiedName(node);
+          if (genericTypes.contains(name) ||
+              // Backtick-escaped `Type` enum collides with Swift's `.Type`
+              // metatype.
+              name == 'SKProductDiscount.`Type`' ||
+              // Both `AdvancedCommerceProduct.PurchaseOption` and
+              // `Product.PurchaseOption` emit `@interface
+              // PurchaseOptionWrapper` in Objective-C, causing a duplicate
+              // interface error in clang:
+              // https://github.com/dart-lang/native/issues/2087
+              name == 'AdvancedCommerceProduct' ||
+              name == 'AdvancedCommerceProduct.PurchaseOption') {
+            node.isIncluded = false;
+          }
           // OptionSet/SetAlgebra extension methods take `Self` as a
           // parameter, which Swift rejects as covariant `Self` in a class.
           if (node.originalName == 'SKCloudServiceCapability') {

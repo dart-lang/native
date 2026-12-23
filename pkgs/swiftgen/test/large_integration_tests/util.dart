@@ -4,7 +4,6 @@
 
 import 'dart:io';
 
-import 'package:ffigen/ffigen.dart' as fg;
 import 'package:logging/logging.dart';
 import 'package:native_test_helpers/native_test_helpers.dart';
 import 'package:path/path.dart' as path;
@@ -29,6 +28,9 @@ Future<void> generateAndVerifyAppleFramework({
   Visitor? visitor,
   Target? target,
 }) async {
+  // Keep temporary outputs inside `_pkgDir` (rather than
+  // `Directory.systemTemp`) so `dart analyze` resolves the workspace
+  // `package_config.json` and `analysis_options.yaml`.
   final tempRoot = Directory(
     path.join(_pkgDir, 'test', 'large_integration_tests', 'temp'),
   )..createSync(recursive: true);
@@ -43,20 +45,7 @@ Future<void> generateAndVerifyAppleFramework({
   final wrapperFile = path.join(tempDir.path, '${module}_wrapper.swift');
   final dartFile = path.join(tempDir.path, '${module}_bindings.dart');
   final objcFile = path.join(tempDir.path, '${module}_bindings.m');
-  final objcHeaderFile = path.join(tempDir.path, '$wrapperModule.h');
   final resolvedTarget = target ?? await _hostTarget;
-
-  // Workaround for https://github.com/dart-lang/native/issues/3936:
-  // `SwiftGenerator` passes `ffigen` all headers without filtering to only the
-  // wrapper's generated `@interface`s, so read them lazily after `swiftc` emits
-  // the header.
-  late final generatedInterfaces = {
-    for (final m in RegExp(
-      r'^\s*@interface\s+(\w+)\s*:',
-      multiLine: true,
-    ).allMatches(File(objcHeaderFile).readAsStringSync()))
-      m.group(1)!,
-  };
 
   var warnings = 0;
   var errors = 0;
@@ -89,8 +78,9 @@ Future<void> generateAndVerifyAppleFramework({
             (e.extendedType.isIncluded && e.extendedType.includeExtensions),
       _ => false,
     };
+    if (!parentIncluded) return;
     totalMembers++;
-    if (parentIncluded && isIncluded) boundMembers++;
+    if (isIncluded) boundMembers++;
   }
 
   final statsVisitor = Visitor(
@@ -112,17 +102,6 @@ Future<void> generateAndVerifyAppleFramework({
       module: wrapperModule,
       dartFile: Uri.file(dartFile),
       objectiveCFile: Uri.file(objcFile),
-    ),
-    ffigen: FfiGeneratorOptions(
-      visitors: [
-        fg.Visitor(
-          objCInterface: (node) {
-            if (generatedInterfaces.contains(node.originalName)) {
-              node.isIncluded = true;
-            }
-          },
-        ),
-      ],
     ),
   ).generate(logger: logger, tempDirectory: Uri.directory(tempDir.path));
 
