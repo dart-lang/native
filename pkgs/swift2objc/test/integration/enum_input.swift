@@ -72,3 +72,63 @@ public enum TrafficLight {
         }
     }
 }
+
+// Caseless namespace enum.
+public enum Namespace {
+    public static let constantValue: Int = 42
+    public static var mutableValue: Int = 0
+
+    public static func greet(name: String) -> String {
+        return "Hello, \(name)"
+    }
+
+    public class NestedClass {
+        public init() {}
+        public func ping() -> Int { return 1 }
+    }
+
+    public struct NestedStruct {
+        public var value: Int
+        public init(value: Int) { self.value = value }
+    }
+
+    public enum NestedEnum {
+        case first, second
+    }
+
+    // Instance members on a caseless enum cannot be called and must be omitted.
+    public init?() {
+        return nil
+    }
+
+    public var instanceProp: Int {
+        return 0
+    }
+
+    public func instanceFunc() -> Int {
+        return 0
+    }
+}
+
+// Empty caseless namespace enum.
+public enum EmptyNamespace {}
+
+// Members and globals referencing a caseless enum must be skipped cleanly.
+public typealias NamespaceAlias = Namespace
+
+public class NamespaceConsumer {
+    public init() {}
+    public init(ns: Namespace?) {}
+    public var optNamespace: Namespace? = nil
+    public var arrayNamespace: Array<Namespace> = []
+    public func takeNamespace(_ x: Namespace) {}
+    public func takeOptional(_ x: Namespace?) -> Namespace? { return x }
+    public func takeInout(_ x: inout Namespace?) {}
+    public func returnTuple() -> (Int, Namespace?) { return (0, nil) }
+    public func takeAlias(_ x: NamespaceAlias) {}
+    public func takeArray(_ x: Array<Namespace>) {}
+    public func ping() -> Int { return 1 }
+}
+
+public var globalOptNamespace: Namespace? = nil
+public func globalTakeNamespace(_ x: Namespace?) -> Namespace? { return x }

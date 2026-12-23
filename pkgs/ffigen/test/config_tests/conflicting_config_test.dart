@@ -15,6 +15,7 @@ void main() {
             output: Output(dart: DartOutput(path: Uri.file('unused'))),
             cpp: const Cpp(),
             objectiveC: const ObjectiveC(),
+            visitors: const [],
           ),
           throwsA(
             isA<AssertionError>().having(

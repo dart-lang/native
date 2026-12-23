@@ -4,7 +4,6 @@
 
 import '../ast/ast.dart';
 import '../parser/utils.dart';
-import 'utils.dart';
 
 /// Synthesizes Swift's implicit memberwise initializer for structs that do not
 /// declare any explicit initializers.

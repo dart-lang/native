@@ -78,6 +78,7 @@ ${strings.compilerOptsAuto}:
         input: input,
         cpp: cpp,
         objectiveC: objectiveC,
+        visitors: const [],
       );
 
       // Overwrites defaults when appendCompilerOptions is false or omitted.
@@ -151,6 +152,7 @@ ${strings.compilerOptsAuto}:
           logger,
           FfiGenerator(
             output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
+            visitors: const [],
           ),
         );
         final dylibPath = findDylibAtDefaultLocations(logger);
@@ -170,6 +172,7 @@ ${strings.compilerOptsAuto}:
           FfiGenerator(
             output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
             objectiveC: const ObjectiveC(),
+            visitors: const [],
           ),
         );
         expect(contextObjC.compilerOpts, [
@@ -185,6 +188,7 @@ ${strings.compilerOptsAuto}:
               compilerOptions: ['-DFOO'],
               appendCompilerOptions: true,
             ),
+            visitors: const [],
           ),
         );
         expect(contextAppend.compilerOpts, [...defaultOpts, '-DFOO']);
@@ -197,6 +201,7 @@ ${strings.compilerOptsAuto}:
           FfiGenerator(
             output: Output(dart: DartOutput(path: Uri.file('unused.dart'))),
             input: const Input(compilerOptions: ['-DFOO']),
+            visitors: const [],
           ),
         );
         expect(contextOverwrite.compilerOpts, ['-DFOO']);

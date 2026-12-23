@@ -33,3 +33,23 @@ extension DeclarationExtensions on Declaration {
     return parent != null ? '${parent.fullName}.$name' : name;
   }
 }
+
+extension SortById<T extends Declaration> on Iterable<T> {
+  List<T> sortedById() => toList()
+    ..sort((T a, T b) {
+      // Sort by lineNumber ascending, with non-null before null, then by id.
+      final aLine = a.lineNumber;
+      final bLine = b.lineNumber;
+
+      if (aLine != null && bLine != null) {
+        final lineCompare = aLine.compareTo(bLine);
+        if (lineCompare != 0) return lineCompare;
+      } else if (aLine != null) {
+        return -1;
+      } else if (bLine != null) {
+        return 1;
+      }
+
+      return a.id.compareTo(b.id);
+    });
+}

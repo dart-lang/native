@@ -24,6 +24,18 @@ import Foundation
 
 }
 
+@objc public class CaselessNamespaceWrapper: NSObject {
+  @objc static public var baseValue: Int {
+    get {
+      CaselessNamespace.baseValue
+    }
+  }
+
+}
+
+@objc public class CaselessInstanceOnlyNamespaceWrapper: NSObject {
+}
+
 @objc public class MyEnumWrapper: NSObject {
   var wrappedInstance: MyEnum
 
@@ -77,6 +89,19 @@ import Foundation
 @objc extension OuterClassWrapper.InnerClassWrapper {
   @objc public func nestedExtensionFunc() -> Int {
     return wrappedInstance.nestedExtensionFunc()
+  }
+
+}
+
+@objc extension CaselessNamespaceWrapper {
+  @objc static public func extensionStaticFunc() -> Int {
+    return CaselessNamespace.extensionStaticFunc()
+  }
+
+  @objc static public var extensionStaticProp: Int {
+    get {
+      CaselessNamespace.extensionStaticProp
+    }
   }
 
 }
