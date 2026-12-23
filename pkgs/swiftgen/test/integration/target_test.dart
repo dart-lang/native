@@ -279,4 +279,223 @@ public class IncludedClass {
     expect(dartBindings, contains('extension type StubDepWrapper'));
     expect(dartBindings, isNot(contains('UnreferencedClass')));
   });
+
+  test(
+    'ObjCCompatibleSwiftFileInput without ffigen visitors logs severe error',
+    () async {
+      final tempDir = Directory.systemTemp.createTempSync(
+        'swiftgen_empty_objc_compat_',
+      );
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+
+      final swiftFile = File(p.join(tempDir.path, 'compat.swift'))
+        ..writeAsStringSync('''
+import Foundation
+
+@objc public class CompatClass: NSObject {
+  @objc public func ping() -> Int { 1 }
+}
+''');
+
+      final dartFile = File(p.join(tempDir.path, 'compat_bindings.dart'));
+      final objcFile = File(p.join(tempDir.path, 'compat_bindings.m'));
+
+      final severeLogs = <String>[];
+      final logger = Logger.detached('empty_objc_compat_test')
+        ..level = Level.ALL;
+      logger.onRecord.listen((record) {
+        if (record.level == Level.SEVERE) {
+          severeLogs.add(record.message);
+        }
+      });
+
+      await SwiftGenerator(
+        target: await Target.host(),
+        inputs: [
+          ObjCCompatibleSwiftFileInput(files: [swiftFile.uri]),
+        ],
+        output: Output(
+          module: 'compat_mod',
+          dartFile: dartFile.uri,
+          objectiveCFile: objcFile.uri,
+        ),
+      ).generate(logger: logger, tempDirectory: tempDir.uri);
+
+      expect(severeLogs, contains(contains('No visitors were provided')));
+    },
+  );
+
+  test(
+    'ffigen.visitors see default output.module and can clear or override it',
+    () async {
+      final tempDir = Directory.systemTemp.createTempSync(
+        'swiftgen_module_override_',
+      );
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+
+      final swiftFile = File(p.join(tempDir.path, 'mod_override.swift'))
+        ..writeAsStringSync('''
+import Foundation
+
+@objc public class ClearedModuleClass: NSObject {
+  @objc public func ping() -> Int { 1 }
+}
+
+@objc public class CustomModuleClass: NSObject {
+  @objc public func ping() -> Int { 2 }
+}
+''');
+
+      final dartFile = File(p.join(tempDir.path, 'mod_override_bindings.dart'));
+      final objcFile = File(p.join(tempDir.path, 'mod_override_bindings.m'));
+
+      final seenModules = <String, String?>{};
+
+      await SwiftGenerator(
+        target: await Target.host(),
+        inputs: [
+          ObjCCompatibleSwiftFileInput(files: [swiftFile.uri]),
+        ],
+        output: Output(
+          module: 'default_mod',
+          dartFile: dartFile.uri,
+          objectiveCFile: objcFile.uri,
+        ),
+        ffigen: FfiGeneratorOptions(
+          visitors: [
+            fg.Visitor(
+              objCInterface: (node) {
+                if (node.originalName == 'ClearedModuleClass') {
+                  seenModules[node.originalName] = node.module;
+                  node.isIncluded = true;
+                  node.module = null;
+                } else if (node.originalName == 'CustomModuleClass') {
+                  seenModules[node.originalName] = node.module;
+                  node.isIncluded = true;
+                  node.module = 'CustomModule';
+                }
+              },
+            ),
+          ],
+        ),
+      ).generate(logger: null, tempDirectory: tempDir.uri);
+
+      expect(seenModules, {
+        'ClearedModuleClass': 'default_mod',
+        'CustomModuleClass': 'default_mod',
+      });
+
+      final dartBindings = dartFile.readAsStringSync();
+      expect(dartBindings, contains('"ClearedModuleClass"'));
+      expect(dartBindings, isNot(contains('"default_mod.ClearedModuleClass"')));
+      expect(dartBindings, contains('"CustomModule.CustomModuleClass"'));
+      expect(dartBindings, isNot(contains('"default_mod.CustomModuleClass"')));
+    },
+  );
+
+  test('Auto-bridges generated SWIFT_EXTENSION categories on stubbed and '
+      'included classes', () async {
+    final tempRoot = Directory(p.join(pkgDir, 'test/integration/temp'))
+      ..createSync(recursive: true);
+    final tempDir = tempRoot.createTempSync('swiftgen_extension_autobridge_');
+    addTearDown(() => tempDir.deleteSync(recursive: true));
+
+    final swiftFile = File(p.join(tempDir.path, 'ext.swift'))
+      ..writeAsStringSync('''
+import Foundation
+
+public class StubbedHost {
+  public var value: Int
+  public init(value: Int) {
+    self.value = value
+  }
+}
+
+public extension StubbedHost {
+  func extInstanceMethod() -> Int {
+    return value + 1
+  }
+
+  static func extStaticMethod() -> Int {
+    return 42
+  }
+}
+
+public struct IncludedHost {
+  public var value: Int
+  public init(value: Int) {
+    self.value = value
+  }
+}
+
+public extension IncludedHost {
+  init(doubled: Int) {
+    self.init(value: doubled * 2)
+  }
+
+  func extHelper() -> Int {
+    return value + 10
+  }
+}
+''');
+
+    final wrapperFile = File(p.join(tempDir.path, 'ext_wrapper.swift'));
+    final dartFile = File(p.join(tempDir.path, 'ext_bindings.dart'));
+    final objcFile = File(p.join(tempDir.path, 'ext_bindings.m'));
+
+    await SwiftGenerator(
+      target: await Target.host(),
+      inputs: [
+        SwiftFileInput(files: [swiftFile.uri], tempModuleName: 'ext_mod'),
+      ],
+      visitors: [
+        Visitor(
+          struct: (node) {
+            if (node.name == 'IncludedHost') {
+              node.isIncluded = true;
+            }
+          },
+          extension: (node) {
+            node.isIncluded = true;
+          },
+        ),
+      ],
+      output: Output(
+        swiftWrapperFile: SwiftWrapperFile(path: wrapperFile.uri),
+        module: 'ext_mod',
+        dartFile: dartFile.uri,
+        objectiveCFile: objcFile.uri,
+      ),
+    ).generate(logger: null, tempDirectory: tempDir.uri);
+
+    expect(dartFile.existsSync(), isTrue);
+
+    final dartBindings = dartFile.readAsStringSync();
+    // StubbedHost is stubbed, but its extension's instance & static methods
+    // are included and the class object for StubbedHostWrapper is declared.
+    expect(dartBindings, contains('WARNING: StubbedHostWrapper is a stub.'));
+    expect(dartBindings, contains('extInstanceMethod'));
+    expect(dartBindings, contains('extStaticMethod'));
+    expect(dartBindings, contains('final _class_StubbedHostWrapper ='));
+
+    // IncludedHost has its extension's convenience init (instancetype) and
+    // instance method included.
+    expect(dartBindings, contains('extension type IncludedHostWrapper'));
+    expect(dartBindings, contains('initWithDoubled'));
+    expect(dartBindings, contains('extHelper'));
+
+    // Verify the generated Dart bindings analyze cleanly (no undeclared
+    // _class_ identifiers or type errors).
+    final analyzeResult = await Process.run(Platform.resolvedExecutable, [
+      'analyze',
+      dartFile.path,
+    ], workingDirectory: pkgDir);
+    expect(
+      analyzeResult.exitCode,
+      0,
+      reason:
+          'dart analyze failed:\n${analyzeResult.stdout}\n'
+          '${analyzeResult.stderr}',
+    );
+  });
 }

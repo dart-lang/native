@@ -418,5 +418,32 @@ void main() {
         isNot(contains('catMethod')),
       );
     });
+
+    test('included category with class method on stubbed interface includes '
+        'classObject', () {
+      final staticMethod = makeMethod(
+        'someStaticMethod',
+        voidType,
+        [],
+        isClassMethod: true,
+      );
+      final parent = makeInterface('Parent', null, [])..isIncluded = false;
+      final category = makeCategory('Category', parent, [
+        staticMethod,
+      ], isIncluded: true);
+
+      final bindings = transformBindings([parent, category], context);
+
+      expect(parent.generateAsStub, isTrue);
+      expect(bindings, contains(parent));
+      expect(bindings, contains(category));
+      expect(parent.classObject, isNotNull);
+      expect(bindings, contains(parent.classObject));
+
+      final library = Library.fromContext(bindings: bindings, context: context);
+      final generated = library.generate();
+      expect(generated, contains('final ${parent.classObject!.name} ='));
+      expect(generated, contains('someStaticMethod'));
+    });
   });
 }

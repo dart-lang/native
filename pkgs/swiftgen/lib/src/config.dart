@@ -48,7 +48,9 @@ class SwiftGenerator {
   ///
   /// Any `swift2objc`-generated wrappers are automatically included before
   /// [FfiGeneratorOptions.visitors] runs, so custom visitors can still
-  /// override or customize them.
+  /// override or customize them. Declarations from
+  /// [ObjCCompatibleSwiftFileInput] are not automatically included; include
+  /// them explicitly via [FfiGeneratorOptions.visitors].
   final FfiGeneratorOptions ffigen;
 
   const SwiftGenerator({

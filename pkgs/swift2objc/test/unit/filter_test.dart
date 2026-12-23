@@ -49,6 +49,7 @@ void main([List<String>? args]) {
         ).generate(logger: Logger.root);
 
         expect(result.includedInterfaces, expectedIncluded);
+        expect(result.includedExtensionTargets, isEmpty);
 
         if (regen) {
           File(actualOutputFile).copySync(output);
@@ -206,6 +207,81 @@ public class TupleHost {
       expect(
         result.includedInterfaces,
         unorderedEquals(['TupleHostWrapper', startsWith('Tuple_')]),
+      );
+      expect(result.includedExtensionTargets, isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 5)));
+
+    test('Extension targets on included and stubbed types are reported in '
+        'includedExtensionTargets', () async {
+      final extDir = Directory.systemTemp.createTempSync(
+        'swift2objc_ext_result_',
+      );
+      addTearDown(() => extDir.deleteSync(recursive: true));
+      final extInput = File(p.join(extDir.path, 'input.swift'))
+        ..writeAsStringSync('''
+import Foundation
+
+public class IncludedHost {
+  public var value: Int = 1
+}
+
+public extension IncludedHost {
+  func extra() -> Int { value }
+}
+
+public class StubbedHost {
+  public var value: Int = 2
+}
+
+public extension StubbedHost {
+  func stubExtra() -> Int { value }
+}
+
+public class ExcludedHost {
+  public var value: Int = 3
+}
+
+public extension ExcludedHost {
+  func excludedExtra() -> Int { value }
+}
+''');
+      final extOutput = File(p.join(extDir.path, 'output.swift'));
+
+      final result = await Swift2ObjCGenerator(
+        inputs: [
+          FilesInputConfig(files: [extInput.uri]),
+        ],
+        outputFile: extOutput.uri,
+        tempDir: extDir.uri,
+        visitors: [
+          Visitor(
+            classDecl: (node) {
+              if (node.name == 'IncludedHost') {
+                node.isIncluded = true;
+              }
+            },
+            extension: (node) {
+              if (node.extendedType.name == 'IncludedHost' ||
+                  node.extendedType.name == 'StubbedHost') {
+                node.isIncluded = true;
+              }
+            },
+          ),
+        ],
+      ).generate(logger: Logger.root);
+
+      expect(result.includedInterfaces, {'IncludedHostWrapper'});
+      expect(result.includedExtensionTargets, {
+        'IncludedHostWrapper',
+        'StubbedHostWrapper',
+      });
+      expect(
+        () => result.includedInterfaces.add('Mutated'),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => result.includedExtensionTargets.add('Mutated'),
+        throwsUnsupportedError,
       );
     }, timeout: const Timeout(Duration(minutes: 5)));
   });

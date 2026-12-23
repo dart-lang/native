@@ -16,11 +16,18 @@ import 'transformer/transformer.dart';
 import 'utils.dart';
 
 /// The result of running [Swift2ObjCGeneratorMethod.generate].
-class Swift2ObjCResult {
+final class Swift2ObjCResult {
   /// Objective-C names of all non-stub generated wrapper interfaces.
   final Set<String> includedInterfaces;
 
-  const Swift2ObjCResult({required this.includedInterfaces});
+  /// Objective-C interface names extended by generated wrapper extensions.
+  final Set<String> includedExtensionTargets;
+
+  Swift2ObjCResult._({
+    required Set<String> includedInterfaces,
+    required Set<String> includedExtensionTargets,
+  }) : includedInterfaces = Set.unmodifiable(includedInterfaces),
+       includedExtensionTargets = Set.unmodifiable(includedExtensionTargets);
 }
 
 extension Swift2ObjCGeneratorMethod on Swift2ObjCGenerator {
@@ -111,10 +118,14 @@ Future<Swift2ObjCResult> _generateWrapper(
     tempDir.deleteSync(recursive: true);
   }
 
-  return Swift2ObjCResult(
+  return Swift2ObjCResult._(
     includedInterfaces: {
       for (final decl in _allClasses(transformedDeclarations))
         if (!decl.isStub) decl.name,
+    },
+    includedExtensionTargets: {
+      for (final decl in transformedDeclarations)
+        if (decl is ExtensionDeclaration) decl.extendedType.declaration.name,
     },
   );
 }

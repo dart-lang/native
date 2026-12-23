@@ -41,6 +41,14 @@ SWIFT_RESILIENT_CLASS_NAMED("ExplicitResilientClass")
 @interface CustomResilientClass : NSObject
 @end
 
+SWIFT_CLASS("CustomRuntimeClass")
+@interface CustomRuntimeClass : NSObject
+@end
+
+SWIFT_RESILIENT_CLASS("CustomResilientRuntimeClass")
+@interface CustomResilientRuntimeClass : NSObject
+@end
+
 SWIFT_CLASS("_TtC6MyMod3Sub")
 @interface Sub : PlainClass <PlainProto>
 @end
@@ -55,6 +63,10 @@ SWIFT_PROTOCOL("_TtP6MyMod10AvailProto_") SWIFT_AVAILABILITY(macos,introduced=12
 
 SWIFT_PROTOCOL_NAMED("ExplicitProto")
 @protocol CustomObjCProto
+@end
+
+SWIFT_PROTOCOL("CustomRuntimeProto")
+@protocol CustomRuntimeProto
 @end
 
 @interface PlainClass (SWIFT_EXTENSION(MyMod))

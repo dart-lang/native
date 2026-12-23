@@ -39,6 +39,13 @@ extension SwiftGenGenerator on SwiftGenerator {
         absTempDir,
         swiftWrapperFile,
       );
+    } else if (ffigen.visitors.isEmpty) {
+      logger.severe(
+        'No visitors were provided. Top-level declarations from '
+        'ObjCCompatibleSwiftFileInput are excluded by default, so no bindings '
+        'will be generated. Provide at least one Visitor in `ffigen.visitors` '
+        'that sets `isIncluded = true` to include declarations.',
+      );
     }
     await _generateObjCFile(objcHeader, absTempDir, output.swiftWrapperFile);
     await _generateDartFile(logger, objcHeader, swift2objcResult);
@@ -101,21 +108,16 @@ extension SwiftGenGenerator on SwiftGenerator {
         enableModules: true,
       ),
       visitors: [
-        if (swift2objcResult != null)
-          fg.Visitor(
-            objCInterface: (node) {
-              if (swift2objcResult.includedInterfaces.contains(
-                node.originalName,
-              )) {
-                node.isIncluded = true;
-              }
-            },
-          ),
-        ...ffigen.visitors,
         fg.Visitor(
           objCInterface: (node) {
             if (headerDecls.interfaces.contains(node.originalName)) {
               node.module ??= output.module;
+            }
+            if (swift2objcResult != null &&
+                swift2objcResult.includedInterfaces.contains(
+                  node.originalName,
+                )) {
+              node.isIncluded = true;
             }
           },
           objCProtocol: (node) {
@@ -123,7 +125,16 @@ extension SwiftGenGenerator on SwiftGenerator {
               node.module ??= output.module;
             }
           },
+          objCCategory: (node) {
+            if (swift2objcResult != null &&
+                swift2objcResult.includedExtensionTargets.contains(
+                  node.interface.originalName,
+                )) {
+              node.isIncluded = true;
+            }
+          },
         ),
+        ...ffigen.visitors,
       ],
       input: fg.Input(entryPoints: [Uri.file(objcHeader)]),
     );
@@ -133,15 +144,17 @@ extension SwiftGenGenerator on SwiftGenerator {
 
 // Matches Swift-module-scoped Objective-C classes and protocols emitted by
 // `swiftc -emit-objc-header-path`. Classes and protocols annotated with
-// `@objc(CustomName)` use `SWIFT_CLASS_NAMED` / `SWIFT_PROTOCOL_NAMED` and
-// do not carry a Swift module prefix at runtime, so they are excluded.
+// `@objc(CustomName)` use `SWIFT_CLASS_NAMED` / `SWIFT_PROTOCOL_NAMED`, and
+// those annotated with `@_objcRuntimeName(CustomName)` emit a non-mangled
+// runtime name without the `_Tt` prefix; neither carries a Swift module prefix
+// at runtime, so both are excluded.
 final _swiftClassPattern = RegExp(
-  r'^(?:SWIFT_CLASS|SWIFT_RESILIENT_CLASS)\("[^"]*"\)[^\n]*\n'
+  r'^(?:SWIFT_CLASS|SWIFT_RESILIENT_CLASS)\("_Tt[^"]*"\)[^\n]*\n'
   r'[ \t]*@interface\s+(\w+)',
   multiLine: true,
 );
 final _swiftProtocolPattern = RegExp(
-  r'^SWIFT_PROTOCOL\("[^"]*"\)[^\n]*\n'
+  r'^SWIFT_PROTOCOL\("_Tt[^"]*"\)[^\n]*\n'
   r'[ \t]*@protocol\s+(\w+)',
   multiLine: true,
 );
