@@ -307,6 +307,36 @@ void main() {
     expect(remaining.length, 0);
   });
 
+  test('Implicitly unwrapped optional', () {
+    // `Int!` followed by more text in the same token, like in a parameter
+    // list: `(x: Int!, y: Int)`.
+    final fragments = Json(
+      jsonDecode('''
+      [
+        {
+          "kind": "typeIdentifier",
+          "spelling": "Int",
+          "preciseIdentifier": "s:Si"
+        },
+        {
+          "kind": "text",
+          "spelling": "!, "
+        }
+      ]
+      '''),
+    );
+
+    final (type, remaining) = parseType(
+      context,
+      parsedSymbols,
+      TokenList(fragments),
+    );
+
+    expect(type.sameAs(OptionalType(intType)), isTrue);
+    expect(remaining.length, 1);
+    expect(remaining[0]['spelling'].get<String>(), ',');
+  });
+
   test('Nested type', () {
     final fragments = Json(
       jsonDecode('''
