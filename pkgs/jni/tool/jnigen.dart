@@ -86,7 +86,7 @@ Future<void> main() async {
     ),
     output: Output(
       dart: DartOutput(
-        path: packageRoot.resolve('lib/src/core_bindings.dart'),
+        path: packageRoot.resolve('lib/src/core_bindings.g.dart'),
         structure: OutputStructure.singleFile,
       ),
       preamble: preamble,

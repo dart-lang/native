@@ -35,6 +35,11 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
 
   List<EnumCaseDeclaration> cases;
 
+  /// Whether the source enum declares any cases (including unparsed or
+  /// filtered ones). Caseless enums are uninhabited and cannot be
+  /// instantiated.
+  final bool hasCases;
+
   @override
   List<PropertyDeclaration> properties;
 
@@ -56,6 +61,12 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
   @override
   List<InnerNestableDeclaration> nestedDeclarations;
 
+  @override
+  bool isIncluded;
+
+  @override
+  bool includeExtensions;
+
   EnumDeclaration({
     required this.id,
     required this.name,
@@ -63,6 +74,7 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
     required this.availability,
     this.lineNumber,
     required this.cases,
+    required this.hasCases,
     required this.properties,
     required this.methods,
     required this.initializers,
@@ -70,7 +82,9 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
     this.typeParams = const [],
     this.nestingParent,
     this.nestedDeclarations = const [],
-  });
+    this.isIncluded = false,
+    this.includeExtensions = true,
+  }) : assert(hasCases || cases.isEmpty);
 
   @override
   void visit(Visitation visitation) => visitation.visitEnumDeclaration(this);
@@ -110,6 +124,8 @@ class EnumCaseDeclaration extends AstNode
   @override
   List<EnumCaseParam> params;
 
+  bool isIncluded;
+
   EnumCaseDeclaration({
     required this.id,
     required this.name,
@@ -117,6 +133,7 @@ class EnumCaseDeclaration extends AstNode
     this.lineNumber,
     required this.availability,
     required this.params,
+    this.isIncluded = true,
   });
 
   @override

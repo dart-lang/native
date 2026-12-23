@@ -27,7 +27,7 @@ void main() {
                 packagePathForTests,
                 'test',
                 'native_objc_test',
-                'swift_unavailable_test_bindings.dart',
+                'swift_unavailable_test_bindings.g.dart',
               ),
             ),
           ),
@@ -62,7 +62,7 @@ void main() {
         packagePathForTests,
         'test',
         'native_objc_test',
-        'swift_unavailable_test_bindings.dart',
+        'swift_unavailable_test_bindings.g.dart',
       );
       expectNoAnalysisErrors(file);
       bindings = File(file).readAsStringSync();

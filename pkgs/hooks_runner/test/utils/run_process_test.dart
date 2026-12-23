@@ -11,6 +11,7 @@
 // supported. Spaces in the executable path and arguments are handled by
 // passing them as separate CreateProcess / exec arguments.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:test/test.dart';
@@ -89,6 +90,82 @@ void main(List<String> args) {
     expect(result.stdout, contains('ARGC:2'));
     expect(result.stdout, contains('ARGV:fir"st arg|sec\'ond arg'));
   });
+
+  test('runProcess closes stdin so child processes receive EOF', () async {
+    final tempDir = await tempDirForTest();
+    final readStdinScript = tempDir.resolve('read_stdin.dart');
+    await File.fromUri(readStdinScript).writeAsString('''
+import 'dart:io';
+
+void main() {
+  final line = stdin.readLineSync();
+  print('STDIN:\$line');
+}
+''');
+
+    final result = await runProcess(
+      executable: Uri.file(Platform.resolvedExecutable),
+      arguments: [readStdinScript.toFilePath()],
+      workingDirectory: tempDir,
+      logger: logger,
+    );
+
+    expect(result.exitCode, 0);
+    expect(result.stdout, contains('STDIN:null'));
+  });
+
+  test(
+    'runProcess kills a hanging process and throws TimeoutException',
+    () async {
+      final tempDir = await tempDirForTest();
+      final hangScript = tempDir.resolve('hang.dart');
+      await File.fromUri(hangScript).writeAsString('''
+Future<void> main() async {
+  await Future<void>.delayed(const Duration(minutes: 10));
+}
+''');
+
+      await expectLater(
+        runProcess(
+          executable: Uri.file(Platform.resolvedExecutable),
+          arguments: [hangScript.toFilePath()],
+          workingDirectory: tempDir,
+          logger: logger,
+          timeout: const Duration(milliseconds: 500),
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+    },
+  );
+
+  test(
+    'runProcess succeeds when process completes before timeout',
+    () async {
+      final result = await runProcess(
+        executable: Uri.file(Platform.resolvedExecutable),
+        arguments: ['--version'],
+        logger: logger,
+        timeout: const Duration(seconds: 30),
+      );
+
+      expect(result.exitCode, 0);
+    },
+  );
+
+  test(
+    'runProcess throws TimeoutException immediately for non-positive timeout',
+    () async {
+      await expectLater(
+        runProcess(
+          executable: Uri.file(Platform.resolvedExecutable),
+          arguments: ['--version'],
+          logger: logger,
+          timeout: Duration.zero,
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+    },
+  );
 
   test('runProcess rejects a relative executable path', () async {
     await expectLater(

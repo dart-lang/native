@@ -54,6 +54,8 @@ class GlobalFunctionDeclaration extends AstNode implements FunctionDeclaration {
   @override
   List<String> statements;
 
+  bool isIncluded;
+
   GlobalFunctionDeclaration({
     required this.id,
     required this.name,
@@ -66,6 +68,7 @@ class GlobalFunctionDeclaration extends AstNode implements FunctionDeclaration {
     this.statements = const [],
     this.throws = false,
     this.async = false,
+    this.isIncluded = false,
   });
 
   @override
@@ -110,6 +113,8 @@ class GlobalVariableDeclaration extends AstNode implements VariableDeclaration {
   @override
   bool async;
 
+  bool isIncluded;
+
   GlobalVariableDeclaration({
     required this.id,
     required this.name,
@@ -120,6 +125,7 @@ class GlobalVariableDeclaration extends AstNode implements VariableDeclaration {
     required this.isConstant,
     required this.throws,
     required this.async,
+    this.isIncluded = false,
   }) : assert(!(throws && !isConstant));
 
   @override

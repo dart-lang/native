@@ -23,4 +23,6 @@ abstract interface class CompoundDeclaration
   abstract List<PropertyDeclaration> properties;
   abstract List<MethodDeclaration> methods;
   abstract List<InitializerDeclaration> initializers;
+  abstract bool isIncluded;
+  abstract bool includeExtensions;
 }

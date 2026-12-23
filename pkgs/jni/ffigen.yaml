@@ -8,7 +8,7 @@ description: |
   However, functions prefixed JNI_ are not usable because they are in a different shared library.
 
   Regenerate bindings with `dart run ffigen --config ffigen.yaml`.
-output: 'lib/src/third_party/jni_bindings_generated.dart'
+output: 'lib/src/third_party/jni_bindings.g.dart'
 headers:
   entry-points:
     - 'src/dartjni.h' # Exports majority of JNI functions

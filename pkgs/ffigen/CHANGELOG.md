@@ -1,5 +1,15 @@
-## 23.1.0-wip
+## 24.0.0-wip
 
+- __Breaking change__: Make `FfiGenerator.visitors` required, and log a severe
+  error from `FfiGenerator.generate()` when `visitors` is empty.
+- __Breaking change__: Generate `Object?` instead of `Object` for `Dart_Handle`
+  (`ffi.Handle`) (#3995).
+- Add `target`, `sdk`, and `enableModules` options to `ObjectiveC` for targeting
+  non-host Apple SDKs and Clang modules (`enableModules` disables macro
+  extraction to work around an LLVM 23 hang/OOM on Apple SDK frameworks), and
+  omit host macOS stdlib `-I` defaults when `ObjectiveC` mode is enabled
+  (#3932).
+- Remove dependency on `package:quiver` (#3996).
 - Handle C++ diamond inheritance by qualifying inherited member calls with direct
   base class names (#3544).
 - Add `ffigen` to `executables` in `pubspec.yaml` and support running `ffigen`
@@ -22,6 +32,11 @@
   which was emitted with an extra `*`.
 - Add code generator support for C++ class pointers in struct fields (generating
   wrapper getters/setters) and global variables.
+- Fix globals holding a C++ class by value to return a non-owning wrapper
+  without generating a setter.
+- Fix a bug where an included Objective-C category with class methods extending
+  a stubbed interface did not emit the parent class object, causing broken
+  generated bindings.
 
 ## 23.0.0
 

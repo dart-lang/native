@@ -7,7 +7,6 @@ import 'dart:io';
 import 'package:ffigen/ffigen.dart' as fg;
 import 'package:logging/logging.dart';
 import 'package:pub_semver/pub_semver.dart';
-import 'package:swift2objc/swift2objc.dart' as swift2objc;
 import 'package:swiftgen/swiftgen.dart';
 
 Future<void> main() async {
@@ -25,13 +24,21 @@ Future<void> main() async {
       ),
     ),
     inputs: const [SwiftModuleInput(module: 'AVFAudio')],
-    include: (swift2objc.Declaration d) => d.name == 'AVAudioPlayer',
+    visitors: [
+      Visitor(
+        classDecl: (node) {
+          if (node.name == 'AVAudioPlayer') {
+            node.isIncluded = true;
+          }
+        },
+      ),
+    ],
     output: Output(
       swiftWrapperFile: SwiftWrapperFile(
         path: packageRoot.resolve('avf_audio_wrapper.swift'),
       ),
       module: 'AVFAudioWrapper',
-      dartFile: packageRoot.resolve('avf_audio_bindings.dart'),
+      dartFile: packageRoot.resolve('avf_audio_bindings.g.dart'),
       objectiveCFile: packageRoot.resolve('avf_audio_wrapper.m'),
       preamble: '''
 // Copyright (c) 2025, the Dart project authors. Please see the AUTHORS file
@@ -42,21 +49,10 @@ Future<void> main() async {
 ''',
     ),
     ffigen: FfiGeneratorOptions(
-      objectiveC: fg.ObjectiveC(
-        externalVersions: fg.ExternalVersions(
-          ios: fg.Versions(min: Version(12, 0, 0)),
-          macos: fg.Versions(min: Version(10, 14, 0)),
-        ),
+      externalVersions: fg.ExternalVersions(
+        ios: fg.Versions(min: Version(12, 0, 0)),
+        macos: fg.Versions(min: Version(10, 14, 0)),
       ),
-      visitors: [
-        fg.Visitor(
-          objCInterface: (node) {
-            if (node.name == 'AVAudioPlayerWrapper') {
-              node.isIncluded = true;
-            }
-          },
-        ),
-      ],
     ),
   ).generate(logger: logger, tempDirectory: packageRoot.resolve('temp/'));
 

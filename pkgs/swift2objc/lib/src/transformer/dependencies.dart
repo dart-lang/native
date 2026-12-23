@@ -4,39 +4,66 @@
 
 import '../ast/ast.dart';
 
+bool _isUnavailable(Declaration node) {
+  if (node.isUnconditionallyUnavailable) return true;
+  if (node case InnerNestableDeclaration(:final nestingParent?)) {
+    return _isUnavailable(nestingParent);
+  }
+  return false;
+}
+
 class FindIncludesVisitation extends Visitation {
-  final bool Function(Declaration) filter;
   final includes = <Declaration>{};
 
-  FindIncludesVisitation(this.filter);
+  @override
+  void visitDeclaration(Declaration node) {}
 
   @override
-  void visitDeclaration(Declaration node) {
-    if (!node.isBuiltIn && filter(node)) {
+  void visitGlobalFunctionDeclaration(GlobalFunctionDeclaration node) {
+    if (!node.isBuiltIn && !_isUnavailable(node) && node.isIncluded) {
       includes.add(node);
-      node.visitChildren(visitor);
+    }
+  }
+
+  @override
+  void visitGlobalVariableDeclaration(GlobalVariableDeclaration node) {
+    if (!node.isBuiltIn && !_isUnavailable(node) && node.isIncluded) {
+      includes.add(node);
     }
   }
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
-    // Visit the extended type first so extension inclusion does not depend on
-    // declaration order.
-    visitor.visit(node.extendedType.declaration);
-    if (includes.contains(node.extendedType.declaration)) {
+    if (node.isBuiltIn || _isUnavailable(node)) return;
+    final target = node.extendedType.declaration;
+    if (target is! CompoundDeclaration ||
+        target.isBuiltIn ||
+        _isUnavailable(target)) {
+      return;
+    }
+    if (node.properties.isEmpty &&
+        node.methods.isEmpty &&
+        node.initializers.isEmpty) {
+      return;
+    }
+
+    final includedByTarget = target.isIncluded && target.includeExtensions;
+    if (node.isIncluded || includedByTarget) {
       includes.add(node);
-      node.visitChildren(visitor);
     }
   }
 
   @override
   void visitCompoundDeclaration(CompoundDeclaration node) {
-    visitDeclaration(node);
+    if (_isUnavailable(node)) return;
+    if (!node.isBuiltIn && node.isIncluded) {
+      includes.add(node);
+    }
 
     // Visit the nested declarations even if this declaration is filtered. That
-    // way the nested declarations may pass the filter (in which case this
+    // way the nested declarations may be included (in which case this
     // declaration would be stubbed).
-    node.nestedDeclarations.forEach(visitor.visit);
+    visitor.visitAll(node.nestedDeclarations);
   }
 }
 

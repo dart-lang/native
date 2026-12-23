@@ -5,7 +5,7 @@
 import 'dart:collection';
 
 import '../../_internal.dart';
-import '../core_bindings.dart';
+import '../core_bindings.g.dart';
 import '../jobject.dart';
 
 extension JListToAdapter<E extends JObject?> on JList<E> {

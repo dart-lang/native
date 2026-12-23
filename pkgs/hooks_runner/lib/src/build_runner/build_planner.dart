@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:developer';
 
@@ -46,13 +47,9 @@ class NativeAssetsBuildPlanner {
     required FileSystem fileSystem,
     TimelineTask? task,
   }) async {
-    final packageGraphJsonFile = fileSystem.file(
-      packageConfigUri.resolve('package_graph.json'),
-    );
-    assert(await packageGraphJsonFile.exists());
-    final packageGraphJson = await packageGraphJsonFile.readAsString();
-    final packageGraph = PackageGraph.fromPackageGraphJsonString(
-      packageGraphJson,
+    final packageGraph = await PackageGraph.loadFromPackageConfigUri(
+      fileSystem: fileSystem,
+      packageConfigUri: packageConfigUri,
     );
     return NativeAssetsBuildPlanner._(
       packageGraph: packageGraph,
@@ -234,6 +231,14 @@ class NativeAssetsBuildPlanner {
   }
 }
 
+/// Retaining dependency information for a package reachable from workspace
+/// roots.
+typedef RetainingInfo = ({
+  List<String> dependencyPath,
+  bool isDevDependency,
+  List<String> retainingRoots,
+});
+
 /// A graph of package dependencies.
 ///
 /// This is encoded as a mapping from package name to list of package
@@ -241,9 +246,27 @@ class NativeAssetsBuildPlanner {
 class PackageGraph {
   final Map<String, List<String>> map;
   final Map<String, List<String>> devDependencies;
+  final List<String> roots;
   late final Map<String, List<String>> _inverseMap = _computeInverseMap(map);
 
-  PackageGraph(this.map, {this.devDependencies = const {}});
+  PackageGraph(
+    this.map, {
+    this.devDependencies = const {},
+    this.roots = const [],
+  });
+
+  /// Loads the full workspace `package_graph.json` next to [packageConfigUri].
+  static Future<PackageGraph> loadFromPackageConfigUri({
+    required FileSystem fileSystem,
+    required Uri packageConfigUri,
+  }) async {
+    final packageGraphJsonFile = fileSystem.file(
+      packageConfigUri.resolve('package_graph.json'),
+    );
+    assert(await packageGraphJsonFile.exists());
+    final packageGraphJson = await packageGraphJsonFile.readAsString();
+    return PackageGraph.fromPackageGraphJsonString(packageGraphJson);
+  }
 
   /// Instead of a map of package -> dependencies, get the map of package ->
   /// dependents.
@@ -268,6 +291,8 @@ class PackageGraph {
   factory PackageGraph.fromPackageGraphJson(Map<dynamic, dynamic> map) {
     final result = <String, List<String>>{};
     final devDependencies = <String, List<String>>{};
+    final roots =
+        (map['roots'] as List<dynamic>?)?.whereType<String>().toList() ?? [];
     final packages = map['packages'] as List<dynamic>;
     for (final package in packages) {
       final package_ = package as Map<dynamic, dynamic>;
@@ -282,7 +307,7 @@ class PackageGraph {
         devDependencies[name] = devDeps;
       }
     }
-    return PackageGraph(result, devDependencies: devDependencies);
+    return PackageGraph(result, devDependencies: devDependencies, roots: roots);
   }
 
   Iterable<String> neighborsOf(String vertex) => map[vertex] ?? [];
@@ -298,22 +323,31 @@ class PackageGraph {
   PackageGraph subGraph(
     String rootPackageName, {
     required bool includeDevDependencies,
+  }) => subGraphFromRoots(
+    [rootPackageName],
+    includeDevDependencies: includeDevDependencies,
+  );
+
+  PackageGraph subGraphFromRoots(
+    Iterable<String> rootPackageNames, {
+    required bool includeDevDependencies,
   }) {
-    if (!map.containsKey(rootPackageName)) {
+    final validRoots = rootPackageNames.where(map.containsKey).toSet().toList();
+    if (validRoots.isEmpty) {
       // Some downstream tooling requested a package that doesn't exist.
       // This will likely lead to an error, so avoid building native assets.
       return PackageGraph({});
     }
     final rootNeighbors = includeDevDependencies
         ? {
-            ...?map[rootPackageName],
-            ...?devDependencies[rootPackageName],
-          }.toList()
-        : map[rootPackageName] ?? const <String>[];
+            for (final root in validRoots)
+              root: {...?map[root], ...?devDependencies[root]}.toList(),
+          }
+        : const <String, List<String>>{};
     List<String> neighbors(String vertex) =>
-        vertex == rootPackageName ? rootNeighbors : map[vertex] ?? const [];
-    final visited = <String>{rootPackageName};
-    final stack = [rootPackageName];
+        rootNeighbors[vertex] ?? map[vertex] ?? const [];
+    final visited = {...validRoots};
+    final stack = [...validRoots];
     while (stack.isNotEmpty) {
       final current = stack.removeLast();
       for (final neighbor in neighbors(current)) {
@@ -328,7 +362,96 @@ class PackageGraph {
           for (final neighbor in neighbors(vertex))
             if (visited.contains(neighbor)) neighbor,
         ],
-    });
+    }, roots: validRoots);
+  }
+
+  /// Computes retaining dependency information from [roots] to each reachable
+  /// package, preferring regular `dependencies` over `dev_dependencies`.
+  ///
+  /// For each reachable package:
+  /// * `dependencyPath` is a shortest dependency path starting from a root in
+  ///   [roots] and ending with the package itself, preferring regular
+  ///   `dependencies` over `dev_dependencies` (with alphabetical tie-breaking).
+  /// * `isDevDependency` is `true` iff the package is reachable only via a
+  ///   root's `dev_dependencies`.
+  /// * `retainingRoots` is the sorted list of all roots in [roots] that can
+  ///   reach the package (respecting [includeDevDependencies]).
+  Map<String, RetainingInfo> retainingInfoFromRoots({
+    required bool includeDevDependencies,
+  }) {
+    final validRoots = roots.where(map.containsKey).toSet().toList()..sort();
+    if (validRoots.isEmpty) {
+      return const {};
+    }
+
+    final shortestPaths =
+        <String, ({List<String> path, bool isDevDependency})>{};
+
+    void bfs(Queue<String> queue, {required bool isDevDependency}) {
+      while (queue.isNotEmpty) {
+        final current = queue.removeFirst();
+        final currentPath = shortestPaths[current]!.path;
+        final neighbors = map[current]!.toList()..sort();
+        for (final neighbor in neighbors) {
+          if (map.containsKey(neighbor) &&
+              !shortestPaths.containsKey(neighbor)) {
+            shortestPaths[neighbor] = (
+              path: [...currentPath, neighbor],
+              isDevDependency: isDevDependency,
+            );
+            queue.add(neighbor);
+          }
+        }
+      }
+    }
+
+    // Pass 1: regular dependencies from all roots.
+    final regularQueue = Queue<String>();
+    for (final root in validRoots) {
+      shortestPaths[root] = (path: [root], isDevDependency: false);
+      regularQueue.add(root);
+    }
+    bfs(regularQueue, isDevDependency: false);
+
+    // Pass 2: dev_dependencies of roots (only for packages not already reached
+    // via regular dependencies).
+    if (includeDevDependencies) {
+      final devQueue = Queue<String>();
+      for (final root in validRoots) {
+        final devDeps = (devDependencies[root] ?? const []).toList()..sort();
+        for (final devDep in devDeps) {
+          if (map.containsKey(devDep) && !shortestPaths.containsKey(devDep)) {
+            shortestPaths[devDep] = (
+              path: [root, devDep],
+              isDevDependency: true,
+            );
+            devQueue.add(devDep);
+          }
+        }
+      }
+      bfs(devQueue, isDevDependency: true);
+    }
+
+    // Compute which workspace roots can reach each package. Because validRoots
+    // is already sorted, each list in retainingRoots is sorted and unique.
+    final retainingRoots = <String, List<String>>{};
+    for (final root in validRoots) {
+      for (final package in subGraph(
+        root,
+        includeDevDependencies: includeDevDependencies,
+      ).vertices) {
+        (retainingRoots[package] ??= []).add(root);
+      }
+    }
+
+    return {
+      for (final entry in shortestPaths.entries)
+        entry.key: (
+          dependencyPath: entry.value.path,
+          isDevDependency: entry.value.isDevDependency,
+          retainingRoots: retainingRoots[entry.key]!,
+        ),
+    };
   }
 
   // coverage:ignore-start

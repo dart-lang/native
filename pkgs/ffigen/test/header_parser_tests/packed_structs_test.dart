@@ -37,7 +37,7 @@ ${strings.headers}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_packed_structs_bindings.dart',
+          '_expected_packed_structs_bindings.g.dart',
         ],
       );
     });

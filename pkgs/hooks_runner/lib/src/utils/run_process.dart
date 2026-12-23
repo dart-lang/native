@@ -5,7 +5,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
-import 'dart:io' show Platform, Process, ProcessException, ProcessResult;
+import 'dart:io'
+    show Platform, Process, ProcessException, ProcessResult, ProcessSignal;
 
 import 'package:file/file.dart';
 import 'package:logging/logging.dart';
@@ -19,9 +20,15 @@ import 'package:logging/logging.dart';
 /// Supports [executable] paths and [arguments] that contain spaces. Never runs
 /// through a shell, so Windows `cmd.exe` quote-stripping does not apply.
 ///
+/// Closes the child process's `stdin` immediately so subprocesses that read
+/// from `stdin` receive EOF instead of hanging.
+///
 /// If [logger] is provided, stream stdout and stderr to it.
 ///
 /// If [captureOutput], captures stdout and stderr.
+///
+/// If [timeout] is provided and the process does not complete within [timeout],
+/// the process is killed and a [TimeoutException] is thrown.
 Future<RunProcessResult> runProcess({
   required FileSystem filesystem,
   required Uri executable,
@@ -33,6 +40,7 @@ Future<RunProcessResult> runProcess({
   bool captureOutput = true,
   int expectedExitCode = 0,
   bool throwOnUnexpectedExitCode = false,
+  Duration? timeout,
   TimelineTask? task,
 }) async {
   _validateExecutable(executable);
@@ -59,6 +67,12 @@ Future<RunProcessResult> runProcess({
     },
   );
   try {
+    if (timeout != null && timeout <= Duration.zero) {
+      throw TimeoutException(
+        "Process timed out before starting: '$commandString'.",
+        timeout,
+      );
+    }
     final stdoutBuffer = StringBuffer();
     final stderrBuffer = StringBuffer();
     final process = await Process.start(
@@ -73,6 +87,11 @@ Future<RunProcessResult> runProcess({
       // two quote characters), which breaks any invocation whose executable
       // and arguments contain spaces.
     );
+
+    // Close stdin immediately so hooks and child processes that attempt to
+    // read from stdin receive EOF instead of hanging indefinitely. Ignore
+    // errors (for example, broken pipe) if the process has already exited.
+    final stdinClosed = process.stdin.close().catchError((Object _) {});
 
     // Dart subprocesses write UTF-8 to pipes, also on Windows. Decode the
     // stream rather than individual chunks, which can split a character.
@@ -89,11 +108,62 @@ Future<RunProcessResult> runProcess({
       }
     });
 
-    final (exitCode, _, _) = await (
+    final processDone = (
       process.exitCode,
       stdoutSub.asFuture<void>(),
       stderrSub.asFuture<void>(),
+      stdinClosed,
     ).wait;
+
+    final int exitCode;
+    if (timeout == null) {
+      (exitCode, _, _, _) = await processDone;
+    } else {
+      final resultCompleter = Completer<int?>();
+      unawaited(
+        processDone.then(
+          (result) {
+            if (!resultCompleter.isCompleted) {
+              resultCompleter.complete(result.$1);
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            if (!resultCompleter.isCompleted) {
+              resultCompleter.completeError(error, stackTrace);
+            }
+          },
+        ),
+      );
+      final timer = Timer(timeout, () {
+        if (!resultCompleter.isCompleted) {
+          process.kill();
+          unawaited(stdoutSub.cancel().catchError((Object _) {}));
+          unawaited(stderrSub.cancel().catchError((Object _) {}));
+          resultCompleter.complete(null);
+        }
+      });
+      final int? maybeExitCode;
+      try {
+        maybeExitCode = await resultCompleter.future;
+      } finally {
+        timer.cancel();
+      }
+      if (maybeExitCode == null) {
+        // Wait briefly for the killed process to terminate so file handles are
+        // released (important on Windows), escalating to SIGKILL if needed.
+        try {
+          await process.exitCode.timeout(const Duration(seconds: 1));
+        } on TimeoutException {
+          process.kill(ProcessSignal.sigkill);
+          unawaited(process.exitCode.catchError((Object _) => -1));
+        }
+        throw TimeoutException(
+          "Process timed out after $timeout: '$commandString'.",
+          timeout,
+        );
+      }
+      exitCode = maybeExitCode;
+    }
     final result = RunProcessResult(
       pid: process.pid,
       command: commandString,

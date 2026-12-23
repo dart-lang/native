@@ -1,3 +1,3 @@
 library kotlin_plugin;
 
-export 'kotlin_bindings.dart';
+export 'kotlin_bindings.g.dart';

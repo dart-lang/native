@@ -274,29 +274,39 @@ class CCompilerConfigSyntax extends JsonObjectSyntax {
   String toString() => 'CCompilerConfigSyntax($json)';
 }
 
-class CodeConfigSyntax extends JsonObjectSyntax {
-  CodeConfigSyntax.fromJson(super.json, {super.path = const []})
-    : super.fromJson();
+class CodeConfigSyntax extends CodeConfigBaseSyntax {
+  CodeConfigSyntax.fromJson(super.json, {super.path}) : super.fromJson();
 
   CodeConfigSyntax({
     required AndroidCodeConfigSyntax? android,
-    required CCompilerConfigSyntax? cCompiler,
+    required super.cCompiler,
     required IOSCodeConfigSyntax? iOS,
     required LinkModePreferenceSyntax linkModePreference,
     required MacOSCodeConfigSyntax? macOS,
     required SanitizerSyntax? sanitizer,
-    required ArchitectureSyntax targetArchitecture,
-    required OSSyntax targetOs,
+    required super.targetArchitecture,
+    required super.targetOs,
     super.path = const [],
-  }) : super() {
+  }) : super(iOS: iOS) {
     _android = android;
-    _cCompiler = cCompiler;
-    _iOS = iOS;
     _linkModePreference = linkModePreference;
     _macOS = macOS;
     _sanitizer = sanitizer;
-    _targetArchitecture = targetArchitecture;
-    _targetOs = targetOs;
+    json.sortOnKey();
+  }
+
+  /// Setup all fields for [CodeConfigSyntax] that are not in
+  /// [CodeConfigBaseSyntax].
+  void setup({
+    required AndroidCodeConfigSyntax? android,
+    required LinkModePreferenceSyntax linkModePreference,
+    required MacOSCodeConfigSyntax? macOS,
+    required SanitizerSyntax? sanitizer,
+  }) {
+    _android = android;
+    _linkModePreference = linkModePreference;
+    _macOS = macOS;
+    _sanitizer = sanitizer;
     json.sortOnKey();
   }
 
@@ -321,43 +331,11 @@ class CodeConfigSyntax extends JsonObjectSyntax {
     return android?.validate() ?? [];
   }
 
-  CCompilerConfigSyntax? get cCompiler {
-    final jsonValue = _reader.optionalMap('c_compiler');
-    if (jsonValue == null) return null;
-    return CCompilerConfigSyntax.fromJson(
-      jsonValue,
-      path: [...path, 'c_compiler'],
-    );
-  }
-
-  set _cCompiler(CCompilerConfigSyntax? value) {
-    json.setOrRemove('c_compiler', value?.json);
-  }
-
-  List<String> _validateCCompiler() {
-    final mapErrors = _reader.validate<Map<String, Object?>?>('c_compiler');
-    if (mapErrors.isNotEmpty) {
-      return mapErrors;
-    }
-    return cCompiler?.validate() ?? [];
-  }
-
+  @override
   IOSCodeConfigSyntax? get iOS {
     final jsonValue = _reader.optionalMap('ios');
     if (jsonValue == null) return null;
     return IOSCodeConfigSyntax.fromJson(jsonValue, path: [...path, 'ios']);
-  }
-
-  set _iOS(IOSCodeConfigSyntax? value) {
-    json.setOrRemove('ios', value?.json);
-  }
-
-  List<String> _validateIOS() {
-    final mapErrors = _reader.validate<Map<String, Object?>?>('ios');
-    if (mapErrors.isNotEmpty) {
-      return mapErrors;
-    }
-    return iOS?.validate() ?? [];
   }
 
   LinkModePreferenceSyntax get linkModePreference {
@@ -405,6 +383,88 @@ class CodeConfigSyntax extends JsonObjectSyntax {
 
   List<String> _validateSanitizer() => _reader.validate<String?>('sanitizer');
 
+  @override
+  List<String> validate() => [
+    ...super.validate(),
+    ..._validateAndroid(),
+    ..._validateLinkModePreference(),
+    ..._validateMacOS(),
+    ..._validateSanitizer(),
+    ..._validateExtraRulesCodeConfig(),
+  ];
+
+  List<String> _validateExtraRulesCodeConfig() {
+    final result = <String>[];
+    if (_reader.tryTraverse(['target_os']) == 'android') {
+      result.addAll(_reader.validate<Object>('android'));
+    }
+    if (_reader.tryTraverse(['target_os']) == 'macos') {
+      result.addAll(_reader.validate<Object>('macos'));
+    }
+    return result;
+  }
+
+  @override
+  String toString() => 'CodeConfigSyntax($json)';
+}
+
+class CodeConfigBaseSyntax extends JsonObjectSyntax {
+  CodeConfigBaseSyntax.fromJson(super.json, {super.path = const []})
+    : super.fromJson();
+
+  CodeConfigBaseSyntax({
+    required CCompilerConfigSyntax? cCompiler,
+    required IOSCodeConfigBaseSyntax? iOS,
+    required ArchitectureSyntax targetArchitecture,
+    required OSSyntax targetOs,
+    super.path = const [],
+  }) : super() {
+    _cCompiler = cCompiler;
+    _iOS = iOS;
+    _targetArchitecture = targetArchitecture;
+    _targetOs = targetOs;
+    json.sortOnKey();
+  }
+
+  CCompilerConfigSyntax? get cCompiler {
+    final jsonValue = _reader.optionalMap('c_compiler');
+    if (jsonValue == null) return null;
+    return CCompilerConfigSyntax.fromJson(
+      jsonValue,
+      path: [...path, 'c_compiler'],
+    );
+  }
+
+  set _cCompiler(CCompilerConfigSyntax? value) {
+    json.setOrRemove('c_compiler', value?.json);
+  }
+
+  List<String> _validateCCompiler() {
+    final mapErrors = _reader.validate<Map<String, Object?>?>('c_compiler');
+    if (mapErrors.isNotEmpty) {
+      return mapErrors;
+    }
+    return cCompiler?.validate() ?? [];
+  }
+
+  IOSCodeConfigBaseSyntax? get iOS {
+    final jsonValue = _reader.optionalMap('ios');
+    if (jsonValue == null) return null;
+    return IOSCodeConfigBaseSyntax.fromJson(jsonValue, path: [...path, 'ios']);
+  }
+
+  set _iOS(IOSCodeConfigBaseSyntax? value) {
+    json.setOrRemove('ios', value?.json);
+  }
+
+  List<String> _validateIOS() {
+    final mapErrors = _reader.validate<Map<String, Object?>?>('ios');
+    if (mapErrors.isNotEmpty) {
+      return mapErrors;
+    }
+    return iOS?.validate() ?? [];
+  }
+
   ArchitectureSyntax get targetArchitecture {
     final jsonValue = _reader.get<String>('target_architecture');
     return ArchitectureSyntax.fromJson(
@@ -434,27 +494,17 @@ class CodeConfigSyntax extends JsonObjectSyntax {
   @override
   List<String> validate() => [
     ...super.validate(),
-    ..._validateAndroid(),
     ..._validateCCompiler(),
     ..._validateIOS(),
-    ..._validateLinkModePreference(),
-    ..._validateMacOS(),
-    ..._validateSanitizer(),
     ..._validateTargetArchitecture(),
     ..._validateTargetOs(),
-    ..._validateExtraRulesCodeConfig(),
+    ..._validateExtraRulesCodeConfigBase(),
   ];
 
-  List<String> _validateExtraRulesCodeConfig() {
+  List<String> _validateExtraRulesCodeConfigBase() {
     final result = <String>[];
-    if (_reader.tryTraverse(['target_os']) == 'android') {
-      result.addAll(_reader.validate<Object>('android'));
-    }
     if (_reader.tryTraverse(['target_os']) == 'ios') {
       result.addAll(_reader.validate<Object>('ios'));
-    }
-    if (_reader.tryTraverse(['target_os']) == 'macos') {
-      result.addAll(_reader.validate<Object>('macos'));
     }
     if (_reader.tryTraverse(['target_os']) == 'windows') {
       final objectErrors = _reader.validate<Map<String, Object?>?>(
@@ -473,7 +523,7 @@ class CodeConfigSyntax extends JsonObjectSyntax {
   }
 
   @override
-  String toString() => 'CodeConfigSyntax($json)';
+  String toString() => 'CodeConfigBaseSyntax($json)';
 }
 
 class ConfigSyntax extends JsonObjectSyntax {
@@ -595,6 +645,228 @@ class DeveloperCommandPromptSyntax extends JsonObjectSyntax {
   String toString() => 'DeveloperCommandPromptSyntax($json)';
 }
 
+class DoctorCCompilerStatusSyntax {
+  final String name;
+
+  const DoctorCCompilerStatusSyntax._(this.name);
+
+  static const notProvided = DoctorCCompilerStatusSyntax._('not_provided');
+
+  static const provided = DoctorCCompilerStatusSyntax._('provided');
+
+  static const providedAtBuild = DoctorCCompilerStatusSyntax._(
+    'provided_at_build',
+  );
+
+  static const List<DoctorCCompilerStatusSyntax> values = [
+    notProvided,
+    provided,
+    providedAtBuild,
+  ];
+
+  static final Map<String, DoctorCCompilerStatusSyntax> _byName = {
+    for (final value in values) value.name: value,
+  };
+
+  DoctorCCompilerStatusSyntax.unknown(this.name)
+    : assert(!_byName.keys.contains(name));
+
+  factory DoctorCCompilerStatusSyntax.fromJson(
+    String name, {
+    List<Object> path = const [],
+  }) {
+    final knownValue = _byName[name];
+    if (knownValue != null) {
+      return knownValue;
+    }
+    return DoctorCCompilerStatusSyntax.unknown(name);
+  }
+
+  bool get isKnown => _byName[name] != null;
+
+  @override
+  String toString() => name;
+}
+
+class DoctorCodeConfigSyntax extends CodeConfigBaseSyntax {
+  DoctorCodeConfigSyntax.fromJson(super.json, {super.path}) : super.fromJson();
+
+  DoctorCodeConfigSyntax({
+    required super.cCompiler,
+    required DoctorCCompilerStatusSyntax cCompilerStatus,
+    required DoctorIOSCodeConfigSyntax? iOS,
+    required super.targetArchitecture,
+    required super.targetOs,
+    super.path = const [],
+  }) : super(iOS: iOS) {
+    _cCompilerStatus = cCompilerStatus;
+    json.sortOnKey();
+  }
+
+  /// Setup all fields for [DoctorCodeConfigSyntax] that are not in
+  /// [CodeConfigBaseSyntax].
+  void setup({required DoctorCCompilerStatusSyntax cCompilerStatus}) {
+    _cCompilerStatus = cCompilerStatus;
+    json.sortOnKey();
+  }
+
+  DoctorCCompilerStatusSyntax get cCompilerStatus {
+    final jsonValue = _reader.get<String>('c_compiler_status');
+    return DoctorCCompilerStatusSyntax.fromJson(
+      jsonValue,
+      path: [...path, 'c_compiler_status'],
+    );
+  }
+
+  set _cCompilerStatus(DoctorCCompilerStatusSyntax value) {
+    json['c_compiler_status'] = value.name;
+  }
+
+  List<String> _validateCCompilerStatus() =>
+      _reader.validate<String>('c_compiler_status');
+
+  @override
+  DoctorIOSCodeConfigSyntax? get iOS {
+    final jsonValue = _reader.optionalMap('ios');
+    if (jsonValue == null) return null;
+    return DoctorIOSCodeConfigSyntax.fromJson(
+      jsonValue,
+      path: [...path, 'ios'],
+    );
+  }
+
+  @override
+  List<String> validate() => [
+    ...super.validate(),
+    ..._validateCCompilerStatus(),
+    ..._validateExtraRulesDoctorCodeConfig(),
+  ];
+
+  List<String> _validateExtraRulesDoctorCodeConfig() {
+    final result = <String>[];
+    if (_reader.tryTraverse(['c_compiler_status']) == 'provided') {
+      result.addAll(_reader.validate<Object>('c_compiler'));
+    }
+    return result;
+  }
+
+  @override
+  String toString() => 'DoctorCodeConfigSyntax($json)';
+}
+
+class DoctorConfigSyntax extends JsonObjectSyntax {
+  DoctorConfigSyntax.fromJson(super.json, {super.path = const []})
+    : super.fromJson();
+
+  DoctorConfigSyntax({
+    required DoctorConfigExtensionsSyntax? extensions,
+    super.path = const [],
+  }) : super() {
+    this.extensions = extensions;
+    json.sortOnKey();
+  }
+
+  DoctorConfigExtensionsSyntax? get extensions {
+    final jsonValue = _reader.optionalMap('extensions');
+    if (jsonValue == null) return null;
+    return DoctorConfigExtensionsSyntax.fromJson(
+      jsonValue,
+      path: [...path, 'extensions'],
+    );
+  }
+
+  set extensions(DoctorConfigExtensionsSyntax? value) {
+    json.setOrRemove('extensions', value?.json);
+    json.sortOnKey();
+  }
+
+  List<String> _validateExtensions() {
+    final mapErrors = _reader.validate<Map<String, Object?>?>('extensions');
+    if (mapErrors.isNotEmpty) {
+      return mapErrors;
+    }
+    return extensions?.validate() ?? [];
+  }
+
+  @override
+  List<String> validate() => [...super.validate(), ..._validateExtensions()];
+
+  @override
+  String toString() => 'DoctorConfigSyntax($json)';
+}
+
+class DoctorConfigExtensionsSyntax extends JsonObjectSyntax {
+  DoctorConfigExtensionsSyntax.fromJson(super.json, {super.path = const []})
+    : super.fromJson();
+
+  DoctorConfigExtensionsSyntax({
+    required List<DoctorCodeConfigSyntax>? codeAssets,
+    super.path = const [],
+  }) : super() {
+    this.codeAssets = codeAssets;
+    json.sortOnKey();
+  }
+
+  List<DoctorCodeConfigSyntax>? get codeAssets {
+    final jsonValue = _reader.optionalList('code_assets', minItems: 1);
+    if (jsonValue == null) return null;
+    return [
+      for (final (index, element) in jsonValue.indexed)
+        DoctorCodeConfigSyntax.fromJson(
+          element as Map<String, Object?>,
+          path: [...path, 'code_assets', index],
+        ),
+    ];
+  }
+
+  set codeAssets(List<DoctorCodeConfigSyntax>? value) {
+    if (value != null && value.isEmpty) {
+      throw ArgumentError.value(value, 'codeAssets', 'Expected at least 1.');
+    }
+    if (value == null) {
+      json.remove('code_assets');
+    } else {
+      json['code_assets'] = [for (final item in value) item.json];
+    }
+    json.sortOnKey();
+  }
+
+  List<String> _validateCodeAssets() {
+    final listErrors = _reader.validateOptionalList<Map<String, Object?>>(
+      'code_assets',
+      minItems: 1,
+    );
+    if (listErrors.isNotEmpty) {
+      return listErrors;
+    }
+    final elements = codeAssets;
+    if (elements == null) {
+      return [];
+    }
+    return [for (final element in elements) ...element.validate()];
+  }
+
+  @override
+  List<String> validate() => [...super.validate(), ..._validateCodeAssets()];
+
+  @override
+  String toString() => 'DoctorConfigExtensionsSyntax($json)';
+}
+
+class DoctorIOSCodeConfigSyntax extends IOSCodeConfigBaseSyntax {
+  DoctorIOSCodeConfigSyntax.fromJson(super.json, {super.path})
+    : super.fromJson();
+
+  DoctorIOSCodeConfigSyntax({required super.targetSdk, super.path = const []})
+    : super();
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'DoctorIOSCodeConfigSyntax($json)';
+}
+
 class DynamicLoadingBundleLinkModeSyntax extends LinkModeSyntax {
   DynamicLoadingBundleLinkModeSyntax.fromJson(super.json, {super.path})
     : super._fromJson();
@@ -699,18 +971,27 @@ extension DynamicLoadingSystemLinkModeSyntaxExtension on LinkModeSyntax {
       DynamicLoadingSystemLinkModeSyntax.fromJson(json, path: path);
 }
 
-class IOSCodeConfigSyntax extends JsonObjectSyntax {
-  IOSCodeConfigSyntax.fromJson(super.json, {super.path = const []})
-    : super.fromJson();
+class IOSCodeConfigSyntax extends IOSCodeConfigBaseSyntax {
+  IOSCodeConfigSyntax.fromJson(super.json, {super.path}) : super.fromJson();
 
   IOSCodeConfigSyntax({
     required AppleVersionSyntax? deploymentVersion,
-    required String targetSdk,
+    required super.targetSdk,
     required int targetVersion,
     super.path = const [],
   }) : super() {
     _deploymentVersion = deploymentVersion;
-    _targetSdk = targetSdk;
+    _targetVersion = targetVersion;
+    json.sortOnKey();
+  }
+
+  /// Setup all fields for [IOSCodeConfigSyntax] that are not in
+  /// [IOSCodeConfigBaseSyntax].
+  void setup({
+    required AppleVersionSyntax? deploymentVersion,
+    required int targetVersion,
+  }) {
+    _deploymentVersion = deploymentVersion;
     _targetVersion = targetVersion;
     json.sortOnKey();
   }
@@ -738,14 +1019,6 @@ class IOSCodeConfigSyntax extends JsonObjectSyntax {
     return deploymentVersion?.validate() ?? [];
   }
 
-  String get targetSdk => _reader.get<String>('target_sdk');
-
-  set _targetSdk(String value) {
-    json.setOrRemove('target_sdk', value);
-  }
-
-  List<String> _validateTargetSdk() => _reader.validate<String>('target_sdk');
-
   int get targetVersion =>
       _reader.number<int>('target_version', minimum: 0, maximum: 2147483647);
 
@@ -770,12 +1043,36 @@ class IOSCodeConfigSyntax extends JsonObjectSyntax {
   List<String> validate() => [
     ...super.validate(),
     ..._validateDeploymentVersion(),
-    ..._validateTargetSdk(),
     ..._validateTargetVersion(),
   ];
 
   @override
   String toString() => 'IOSCodeConfigSyntax($json)';
+}
+
+class IOSCodeConfigBaseSyntax extends JsonObjectSyntax {
+  IOSCodeConfigBaseSyntax.fromJson(super.json, {super.path = const []})
+    : super.fromJson();
+
+  IOSCodeConfigBaseSyntax({required String targetSdk, super.path = const []})
+    : super() {
+    _targetSdk = targetSdk;
+    json.sortOnKey();
+  }
+
+  String get targetSdk => _reader.get<String>('target_sdk');
+
+  set _targetSdk(String value) {
+    json.setOrRemove('target_sdk', value);
+  }
+
+  List<String> _validateTargetSdk() => _reader.validate<String>('target_sdk');
+
+  @override
+  List<String> validate() => [...super.validate(), ..._validateTargetSdk()];
+
+  @override
+  String toString() => 'IOSCodeConfigBaseSyntax($json)';
 }
 
 class LinkModeSyntax extends JsonObjectSyntax {
@@ -1288,24 +1585,36 @@ class _JsonReader {
         ' Expected $bounds.';
   }
 
-  List<T> list<T extends Object?>(String key) =>
-      _castList<T>(get<List<Object?>>(key), key);
+  List<T> list<T extends Object?>(String key, {int? minItems}) {
+    final value = _castList<T>(get<List<Object?>>(key), key);
+    final error = _listLengthError(value, key, minItems);
+    if (error != null) throw FormatException(error);
+    return value;
+  }
 
-  List<String> validateList<T extends Object?>(String key) {
+  List<String> validateList<T extends Object?>(String key, {int? minItems}) {
     final listErrors = validate<List<Object?>>(key);
     if (listErrors.isNotEmpty) {
       return listErrors;
     }
-    return _validateListElements(get<List<Object?>>(key), key);
+    final list = get<List<Object?>>(key);
+    final lengthError = _listLengthError(list, key, minItems);
+    return [?lengthError, ..._validateListElements(list, key)];
   }
 
-  List<T>? optionalList<T extends Object?>(String key) =>
-      switch (get<List<Object?>?>(key)?.cast<T>()) {
-        null => null,
-        final l => _castList<T>(l, key),
-      };
+  List<T>? optionalList<T extends Object?>(String key, {int? minItems}) {
+    final rawList = get<List<Object?>?>(key);
+    if (rawList == null) return null;
+    final value = _castList<T>(rawList, key);
+    final error = _listLengthError(value, key, minItems);
+    if (error != null) throw FormatException(error);
+    return value;
+  }
 
-  List<String> validateOptionalList<T extends Object?>(String key) {
+  List<String> validateOptionalList<T extends Object?>(
+    String key, {
+    int? minItems,
+  }) {
     final listErrors = validate<List<Object?>?>(key);
     if (listErrors.isNotEmpty) {
       return listErrors;
@@ -1314,7 +1623,16 @@ class _JsonReader {
     if (list == null) {
       return [];
     }
-    return _validateListElements(list, key);
+    final lengthError = _listLengthError(list, key, minItems);
+    return [?lengthError, ..._validateListElements(list, key)];
+  }
+
+  String? _listLengthError(List<Object?> list, String key, int? minItems) {
+    if (minItems == null || list.length >= minItems) {
+      return null;
+    }
+    return "Unexpected length ${list.length} for '${_jsonPathToString([key])}'."
+        ' Expected at least $minItems.';
   }
 
   /// [List.cast] but with [FormatException]s.
@@ -1517,14 +1835,17 @@ class _JsonReader {
     return [];
   }
 
-  List<String>? optionalStringList(String key) => optionalList<String>(key);
+  List<String>? optionalStringList(String key, {int? minItems}) =>
+      optionalList<String>(key, minItems: minItems);
 
-  List<String> validateOptionalStringList(String key) =>
-      validateOptionalList<String>(key);
+  List<String> validateOptionalStringList(String key, {int? minItems}) =>
+      validateOptionalList<String>(key, minItems: minItems);
 
-  List<String> stringList(String key) => list<String>(key);
+  List<String> stringList(String key, {int? minItems}) =>
+      list<String>(key, minItems: minItems);
 
-  List<String> validateStringList(String key) => validateList<String>(key);
+  List<String> validateStringList(String key, {int? minItems}) =>
+      validateList<String>(key, minItems: minItems);
 
   Uri path$(String key) => _fileSystemPathToUri(get<String>(key));
 
@@ -1538,16 +1859,24 @@ class _JsonReader {
 
   List<String> validateOptionalPath(String key) => validate<String?>(key);
 
-  List<Uri>? optionalPathList(String key) {
-    final strings = optionalStringList(key);
+  List<Uri> pathList(String key, {int? minItems}) => [
+    for (final string in stringList(key, minItems: minItems))
+      _fileSystemPathToUri(string),
+  ];
+
+  List<String> validatePathList(String key, {int? minItems}) =>
+      validateStringList(key, minItems: minItems);
+
+  List<Uri>? optionalPathList(String key, {int? minItems}) {
+    final strings = optionalStringList(key, minItems: minItems);
     if (strings == null) {
       return null;
     }
     return [for (final string in strings) _fileSystemPathToUri(string)];
   }
 
-  List<String> validateOptionalPathList(String key) =>
-      validateOptionalStringList(key);
+  List<String> validateOptionalPathList(String key, {int? minItems}) =>
+      validateOptionalStringList(key, minItems: minItems);
 
   static Uri _fileSystemPathToUri(String path) {
     if (path.endsWith(Platform.pathSeparator)) {
