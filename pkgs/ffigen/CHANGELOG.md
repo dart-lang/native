@@ -30,6 +30,8 @@
   which was emitted with an extra `*`.
 - Add code generator support for C++ class pointers in struct fields (generating
   wrapper getters/setters) and global variables.
+- Fix globals holding a C++ class by value to return a non-owning wrapper
+  without generating a setter.
 
 ## 23.0.0
 
