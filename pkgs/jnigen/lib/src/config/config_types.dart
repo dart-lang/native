@@ -12,6 +12,7 @@ import 'package:yaml/yaml.dart';
 import '../elements/elements.dart';
 import '../elements/j_elements.dart' as j_ast;
 import '../logging/logging.dart';
+import '../tools/android_sdk_tools.dart';
 import '../util/find_package.dart';
 import 'config_exception.dart';
 import 'yaml_reader.dart';
@@ -93,8 +94,8 @@ class MavenDownloads {
 /// A configuration is invalid if [versions] is unspecified or empty, and gradle
 /// options are also false. If [sdkRoot] is not specified but versions is
 /// specified, an attempt is made to find out SDK installation directory using
-/// environment variable `ANDROID_SDK_ROOT` if it's defined, else an error
-/// will be thrown.
+/// the environment variables `ANDROID_HOME` and `ANDROID_SDK_ROOT`, in that
+/// order. If neither is defined, an error is thrown when generating bindings.
 class AndroidSdk {
   AndroidSdk({
     this.versions,
@@ -103,10 +104,6 @@ class AndroidSdk {
     this.addGradleSources = false,
     Uri? androidExample,
   }) : androidExample = androidExample ?? Uri.directory('.') {
-    if (versions != null && sdkRoot == null) {
-      throw ConfigException('No SDK Root specified for finding Android SDK '
-          'from version priority list $versions');
-    }
     if (versions == null && !addGradleDeps && !addGradleSources) {
       throw ConfigException('Neither any SDK versions nor `addGradleDeps` '
           'is specified. Unable to find Android libraries.');
@@ -122,10 +119,9 @@ class AndroidSdk {
 
   /// Root of Android SDK installation.
   ///
-  /// If `null`, JNIgen attempts to find the SDK directory using the
-  /// `ANDROID_SDK_ROOT` environment variable. If [versions] is specified and
-  /// [sdkRoot] remains `null` (and `ANDROID_SDK_ROOT` is unset), a
-  /// [ConfigException] is thrown.
+  /// If `null` and [versions] is specified, JNIgen uses the `ANDROID_HOME`
+  /// environment variable or, if that is not set, the deprecated
+  /// `ANDROID_SDK_ROOT`. If neither is set, generating bindings fails.
   Uri? sdkRoot;
 
   /// Attempt to determine exact compile time dependencies by running a gradle
@@ -499,9 +495,7 @@ final class JniGenerator {
     Uri? getSdkRoot() {
       final root = prov.getPath(_Props.androidSdkRoot);
       if (root != null) return root;
-      final envVar = Platform.environment['ANDROID_SDK_ROOT'];
-      if (envVar != null) return Uri.directory(envVar);
-      return null;
+      return AndroidSdkTools.findAndroidSdkRoot();
     }
 
     Level logLevelFromString(String? levelName) {
@@ -600,11 +594,6 @@ final class JniGenerator {
           'or use the command line switch -D<property_name>=<value>.\n');
       for (var missing in missingValues) {
         stderr.writeln('* $missing');
-      }
-      if (missingValues.contains(_Props.androidSdkRoot)) {
-        stderr.writeln('Please specify ${_Props.androidSdkRoot} through '
-            'command line or ensure that the ANDROID_SDK_ROOT environment '
-            'variable is set.');
       }
       exit(1);
     }
