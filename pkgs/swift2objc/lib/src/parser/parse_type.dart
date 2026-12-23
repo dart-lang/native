@@ -189,6 +189,18 @@ typedef PrefixParselet =
   return parseType(context, symbolgraph, fragments);
 }
 
+// `any` and `some` qualify an existential or opaque type. The wrapper AST has
+// no representation for existential/opaque types or protocol compositions yet,
+// so erase the qualifiers and keep the first component type. Protocol
+// declarations themselves are tracked separately in
+// https://github.com/dart-lang/native/issues/1828.
+(ReferredType, TokenList) _typeQualifierParselet(
+  Context context,
+  ParsedSymbolgraph symbolgraph,
+  Json token,
+  TokenList fragments,
+) => _ignorePrefixParselet(context, symbolgraph, token, fragments);
+
 (ReferredType, TokenList) _inoutParselet(
   Context context,
   ParsedSymbolgraph symbolgraph,
@@ -210,6 +222,8 @@ Map<String, PrefixParselet> _prefixParsets = {
   'keyword: inout': _inoutParselet,
   'keyword: borrowing': _ignorePrefixParselet,
   'keyword: consuming': _ignorePrefixParselet,
+  'keyword: any': _typeQualifierParselet,
+  'keyword: some': _typeQualifierParselet,
 };
 
 // ========================
@@ -292,8 +306,62 @@ typedef SuffixParselet =
   return (prefixType, fragments);
 }
 
+(ReferredType, TokenList) _parseCompositionOperand(
+  Context context,
+  ParsedSymbolgraph symbolgraph,
+  TokenList fragments,
+) {
+  var (type, suffix) = _parsePrefixTypeExpression(
+    context,
+    symbolgraph,
+    fragments,
+  );
+
+  // Parse suffixes that belong to the operand itself. Leave `?` and `&` for
+  // the enclosing type so `Foo & Bar?` is still treated as an optional type
+  // and `Foo & Bar & Baz` consumes every component.
+  while (suffix.isNotEmpty) {
+    final tokenId = _tokenId(suffix[0]);
+    if (tokenId == 'text: .') {
+      // Parse the nested type without consuming suffixes that belong to the
+      // enclosing type.
+      (type, suffix) = _parseCompositionOperand(
+        context,
+        symbolgraph,
+        suffix.slice(1),
+      );
+    } else if (tokenId == 'text: <') {
+      (type, suffix) = _genericParamParselet(
+        context,
+        symbolgraph,
+        type,
+        suffix[0],
+        suffix.slice(1),
+      );
+    } else {
+      break;
+    }
+  }
+  return (type, suffix);
+}
+
+// Protocol composition (`any Foo & Bar`) is erased to its first component.
+// The wrapper boundary cannot represent a Swift existential composition, and
+// the other components are only constraints on the same value.
+(ReferredType, TokenList) _protocolCompositionParselet(
+  Context context,
+  ParsedSymbolgraph symbolgraph,
+  ReferredType prefixType,
+  Json token,
+  TokenList fragments,
+) {
+  final (_, suffix) = _parseCompositionOperand(context, symbolgraph, fragments);
+  return (prefixType, suffix);
+}
+
 Map<String, SuffixParselet> _suffixParsets = {
   'text: ?': _optionalParselet,
   'text: .': _nestedTypeParselet,
   'text: <': _genericParamParselet,
+  'text: &': _protocolCompositionParselet,
 };
