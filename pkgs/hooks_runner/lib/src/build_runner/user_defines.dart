@@ -10,12 +10,13 @@ import 'package:logging/logging.dart';
 import 'package:yaml/yaml.dart';
 
 import 'build_runner.dart';
+import 'doctor_hook_runner.dart';
 import 'failure.dart';
 import 'hook_io.dart';
 import 'result.dart';
 
 /// The user-defines information passed from the SDK to
-/// [NativeAssetsBuildRunner].
+/// [NativeAssetsBuildRunner] and [DoctorHookRunner].
 ///
 /// Currently only holds [workspacePubspec]. (In the future this class will also
 /// take command-line arguments and a working directory for the command-line
