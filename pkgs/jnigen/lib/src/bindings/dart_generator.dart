@@ -25,7 +25,7 @@ const String version = '1.1.3';
 @visibleForTesting
 const String jniMajorVersion = '1';
 @visibleForTesting
-const String jniMinorVersion = '3';
+const String jniMinorVersion = '4';
 
 // Import prefixes.
 const _jni = r'jni$_';

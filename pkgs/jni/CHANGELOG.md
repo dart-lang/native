@@ -1,4 +1,6 @@
-## 1.3.1-wip
+## 1.4.0-wip
+
+- Add `JObject.isSameObject` (JNI `IsSameObject`) and `JClass.name`.
 
 ## 1.3.0
 
