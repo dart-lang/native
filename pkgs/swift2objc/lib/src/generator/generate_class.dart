@@ -9,7 +9,7 @@ import 'utils.dart';
 List<String> generateClass(ClassDeclaration declaration) {
   return [
     if (declaration.isStub) ..._generateStubComment(declaration),
-    ...generateAvailability(declaration),
+    ...generateAvailability(declaration, parent: declaration.nestingParent),
     '${_generateClassHeader(declaration)} {',
     ...[
       _generateClassWrappedInstance(declaration),
@@ -72,9 +72,10 @@ List<String> _generateInitializers(ClassDeclaration declaration) {
     ...generateInitializer(
       declaration.wrapperInitializer,
       isPublic: declaration.wrapperInitializer?.hasObjCAnnotation ?? false,
+      parent: declaration,
     ),
     for (final init in declaration.initializers)
-      ...generateInitializer(init, isPublic: true),
+      ...generateInitializer(init, isPublic: true, parent: declaration),
   ];
 }
 
@@ -82,6 +83,7 @@ List<String> generateInitializer(
   InitializerDeclaration? initializer, {
   required bool isPublic,
   bool isConvenience = false,
+  required Declaration parent,
 }) {
   if (initializer == null) return [];
   final header = [
@@ -96,7 +98,7 @@ List<String> generateInitializer(
   ].join('');
 
   return [
-    ...generateAvailability(initializer),
+    ...generateAvailability(initializer, parent: parent),
     header,
     ...initializer.statements.indent(),
     '}\n',
@@ -104,10 +106,14 @@ List<String> generateInitializer(
 }
 
 List<String> _generateClassMethods(ClassDeclaration declaration) => [
-  for (final method in declaration.methods) ...generateClassMethod(method),
+  for (final method in declaration.methods)
+    ...generateClassMethod(method, parent: declaration),
 ];
 
-List<String> generateClassMethod(MethodDeclaration method) {
+List<String> generateClassMethod(
+  MethodDeclaration method, {
+  required Declaration parent,
+}) {
   final header = StringBuffer();
 
   if (method.hasObjCAnnotation) {
@@ -133,7 +139,7 @@ List<String> generateClassMethod(MethodDeclaration method) {
   }
 
   return [
-    ...generateAvailability(method),
+    ...generateAvailability(method, parent: parent),
     '$header{',
     ...method.statements.indent(),
     '}\n',
@@ -142,10 +148,13 @@ List<String> generateClassMethod(MethodDeclaration method) {
 
 List<String> _generateClassProperties(ClassDeclaration declaration) => [
   for (final property in declaration.properties)
-    ...generateClassProperty(property),
+    ...generateClassProperty(property, parent: declaration),
 ];
 
-List<String> generateClassProperty(PropertyDeclaration property) {
+List<String> generateClassProperty(
+  PropertyDeclaration property, {
+  required Declaration parent,
+}) {
   final header = StringBuffer();
 
   if (property.hasObjCAnnotation) {
@@ -176,7 +185,7 @@ List<String> generateClassProperty(PropertyDeclaration property) {
   ];
 
   return [
-    ...generateAvailability(property),
+    ...generateAvailability(property, parent: parent),
     header.toString(),
     ...getterLines.indent(),
     if (property.hasSetter) ...setterLines.indent(),

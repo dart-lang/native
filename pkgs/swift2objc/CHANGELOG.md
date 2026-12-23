@@ -2,6 +2,9 @@
 
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
+- Fix [a bug](https://github.com/dart-lang/native/issues/4029) where redundant
+  or older `@available` annotations on members and nested declarations caused
+  Swift compilation errors.
 
 ## 0.3.1
 

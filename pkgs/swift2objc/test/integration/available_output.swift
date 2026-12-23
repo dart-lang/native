@@ -24,8 +24,6 @@ import Foundation
 @objc public class NewApiWrapper: NSObject {
   var wrappedInstance: NewApi
 
-  @available(iOS, introduced: 100)
-  @available(macOS, introduced: 123.0.0)
   @objc public var prop1: Int {
     get {
       wrappedInstance.prop1
@@ -36,7 +34,7 @@ import Foundation
   }
 
   @available(iOS, introduced: 234.5.6)
-  @available(macOS, introduced: 123.0.0, deprecated: 345.6)
+  @available(macOS, deprecated: 345.6)
   @objc public var prop2: Int {
     get {
       wrappedInstance.prop2
@@ -56,8 +54,6 @@ import Foundation
     wrappedInstance = NewApi(x: x)
   }
 
-  @available(iOS, introduced: 100)
-  @available(macOS, introduced: 123.0.0)
   @objc public func method1() -> Int {
     return wrappedInstance.method1()
   }
@@ -68,7 +64,7 @@ import Foundation
     return wrappedInstance.method2()
   }
 
-  @available(iOS, unavailable, introduced: 100)
+  @available(iOS, unavailable)
   @available(macOS, introduced: 200, deprecated: 201, obsoleted: 202)
   @objc public func method3() -> Int {
     return wrappedInstance.method3()
@@ -81,8 +77,6 @@ import Foundation
 @objc public class NewStructWrapper: NSObject {
   var wrappedInstance: NewStruct
 
-  @available(iOS, introduced: 100)
-  @available(macOS, introduced: 123.0.0)
   @objc public var prop1: Int {
     get {
       wrappedInstance.prop1
@@ -93,7 +87,7 @@ import Foundation
   }
 
   @available(iOS, introduced: 234.5.6)
-  @available(macOS, introduced: 123.0.0, deprecated: 345.6)
+  @available(macOS, deprecated: 345.6)
   @objc public var prop2: Int {
     get {
       wrappedInstance.prop2
@@ -107,14 +101,10 @@ import Foundation
     self.wrappedInstance = wrappedInstance
   }
 
-  @available(iOS, introduced: 100)
-  @available(macOS, introduced: 123.0.0)
   @objc public init(prop1: Int, prop2: Int) {
     wrappedInstance = NewStruct(prop1: prop1, prop2: prop2)
   }
 
-  @available(iOS, introduced: 100)
-  @available(macOS, introduced: 123.0.0)
   @objc public func method1() -> Int {
     return wrappedInstance.method1()
   }

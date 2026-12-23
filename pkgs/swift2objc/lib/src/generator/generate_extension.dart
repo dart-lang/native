@@ -8,14 +8,20 @@ import 'utils.dart';
 
 List<String> generateExtension(ExtensionDeclaration declaration) {
   return [
-    ...generateAvailability(declaration),
+    ...generateAvailability(declaration, parent: null),
     '@objc extension ${declaration.extendedType.declaration.fullName} {',
     ...[
-      for (final method in declaration.methods) ...generateClassMethod(method),
+      for (final method in declaration.methods)
+        ...generateClassMethod(method, parent: declaration),
       for (final property in declaration.properties)
-        ...generateClassProperty(property),
+        ...generateClassProperty(property, parent: declaration),
       for (final init in declaration.initializers)
-        ...generateInitializer(init, isPublic: true, isConvenience: true),
+        ...generateInitializer(
+          init,
+          isPublic: true,
+          isConvenience: true,
+          parent: declaration,
+        ),
     ].indent(),
     '}\n',
   ];

@@ -39,7 +39,7 @@ class AvailabilityInfo {
 }
 
 /// A version for availability.
-class AvailabilityVersion {
+class AvailabilityVersion implements Comparable<AvailabilityVersion> {
   int major;
   int? minor;
   int? patch;
@@ -49,6 +49,15 @@ class AvailabilityVersion {
     required this.minor,
     required this.patch,
   });
+
+  @override
+  int compareTo(AvailabilityVersion other) {
+    final majorDiff = major.compareTo(other.major);
+    if (majorDiff != 0) return majorDiff;
+    final minorDiff = (minor ?? 0).compareTo(other.minor ?? 0);
+    if (minorDiff != 0) return minorDiff;
+    return (patch ?? 0).compareTo(other.patch ?? 0);
+  }
 
   @override
   String toString() => [major, minor, patch].nonNulls.join('.');
