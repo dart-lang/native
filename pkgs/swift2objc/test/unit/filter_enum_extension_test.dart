@@ -271,7 +271,10 @@ void main() {
       final extDep = makeClass('ExtDep');
       final stubbedClass = makeClass('StubbedClass');
       final stubbedStruct = makeStruct('StubbedStruct');
-      final stubbedEnum = makeEnum('StubbedEnum');
+      final stubbedEnum = makeEnum(
+        'StubbedEnum',
+        cases: [makeEnumCase('e:StubbedEnum:only', 'only')],
+      );
 
       final classExt = makeExtension(
         stubbedClass,

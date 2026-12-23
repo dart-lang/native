@@ -27,9 +27,6 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
 }) {
   final compoundId = parseSymbolId(symbol.json);
 
-  final compoundRelations =
-      symbolgraph.relations[compoundId]?.values.toList() ?? [];
-
   final compound = tearoffConstructor(
     id: compoundId,
     name: parseSymbolName(symbol.json),
@@ -39,20 +36,12 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
 
   symbol.declarations = [compound];
 
-  final memberDeclarations = compoundRelations
-      .where((relation) {
-        final isMembershipRelation =
-            relation.kind == ParsedRelationKind.memberOf;
-        final isMemeberOfCompound = relation.targetId == compoundId;
-        return isMembershipRelation && isMemeberOfCompound;
-      })
-      .expand((relation) {
-        final memberSymbol = symbolgraph.symbols[relation.sourceId];
-        if (memberSymbol == null) {
-          return <Declaration>[];
-        }
-        return tryParseDeclaration(context, memberSymbol, symbolgraph);
-      })
+  final memberDeclarations = symbolgraph
+      .memberSymbolsOf(compoundId)
+      .expand(
+        (memberSymbol) =>
+            tryParseDeclaration(context, memberSymbol, symbolgraph),
+      )
       .dedupeBy((decl) => decl.id)
       .toList();
 

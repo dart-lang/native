@@ -68,6 +68,7 @@ EnumDeclaration makeEnum(
   source: source,
   availability: availability,
   cases: cases,
+  hasCases: cases.isNotEmpty,
   properties: properties,
   methods: methods,
   initializers: initializers,
@@ -144,6 +145,8 @@ MethodDeclaration makeMethod(
   ReferredType returnType, {
   List<AvailabilityInfo> availability = const [],
   List<Parameter> params = const [],
+  bool isStatic = false,
+  bool isOperator = false,
   bool isExtensionMember = false,
   bool isIncluded = true,
 }) => MethodDeclaration(
@@ -153,6 +156,8 @@ MethodDeclaration makeMethod(
   availability: availability,
   returnType: returnType,
   params: params,
+  isStatic: isStatic,
+  isOperator: isOperator,
   isExtensionMember: isExtensionMember,
   isIncluded: isIncluded,
 );

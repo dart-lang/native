@@ -88,6 +88,7 @@ EnumDeclaration _makeEnum(
   source: null,
   availability: availability,
   cases: cases,
+  hasCases: cases.isNotEmpty,
   properties: properties,
   methods: methods,
   initializers: [],
