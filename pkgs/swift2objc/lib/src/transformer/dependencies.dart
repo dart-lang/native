@@ -4,6 +4,14 @@
 
 import '../ast/ast.dart';
 
+bool _isUnavailable(Declaration node) {
+  if (node.isUnconditionallyUnavailable) return true;
+  if (node case InnerNestableDeclaration(:final nestingParent?)) {
+    return _isUnavailable(nestingParent);
+  }
+  return false;
+}
+
 class FindIncludesVisitation extends Visitation {
   final includes = <Declaration>{};
 
@@ -12,23 +20,27 @@ class FindIncludesVisitation extends Visitation {
 
   @override
   void visitGlobalFunctionDeclaration(GlobalFunctionDeclaration node) {
-    if (!node.isBuiltIn && node.isIncluded) {
+    if (!node.isBuiltIn && !_isUnavailable(node) && node.isIncluded) {
       includes.add(node);
     }
   }
 
   @override
   void visitGlobalVariableDeclaration(GlobalVariableDeclaration node) {
-    if (!node.isBuiltIn && node.isIncluded) {
+    if (!node.isBuiltIn && !_isUnavailable(node) && node.isIncluded) {
       includes.add(node);
     }
   }
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
-    if (node.isBuiltIn) return;
+    if (node.isBuiltIn || _isUnavailable(node)) return;
     final target = node.extendedType.declaration;
-    if (target is! CompoundDeclaration || target.isBuiltIn) return;
+    if (target is! CompoundDeclaration ||
+        target.isBuiltIn ||
+        _isUnavailable(target)) {
+      return;
+    }
     if (node.properties.isEmpty &&
         node.methods.isEmpty &&
         node.initializers.isEmpty) {
@@ -43,6 +55,7 @@ class FindIncludesVisitation extends Visitation {
 
   @override
   void visitCompoundDeclaration(CompoundDeclaration node) {
+    if (_isUnavailable(node)) return;
     if (!node.isBuiltIn && node.isIncluded) {
       includes.add(node);
     }

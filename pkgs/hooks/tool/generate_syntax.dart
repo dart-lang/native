@@ -67,6 +67,7 @@ void main(List<String> args) {
         'Config',
         'ConfigExtensions',
         'DoctorConfig',
+        'DoctorConfigExtensions',
         'DoctorInput',
         'DoctorOutput',
         'HookInput',

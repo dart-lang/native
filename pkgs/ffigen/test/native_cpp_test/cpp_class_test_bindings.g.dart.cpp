@@ -78,4 +78,20 @@ FFIGEN_EXPORT void FinalizerTestSubject_delete(FinalizerTestSubject* self) {
   delete self;
 }
 
+FFIGEN_EXPORT decltype(&aliasedAnimalByValue) ffigen_aliasedAnimalByValue() {
+  return &aliasedAnimalByValue;
+}
+
+FFIGEN_EXPORT decltype(&animalByValue) ffigen_animalByValue() {
+  return &animalByValue;
+}
+
+FFIGEN_EXPORT decltype(&cAnimalByValue) ffigen_cAnimalByValue() {
+  return &cAnimalByValue;
+}
+
+FFIGEN_EXPORT decltype(&constAnimalByValue) ffigen_constAnimalByValue() {
+  return &constAnimalByValue;
+}
+
 }

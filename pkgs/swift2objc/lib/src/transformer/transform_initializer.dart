@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../ast/ast.dart';
+import 'prune_uninhabited.dart';
 import 'transform_function.dart';
 import 'transform_referred_type.dart';
 import 'transformer.dart';
@@ -15,6 +16,9 @@ Declaration transformInitializer(
   TransformationState state, {
   bool isConvenience = false,
 }) {
+  assert(
+    !originalInitializer.params.any((p) => containsUninhabitedType(p.type)),
+  );
   final transformedParams = originalInitializer.params
       .map(
         (param) => Parameter(

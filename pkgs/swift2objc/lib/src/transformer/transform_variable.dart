@@ -4,6 +4,7 @@
 
 import '../ast/ast.dart';
 import 'const.dart';
+import 'prune_uninhabited.dart';
 import 'transform_referred_type.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
@@ -17,17 +18,19 @@ import 'utils.dart';
 
 Declaration? transformProperty(
   PropertyDeclaration originalProperty,
-  PropertyDeclaration wrappedClassInstance,
+  ClassDeclaration wrapper,
   UniqueNamer globalNamer,
   TransformationState state,
 ) {
+  final wrappedClassInstance = wrapper.wrappedInstance;
   if (disallowedMethods.contains(originalProperty.name)) {
     return null;
   }
+  assert(wrappedClassInstance != null || originalProperty.isStatic);
 
   final propertySource = originalProperty.isStatic
-      ? wrappedClassInstance.type.swiftType
-      : wrappedClassInstance.name;
+      ? wrapper.wrappedType!.swiftType
+      : wrappedClassInstance!.name;
 
   return _transformVariable(
     originalProperty,
@@ -65,6 +68,7 @@ Declaration _transformVariable(
   required String wrapperPropertyName,
   required String variableReferenceExpression,
 }) {
+  assert(!containsUninhabitedType(originalVariable.type));
   final transformedType = transformReferredType(
     originalVariable.type,
     globalNamer,

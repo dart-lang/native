@@ -26,5 +26,14 @@ final generator = FfiGenerator(
     ],
   ),
   output: Output(dart: DartOutput(path: Uri.file('nsdate.g.dart'))),
+  visitors: [
+    Visitor(
+      objCInterface: (node) {
+        if (node.originalName == 'NSDate') {
+          node.isIncluded = true;
+        }
+      },
+    ),
+  ],
 );
 ```
