@@ -126,11 +126,6 @@ bool isObsoleted(Json symbolJson) {
   return false;
 }
 
-extension Deduper<T> on Iterable<T> {
-  Iterable<T> dedupeBy<K>(K Function(T) id) =>
-      <K, T>{for (final t in this) id(t): t}.values;
-}
-
 extension Remover<T> on List<T> {
   List<U> removeWhereType<U>() {
     final removed = <U>[];

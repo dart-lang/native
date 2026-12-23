@@ -8,7 +8,6 @@ import 'transform_initializer.dart';
 import 'transform_variable.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
-import 'utils.dart';
 
 (
   List<PropertyDeclaration> properties,
