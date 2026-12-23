@@ -65,6 +65,10 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
     return false;
   });
   final firstExtMember = extensionMembers.firstOrNull;
+  final compoundPropertyNames = memberDeclarations
+      .whereType<PropertyDeclaration>()
+      .map((property) => property.name)
+      .toSet();
 
   if (firstExtMember != null) {
     final isExternal =
@@ -86,9 +90,11 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
           availability: compound.availability,
           extendedType: compound.asDeclaredType,
           methods: extensionMembers.whereType<MethodDeclaration>().toList(),
-          properties: extensionMembers
-              .whereType<PropertyDeclaration>()
-              .toList(),
+          properties: _dedupePropertiesByName(
+            extensionMembers.whereType<PropertyDeclaration>().where(
+              (property) => !compoundPropertyNames.contains(property.name),
+            ),
+          ).toList(),
           initializers: extensionMembers
               .whereType<InitializerDeclaration>()
               .toList(),
@@ -101,7 +107,9 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
     memberDeclarations.removeWhereType<MethodDeclaration>(),
   );
   compound.properties.addAll(
-    memberDeclarations.removeWhereType<PropertyDeclaration>(),
+    _dedupePropertiesByName(
+      memberDeclarations.removeWhereType<PropertyDeclaration>(),
+    ),
   );
   compound.initializers.addAll(
     memberDeclarations.removeWhereType<InitializerDeclaration>(),
@@ -115,6 +123,14 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
   onExcessMembers?.call(compound, memberDeclarations);
 
   return symbol.declarations;
+}
+
+/// Keeps the first property for each name, preserving declaration order.
+Iterable<PropertyDeclaration> _dedupePropertiesByName(
+  Iterable<PropertyDeclaration> properties,
+) {
+  final seenNames = <String>{};
+  return properties.where((property) => seenNames.add(property.name));
 }
 
 List<Declaration> parseClassDeclaration(

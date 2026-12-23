@@ -1,5 +1,8 @@
 ## 0.3.2-wip
 
+- Fix duplicate properties in generated wrappers when symbol graphs contain
+  duplicate compound or extension properties, or extension properties
+  redeclare a base property.
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
 
