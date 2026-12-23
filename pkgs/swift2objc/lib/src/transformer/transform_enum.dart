@@ -21,7 +21,7 @@ ClassDeclaration transformEnum(
     state,
     hasWrappedInstance: enumDecl.hasCases,
   );
-  if (wrapper.isStub || !enumDecl.hasCases) return wrapper;
+  if (wrapper.isStub) return wrapper;
 
   // Transform enum cases to methods and properties. If the case has
   // associated values it becomes a method, otherwise it becomes a property.

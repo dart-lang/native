@@ -57,7 +57,7 @@ List<Declaration> parseDeclaration(
     throw ObsoleteException(parseSymbolId(symbolJson));
   }
 
-  final symbolType = symbolJson['kind']['identifier'].get<String>();
+  final symbolType = parseSymbolKind(symbolJson);
 
   parsedSymbol.declarations = switch (symbolType) {
     'swift.class' => parseClassDeclaration(context, parsedSymbol, symbolgraph),
@@ -120,7 +120,7 @@ List<Declaration> parseDeclaration(
       parseTypealiasDeclaration(context, parsedSymbol, symbolgraph),
     ],
     'swift.enum' => parseEnumDeclaration(context, parsedSymbol, symbolgraph),
-    'swift.enum.case' => [
+    enumCaseSymbolKind => [
       parseEnumCaseDeclaration(context, parsedSymbol, symbolgraph),
     ],
     _ => throw UnsupportedSymbolException(

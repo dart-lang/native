@@ -12,27 +12,6 @@ import 'unique_namer.dart';
 // probably be methods on ReferredType, but the transformDeclaration call makes
 // that weird. Refactor this as part of the transformer refactor.
 
-/// Returns true if [type] is or contains an uninhabited type (such as a
-/// caseless enum), which has no `wrappedInstance` and cannot be wrapped or
-/// unwrapped.
-bool containsUninhabitedType(ReferredType type) => switch (type) {
-  DeclaredType(:final declaration, :final typeParams) =>
-    switch (declaration) {
-          EnumDeclaration(:final hasCases) => !hasCases,
-          TypealiasDeclaration(:final target) => containsUninhabitedType(
-            target,
-          ),
-          _ => false,
-        } ||
-        typeParams.any(containsUninhabitedType),
-  OptionalType(:final child) ||
-  InoutType(:final child) => containsUninhabitedType(child),
-  TupleType(:final elements) => elements.any(
-    (e) => containsUninhabitedType(e.type),
-  ),
-  GenericType() => false,
-};
-
 (String value, ReferredType type) maybeWrapValue(
   ReferredType type,
   String value,

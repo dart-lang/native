@@ -73,6 +73,8 @@ class Json extends Iterable<Json> {
     throw Exception('Expected a $T at "$path", found ${_json.runtimeType}');
   }
 
+  T? tryGet<T>() => _json is T ? _json : null;
+
   @override
   Iterator<Json> get iterator => _JsonIterator(this);
 

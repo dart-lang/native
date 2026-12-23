@@ -34,20 +34,18 @@ transformMembers({
       .nonNulls
       .toList();
 
-  final transformedInitializers = wrappedInstance == null
-      ? const <Declaration>[]
-      : initializers
-            .map(
-              (i) => transformInitializer(
-                i,
-                wrappedInstance,
-                namer,
-                state,
-                isConvenience: initializersAreConvenience,
-              ),
-            )
-            .nonNulls
-            .toList();
+  assert(wrappedInstance != null || initializers.isEmpty);
+  final transformedInitializers = initializers
+      .map(
+        (i) => transformInitializer(
+          i,
+          wrappedInstance!,
+          namer,
+          state,
+          isConvenience: initializersAreConvenience,
+        ),
+      )
+      .toList();
 
   final allTransformed = [
     ...transformedMethods,

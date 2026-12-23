@@ -6,10 +6,13 @@
 
 import 'package:logging/logging.dart';
 import 'package:swift2objc/src/ast/ast.dart';
+import 'package:swift2objc/src/config.dart';
 import 'package:swift2objc/src/context.dart';
 import 'package:swift2objc/src/generator/generator.dart';
+import 'package:swift2objc/src/parser/json.dart';
+import 'package:swift2objc/src/parser/parser.dart';
+import 'package:swift2objc/src/transformer/prune_uninhabited.dart';
 import 'package:swift2objc/src/transformer/transformer.dart';
-import 'package:swift2objc/src/transformer/utils.dart';
 import 'package:test/test.dart';
 
 import 'ast_test_utils.dart';
@@ -559,6 +562,526 @@ void main() {
         containsUninhabitedType(const GenericType(id: 'g:T', name: 'T')),
         isFalse,
       );
+    });
+
+    test('EnumDeclaration asserts hasCases || cases.isEmpty', () {
+      expect(
+        () => EnumDeclaration(
+          id: 'e:Invalid',
+          name: 'Invalid',
+          source: null,
+          availability: const [],
+          cases: [makeEnumCase('e:Invalid:a', 'a')],
+          hasCases: false,
+          properties: const [],
+          methods: const [],
+          initializers: const [],
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+
+    test('pruned uninhabited members, globals, caseless instance members, and '
+        'instance-only extensions do not pull in orphan stub wrappers', () {
+      final memberDep = makeClass('MemberDep');
+      final initDep = makeClass('InitDep');
+      final caseDep = makeClass('CaseDep');
+      final globalFuncDep = makeClass('GlobalFuncDep');
+      final globalVarDep = makeClass('GlobalVarDep');
+      final caselessInstDep = makeClass('CaselessInstDep');
+      final extInstDep = makeClass('ExtInstDep');
+      final excludedCaseless = makeEnum('ExcludedCaseless');
+
+      final caseless = makeEnum(
+        'Namespace',
+        properties: [
+          makeProp(
+            'e:Namespace:instP',
+            'instP',
+            caselessInstDep.asDeclaredType,
+          ),
+        ],
+        methods: [
+          makeMethod(
+            'e:Namespace:instM',
+            'instM',
+            caselessInstDep.asDeclaredType,
+          ),
+          makeMethod(
+            'e:Namespace:eq',
+            '==',
+            boolType,
+            params: [
+              Parameter(name: 'lhs', type: caselessInstDep.asDeclaredType),
+              Parameter(name: 'rhs', type: caselessInstDep.asDeclaredType),
+            ],
+            isStatic: true,
+            isOperator: true,
+          ),
+        ],
+        initializers: [
+          makeInit(
+            'e:Namespace:init',
+            params: [
+              Parameter(name: 'd', type: caselessInstDep.asDeclaredType),
+            ],
+          ),
+        ],
+        isIncluded: true,
+      );
+      final nsType = caseless.asDeclaredType;
+
+      final host = makeClass(
+        'Host',
+        properties: [
+          makeProp(
+            'c:Host:badTupleProp',
+            'badTupleProp',
+            TupleType([
+              TupleElement(type: nsType),
+              TupleElement(type: memberDep.asDeclaredType),
+            ]),
+          ),
+        ],
+        methods: [
+          makeMethod(
+            'c:Host:badMethod',
+            'badMethod',
+            memberDep.asDeclaredType,
+            params: [Parameter(name: 'ns', type: nsType)],
+          ),
+        ],
+        initializers: [
+          makeInit(
+            'c:Host:badInit',
+            params: [
+              Parameter(name: 'ns', type: nsType),
+              Parameter(name: 'd', type: initDep.asDeclaredType),
+            ],
+          ),
+        ],
+        isIncluded: true,
+      );
+
+      final holderEnum = makeEnum(
+        'HolderEnum',
+        cases: [
+          makeEnumCase('e:HolderEnum:ok', 'ok'),
+          makeEnumCase(
+            'e:HolderEnum:bad',
+            'bad',
+            params: [
+              EnumCaseParam(name: 'ns', type: nsType),
+              EnumCaseParam(name: 'd', type: caseDep.asDeclaredType),
+            ],
+          ),
+        ],
+        isIncluded: true,
+      );
+
+      final badGlobalFunc = GlobalFunctionDeclaration(
+        id: 'gf:badGlobal',
+        name: 'badGlobal',
+        source: null,
+        availability: const [],
+        params: [Parameter(name: 'ns', type: nsType)],
+        returnType: globalFuncDep.asDeclaredType,
+        isIncluded: true,
+      );
+      final badGlobalVar = makeGlobalVar(
+        'badGlobalVar',
+        type: TupleType([
+          TupleElement(type: nsType),
+          TupleElement(type: globalVarDep.asDeclaredType),
+        ]),
+        isIncluded: true,
+      );
+
+      final caselessInstOnlyExt = makeExtension(
+        excludedCaseless,
+        methods: [
+          makeMethod(
+            'e:ExcludedCaseless:instExt',
+            'instExt',
+            extInstDep.asDeclaredType,
+            isExtensionMember: true,
+          ),
+        ],
+        isIncluded: true,
+      );
+
+      final result = transform(context, [
+        caseless,
+        excludedCaseless,
+        caselessInstOnlyExt,
+        host,
+        holderEnum,
+        badGlobalFunc,
+        badGlobalVar,
+        memberDep,
+        initDep,
+        caseDep,
+        globalFuncDep,
+        globalVarDep,
+        caselessInstDep,
+        extInstDep,
+      ]);
+
+      expect(result.whereType<ExtensionDeclaration>(), isEmpty);
+      expect(
+        result.whereType<ClassDeclaration>().map((c) => c.name),
+        unorderedEquals([
+          'NamespaceWrapper',
+          'HostWrapper',
+          'HolderEnumWrapper',
+        ]),
+      );
+    });
+
+    test(
+      'pruned uninhabited overload does not shadow valid overload in dedupe',
+      () {
+        final caseless = makeEnum('Namespace', isIncluded: true);
+        final host = makeClass(
+          'OverloadHost',
+          methods: [
+            makeMethod(
+              'c:OverloadHost:foo1',
+              'foo',
+              voidType,
+              params: [Parameter(name: '_', type: caseless.asDeclaredType)],
+            ),
+            makeMethod(
+              'c:OverloadHost:foo2',
+              'foo',
+              intType,
+              params: [Parameter(name: '_', type: intType)],
+            ),
+          ],
+          initializers: [
+            makeInit(
+              'c:OverloadHost:init1',
+              params: [Parameter(name: '_', type: caseless.asDeclaredType)],
+            ),
+            makeInit(
+              'c:OverloadHost:init2',
+              params: [Parameter(name: '_', type: intType)],
+            ),
+          ],
+          isIncluded: true,
+        );
+
+        final result = transform(context, [caseless, host]);
+        final hostWrapper = result.whereType<ClassDeclaration>().singleWhere(
+          (c) => c.name == 'OverloadHostWrapper',
+        );
+
+        expect(hostWrapper.methods.map((m) => m.name), equals(['foo']));
+        expect(hostWrapper.methods.single.returnType.sameAs(intType), isTrue);
+        expect(hostWrapper.initializers, hasLength(1));
+        expect(
+          hostWrapper.initializers.single.params.single.type.sameAs(intType),
+          isTrue,
+        );
+      },
+    );
+
+    test('struct with uninhabited stored property does not synthesize invalid '
+        'partial memberwise initializer', () {
+      final caseless = makeEnum('Namespace', isIncluded: true);
+      final struct = makeStruct(
+        'HasUninhabitedField',
+        properties: [
+          makeProp(
+            's:HasUninhabitedField:ns',
+            'ns',
+            OptionalType(caseless.asDeclaredType),
+            hasExplicitGetter: false,
+          ),
+          makeProp(
+            's:HasUninhabitedField:x',
+            'x',
+            intType,
+            hasExplicitGetter: false,
+          ),
+        ],
+        isIncluded: true,
+      );
+
+      final result = transform(context, [caseless, struct]);
+      final structWrapper = result.whereType<ClassDeclaration>().singleWhere(
+        (c) => c.name == 'HasUninhabitedFieldWrapper',
+      );
+
+      expect(structWrapper.properties.map((p) => p.name), equals(['x']));
+      expect(structWrapper.initializers, isEmpty);
+    });
+
+    test('pruned global declarations do not consume UniqueNamer names', () {
+      final caseless = makeEnum('Namespace', isIncluded: true);
+      final prunedGlobal = GlobalFunctionDeclaration(
+        id: 'gf:helper',
+        name: 'helper',
+        source: null,
+        availability: const [],
+        params: [Parameter(name: 'x', type: caseless.asDeclaredType)],
+        returnType: voidType,
+        isIncluded: true,
+      );
+      final keptGlobal = makeGlobalVar('helper', isIncluded: true);
+      final prunedCollidingGlobal = makeGlobalVar(
+        'TargetWrapper',
+        type: OptionalType(caseless.asDeclaredType),
+        isIncluded: true,
+      );
+      final targetClass = makeClass('Target', isIncluded: true);
+
+      final result = transform(context, [
+        caseless,
+        prunedGlobal,
+        keptGlobal,
+        prunedCollidingGlobal,
+        targetClass,
+      ]);
+
+      final classes = result.whereType<ClassDeclaration>().toList();
+      expect(
+        classes.map((c) => c.name),
+        unorderedEquals([
+          'NamespaceWrapper',
+          'TargetWrapper',
+          'GlobalsWrapper',
+        ]),
+      );
+      final globalsWrapper = classes.singleWhere(
+        (c) => c.name == 'GlobalsWrapper',
+      );
+      expect(
+        globalsWrapper.properties.map((p) => p.name),
+        equals(['helperWrapper']),
+      );
+      expect(globalsWrapper.methods, isEmpty);
+    });
+  });
+
+  group('raw symbolgraph hasCases parsing', () {
+    List<Declaration> parseRawSymbolgraph({
+      required List<Map<String, Object?>> symbols,
+      required List<Map<String, Object?>> relationships,
+    }) {
+      final inputConfig = JsonFileInputConfig(
+        jsonFile: Uri.file('test.symbols.json'),
+      );
+      final symbolgraph = ParsedSymbolgraph()
+        ..merge(
+          parseSymbolgraph(
+            inputConfig,
+            Json({
+              'module': {'name': 'TestModule'},
+              'symbols': symbols,
+              'relationships': relationships,
+            }),
+          ),
+        );
+      return parseDeclarations(context, symbolgraph);
+    }
+
+    Map<String, Object?> enumJson(String id, String name) => {
+      'kind': {'identifier': 'swift.enum'},
+      'identifier': {'precise': id},
+      'declarationFragments': [
+        {'kind': 'keyword', 'spelling': 'enum'},
+        {'kind': 'text', 'spelling': ' '},
+        {'kind': 'identifier', 'spelling': name},
+      ],
+    };
+
+    Map<String, Object?> memberOf(String source, String target) => {
+      'kind': 'memberOf',
+      'source': source,
+      'target': target,
+    };
+
+    test('sets hasCases true when enum only has unparsed closure case or '
+        'obsoleted case', () {
+      final decls = parseRawSymbolgraph(
+        symbols: [
+          enumJson('e:ClosureCaseEnum', 'ClosureCaseEnum'),
+          {
+            'kind': {'identifier': 'swift.enum.case'},
+            'identifier': {'precise': 'e:ClosureCaseEnum:cb'},
+            'declarationFragments': [
+              {'kind': 'keyword', 'spelling': 'case'},
+              {'kind': 'text', 'spelling': ' '},
+              {'kind': 'identifier', 'spelling': 'cb'},
+              {'kind': 'text', 'spelling': '(() -> '},
+              {
+                'kind': 'typeIdentifier',
+                'spelling': 'Void',
+                'preciseIdentifier': 's:s4Voida',
+              },
+              {'kind': 'text', 'spelling': ')'},
+            ],
+          },
+          enumJson('e:ObsoletedCaseEnum', 'ObsoletedCaseEnum'),
+          {
+            'kind': {'identifier': 'swift.enum.case'},
+            'identifier': {'precise': 'e:ObsoletedCaseEnum:old'},
+            'availability': [
+              {
+                'domain': 'Swift',
+                'obsoleted': {'major': 1},
+              },
+            ],
+            'declarationFragments': [
+              {'kind': 'keyword', 'spelling': 'case'},
+              {'kind': 'text', 'spelling': ' '},
+              {'kind': 'identifier', 'spelling': 'old'},
+            ],
+          },
+        ],
+        relationships: [
+          memberOf('e:ClosureCaseEnum:cb', 'e:ClosureCaseEnum'),
+          memberOf('e:ObsoletedCaseEnum:old', 'e:ObsoletedCaseEnum'),
+        ],
+      );
+
+      final closureEnum = decls.whereType<EnumDeclaration>().singleWhere(
+        (e) => e.name == 'ClosureCaseEnum',
+      );
+      expect(closureEnum.cases, isEmpty);
+      expect(closureEnum.hasCases, isTrue);
+
+      final obsoletedEnum = decls.whereType<EnumDeclaration>().singleWhere(
+        (e) => e.name == 'ObsoletedCaseEnum',
+      );
+      expect(obsoletedEnum.cases, isEmpty);
+      expect(obsoletedEnum.hasCases, isTrue);
+    });
+
+    test('nested caseless enum inside inhabited enum and nested inhabited enum '
+        'inside caseless enum respect relation targetId', () {
+      final decls = parseRawSymbolgraph(
+        symbols: [
+          enumJson('e:OuterWithCase', 'OuterWithCase'),
+          {
+            'kind': {'identifier': 'swift.enum.case'},
+            'identifier': {'precise': 'e:OuterWithCase:a'},
+            'declarationFragments': [
+              {'kind': 'keyword', 'spelling': 'case'},
+              {'kind': 'text', 'spelling': ' '},
+              {'kind': 'identifier', 'spelling': 'a'},
+            ],
+          },
+          enumJson('e:OuterWithCase:InnerCaseless', 'InnerCaseless'),
+          enumJson('e:OuterCaseless', 'OuterCaseless'),
+          enumJson('e:OuterCaseless:InnerWithCase', 'InnerWithCase'),
+          {
+            'kind': {'identifier': 'swift.enum.case'},
+            'identifier': {'precise': 'e:OuterCaseless:InnerWithCase:b'},
+            'declarationFragments': [
+              {'kind': 'keyword', 'spelling': 'case'},
+              {'kind': 'text', 'spelling': ' '},
+              {'kind': 'identifier', 'spelling': 'b'},
+            ],
+          },
+        ],
+        relationships: [
+          memberOf('e:OuterWithCase:a', 'e:OuterWithCase'),
+          memberOf('e:OuterWithCase:InnerCaseless', 'e:OuterWithCase'),
+          memberOf('e:OuterCaseless:InnerWithCase', 'e:OuterCaseless'),
+          memberOf(
+            'e:OuterCaseless:InnerWithCase:b',
+            'e:OuterCaseless:InnerWithCase',
+          ),
+        ],
+      );
+
+      final outerWithCase = decls.whereType<EnumDeclaration>().singleWhere(
+        (e) => e.name == 'OuterWithCase',
+      );
+      final innerCaseless =
+          outerWithCase.nestedDeclarations.single as EnumDeclaration;
+      expect(outerWithCase.hasCases, isTrue);
+      expect(outerWithCase.cases.map((c) => c.name), equals(['a']));
+      expect(innerCaseless.name, equals('InnerCaseless'));
+      expect(innerCaseless.hasCases, isFalse);
+      expect(innerCaseless.cases, isEmpty);
+
+      final outerCaseless = decls.whereType<EnumDeclaration>().singleWhere(
+        (e) => e.name == 'OuterCaseless',
+      );
+      final innerWithCase =
+          outerCaseless.nestedDeclarations.single as EnumDeclaration;
+      expect(outerCaseless.hasCases, isFalse);
+      expect(outerCaseless.cases, isEmpty);
+      expect(innerWithCase.name, equals('InnerWithCase'));
+      expect(innerWithCase.hasCases, isTrue);
+      expect(innerWithCase.cases.map((c) => c.name), equals(['b']));
+    });
+
+    test('malformed sibling member symbols do not crash enum parsing', () {
+      final decls = parseRawSymbolgraph(
+        symbols: [
+          enumJson('e:CaselessWithBadMembers', 'CaselessWithBadMembers'),
+          {
+            'identifier': {'precise': 'e:CaselessWithBadMembers:missingKind'},
+          },
+          {
+            'kind': 'not-a-map',
+            'identifier': {'precise': 'e:CaselessWithBadMembers:nonMapKind'},
+          },
+          {
+            'kind': {'identifier': 42},
+            'identifier': {'precise': 'e:CaselessWithBadMembers:nonStringId'},
+          },
+          enumJson('e:InhabitedWithBadMember', 'InhabitedWithBadMember'),
+          {
+            'kind': 'not-a-map',
+            'identifier': {'precise': 'e:InhabitedWithBadMember:badSibling'},
+          },
+          {
+            'kind': {'identifier': 'swift.enum.case'},
+            'identifier': {'precise': 'e:InhabitedWithBadMember:ok'},
+            'declarationFragments': [
+              {'kind': 'keyword', 'spelling': 'case'},
+              {'kind': 'text', 'spelling': ' '},
+              {'kind': 'identifier', 'spelling': 'ok'},
+            ],
+          },
+        ],
+        relationships: [
+          memberOf(
+            'e:CaselessWithBadMembers:missingKind',
+            'e:CaselessWithBadMembers',
+          ),
+          memberOf(
+            'e:CaselessWithBadMembers:nonMapKind',
+            'e:CaselessWithBadMembers',
+          ),
+          memberOf(
+            'e:CaselessWithBadMembers:nonStringId',
+            'e:CaselessWithBadMembers',
+          ),
+          memberOf(
+            'e:InhabitedWithBadMember:badSibling',
+            'e:InhabitedWithBadMember',
+          ),
+          memberOf('e:InhabitedWithBadMember:ok', 'e:InhabitedWithBadMember'),
+        ],
+      );
+
+      final caseless = decls.whereType<EnumDeclaration>().singleWhere(
+        (e) => e.name == 'CaselessWithBadMembers',
+      );
+      expect(caseless.hasCases, isFalse);
+      expect(caseless.cases, isEmpty);
+
+      final inhabited = decls.whereType<EnumDeclaration>().singleWhere(
+        (e) => e.name == 'InhabitedWithBadMember',
+      );
+      expect(inhabited.hasCases, isTrue);
+      expect(inhabited.cases.map((c) => c.name), equals(['ok']));
     });
   });
 }

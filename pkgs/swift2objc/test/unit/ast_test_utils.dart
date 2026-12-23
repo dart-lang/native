@@ -140,6 +140,7 @@ MethodDeclaration makeMethod(
   ReferredType returnType, {
   List<Parameter> params = const [],
   bool isStatic = false,
+  bool isOperator = false,
   bool isExtensionMember = false,
   bool isIncluded = true,
 }) => MethodDeclaration(
@@ -150,6 +151,7 @@ MethodDeclaration makeMethod(
   returnType: returnType,
   params: params,
   isStatic: isStatic,
+  isOperator: isOperator,
   isExtensionMember: isExtensionMember,
   isIncluded: isIncluded,
 );

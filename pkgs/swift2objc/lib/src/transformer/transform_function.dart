@@ -4,6 +4,7 @@
 
 import '../ast/ast.dart';
 import 'const.dart';
+import 'prune_uninhabited.dart';
 import 'transform_referred_type.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
@@ -25,10 +26,10 @@ MethodDeclaration? transformMethod(
   if (disallowedMethods.contains(originalMethod.name)) {
     return null;
   }
-  if (wrappedClassInstance == null &&
-      (!originalMethod.isStatic || originalMethod.isOperator)) {
-    return null;
-  }
+  assert(
+    wrappedClassInstance != null ||
+        (originalMethod.isStatic && !originalMethod.isOperator),
+  );
   if (originalMethod.isOperator &&
       originalMethod.params.any((p) => p.type.sameAs(selfType))) {
     return null;
@@ -60,7 +61,7 @@ MethodDeclaration? transformMethod(
   );
 }
 
-MethodDeclaration? transformGlobalFunction(
+MethodDeclaration transformGlobalFunction(
   GlobalFunctionDeclaration globalFunction,
   UniqueNamer globalNamer,
   TransformationState state,
@@ -90,17 +91,15 @@ Parameter _transformParam(
   type: transformReferredType(p.type, globalNamer, state),
 );
 
-MethodDeclaration? _transformFunction(
+MethodDeclaration _transformFunction(
   FunctionDeclaration originalFunction,
   UniqueNamer globalNamer,
   TransformationState state, {
   required String wrapperMethodName,
   required String Function(String arguments) originalCallStatementGenerator,
 }) {
-  if (containsUninhabitedType(originalFunction.returnType) ||
-      originalFunction.params.any((p) => containsUninhabitedType(p.type))) {
-    return null;
-  }
+  assert(!containsUninhabitedType(originalFunction.returnType));
+  assert(!originalFunction.params.any((p) => containsUninhabitedType(p.type)));
   final transformedParams = [
     for (var i = 0; i < originalFunction.params.length; ++i)
       _transformParam(i, originalFunction.params[i], globalNamer, state),

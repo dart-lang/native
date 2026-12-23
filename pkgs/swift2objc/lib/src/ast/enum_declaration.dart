@@ -38,7 +38,7 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
   /// Whether the source enum declares any cases (including unparsed or
   /// filtered ones). Caseless enums are uninhabited and cannot be
   /// instantiated.
-  bool hasCases;
+  final bool hasCases;
 
   @override
   List<PropertyDeclaration> properties;
@@ -84,7 +84,7 @@ class EnumDeclaration extends AstNode implements CompoundDeclaration {
     this.nestedDeclarations = const [],
     this.isIncluded = false,
     this.includeExtensions = true,
-  });
+  }) : assert(hasCases || cases.isEmpty);
 
   @override
   void visit(Visitation visitation) => visitation.visitEnumDeclaration(this);
