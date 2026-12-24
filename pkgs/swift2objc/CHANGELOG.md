@@ -9,6 +9,8 @@
   from ObjC code.
 - Fix [a bug](https://github.com/dart-lang/native/issues/4028) where caseless
   enums generated a `wrappedInstance` property and wrapper initializer.
+- Skip Swift macros without logging an error, and log a clear warning for
+  declarations that use parameter packs (`repeat each T`).
 
 ## 0.3.1
 

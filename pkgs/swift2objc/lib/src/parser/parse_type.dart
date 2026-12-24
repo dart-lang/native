@@ -204,12 +204,26 @@ typedef PrefixParselet =
   return (InoutType(type), suffix);
 }
 
+(ReferredType, TokenList) _parameterPackParselet(
+  Context context,
+  ParsedSymbolgraph symbolgraph,
+  Json token,
+  TokenList fragments,
+) {
+  // Parsing `repeat each T`. Variadic generics can't be represented in ObjC.
+  throw UnsupportedSymbolException(
+    'Parameter packs are not supported, at ${token.path}',
+    isWarning: true,
+  );
+}
+
 Map<String, PrefixParselet> _prefixParsets = {
   'typeIdentifier': _typeIdentifierParselet,
   'text: (': _tupleParselet,
   'keyword: inout': _inoutParselet,
   'keyword: borrowing': _ignorePrefixParselet,
   'keyword: consuming': _ignorePrefixParselet,
+  'keyword: repeat': _parameterPackParselet,
 };
 
 // ========================

@@ -5,6 +5,7 @@
 import '../ast/ast.dart';
 import '../config.dart';
 import '../context.dart';
+import 'json.dart';
 import 'parse_built_in.dart';
 import 'parse_compound.dart';
 import 'parse_enum.dart';
@@ -123,6 +124,8 @@ List<Declaration> parseDeclaration(
     enumCaseSymbolKind => [
       parseEnumCaseDeclaration(context, parsedSymbol, symbolgraph),
     ],
+    // Macros are expanded at compile time, so there is nothing to wrap.
+    'swift.macro' => _skipMacro(context, symbolJson),
     _ => throw UnsupportedSymbolException(
       'Symbol of type $symbolType is not supported yet: '
       '${parseSymbolId(symbolJson)}',
@@ -130,6 +133,11 @@ List<Declaration> parseDeclaration(
   };
 
   return parsedSymbol.declarations;
+}
+
+List<Declaration> _skipMacro(Context context, Json symbolJson) {
+  context.logger.fine('Skipping macro: ${parseSymbolId(symbolJson)}');
+  return const [];
 }
 
 List<Declaration> tryParseDeclaration(
