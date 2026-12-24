@@ -116,6 +116,7 @@ void faqVisitorExamples(Uri packageRoot, Uri symbolFileUri) {
     output: Output(
       dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
     ),
+    visitors: [Visitor(func: (node) => node.isIncluded = true)],
   );
   // snippet-end#import_from_symbol_file
 }

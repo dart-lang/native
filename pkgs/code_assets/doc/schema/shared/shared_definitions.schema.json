@@ -261,6 +261,82 @@
         }
       }
     },
+    "DoctorCCompilerStatus": {
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "not_provided",
+            "provided",
+            "provided_at_build"
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "DoctorCodeConfig": {
+      "type": "object",
+      "properties": {
+        "c_compiler_status": {
+          "$ref": "#/definitions/DoctorCCompilerStatus"
+        },
+        "ios": {
+          "$ref": "#/definitions/DoctorIOSCodeConfig"
+        }
+      },
+      "required": [
+        "c_compiler_status"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/CodeConfigBase"
+        },
+        {
+          "if": {
+            "properties": {
+              "c_compiler_status": {
+                "const": "provided"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "c_compiler"
+            ]
+          }
+        }
+      ]
+    },
+    "DoctorConfig": {
+      "type": "object",
+      "properties": {
+        "extensions": {
+          "$ref": "#/definitions/DoctorConfigExtensions"
+        }
+      }
+    },
+    "DoctorConfigExtensions": {
+      "type": "object",
+      "properties": {
+        "code_assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorCodeConfig"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "DoctorIOSCodeConfig": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/IOSCodeConfigBase"
+        }
+      ]
+    },
     "IOSCodeConfig": {
       "type": "object",
       "properties": {

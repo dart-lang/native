@@ -9,14 +9,18 @@ import 'transform_function.dart';
 import 'transform_variable.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
-import 'utils.dart';
 
 ClassDeclaration transformEnum(
   EnumDeclaration enumDecl,
   UniqueNamer parentNamer,
   TransformationState state,
 ) {
-  final wrapper = transformCompound(enumDecl, parentNamer, state);
+  final wrapper = transformCompound(
+    enumDecl,
+    parentNamer,
+    state,
+    hasWrappedInstance: enumDecl.hasCases,
+  );
   if (wrapper.isStub) return wrapper;
 
   // Transform enum cases to methods and properties. If the case has
@@ -42,6 +46,7 @@ Declaration? _transformEnumCase(
   UniqueNamer parentNamer,
   TransformationState state,
 ) {
+  final enumType = enumDecl.asDeclaredType;
   if (caseDecl.params.isEmpty) {
     return transformProperty(
       PropertyDeclaration(
@@ -49,12 +54,12 @@ Declaration? _transformEnumCase(
         name: caseDecl.name,
         source: caseDecl.source,
         availability: caseDecl.availability,
-        type: enumDecl.asDeclaredType,
+        type: enumType,
         hasSetter: false,
         isConstant: true,
         isStatic: true,
       ),
-      wrapper.wrappedInstance!,
+      wrapper,
       parentNamer,
       state,
     );
@@ -65,13 +70,13 @@ Declaration? _transformEnumCase(
         name: caseDecl.name,
         source: caseDecl.source,
         availability: caseDecl.availability,
-        returnType: enumDecl.asDeclaredType,
+        returnType: enumType,
         params: caseDecl.params
             .map((param) => Parameter(name: param.name, type: param.type))
             .toList(),
         isStatic: true,
       ),
-      wrapper.wrappedInstance!,
+      wrapper,
       parentNamer,
       state,
     );

@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../ast/ast.dart';
+import '../collection_utils.dart';
 import '../config.dart';
 import '../context.dart';
 import 'parse_declarations.dart';
@@ -26,9 +27,6 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
 }) {
   final compoundId = parseSymbolId(symbol.json);
 
-  final compoundRelations =
-      symbolgraph.relations[compoundId]?.values.toList() ?? [];
-
   final compound = tearoffConstructor(
     id: compoundId,
     name: parseSymbolName(symbol.json),
@@ -38,20 +36,12 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
 
   symbol.declarations = [compound];
 
-  final memberDeclarations = compoundRelations
-      .where((relation) {
-        final isMembershipRelation =
-            relation.kind == ParsedRelationKind.memberOf;
-        final isMemeberOfCompound = relation.targetId == compoundId;
-        return isMembershipRelation && isMemeberOfCompound;
-      })
-      .expand((relation) {
-        final memberSymbol = symbolgraph.symbols[relation.sourceId];
-        if (memberSymbol == null) {
-          return <Declaration>[];
-        }
-        return tryParseDeclaration(context, memberSymbol, symbolgraph);
-      })
+  final memberDeclarations = symbolgraph
+      .memberSymbolsOf(compoundId)
+      .expand(
+        (memberSymbol) =>
+            tryParseDeclaration(context, memberSymbol, symbolgraph),
+      )
       .dedupeBy((decl) => decl.id)
       .toList();
 
@@ -97,17 +87,13 @@ List<Declaration> parseCompoundDeclaration<T extends CompoundDeclaration>(
   }
 
   compound.methods.addAll(
-    memberDeclarations.removeWhereType<MethodDeclaration>().dedupeBy(
-      (m) => m.fullName,
-    ),
+    memberDeclarations.removeWhereType<MethodDeclaration>(),
   );
   compound.properties.addAll(
     memberDeclarations.removeWhereType<PropertyDeclaration>(),
   );
   compound.initializers.addAll(
-    memberDeclarations.removeWhereType<InitializerDeclaration>().dedupeBy(
-      (m) => m.fullName,
-    ),
+    memberDeclarations.removeWhereType<InitializerDeclaration>(),
   );
   compound.nestedDeclarations.addAll(
     memberDeclarations.removeWhereType<InnerNestableDeclaration>(),

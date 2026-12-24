@@ -207,6 +207,7 @@ Param(cppArg, CppMethod(cppFunc, CppClass(MyCppClass, c:@S@MyCppClass)))
           dart: DartOutput(path: Uri.file('${tempDir.path}/out.dart')),
         ),
         input: Input(entryPoints: [header.uri]),
+        visitors: const [],
       );
 
       final output = await generator.dumpApi();
