@@ -9,6 +9,9 @@
   from ObjC code.
 - Fix [a bug](https://github.com/dart-lang/native/issues/4028) where caseless
   enums generated a `wrappedInstance` property and wrapper initializer.
+- Reduce log noise: failed symbols are only logged once, obsolete symbols are
+  skipped without logging, and extensions in the built in `Foundation` input no
+  longer log a warning.
 
 ## 0.3.1
 
