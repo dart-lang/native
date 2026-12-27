@@ -9,14 +9,15 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
 
 import '../code_generator.dart';
 import '../code_generator/utils.dart';
-import '../config_provider/config_types.dart';
+import '../config_provider.dart';
 import '../context.dart';
 import '../strings.dart';
 import '../strings.dart' as strings;
-import 'clang_bindings/clang_bindings.dart' as clang_types;
+import 'clang_bindings/clang_bindings.g.dart' as clang_types;
 import 'type_extractor/extractor.dart';
 
 const exceptionalVisitorReturn =
@@ -824,3 +825,10 @@ bool _isNameScope(int kind) => switch (kind) {
 /// `outer$inner$Color`.
 String flattenQualifiedName(String qualifiedName) =>
     qualifiedName.replaceAll('::', r'$');
+
+/// Returns the `-target` and `-isysroot` clang flags for Objective-C parsing.
+List<String> objectiveCTargetAndSysrootOpts(ObjectiveC objc) => [
+  if (objc.target case final target?) ...['-target', target],
+  '-isysroot',
+  if (objc.sdk case final sdk?) p.absolute(sdk.toFilePath()) else macSdkPath,
+];

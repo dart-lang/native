@@ -4,7 +4,7 @@
 
 import '../../code_generator.dart';
 import '../../context.dart';
-import '../clang_bindings/clang_bindings.dart' as clang_types;
+import '../clang_bindings/clang_bindings.g.dart' as clang_types;
 import '../type_extractor/extractor.dart';
 import '../utils.dart';
 

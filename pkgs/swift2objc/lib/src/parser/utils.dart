@@ -46,6 +46,18 @@ String? getSpellingForKind(Json fragment, String kind) =>
 bool matchFragment(Json fragment, String kind, String spelling) =>
     getSpellingForKind(fragment, kind) == spelling;
 
+const enumCaseSymbolKind = 'swift.enum.case';
+
+String parseSymbolKind(Json symbolJson) =>
+    symbolJson['kind']['identifier'].get<String>();
+
+String? tryParseSymbolKind(Json symbolJson) {
+  if (symbolJson.tryGet<Map<dynamic, dynamic>>() == null) return null;
+  final kindJson = symbolJson['kind'];
+  if (kindJson.tryGet<Map<dynamic, dynamic>>() == null) return null;
+  return kindJson['identifier'].tryGet<String>();
+}
+
 String parseSymbolId(Json symbolJson) {
   final idJson = symbolJson['identifier']['precise'];
   final id = idJson.get<String>();
@@ -124,11 +136,6 @@ bool isObsoleted(Json symbolJson) {
     }
   }
   return false;
-}
-
-extension Deduper<T> on Iterable<T> {
-  Iterable<T> dedupeBy<K>(K Function(T) id) =>
-      <K, T>{for (final t in this) id(t): t}.values;
 }
 
 extension Remover<T> on List<T> {

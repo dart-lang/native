@@ -8,7 +8,7 @@ import 'package:ffi/ffi.dart';
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
-import 'memory_edge_cases_bindings.dart';
+import 'memory_edge_cases_bindings.g.dart';
 
 @Native<Pointer<Void> Function(Int, Pointer<Int>)>(
   symbol: 'Node_new',

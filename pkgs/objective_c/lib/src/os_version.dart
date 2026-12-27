@@ -5,7 +5,7 @@
 import 'dart:io';
 import 'package:pub_semver/pub_semver.dart';
 
-import 'c_bindings_generated.dart' as c;
+import 'c_bindings.g.dart' as c;
 
 /// Returns the current MacOS/iOS version.
 Version get osVersion => _osVersion;

@@ -50,6 +50,12 @@ class ProtocolDeclaration extends AstNode implements CompoundDeclaration {
   @override
   List<InnerNestableDeclaration> nestedDeclarations;
 
+  @override
+  bool isIncluded;
+
+  @override
+  bool includeExtensions;
+
   ProtocolDeclaration({
     required this.id,
     required this.name,
@@ -63,6 +69,8 @@ class ProtocolDeclaration extends AstNode implements CompoundDeclaration {
     required this.typeParams,
     this.nestingParent,
     this.nestedDeclarations = const [],
+    this.isIncluded = false,
+    this.includeExtensions = true,
   });
 
   @override

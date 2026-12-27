@@ -25,7 +25,7 @@ void main() async {
     ),
     output: Output(
       dart: DartOutput(
-        path: packageRoot.resolve('lib/notifications.dart'),
+        path: packageRoot.resolve('lib/notifications.g.dart'),
         structure: OutputStructure.singleFile,
       ),
       preamble: preamble,

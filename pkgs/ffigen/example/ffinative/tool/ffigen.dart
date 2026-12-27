@@ -10,11 +10,9 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   packageRoot ??= Platform.script.resolve('../');
   return FfiGenerator(
     output: Output(
-      dart: DartOutput(
-        path: packageRoot.resolve('lib/generated_bindings.dart'),
-      ),
+      dart: DartOutput(path: packageRoot.resolve('lib/bindings.g.dart')),
       style: const NativeExternalBindings(
-        assetId: 'package:ffinative_example/generated_bindings.dart',
+        assetId: 'package:ffinative_example/bindings.g.dart',
       ),
       preamble: '''
 // Copyright (c) 2020, the Dart project authors. Please see the AUTHORS file

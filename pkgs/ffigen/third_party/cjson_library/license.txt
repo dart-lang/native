@@ -20,5 +20,5 @@ Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
 
 
 Files generated from cJSON source code are
-- example/c_json/cjson_generated_bindings.dart
-- test/large_integration_tests/_expected_cjson_bindings.dart
+- example/c_json/cjson_bindings.g.dart
+- test/large_integration_tests/_expected_cjson_bindings.g.dart

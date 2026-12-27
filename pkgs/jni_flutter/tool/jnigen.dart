@@ -27,7 +27,7 @@ Future<void> main() async {
     ),
     output: Output(
       dart: DartOutput(
-        path: packageRoot.resolve('lib/src/generated_plugin.dart'),
+        path: packageRoot.resolve('lib/src/plugin.g.dart'),
         structure: OutputStructure.singleFile,
       ),
       preamble: preamble,

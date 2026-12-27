@@ -56,7 +56,7 @@ void main() {
       packagePathForTests,
       'test',
       'large_integration_tests',
-      'large_objc_bindings.dart',
+      'large_objc_bindings.g.dart',
     );
     final outObjCFile = path.join(
       packagePathForTests,

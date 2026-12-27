@@ -45,7 +45,7 @@ void main() {
         context,
         parse(context),
         'swift_example.dart',
-        ['example', 'swift', 'swift_api_bindings.dart'],
+        ['example', 'swift', 'swift_api_bindings.g.dart'],
         verify: (expected, actual) {
           // Verify that the output contains all the methods and classes that
           // the example app uses.

@@ -10,9 +10,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   packageRoot ??= Platform.script.resolve('../');
   return FfiGenerator(
     output: Output(
-      dart: DartOutput(
-        path: packageRoot.resolve('cjson_generated_bindings.dart'),
-      ),
+      dart: DartOutput(path: packageRoot.resolve('cjson_bindings.g.dart')),
       style: const DynamicLibraryBindings(
         wrapperName: 'CJson',
         wrapperDocComment: 'Holds bindings to cJSON.',

@@ -35,4 +35,4 @@ At the root of this example (`example/objective_c`), run:
 dart run tool/ffigen.dart
 ```
 
-This will generate [avf_audio_bindings.dart](./avf_audio_bindings.dart).
+This will generate [avf_audio_bindings.g.dart](./avf_audio_bindings.g.dart).

@@ -17,7 +17,7 @@ At the root of this example (`example/c_json`), run -
 ```
 dart run tool/ffigen.dart
 ```
-This will generate bindings in a file: [cjson_generated_bindings.dart](./cjson_generated_bindings.dart)
+This will generate bindings in a file: [cjson_bindings.g.dart](./cjson_bindings.g.dart)
 
 ## Running the example
 ```

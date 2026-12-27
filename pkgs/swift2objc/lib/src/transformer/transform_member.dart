@@ -8,7 +8,6 @@ import 'transform_initializer.dart';
 import 'transform_variable.dart';
 import 'transformer.dart';
 import 'unique_namer.dart';
-import 'utils.dart';
 
 (
   List<PropertyDeclaration> properties,
@@ -19,26 +18,28 @@ transformMembers({
   required List<PropertyDeclaration> properties,
   required List<InitializerDeclaration> initializers,
   required List<MethodDeclaration> methods,
-  required PropertyDeclaration wrappedInstance,
+  required ClassDeclaration wrapper,
   required UniqueNamer namer,
   required TransformationState state,
   bool initializersAreConvenience = false,
 }) {
+  final wrappedInstance = wrapper.wrappedInstance;
   final transformedMethods = methods
-      .map((m) => transformMethod(m, wrappedInstance, namer, state))
+      .map((m) => transformMethod(m, wrapper, namer, state))
       .nonNulls
       .toList();
 
   final transformedProperties = properties
-      .map((p) => transformProperty(p, wrappedInstance, namer, state))
+      .map((p) => transformProperty(p, wrapper, namer, state))
       .nonNulls
       .toList();
 
+  assert(wrappedInstance != null || initializers.isEmpty);
   final transformedInitializers = initializers
       .map(
         (i) => transformInitializer(
           i,
-          wrappedInstance,
+          wrappedInstance!,
           namer,
           state,
           isConvenience: initializersAreConvenience,

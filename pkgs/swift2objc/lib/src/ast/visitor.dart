@@ -107,6 +107,8 @@ abstract class Visitation {
       visitCompoundDeclaration(node);
   void visitEnumDeclaration(EnumDeclaration node) =>
       visitCompoundDeclaration(node);
+  void visitEnumCaseDeclaration(EnumCaseDeclaration node) =>
+      visitDeclaration(node);
   void visitTypealiasDeclaration(TypealiasDeclaration node) =>
       visitDeclaration(node);
   void visitTupleType(TupleType node) => visitReferredType(node);

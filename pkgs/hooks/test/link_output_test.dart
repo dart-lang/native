@@ -52,4 +52,13 @@ void main() {
       expect(input.json[k], equals(v));
     });
   });
+
+  test('LinkOutputMaybeFailure treats omitted status as success', () {
+    // Hooks using pre-0.20.0 `native_assets_cli` omit `status`.
+    final json = <String, Object?>{
+      'timestamp': DateTime.now().roundDownToSeconds().toString(),
+    };
+    final output = LinkOutputMaybeFailure(json);
+    expect(output, isA<LinkOutput>());
+  });
 }

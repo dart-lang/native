@@ -13,6 +13,11 @@ void main() {
   test('use dart_api_dl.h', () {
     const x = 42;
     final persistentHandle = NewPersistentHandle(x);
-    HandleFromPersistent(persistentHandle);
+    expect(HandleFromPersistent(persistentHandle), x);
+  });
+
+  test('use dart_api_dl.h with null', () {
+    final persistentHandle = NewPersistentHandle(null);
+    expect(HandleFromPersistent(persistentHandle), isNull);
   });
 }

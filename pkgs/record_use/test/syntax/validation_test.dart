@@ -27,5 +27,67 @@ void main() {
         ),
       );
     });
+
+    test('Recordings.fromJson fails for empty static_calls uses', () {
+      final json = recordedUses.toJson();
+      final uses = json['uses'] as Map;
+      final staticCalls = uses['static_calls'] as List;
+      (staticCalls[0] as Map)['uses'] = <Object?>[];
+
+      expect(
+        () => Recordings.fromJson(json),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('Validation errors for record use file:'),
+              contains('uses.static_calls.0.uses'),
+            ),
+          ),
+        ),
+      );
+    });
+
+    test('Recordings.fromJson fails for empty instances uses', () {
+      final json = recordedUses.toJson();
+      final uses = json['uses'] as Map;
+      final instances = uses['instances'] as List;
+      (instances[0] as Map)['uses'] = <Object?>[];
+
+      expect(
+        () => Recordings.fromJson(json),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('Validation errors for record use file:'),
+              contains('uses.instances.0.uses'),
+            ),
+          ),
+        ),
+      );
+    });
+
+    test('Recordings.fromJson fails for empty definition path', () {
+      final json = recordedUses.toJson();
+      final definitions = json['definitions'] as List;
+      (definitions[0] as Map)['path'] = <Object?>[];
+
+      expect(
+        () => Recordings.fromJson(json),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('Validation errors for record use file:'),
+              contains('definitions.0.path'),
+            ),
+          ),
+        ),
+      );
+    });
   });
 }

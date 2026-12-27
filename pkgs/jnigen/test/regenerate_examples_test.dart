@@ -93,25 +93,25 @@ void main() async {
   testDartApiExample(
     exampleName: 'notification_plugin',
     generatorScriptPath: join('tool', 'jnigen.dart'),
-    outputPath: join('lib', 'notifications.dart'),
+    outputPath: join('lib', 'notifications.g.dart'),
     isLargeTest: true,
   );
   testDartApiExample(
     exampleName: 'kotlin_plugin',
     generatorScriptPath: join('tool', 'jnigen.dart'),
-    outputPath: join('lib', 'kotlin_bindings.dart'),
+    outputPath: join('lib', 'kotlin_bindings.g.dart'),
     isLargeTest: true,
   );
   testDartApiExample(
     exampleName: 'maven_libs',
     generatorScriptPath: join('tool', 'jnigen.dart'),
-    outputPath: join('lib', 'maven_libs_bindings.dart'),
+    outputPath: join('lib', 'maven_libs_bindings.g.dart'),
     isLargeTest: true,
   );
   testDartApiExample(
     exampleName: 'maven_libs_groovy',
     generatorScriptPath: join('tool', 'jnigen.dart'),
-    outputPath: join('lib', 'maven_libs_bindings.dart'),
+    outputPath: join('lib', 'maven_libs_bindings.g.dart'),
     isLargeTest: true,
   );
 }

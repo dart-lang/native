@@ -9,7 +9,7 @@ import 'package:meta/meta.dart';
 
 import '../../config_provider/config_types.dart';
 import '../../context.dart';
-import '../clang_bindings/clang_bindings.dart' as clang_types;
+import '../clang_bindings/clang_bindings.g.dart' as clang_types;
 import '../utils.dart';
 
 enum Availability { none, some, all }

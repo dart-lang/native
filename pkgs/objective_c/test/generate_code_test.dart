@@ -36,7 +36,7 @@ void main() {
 
       // Sanity check the generated code.
       final rBindings = File(
-        p.join(pkgDir, 'lib', 'src', 'runtime_bindings_generated.dart'),
+        p.join(pkgDir, 'lib', 'src', 'runtime_bindings.g.dart'),
       ).readAsStringSync();
       expect(rBindings, contains('sel_registerName'));
       expect(rBindings, contains('objc_msgSend'));
@@ -44,7 +44,7 @@ void main() {
       expect(rBindings, contains('ObjCObject'));
 
       final cBindings = File(
-        p.join(pkgDir, 'lib', 'src', 'c_bindings_generated.dart'),
+        p.join(pkgDir, 'lib', 'src', 'c_bindings.g.dart'),
       ).readAsStringSync();
       expect(cBindings, contains('createContext'));
       expect(cBindings, contains('DOBJC_Context'));
@@ -53,7 +53,7 @@ void main() {
       expect(cBindings, contains('ObjCBlockImpl'));
 
       final objcBindings = File(
-        p.join(pkgDir, 'lib', 'src', 'objective_c_bindings_generated.dart'),
+        p.join(pkgDir, 'lib', 'src', 'objective_c_bindings.g.dart'),
       ).readAsStringSync();
       expect(objcBindings, contains('class NSObject'));
       expect(objcBindings, contains('class NSString'));

@@ -12,7 +12,7 @@ import 'package:path/path.dart' as path;
 import 'package:objective_c/objective_c.dart';
 
 import '../test_utils.dart';
-import 'error_method_test_bindings.dart';
+import 'error_method_test_bindings.g.dart';
 import 'util.dart';
 
 void main() {

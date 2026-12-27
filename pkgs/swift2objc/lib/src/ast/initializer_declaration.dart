@@ -64,6 +64,8 @@ class InitializerDeclaration extends AstNode
   @override
   List<String> statements;
 
+  bool isIncluded;
+
   String get fullName => [name, for (final p in params) p.name].join(':');
 
   InitializerDeclaration({
@@ -79,6 +81,7 @@ class InitializerDeclaration extends AstNode
     required this.async,
     required this.isFailable,
     this.isExtensionMember = false,
+    this.isIncluded = true,
   });
 
   @override

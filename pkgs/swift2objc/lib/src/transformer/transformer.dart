@@ -5,13 +5,18 @@
 import '../ast/ast.dart';
 import '../context.dart';
 import '../parser/utils.dart';
+import '../public_ast/public_ast.dart' as public_ast;
+import 'apply_filters.dart';
+import 'dedupe_members.dart';
 import 'dependencies.dart';
+import 'prune_unavailable.dart';
+import 'prune_uninhabited.dart';
+import 'synthesize_implicit_struct_initializers.dart';
 import 'transform_compound.dart';
 import 'transform_enum.dart';
 import 'transform_extension.dart';
 import 'transform_globals.dart';
 import 'unique_namer.dart';
-import 'utils.dart';
 
 class TransformationState {
   // Map from untransformed decleration to its transformed declaration, or null
@@ -34,13 +39,28 @@ class TransformationState {
 List<Declaration> transform(
   Context context,
   List<Declaration> declarations, {
-  required bool Function(Declaration) filter,
+  List<public_ast.Visitor> visitors = const [],
 }) {
   final state = TransformationState();
 
+  visit(
+    context,
+    SynthesizeImplicitStructInitializersVisitation(),
+    declarations,
+  );
+  visit(context, PruneUnavailableVisitation(), declarations);
+  if (visitors.isNotEmpty) {
+    final publicNodes = public_ast.buildPublicAst(declarations);
+    for (final visitor in visitors) {
+      visitor.visitAll(publicNodes);
+    }
+  }
+  visit(context, ApplyFiltersVisitation(), declarations);
+  visit(context, PruneUninhabitedVisitation(), declarations);
+  visit(context, DedupeMembersVisitation(), declarations);
   final includes = visit(
     context,
-    FindIncludesVisitation(filter),
+    FindIncludesVisitation(),
     declarations,
   ).includes;
   final directTransitives = visit(
@@ -57,13 +77,6 @@ List<Declaration> transform(
   final topLevelDecls = listDecls.topLevelDecls.toList();
   state.stubs.addAll(listDecls.stubDecls);
   state.bindings.addAll(listDecls.stubDecls);
-
-  // Collect extension declarations and add to bindings so they are visible
-  // during transformation.
-  final extensionDecls = declarations
-      .whereType<ExtensionDeclaration>()
-      .toList();
-  state.bindings.addAll(extensionDecls);
 
   state.globalNamer = UniqueNamer(
     state.bindings.map((declaration) => declaration.name),
@@ -83,7 +96,7 @@ List<Declaration> transform(
 
   // Transform extensions after compounds so state.map is populated with
   // the transformed wrapper classes that extensions need to reference.
-  final transformedExtensions = extensionDecls
+  final transformedExtensions = listDecls.extensionDecls
       .map((e) => transformExtension(e, state.globalNamer, state))
       .nonNulls
       .toList();

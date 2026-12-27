@@ -13,7 +13,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
     output: Output(
       dart: DartOutput(
         path: packageRoot.resolve(
-          'lib/src/header_parser/clang_bindings/clang_bindings.dart',
+          'lib/src/header_parser/clang_bindings/clang_bindings.g.dart',
         ),
       ),
       style: const DynamicLibraryBindings(

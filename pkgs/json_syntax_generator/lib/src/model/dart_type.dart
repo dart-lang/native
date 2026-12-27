@@ -157,18 +157,26 @@ final jsonObjectClassInfo = NormalClassInfo(name: 'JsonObject', properties: []);
 
 class ListDartType extends DartType {
   final DartType itemType;
+  final int? minItems;
 
-  const ListDartType({required this.itemType, required super.isNullable});
+  const ListDartType({
+    required this.itemType,
+    required super.isNullable,
+    this.minItems,
+  });
 
   @override
   String toNonNullableString() => 'List<$itemType>';
 
   @override
   bool operator ==(Object other) =>
-      super == other && other is ListDartType && itemType == other.itemType;
+      super == other &&
+      other is ListDartType &&
+      itemType == other.itemType &&
+      minItems == other.minItems;
 
   @override
-  int get hashCode => Object.hash(super.hashCode, itemType);
+  int get hashCode => Object.hash(super.hashCode, itemType, minItems);
 }
 
 class MapDartType extends DartType {

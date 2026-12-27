@@ -4,7 +4,7 @@
 import 'dart:io';
 
 import 'code_generator.dart';
-import 'header_parser/clang_bindings/clang_bindings.dart' as clang;
+import 'header_parser/clang_bindings/clang_bindings.g.dart' as clang;
 
 /// Name of the dynamic library file according to current platform.
 String get dylibFileName {

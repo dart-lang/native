@@ -231,7 +231,7 @@ Future<void> main() async {
     // Required. Output path and structure for the generated bindings.
     output: Output(
       dart: DartOutput(
-        path: packageRoot.resolve('lib/src/generated_bindings.dart'),
+        path: packageRoot.resolve('lib/src/bindings.g.dart'),
         structure: OutputStructure.singleFile,
       ),
     ),

@@ -10,15 +10,13 @@ FfiGenerator getBaseConfig([Uri? packageRoot]) {
   packageRoot ??= Platform.script.resolve('../');
   return FfiGenerator(
     output: Output(
-      dart: DartOutput(
-        path: packageRoot.resolve('lib/generated/base_gen.dart'),
-      ),
+      dart: DartOutput(path: packageRoot.resolve('lib/generated/base.g.dart')),
       style: const DynamicLibraryBindings(
         wrapperName: 'NativeLibraryBase',
         wrapperDocComment: 'Bindings to `headers/base.h`.',
       ),
       symbolFile: SymbolFile(
-        Uri.parse('package:shared_bindings/generated/base_gen.dart'),
+        Uri.parse('package:shared_bindings/generated/base.g.dart'),
         packageRoot.resolve('lib/generated/base_symbols.yaml'),
       ),
     ),
@@ -40,7 +38,7 @@ FfiGenerator getAConfig([Uri? packageRoot]) {
   packageRoot ??= Platform.script.resolve('../');
   return FfiGenerator(
     output: Output(
-      dart: DartOutput(path: packageRoot.resolve('lib/generated/a_gen.dart')),
+      dart: DartOutput(path: packageRoot.resolve('lib/generated/a.g.dart')),
       style: const DynamicLibraryBindings(
         wrapperName: 'NativeLibraryA',
         wrapperDocComment: 'Bindings to `headers/a.h`.',
@@ -65,7 +63,7 @@ FfiGenerator getASharedBaseConfig([Uri? packageRoot]) {
   return FfiGenerator(
     output: Output(
       dart: DartOutput(
-        path: packageRoot.resolve('lib/generated/a_shared_b_gen.dart'),
+        path: packageRoot.resolve('lib/generated/a_shared_b.g.dart'),
       ),
       style: const DynamicLibraryBindings(
         wrapperName: 'NativeLibraryASharedB',

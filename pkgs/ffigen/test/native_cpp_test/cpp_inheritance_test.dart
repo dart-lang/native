@@ -3,7 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:test/test.dart';
-import 'cpp_inheritance_test_bindings.dart';
+import 'cpp_inheritance_test_bindings.g.dart';
 
 void main() {
   group('C++ Inheritance', () {

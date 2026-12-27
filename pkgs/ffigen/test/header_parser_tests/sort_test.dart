@@ -53,7 +53,7 @@ void main() {
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_sort_bindings.dart',
+          '_expected_sort_bindings.g.dart',
         ],
       );
     });

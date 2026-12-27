@@ -12,7 +12,7 @@ import 'package:test/test.dart';
 
 import '../test_util/callback_types.dart';
 import '../test_util/java_gc.dart';
-import 'bindings/simple_package.dart';
+import 'bindings/simple_package.g.dart';
 
 class _NullJObject implements JObject {
   @override

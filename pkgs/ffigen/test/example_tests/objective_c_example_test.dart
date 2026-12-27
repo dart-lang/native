@@ -29,7 +29,7 @@ void main() {
         context,
         parse(context),
         'objective_c_example.dart',
-        ['example', 'objective_c', 'avf_audio_bindings.dart'],
+        ['example', 'objective_c', 'avf_audio_bindings.g.dart'],
         verify: (expected, actual) {
           // Verify that the output contains all the methods and classes that
           // the example app uses.

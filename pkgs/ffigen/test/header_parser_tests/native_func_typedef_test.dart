@@ -44,7 +44,7 @@ ${strings.headers}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_native_func_typedef_bindings.dart',
+          '_expected_native_func_typedef_bindings.g.dart',
         ],
       );
     });

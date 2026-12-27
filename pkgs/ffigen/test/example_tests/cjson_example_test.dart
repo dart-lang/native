@@ -21,7 +21,7 @@ void main() {
       await matchLibraryWithExpected(context, library, 'example_c_json.dart', [
         'example',
         'c_json',
-        'cjson_generated_bindings.dart',
+        'cjson_bindings.g.dart',
       ]);
     });
   });

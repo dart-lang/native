@@ -19,7 +19,7 @@ void main() async {
     ),
     output: Output(
       dart: DartOutput(
-        path: packageRoot.resolve('lib/kotlin_bindings.dart'),
+        path: packageRoot.resolve('lib/kotlin_bindings.g.dart'),
         structure: OutputStructure.singleFile,
       ),
     ),

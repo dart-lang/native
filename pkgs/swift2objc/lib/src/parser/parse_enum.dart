@@ -30,6 +30,7 @@ List<Declaration> parseEnumDeclaration(
       source: source,
       availability: availability,
       cases: [],
+      hasCases: _hasEnumCases(id, symbolgraph),
       properties: [],
       methods: [],
       initializers: [],
@@ -39,9 +40,18 @@ List<Declaration> parseEnumDeclaration(
       enumDecl.cases.addAll(
         excessMembers.removeWhereType<EnumCaseDeclaration>(),
       );
+      assert(enumDecl.hasCases || enumDecl.cases.isEmpty);
     },
   );
 }
+
+bool _hasEnumCases(String id, ParsedSymbolgraph symbolgraph) => symbolgraph
+    .memberSymbolsOf(id)
+    .any(
+      (memberSymbol) =>
+          memberSymbol.declarations.any((d) => d is EnumCaseDeclaration) ||
+          tryParseSymbolKind(memberSymbol.json) == enumCaseSymbolKind,
+    );
 
 EnumCaseDeclaration parseEnumCaseDeclaration(
   Context context,

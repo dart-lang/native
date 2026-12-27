@@ -9,14 +9,14 @@
 import 'dart:ffi' as ffi;
 
 @ffi.Native<ffi.Handle Function(ffi.Pointer<ffi.Void>)>()
-external Object HandleFromPersistent(ffi.Pointer<ffi.Void> persistent_handle);
+external Object? HandleFromPersistent(ffi.Pointer<ffi.Void> persistent_handle);
 
 @ffi.Native<ffi.IntPtr Function(ffi.Pointer<ffi.Void>)>()
 external int InitDartApiDL(ffi.Pointer<ffi.Void> data);
 
 @ffi.Native<ffi.Pointer<ffi.Void> Function(ffi.Handle)>()
 external ffi.Pointer<ffi.Void> NewPersistentHandle(
-  Object non_persistent_handle,
+  Object? non_persistent_handle,
 );
 
 @ffi.Native<ffi.Int32 Function(ffi.Int32, ffi.Int32)>()

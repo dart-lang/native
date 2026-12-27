@@ -12,7 +12,7 @@ import 'ns_data.dart';
 import 'ns_dictionary.dart';
 import 'ns_string.dart';
 
-import 'objective_c_bindings_generated.dart';
+import 'objective_c_bindings.g.dart';
 
 extension NSInputStreamStreamExtension on Stream<List<int>> {
   /// Return a [NSInputStream] that, when read, will contain the contents of

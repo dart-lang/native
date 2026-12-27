@@ -40,7 +40,7 @@ ${strings.ignoreSourceErrors}: true
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_enum_int_mimic_bindings.dart',
+          '_expected_enum_int_mimic_bindings.g.dart',
         ],
       );
     });

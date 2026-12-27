@@ -41,7 +41,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
 
     output: Output(
       // The Dart file where the bindings will be generated.
-      dart: DartOutput(path: packageRoot.resolve('avf_audio_bindings.dart')),
+      dart: DartOutput(path: packageRoot.resolve('avf_audio_bindings.g.dart')),
 
       // Preamble text to put at the top of the generated file.
       preamble: '''

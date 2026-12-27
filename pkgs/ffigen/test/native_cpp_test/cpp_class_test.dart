@@ -8,7 +8,7 @@ import 'package:ffi/ffi.dart';
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
-import 'cpp_class_test_bindings.dart';
+import 'cpp_class_test_bindings.g.dart';
 
 // Expose the symbol so we can pass its address as a custom finalizer in tests.
 @Native<Void Function(Pointer<Void>)>(
@@ -344,6 +344,49 @@ void main() {
       otherAnimal.dispose();
       expect(Animal.getDestructorCount(), 2);
     });
+
+    test('Global Animal by value wraps the object', () {
+      addTearDown(() => setAgeFromPointer(animalByValue, 7));
+      expect(animalByValue.getAge(), 7);
+      setAgeFromPointer(animalByValue, 11);
+      expect(getAnimalByValueAge(), 11);
+      expect(animalByValue.getAge(), 11);
+      // The global owns the object, so the wrapper must not.
+      expect(animalByValue.dispose, throwsStateError);
+    });
+
+    test('const, aliased and extern "C" globals of an Animal by value', () {
+      expect(constAnimalByValue.getAge(), 8);
+      // The config includes `AnimalAlias`, so the getter is typed with its
+      // Dart typedef.
+      expect(aliasedAnimalByValue, isA<DartAnimalAlias>());
+      expect(aliasedAnimalByValue.getAge(), 9);
+      expect(cAnimalByValue.getAge(), 10);
+    });
+
+    test('Symbol address of a global Animal by value', () {
+      // The address is the object itself, not a pointer to it.
+      expect(Animal.fromPointer(addresses.cAnimalByValue).getAge(), 10);
+    });
+
+    @pragma('vm:never-inline')
+    void gcByValueGlobalWrappers() {
+      expect(animalByValue.getAge(), 7);
+      expect(constAnimalByValue.getAge(), 8);
+      expect(cAnimalByValue.getAge(), 10);
+    }
+
+    test('Global Animal by value memory management', () {
+      Animal.resetDestructorCount();
+
+      // Reading the global returns an unowned wrapper; GC does not destroy the
+      // object.
+      gcByValueGlobalWrappers();
+      doGC();
+      expect(Animal.getDestructorCount(), 0);
+      expect(getAnimalByValueAge(), 7);
+      expect(animalByValue.getAge(), 7);
+    }, skip: !canDoGC);
 
     @pragma('vm:never-inline')
     void gcUnownedStructFieldWrapper(Pointer<AnimalOwner> owner) {

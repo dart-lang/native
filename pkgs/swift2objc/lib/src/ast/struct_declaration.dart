@@ -51,6 +51,12 @@ class StructDeclaration extends AstNode implements CompoundDeclaration {
   @override
   List<InnerNestableDeclaration> nestedDeclarations;
 
+  @override
+  bool isIncluded;
+
+  @override
+  bool includeExtensions;
+
   StructDeclaration({
     required this.id,
     required this.name,
@@ -64,6 +70,8 @@ class StructDeclaration extends AstNode implements CompoundDeclaration {
     this.typeParams = const [],
     this.nestingParent,
     this.nestedDeclarations = const [],
+    this.isIncluded = false,
+    this.includeExtensions = true,
   });
 
   @override

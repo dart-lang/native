@@ -11,7 +11,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   final testDir = packageRoot.resolve('test/native_objc_test/');
   return FfiGenerator(
     output: Output(
-      dart: DartOutput(path: testDir.resolve('cast_test_bindings.dart')),
+      dart: DartOutput(path: testDir.resolve('cast_test_bindings.g.dart')),
       style: const NativeExternalBindings(assetId: 'package:ffigen/objc_test'),
     ),
     input: Input(entryPoints: [testDir.resolve('cast_test.m')]),

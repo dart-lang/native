@@ -11,7 +11,7 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'package:test/test.dart';
 
-import 'small_struct_test_bindings.dart';
+import 'small_struct_test_bindings.g.dart';
 
 typedef Struct8Block = ObjCBlock_Struct8;
 typedef Struct16Block = ObjCBlock_Struct16;

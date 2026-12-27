@@ -119,7 +119,7 @@ JniGenerator getConfig({
     ),
     output: Output(
       dart: DartOutput(
-        path: dartWrappersRoot.resolve('simple_package.dart'),
+        path: dartWrappersRoot.resolve('simple_package.g.dart'),
         structure: OutputStructure.singleFile,
       ),
       preamble: preamble,

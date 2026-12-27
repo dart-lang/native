@@ -4,36 +4,66 @@
 
 import '../ast/ast.dart';
 
+bool _isUnavailable(Declaration node) {
+  if (node.isUnconditionallyUnavailable) return true;
+  if (node case InnerNestableDeclaration(:final nestingParent?)) {
+    return _isUnavailable(nestingParent);
+  }
+  return false;
+}
+
 class FindIncludesVisitation extends Visitation {
-  final bool Function(Declaration) filter;
   final includes = <Declaration>{};
 
-  FindIncludesVisitation(this.filter);
+  @override
+  void visitDeclaration(Declaration node) {}
 
   @override
-  void visitDeclaration(Declaration node) {
-    if (!node.isBuiltIn && filter(node)) {
+  void visitGlobalFunctionDeclaration(GlobalFunctionDeclaration node) {
+    if (!node.isBuiltIn && !_isUnavailable(node) && node.isIncluded) {
       includes.add(node);
-      node.visitChildren(visitor);
+    }
+  }
+
+  @override
+  void visitGlobalVariableDeclaration(GlobalVariableDeclaration node) {
+    if (!node.isBuiltIn && !_isUnavailable(node) && node.isIncluded) {
+      includes.add(node);
     }
   }
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
-    if (includes.contains(node.extendedType.declaration)) {
+    if (node.isBuiltIn || _isUnavailable(node)) return;
+    final target = node.extendedType.declaration;
+    if (target is! CompoundDeclaration ||
+        target.isBuiltIn ||
+        _isUnavailable(target)) {
+      return;
+    }
+    if (node.properties.isEmpty &&
+        node.methods.isEmpty &&
+        node.initializers.isEmpty) {
+      return;
+    }
+
+    final includedByTarget = target.isIncluded && target.includeExtensions;
+    if (node.isIncluded || includedByTarget) {
       includes.add(node);
-      node.visitChildren(visitor);
     }
   }
 
   @override
   void visitCompoundDeclaration(CompoundDeclaration node) {
-    visitDeclaration(node);
+    if (_isUnavailable(node)) return;
+    if (!node.isBuiltIn && node.isIncluded) {
+      includes.add(node);
+    }
 
     // Visit the nested declarations even if this declaration is filtered. That
-    // way the nested declarations may pass the filter (in which case this
+    // way the nested declarations may be included (in which case this
     // declaration would be stubbed).
-    node.nestedDeclarations.forEach(visitor.visit);
+    visitor.visitAll(node.nestedDeclarations);
   }
 }
 
@@ -41,6 +71,7 @@ class ListDeclsVisitation extends Visitation {
   final Set<Declaration> includes;
   final Set<Declaration> directTransitives;
   final topLevelDecls = <Declaration>{};
+  final extensionDecls = <ExtensionDeclaration>{};
   final stubDecls = <Declaration>{};
 
   ListDeclsVisitation(this.includes, this.directTransitives);
@@ -62,7 +93,7 @@ class ListDeclsVisitation extends Visitation {
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
-    topLevelDecls.add(node);
+    extensionDecls.add(node);
   }
 
   @override
@@ -93,33 +124,23 @@ class FindDirectTransitiveDepsVisitation extends Visitation {
   void visitDeclaration(Declaration node) => _visitImpl(node, true);
 
   @override
+  void visitCompoundDeclaration(CompoundDeclaration node) {
+    _visitImpl(node, false);
+
+    // Always visit the protocols and nesting parent, regardless of whether the
+    // node is directly included. This ensures that protocols etc of stubs are
+    // also stubs, rather than being omitted like the rest of the stub's
+    // children.
+    visitor.visitAll(node.conformedProtocols);
+    visitor.visit(node.nestingParent);
+  }
+
+  @override
   void visitClassDeclaration(ClassDeclaration node) {
-    _visitImpl(node, false);
+    visitCompoundDeclaration(node);
 
-    // Always visit the super type, protocols, and nesting parent, regardless of
-    // whether the node is directly included. This ensures that super types etc
-    // of stubs are also stubs, rather than being omitted like the rest of the
-    // stub's children.
+    // Always visit the super type as well, so super types of stubbed classes
+    // are also stubs.
     visitor.visit(node.superClass);
-    visitor.visitAll(node.conformedProtocols);
-    visitor.visit(node.nestingParent);
-  }
-
-  @override
-  void visitProtocolDeclaration(ProtocolDeclaration node) {
-    _visitImpl(node, false);
-
-    // See visitClassDeclaration.
-    visitor.visitAll(node.conformedProtocols);
-    visitor.visit(node.nestingParent);
-  }
-
-  @override
-  void visitStructDeclaration(StructDeclaration node) {
-    _visitImpl(node, false);
-
-    // See visitClassDeclaration.
-    visitor.visitAll(node.conformedProtocols);
-    visitor.visit(node.nestingParent);
   }
 }

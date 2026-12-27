@@ -1,4 +1,4 @@
-import 'core_bindings.dart';
+import 'core_bindings.g.dart';
 import 'jarray.dart';
 import 'jobject.dart';
 import 'lang/jboolean.dart';

@@ -6,7 +6,7 @@ import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
 
-import 'objective_c_bindings_generated.dart';
+import 'objective_c_bindings.g.dart';
 
 extension NSMutableDataExtensions on NSMutableData {
   /// Return the value of [bytes] at the given index.

@@ -7,4 +7,4 @@ At the root of this example (`example/ffinative`), run -
 ```
 dart run tool/ffigen.dart
 ```
-This will generate bindings in a file: [lib/generated_bindings.dart](./lib/generated_bindings.dart).
+This will generate bindings in a file: [lib/bindings.g.dart](./lib/bindings.g.dart).

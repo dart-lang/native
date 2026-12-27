@@ -25,7 +25,7 @@ any other header:
 dart run tool/ffigen.dart
 ```
 
-This will generate [swift_api_bindings.dart](./swift_api_bindings.dart).
+This will generate [swift_api_bindings.g.dart](./swift_api_bindings.g.dart).
 
 Finally, you can run the example using this command:
 
@@ -43,7 +43,7 @@ support and set the entry-point to the header.
 ```dart
 final generator = FfiGenerator(
   output: Output(
-    dart: DartOutput(path: packageRoot.resolve('swift_api_bindings.dart')),
+    dart: DartOutput(path: packageRoot.resolve('swift_api_bindings.g.dart')),
   ),
   objectiveC: const ObjectiveC(),
   input: Input(entryPoints: [packageRoot.resolve('third_party/swift_api.h')]),

@@ -38,7 +38,7 @@ ${strings.ignoreSourceErrors}: true
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_forward_decl_bindings.dart',
+          '_expected_forward_decl_bindings.g.dart',
         ],
       );
     });

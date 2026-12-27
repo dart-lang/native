@@ -9,7 +9,7 @@ import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
-import 'cpp_filter_rename_test_bindings.dart';
+import 'cpp_filter_rename_test_bindings.g.dart';
 
 void main() {
   group('cpp_filter_rename_test', () {
@@ -27,7 +27,7 @@ void main() {
             packagePathForTests,
             'test',
             'native_cpp_test',
-            'cpp_filter_rename_test_bindings.dart',
+            'cpp_filter_rename_test_bindings.g.dart',
           ),
         );
         final content = bindingsFile.readAsStringSync();

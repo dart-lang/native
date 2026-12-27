@@ -67,6 +67,8 @@ class MethodDeclaration extends AstNode
   @override
   bool isExtensionMember;
 
+  bool isIncluded;
+
   String get fullName => [name, for (final p in params) p.name].join(':');
 
   MethodDeclaration({
@@ -87,6 +89,7 @@ class MethodDeclaration extends AstNode
     this.mutating = false,
     this.isOperator = false,
     this.isExtensionMember = false,
+    this.isIncluded = true,
   }) : assert(!isStatic || !isOverriding);
 
   @override

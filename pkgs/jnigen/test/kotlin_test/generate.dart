@@ -62,7 +62,7 @@ JniGenerator getConfig({SummarizerBackend? backend, Directory? targetDir}) {
     ),
     output: Output(
       dart: DartOutput(
-        path: dartWrappersRoot.resolve('kotlin.dart'),
+        path: dartWrappersRoot.resolve('kotlin.g.dart'),
         structure: OutputStructure.singleFile,
       ),
       preamble: preamble,

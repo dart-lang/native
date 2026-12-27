@@ -6,7 +6,24 @@ import 'dart:io';
 
 import 'package:native_test_helpers/native_test_helpers.dart';
 import 'package:path/path.dart' as p;
+import 'package:swift2objc/swift2objc.dart';
 import 'package:test/test.dart';
+
+Visitor includeWhere(bool Function(String name) test) => Visitor(
+  compound: (c) {
+    if (test(c.name)) c.isIncluded = true;
+  },
+  func: (f) {
+    if (test(f.name)) f.isIncluded = true;
+  },
+  global: (g) {
+    if (test(g.name)) g.isIncluded = true;
+  },
+);
+
+final includeAll = includeWhere((_) => true);
+
+Visitor includeByName(Set<String> names) => includeWhere(names.contains);
 
 final _whitespace = RegExp(r'\s+');
 

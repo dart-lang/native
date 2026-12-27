@@ -16,10 +16,10 @@ class Paths {
   static final bindingsDir = currentDir.resolve('lib/src/third_party/');
   // Contains extensions for our C wrapper types.
   static final globalEnvExts =
-      bindingsDir.resolve('global_env_extensions.dart');
+      bindingsDir.resolve('global_env_extensions.g.dart');
   // Contains extensions for JNI's struct types.
   static final localEnvExts =
-      bindingsDir.resolve('jnienv_javavm_extensions.dart');
+      bindingsDir.resolve('jnienv_javavm_extensions.g.dart');
 }
 
 const writeLocalEnvExtensions = false;
@@ -130,7 +130,7 @@ void writeDartExtensions(Library library) {
 import 'dart:ffi' as ffi;
 
 import '../accessors.dart';
-import 'jni_bindings_generated.dart';
+import 'jni_bindings.g.dart';
 
 ''';
 

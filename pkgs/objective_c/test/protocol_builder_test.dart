@@ -9,7 +9,7 @@ library;
 import 'dart:ffi';
 
 import 'package:objective_c/objective_c.dart';
-import 'package:objective_c/src/objective_c_bindings_generated.dart'
+import 'package:objective_c/src/objective_c_bindings.g.dart'
     show ObjCBlock_ffiVoid_ffiVoid_NSStream_NSStreamEvent;
 import 'package:test/test.dart';
 

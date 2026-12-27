@@ -21,7 +21,7 @@ void main() {
       await matchLibraryWithExpected(context, library, 'example_simple.dart', [
         'example',
         'simple',
-        'generated_bindings.dart',
+        'bindings.g.dart',
       ]);
     });
   });

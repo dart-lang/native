@@ -4,7 +4,7 @@
 
 import 'package:ffi/ffi.dart';
 
-import 'objective_c_bindings_generated.dart';
+import 'objective_c_bindings.g.dart';
 
 extension StringToNSString on String {
   NSString toNSString() => NSString(this);

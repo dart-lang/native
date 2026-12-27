@@ -18,7 +18,7 @@ Future<void> main() async {
     ),
     // Optional. Where to look for header files.
     input: Input(entryPoints: [packageRoot.resolve('src/add.h')]),
-    // Optional. Transform and filter AST nodes.
+    // Required. Transform and filter AST nodes.
     visitors: [Visitor(func: (node) => node.isIncluded = node.name == 'add')],
   );
   await generator.generate();

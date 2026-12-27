@@ -81,7 +81,7 @@ Make a temporary copy of every generated file or directory so that the newly gen
 
 - **Single-file layout**:
   ```bash
-  cp lib/src/generated_bindings.dart lib/src/generated_bindings.temp_backup.dart
+  cp lib/src/bindings.g.dart lib/src/bindings.temp_backup.g.dart
   ```
 - **Package-structure layout (multi-file directory)**:
   ```bash
@@ -124,7 +124,7 @@ Compare the new output with the temporary backup:
 
 - **For single-file output**:
   ```bash
-  git diff --no-index lib/src/generated_bindings.temp_backup.dart lib/src/generated_bindings.dart
+  git diff --no-index lib/src/bindings.temp_backup.g.dart lib/src/bindings.g.dart
   ```
 - **For directory / package structure output**:
   ```bash
@@ -190,7 +190,7 @@ Dart code emission, file structure, symbol export, and header comments map into 
 
 | Legacy YAML Key | Type | Modern Dart API Equivalent | Notes |
 | :--- | :--- | :--- | :--- |
-| `output.dart.path` * | `String` | `Output(dart: DartOutput(path: packageRoot.resolve('lib/bindings.dart')))` | Primary Dart bindings output path (`Uri`). For single-file mode, must end in `.dart`. For package structure, must end in `/` or use `Uri.directory`. |
+| `output.dart.path` * | `String` | `Output(dart: DartOutput(path: packageRoot.resolve('lib/bindings.g.dart')))` | Primary Dart bindings output path (`Uri`). For single-file mode, must end in `.dart`. For package structure, must end in `/` or use `Uri.directory`. |
 | `output.dart.structure` | `'single_file'` or `'package_structure'` | `DartOutput(..., structure: OutputStructure.singleFile)` | Layout mode: `OutputStructure.singleFile` or `OutputStructure.packageStructure` (default). |
 | `output.symbols` | `String` | `Output(..., symbols: SymbolsOutput(packageRoot.resolve('symbols.yaml')))` | Path to export generated symbol definitions (`Uri`). Must end in `.yaml`. |
 | `preamble` | `String` | `Output(..., preamble: '// Header comments\n')` | Header string injected at the top of every generated Dart file (licenses, lints suppression). |
@@ -419,7 +419,7 @@ nullable_annotations:
 
 output:
   dart:
-    path: lib/src/service_bindings.dart
+    path: lib/src/service_bindings.g.dart
     structure: single_file
   generate_stubs: true
 
@@ -451,7 +451,7 @@ void main() async {
     ),
     output: Output(
       dart: DartOutput(
-        path: packageRoot.resolve('lib/src/service_bindings.dart'),
+        path: packageRoot.resolve('lib/src/service_bindings.g.dart'),
         structure: OutputStructure.singleFile,
       ),
       generateStubs: true,
@@ -503,11 +503,11 @@ Always complete this checklist before finishing the migration task:
 
 ### 1. Directory Paths vs Single-File Output Paths
 In `DartOutput`:
-- In **single-file mode** (`OutputStructure.singleFile`), the path must end in `.dart` (e.g. `packageRoot.resolve('lib/bindings.dart')`).
+- In **single-file mode** (`OutputStructure.singleFile`), the path must end in `.dart` (e.g. `packageRoot.resolve('lib/bindings.g.dart')`).
 - In **package structure mode** (`OutputStructure.packageStructure`), the path must be a directory ending in a trailing slash `/` or constructed via `Uri.directory(...)` (e.g. `packageRoot.resolve('lib/src/generated/')`).
 
 ### 2. Relative Paths Broken when Invoking from Subdirectories
-If `tool/jnigen.dart` uses hardcoded relative strings (e.g. `Uri.file('lib/bindings.dart')`), running the script from anywhere other than the package root (e.g. inside `example/` or CI) will resolve paths incorrectly.
+If `tool/jnigen.dart` uses hardcoded relative strings (e.g. `Uri.file('lib/bindings.g.dart')`), running the script from anywhere other than the package root (e.g. inside `example/` or CI) will resolve paths incorrectly.
 - **Solution**: Always anchor paths to `Platform.script`:
   ```dart
   final packageRoot = Platform.script.resolve('../');

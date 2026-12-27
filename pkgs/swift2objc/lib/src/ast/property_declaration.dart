@@ -65,6 +65,8 @@ class PropertyDeclaration extends AstNode
   @override
   bool isExtensionMember;
 
+  bool isIncluded;
+
   PropertyDeclaration({
     required this.id,
     required this.name,
@@ -86,6 +88,7 @@ class PropertyDeclaration extends AstNode
     this.weak = false,
     this.lazy = false,
     this.mutating = false,
+    this.isIncluded = true,
   }) : assert(!(isConstant && hasSetter)),
        assert(!(hasSetter && throws));
 

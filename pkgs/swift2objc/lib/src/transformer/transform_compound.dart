@@ -12,18 +12,22 @@ import 'utils.dart';
 ClassDeclaration transformCompound(
   CompoundDeclaration originalCompound,
   UniqueNamer parentNamer,
-  TransformationState state,
-) {
+  TransformationState state, {
+  bool hasWrappedInstance = true,
+}) {
   final isStub = state.stubs.contains(originalCompound);
   final compoundNamer = UniqueNamer.inCompound(originalCompound);
+  final wrappedType = originalCompound.asDeclaredType;
 
-  final wrappedCompoundInstance = PropertyDeclaration(
-    id: originalCompound.id.addIdSuffix('wrappedInstance'),
-    name: compoundNamer.makeUnique('wrappedInstance'),
-    source: originalCompound.source,
-    availability: const [],
-    type: originalCompound.asDeclaredType,
-  );
+  final wrappedCompoundInstance = hasWrappedInstance
+      ? PropertyDeclaration(
+          id: originalCompound.id.addIdSuffix('wrappedInstance'),
+          name: compoundNamer.makeUnique('wrappedInstance'),
+          source: originalCompound.source,
+          availability: const [],
+          type: wrappedType,
+        )
+      : null;
 
   final transformedCompound = ClassDeclaration(
     id: originalCompound.id.addIdSuffix('wrapper'),
@@ -34,8 +38,11 @@ ClassDeclaration transformCompound(
     superClass: objectType,
     isWrapper: true,
     isStub: isStub,
+    wrappedType: wrappedType,
     wrappedInstance: wrappedCompoundInstance,
-    wrapperInitializer: buildWrapperInitializer(wrappedCompoundInstance),
+    wrapperInitializer: wrappedCompoundInstance != null
+        ? buildWrapperInitializer(wrappedCompoundInstance)
+        : null,
   );
 
   state.map[originalCompound] = transformedCompound;
@@ -60,9 +67,9 @@ ClassDeclaration transformCompound(
   if (!isStub) {
     final (properties, initializers, methods) = transformMembers(
       properties: originalCompound.properties,
-      initializers: _compoundInitializers(originalCompound),
+      initializers: originalCompound.initializers,
       methods: originalCompound.methods,
-      wrappedInstance: wrappedCompoundInstance,
+      wrapper: transformedCompound,
       namer: parentNamer,
       state: state,
     );
@@ -73,39 +80,4 @@ ClassDeclaration transformCompound(
   }
 
   return transformedCompound;
-}
-
-List<InitializerDeclaration> _compoundInitializers(
-  CompoundDeclaration originalCompound,
-) {
-  final initializers = originalCompound.initializers;
-  if (originalCompound is! StructDeclaration || initializers.isNotEmpty) {
-    return initializers;
-  }
-  final storedProperties = originalCompound.properties
-      .where((prop) => !prop.isStatic && !prop.hasExplicitGetter)
-      .sortedById();
-
-  if (storedProperties.isEmpty) {
-    return initializers;
-  }
-
-  final implicitInit = InitializerDeclaration(
-    id: originalCompound.id.addIdSuffix('implicit_init'),
-    source: originalCompound.source,
-    availability: originalCompound.availability,
-    params: storedProperties
-        .map(
-          (prop) =>
-              Parameter(name: prop.name, internalName: null, type: prop.type),
-        )
-        .toList(),
-    hasObjCAnnotation: true,
-    isOverriding: false,
-    throws: false,
-    async: false,
-    isFailable: false,
-  );
-
-  return [implicitInit];
 }

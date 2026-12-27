@@ -77,7 +77,7 @@ Verify that `git status` reflects a clean working tree (or commit existing chang
 ### Step 3: Copy Existing Generated Bindings to a Temporary Backup
 Make a temporary copy of every generated file so that the newly generated bindings can be diffed line-by-line. For example:
 ```bash
-cp lib/src/generated_bindings.dart lib/src/generated_bindings.temp_backup.dart
+cp lib/src/bindings.g.dart lib/src/bindings.g.temp_backup.dart
 ```
 *(If Objective-C `.m` files or symbol files are also generated, back them up as well).*
 
@@ -111,7 +111,7 @@ dart run tool/ffigen.dart
 ### Step 7: Diff Newly Generated Bindings Against the Backup
 Compare the new output with the temporary backup. Do this for each binding file if there are multiple files. For example:
 ```bash
-git diff --no-index lib/src/generated_bindings.temp_backup.dart lib/src/generated_bindings.dart
+git diff --no-index lib/src/bindings.g.temp_backup.dart lib/src/bindings.g.dart
 ```
 **Verification rules**:
 - **Allowed diffs**: Trivial differences such as formatting, renaming of internal-only methods or variables, reordering of the bindings, or the names of positional parameters.
@@ -121,7 +121,7 @@ git diff --no-index lib/src/generated_bindings.temp_backup.dart lib/src/generate
 ### Step 8: Clean Up Legacy Files and References
 1. Delete the temporary backup file:
    ```bash
-   rm lib/src/generated_bindings.temp_backup.dart
+   rm lib/src/bindings.g.temp_backup.dart
    ```
 2. Remove the legacy YAML configuration:
    - If using `ffigen.yaml`, delete the file (`rm ffigen.yaml`).
@@ -168,10 +168,10 @@ Execute the complete Dart verification suite in the target package root:
 
 | Legacy YAML Key | Type | Modern Dart API Equivalent | Notes |
 | :--- | :--- | :--- | :--- |
-| `output` (string) | `String` | `Output(dart: DartOutput(path: packageRoot.resolve('bindings.dart')))` | Primary Dart bindings output path. |
-| `output.bindings` | `String` | `Output(dart: DartOutput(path: packageRoot.resolve('bindings.dart')))` | Output Dart file when `output` is a map. |
+| `output` (string) | `String` | `Output(dart: DartOutput(path: packageRoot.resolve('bindings.g.dart')))` | Primary Dart bindings output path. |
+| `output.bindings` | `String` | `Output(dart: DartOutput(path: packageRoot.resolve('bindings.g.dart')))` | Output Dart file when `output` is a map. |
 | `output.objc-bindings` | `String` | `Output(..., objectiveCFile: packageRoot.resolve('bindings.m'))` | Objective-C implementation glue file (defaults to `${dart.path}.m`). |
-| `output.symbol-file.output` & `output.symbol-file.import-path` | `Map` | `Output(symbolFile: SymbolFile(Uri.parse('package:pkg/bindings.dart'), packageRoot.resolve('symbols.yaml')))` | Exports symbols for reuse by downstream packages. |
+| `output.symbol-file.output` & `output.symbol-file.import-path` | `Map` | `Output(symbolFile: SymbolFile(Uri.parse('package:pkg/bindings.g.dart'), packageRoot.resolve('symbols.yaml')))` | Exports symbols for reuse by downstream packages. |
 | `preamble` | `String` | `Output(preamble: '...')` | Header string injected at the top of the generated file (license, lints suppression). |
 
 ### 3. Binding Styles & Library Settings
@@ -496,7 +496,7 @@ In legacy YAML, globs like `headers: entry-points: ['src/**/*.h']` were supporte
 - **Solution**: Resolve the glob programmatically using `Directory('src').listSync(recursive: true)` or enumerate the explicit entry point headers.
 
 ### 2. Relative Paths when Invoking from Subdirectories
-If `tool/ffigen.dart` uses hardcoded relative strings (e.g. `'lib/bindings.dart'`), running the script from anywhere other than the package root will fail.
+If `tool/ffigen.dart` uses hardcoded relative strings (e.g. `'lib/bindings.g.dart'`), running the script from anywhere other than the package root will fail.
 - **Solution**: Always resolve paths dynamically using `Platform.script.resolve('../')`.
 
 ### 3. Missing `isIncluded = true` in AST Visitors

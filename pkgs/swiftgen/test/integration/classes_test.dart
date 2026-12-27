@@ -11,7 +11,7 @@ import 'dart:ffi';
 import 'package:objective_c/objective_c.dart';
 import 'package:test/test.dart';
 
-import 'classes_bindings.dart';
+import 'classes_bindings.g.dart';
 import 'util.dart';
 
 void main() {

@@ -33,6 +33,7 @@ Context testContext([FfiGenerator? generator]) {
     generator ??
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('unused'))),
+          visitors: const [],
         ),
     tmpDir: tmpDir.path,
   );

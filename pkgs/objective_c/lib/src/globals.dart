@@ -4,8 +4,8 @@
 
 // ignore_for_file: non_constant_identifier_names
 
-import 'objective_c_bindings_generated.dart';
-import 'runtime_bindings_generated.dart' as r;
+import 'objective_c_bindings.g.dart';
+import 'runtime_bindings.g.dart' as r;
 
 /// Key in a key-value observing change dictionary for the index set of changed
 /// objects.

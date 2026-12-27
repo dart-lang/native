@@ -46,7 +46,7 @@ void main() {
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_record_use_bindings.dart',
+          '_expected_record_use_bindings.g.dart',
         ],
       );
 
@@ -58,7 +58,7 @@ void main() {
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_record_use_mapping.dart',
+          '_expected_record_use_mapping.g.dart',
         ],
       );
     });

@@ -25,7 +25,7 @@ void main() {
         context,
         library,
         'example_libclang.dart',
-        ['example', 'libclang-example', 'generated_bindings.dart'],
+        ['example', 'libclang-example', 'bindings.g.dart'],
       );
     });
   });

@@ -8,11 +8,11 @@ import 'dart:math';
 
 import 'package:ffi/ffi.dart';
 
-import 'c_bindings_generated.dart' as c;
+import 'c_bindings.g.dart' as c;
 import 'internal.dart'
     show FailedToLoadProtocolMethodException, GetProtocolName, ObjCBlockBase;
-import 'objective_c_bindings_generated.dart' as objc;
-import 'runtime_bindings_generated.dart' as r;
+import 'objective_c_bindings.g.dart' as objc;
+import 'runtime_bindings.g.dart' as r;
 import 'selector.dart';
 
 /// Helper class for building Objective-C objects that implement protocols.

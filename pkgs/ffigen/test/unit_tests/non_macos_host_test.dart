@@ -17,6 +17,7 @@ void main() {
         entryPoints: [Uri.file(absPath('test/unit_tests/non_macos_host.h'))],
       ),
       objectiveC: const ObjectiveC(),
+      visitors: const [],
     );
     final throwsUnsupported = throwsA(
       isA<UnsupportedError>().having(

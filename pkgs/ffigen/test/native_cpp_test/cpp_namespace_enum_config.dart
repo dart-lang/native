@@ -12,7 +12,7 @@ FfiGenerator getConfig([Uri? packageRoot]) {
   return FfiGenerator(
     output: Output(
       dart: DartOutput(
-        path: testDir.resolve('cpp_namespace_enum_test_bindings.dart'),
+        path: testDir.resolve('cpp_namespace_enum_test_bindings.g.dart'),
       ),
     ),
     input: Input(

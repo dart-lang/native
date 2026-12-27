@@ -8,7 +8,7 @@ import 'declaration.dart';
 /// A Swift entity that can contain other declarations.
 abstract interface class OuterNestableDeclaration
     implements Declaration, AstNode {
-  abstract final List<InnerNestableDeclaration> nestedDeclarations;
+  abstract List<InnerNestableDeclaration> nestedDeclarations;
 }
 
 /// A Swift entity that can be nested inside other declarations.
