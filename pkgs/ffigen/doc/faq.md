@@ -222,6 +222,7 @@ FFIgen can share type definitions using symbol files.
     output: Output(
       dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
     ),
+    visitors: [Visitor(func: (node) => node.isIncluded = true)],
   );
   ```
 - Doing so will reuse all the types such as Struct/Unions, and will automatically

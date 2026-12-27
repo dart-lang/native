@@ -174,6 +174,7 @@ Map<String, ImportedType> _loadSymbolFiles(
 ///   output: Output(
 ///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
 ///   ),
+///   visitors: [Visitor(func: (node) => node.isIncluded = true)],
 /// );
 /// ```
 public_ast.ImportedType? Function(Declaration) importFromSymbolFiles(
@@ -207,6 +208,7 @@ public_ast.ImportedType? Function(Declaration) importFromSymbolFiles(
 ///   output: Output(
 ///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
 ///   ),
+///   visitors: [Visitor(func: (node) => node.isIncluded = true)],
 /// );
 /// ```
 public_ast.ImportedType? Function(Declaration) importFromSymbolFile(

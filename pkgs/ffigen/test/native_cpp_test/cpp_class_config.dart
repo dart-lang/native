@@ -28,8 +28,18 @@ FfiGenerator getConfig([Uri? packageRoot]) {
           node.isIncluded = include.contains(node.originalName);
         },
         func: (node) => node.isIncluded = true,
-        global: (node) => node.isIncluded = true,
+        global: (node) {
+          node.isIncluded = true;
+          if (node.originalName == 'cAnimalByValue') {
+            node.exposeSymbolAddress = true;
+          }
+        },
         struct: (node) => node.isIncluded = true,
+        typealias: (node) {
+          if (node.originalName == 'AnimalAlias') {
+            node.isIncluded = TypealiasInclude.always;
+          }
+        },
       ),
     ],
   );

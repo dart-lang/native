@@ -50,7 +50,8 @@ class FillMethodDependenciesVisitation extends Visitation {
   void visitObjCCategory(ObjCCategory node) {
     if (!finalBindings.contains(node)) return;
 
-    if (!node.parent.generateAsStub) {
+    if (!node.parent.generateAsStub ||
+        node.methods.any((m) => m.isClassMethod)) {
       node.parent.fillClassObject();
       _adder.visit(node.classObject);
     }

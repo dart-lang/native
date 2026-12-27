@@ -19,16 +19,15 @@ ExtensionDeclaration? transformExtension(
     state,
   );
 
-  if (transformedTarget is! ClassDeclaration) return null;
-
-  final wrappedInstance = transformedTarget.wrappedInstance;
-  if (wrappedInstance == null) return null;
+  if (transformedTarget is! ClassDeclaration || !transformedTarget.isWrapper) {
+    return null;
+  }
 
   final (properties, initializers, methods) = transformMembers(
     properties: extDecl.properties,
     initializers: extDecl.initializers,
     methods: extDecl.methods,
-    wrappedInstance: wrappedInstance,
+    wrapper: transformedTarget,
     namer: parentNamer,
     state: state,
     initializersAreConvenience: true,

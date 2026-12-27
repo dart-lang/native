@@ -52,3 +52,18 @@ CPP_TEST_EXPORT int applyProcessor(int (*processor)(Animal *a), Animal *animal);
 CPP_TEST_EXPORT void applyTransform(void (*transform)(Animal *a, int value),
                                     Animal *animal, int value);
 }
+
+// Globals holding a C++ class by value. Even with C linkage they're read
+// through accessors, which return the objects themselves, so the bindings must
+// neither own nor overwrite them.
+extern Animal animalByValue;
+
+extern const Animal constAnimalByValue;
+
+using AnimalAlias = Animal;
+extern AnimalAlias aliasedAnimalByValue;
+
+extern "C" {
+extern Animal cAnimalByValue;
+CPP_TEST_EXPORT int getAnimalByValueAge();
+}

@@ -46,6 +46,13 @@ extension FfiGenGenerator on FfiGenerator {
   /// logger that streams [Level.WARNING] to stdout and higher levels to stderr.
   Future<void> generate({Logger? logger, Uri? libclangDylib}) async {
     logger ??= createDefaultLogger();
+    if (visitors.isEmpty) {
+      logger.severe(
+        'No visitors were provided. Top-level declarations are excluded by '
+        'default, so no bindings will be generated. Provide at least one '
+        'Visitor that sets `isIncluded = true` to include declarations.',
+      );
+    }
     final context = Context(logger, this, libclangDylib: libclangDylib);
 
     // Parse the bindings according to config object provided.

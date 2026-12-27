@@ -7,6 +7,7 @@ import '../visitor/ast.dart';
 import 'binding.dart';
 import 'binding_string.dart';
 import 'compound.dart';
+import 'cpp_class.dart';
 import 'imports.dart';
 import 'local_variables.dart';
 import 'pointer.dart';
@@ -42,6 +43,16 @@ class Global extends LookUpBinding with HasLocalScope {
   bool isIncluded = false;
 
   bool get isConst => constantValue != null && !exposeSymbolAddress;
+
+  /// Whether this variable holds a C++ class by value.
+  bool get _isCppClass => type.typealiasType is CppClass;
+
+  /// Whether this variable is accessed through the pointer returned by an
+  /// `extern "C"` accessor named [cppWrapperName].
+  ///
+  /// A C++ class held by value is always accessed this way, whatever its
+  /// linkage, since `@Native` fields can't hold one.
+  bool get _useCppAccessor => hasCppLinkage || _isCppClass;
 
   Global({
     super.usr,
@@ -81,13 +92,22 @@ class Global extends LookUpBinding with HasLocalScope {
     final ffiDartType = type.getFfiDartType(context);
 
     // Whether the variable is accessed through a Pointer rather than `@Native`.
-    final viaPointer = !loadFromNativeAsset || hasCppLinkage;
+    final viaPointer = !loadFromNativeAsset || _useCppAccessor;
 
-    // Removing pointer reference for ConstantArray cType since we always wrap
-    // globals with pointer below.
-    final cType = (type is ConstantArray && viaPointer)
-        ? (type as ConstantArray).child.getCType(context)
-        : type.getCType(context);
+    final baseTypealiasType = type.typealiasType;
+
+    final String cType;
+    if (type case ConstantArray(:final child) when viaPointer) {
+      // Removing pointer reference for ConstantArray cType since we always wrap
+      // globals with pointer below.
+      cType = child.getCType(context);
+    } else if (baseTypealiasType is CppClass) {
+      // A C++ class held by value is opaque, so the pointer below points at the
+      // object itself.
+      cType = '${context.libs.prefix(ffiImport)}.Void';
+    } else {
+      cType = type.getCType(context);
+    }
 
     final ptrType = '${context.libs.prefix(ffiImport)}.Pointer<$cType>';
 
@@ -159,7 +179,7 @@ class Global extends LookUpBinding with HasLocalScope {
     } else {
       final pointerName = context.rootScope.addPrivate('_$globalVarName');
 
-      if (hasCppLinkage) {
+      if (_useCppAccessor) {
         final accessorType = '$ptrType Function()';
         if (loadFromNativeAsset) {
           final accessorName = context.rootScope.addPrivate(
@@ -194,7 +214,6 @@ class Global extends LookUpBinding with HasLocalScope {
           "$lookupFn<$cType>('$originalName');\n\n",
         );
       }
-      final baseTypealiasType = type.typealiasType;
       if (baseTypealiasType is Compound) {
         if (baseTypealiasType.isOpaque) {
           s.write('$ptrType get $globalVarName => $pointerName;\n\n');
@@ -203,6 +222,13 @@ class Global extends LookUpBinding with HasLocalScope {
         }
       } else if (baseTypealiasType is ConstantArray) {
         s.write('$ffiDartType get $globalVarName => $pointerName;\n\n');
+      } else if (baseTypealiasType is CppClass) {
+        // The variable owns the object, so the wrapper must not. Assigning to
+        // it needs C++ copy assignment, so there's no setter.
+        s.write(
+          '$dartType get $globalVarName => '
+          '${baseTypealiasType.name}.fromPointer($pointerName);\n\n',
+        );
       } else if (type.sameDartAndFfiDartType) {
         s.write('$dartType get $globalVarName => $pointerName.value;\n\n');
         if (!constant) {
@@ -238,7 +264,7 @@ class Global extends LookUpBinding with HasLocalScope {
 
   @override
   String? toCppBindingString(Writer w) {
-    if (!hasCppLinkage || isConst) return null;
+    if (!_useCppAccessor || isConst) return null;
     // decltype keeps const and array types exact without respelling them.
     return '''
 FFIGEN_EXPORT decltype(&$originalName) $cppWrapperName() {
@@ -255,7 +281,7 @@ FFIGEN_EXPORT decltype(&$originalName) $cppWrapperName() {
     visitor.visit(type);
     visitor.visit(ffiImport);
     // The self import is for `Native.addressOf`, which C++ accessors don't use.
-    if (loadFromNativeAsset && exposeSymbolAddress && !hasCppLinkage) {
+    if (loadFromNativeAsset && exposeSymbolAddress && !_useCppAccessor) {
       visitor.visit(selfImport);
     }
   }

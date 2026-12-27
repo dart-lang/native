@@ -55,6 +55,21 @@ class ParsedSymbolgraph {
     }
   }
 
+  Iterable<ParsedSymbol> memberSymbolsOf(String compoundId) sync* {
+    final compoundRelations = relations[compoundId]?.values;
+    if (compoundRelations == null) return;
+    for (final relation in compoundRelations) {
+      if (relation.kind != ParsedRelationKind.memberOf ||
+          relation.targetId != compoundId) {
+        continue;
+      }
+      final memberSymbol = symbols[relation.sourceId];
+      if (memberSymbol != null) {
+        yield memberSymbol;
+      }
+    }
+  }
+
   static ParsedSymbolsMap builtInSymbolsMap() => {
     for (final decl in builtInDeclarations)
       decl.id: ParsedSymbol(source: null, json: Json(null), declaration: decl),
