@@ -37,6 +37,9 @@
 - Fix a bug where an included Objective-C category with class methods extending
   a stubbed interface did not emit the parent class object, causing broken
   generated bindings.
+- Throw a clear `UnsupportedError` when generating Objective-C bindings on a
+  non-macOS host, instead of crashing with a `ProcessException` from `xcrun`
+  (#3856).
 
 ## 23.0.0
 
