@@ -26,6 +26,8 @@
 - Read `package_config.json` through the provided `FileSystem` in
   `PackageLayout.fromWorkingDirectory`, and throw a `StateError` when
   `package_config.json` or a sibling `package_graph.json` is missing.
+- Fix an `UnimplementedError` when a directory dependency contains a dangling
+  link ([#4063](https://github.com/dart-lang/native/issues/4063)).
 
 ## 2.0.0
 

@@ -112,7 +112,7 @@ class TracingDirectory
   TracingFile wrapFile(io.File delegate) => TracingFile._(delegate, fileSystem);
 
   @override
-  Link wrapLink(io.Link delegate) => throw UnimplementedError();
+  Link wrapLink(io.Link delegate) => fileSystem.link(delegate.path);
 
   @override
   Future<bool> exists() =>

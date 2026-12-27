@@ -4,9 +4,11 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io' show Platform;
 
 import 'package:file/local.dart';
+import 'package:hooks_runner/src/build_runner/tracing_file_system.dart';
 import 'package:hooks_runner/src/dependencies_hash_file/dependencies_hash_file.dart';
 import 'package:test/test.dart';
 
@@ -248,6 +250,41 @@ void main() async {
       expect(
         await hashes.findOutdatedDependency(environment),
         contains(tempFile.uri.toFilePath()),
+      );
+    });
+  });
+
+  test('dangling link in tracked directory', () async {
+    await inTempDir((tempUri) async {
+      // The build runner uses a tracing file system.
+      final fileSystem = TracingFileSystem(
+        const LocalFileSystem(),
+        TimelineTask(),
+      );
+      final directory = fileSystem.directory(tempUri.resolve('data/'));
+      await directory.create();
+      final file = fileSystem.file(directory.uri.resolve('known.txt'));
+      await file.writeAsString('hello');
+      final link = fileSystem.link(directory.uri.resolve('dangling'));
+      await link.create('missing.txt');
+
+      final hashes = DependenciesHashFile(
+        fileSystem,
+        fileUri: tempUri.resolve('hashes.json'),
+      );
+      final modifiedDuringBuild = await hashes.updateHashes(
+        [directory.uri],
+        (await file.lastModified()).add(const Duration(minutes: 1)),
+        environment,
+      );
+      expect(modifiedDuringBuild, isNull);
+      expect(await hashes.findOutdatedDependency(environment), isNull);
+
+      // Removing the link changes the directory contents.
+      await link.delete();
+      expect(
+        await hashes.findOutdatedDependency(environment),
+        contains(directory.uri.toFilePath()),
       );
     });
   });
