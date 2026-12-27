@@ -9,6 +9,7 @@ import 'package:swift2objc/src/context.dart';
 import 'package:swift2objc/src/transformer/apply_filters.dart';
 import 'package:swift2objc/src/transformer/synthesize_implicit_struct_initializers.dart';
 import 'package:swift2objc/src/transformer/transformer.dart';
+import 'package:swift2objc/swift2objc.dart' as public_ast;
 import 'package:test/test.dart';
 
 import 'ast_test_utils.dart';
@@ -38,6 +39,7 @@ void main() {
           source: null,
           availability: const [],
           cases: const [],
+          hasCases: false,
           properties: const [],
           methods: const [],
           initializers: const [],
@@ -344,6 +346,7 @@ void main() {
         source: null,
         availability: const [],
         cases: const [],
+        hasCases: false,
         properties: const [],
         methods: const [],
         initializers: const [],
@@ -895,11 +898,117 @@ void main() {
     });
   });
 
-  group('ApplyConfigFilterVisitation', () {
-    test('sets isIncluded on globals, compounds, nested compounds, but not '
-        'extensions or built-ins', () {
-      final gFunc = makeGlobalFunc('myFunc');
-      final gVar = makeGlobalVar('myVar');
+  group('transform with visitors', () {
+    test('runs multiple visitors sequentially so later visitors observe '
+        'earlier mutations', () {
+      final clsA = makeClass('ClassA');
+      final clsB = makeClass('ClassB');
+
+      final observedInSecond = <String, bool>{};
+      final result = transform(
+        context,
+        [clsA, clsB],
+        visitors: [
+          public_ast.Visitor(
+            classDecl: (c) {
+              if (c.name == 'ClassA') c.isIncluded = true;
+            },
+          ),
+          public_ast.Visitor(
+            classDecl: (c) {
+              observedInSecond[c.name] = c.isIncluded;
+              if (c.name == 'ClassB') c.isIncluded = true;
+            },
+          ),
+        ],
+      );
+
+      expect(observedInSecond, equals({'ClassA': true, 'ClassB': false}));
+      expect(
+        result.whereType<ClassDeclaration>().map((c) => c.name),
+        unorderedEquals(['ClassAWrapper', 'ClassBWrapper']),
+      );
+    });
+
+    test('runs visitors after SynthesizeImplicitStructInitializersVisitation '
+        'so synthesized struct initializers can be excluded', () {
+      final struct = makeStruct(
+        'Point',
+        properties: [
+          makeProp(
+            's:Point:x',
+            'x',
+            intType,
+            hasSetter: true,
+            hasExplicitGetter: false,
+          ),
+        ],
+      );
+
+      var sawSynthesizedInit = false;
+      final result =
+          transform(
+                context,
+                [struct],
+                visitors: [
+                  public_ast.Visitor(
+                    struct: (s) => s.isIncluded = true,
+                    initializer: (i) {
+                      sawSynthesizedInit = true;
+                      i.isIncluded = false;
+                    },
+                  ),
+                ],
+              ).single
+              as ClassDeclaration;
+
+      expect(sawSynthesizedInit, isTrue);
+      expect(result.initializers, isEmpty);
+      expect(result.properties.map((p) => p.name), equals(['x']));
+    });
+
+    test('runs visitors before ApplyFiltersVisitation so excluded members do '
+        'not pull in dependencies', () {
+      final keptDep = makeClass('KeptDep');
+      final droppedDep = makeClass('DroppedDep');
+      final host = makeClass(
+        'Host',
+        properties: [
+          makeProp('p1', 'keep', keptDep.asDeclaredType),
+          makeProp('p2', 'drop', droppedDep.asDeclaredType),
+        ],
+      );
+
+      final result = transform(
+        context,
+        [host, keptDep, droppedDep],
+        visitors: [
+          public_ast.Visitor(
+            classDecl: (c) {
+              if (c.name == 'Host') c.isIncluded = true;
+            },
+            property: (p) {
+              if (p.name == 'drop') p.isIncluded = false;
+            },
+          ),
+        ],
+      );
+
+      final classes = result.whereType<ClassDeclaration>().toList();
+      expect(
+        classes.map((c) => c.name),
+        unorderedEquals(['HostWrapper', 'KeptDepWrapper']),
+      );
+      final hostWrapper = classes.singleWhere((c) => c.name == 'HostWrapper');
+      expect(hostWrapper.properties.map((p) => p.name), equals(['keep']));
+    });
+
+    test('does not expose built-in declarations to visitors', () {
+      final userClass = makeClass('UserClass');
+      final builtInClass = makeClass(
+        'BuiltInClass',
+        source: builtInInputConfig,
+      );
       final builtInFunc = makeGlobalFunc(
         'builtInFunc',
         source: builtInInputConfig,
@@ -908,40 +1017,37 @@ void main() {
         'builtInVar',
         source: builtInInputConfig,
       );
-      final inner = makeClass('Inner');
-      final outer = makeClass('Outer', nestedDeclarations: [inner]);
-      inner.nestingParent = outer;
-      final builtInClass = makeClass(
-        'BuiltInClass',
-        source: builtInInputConfig,
-      );
-      final ext = makeExtension(
-        outer,
-        methods: [makeMethod('em1', 'extFn', intType, isExtensionMember: true)],
-      );
 
-      final visited = <Declaration>[];
-      visit(
+      final visitedNames = <String>[];
+      final result = transform(
         context,
-        ApplyConfigFilterVisitation((d) {
-          visited.add(d);
-          return d.name != 'Outer';
-        }),
-        [gFunc, gVar, builtInFunc, builtInVar, outer, builtInClass, ext],
+        [userClass, builtInClass, builtInFunc, builtInVar],
+        visitors: [
+          public_ast.Visitor(
+            classDecl: (c) {
+              visitedNames.add(c.name);
+              c.isIncluded = true;
+            },
+            func: (f) {
+              visitedNames.add(f.name);
+              f.isIncluded = true;
+            },
+            global: (g) {
+              visitedNames.add(g.name);
+              g.isIncluded = true;
+            },
+          ),
+        ],
       );
 
-      expect(gFunc.isIncluded, isTrue);
-      expect(gVar.isIncluded, isTrue);
+      expect(visitedNames, equals(['UserClass']));
+      expect(builtInClass.isIncluded, isFalse);
       expect(builtInFunc.isIncluded, isFalse);
       expect(builtInVar.isIncluded, isFalse);
-      expect(outer.isIncluded, isFalse);
-      expect(inner.isIncluded, isTrue);
-      expect(builtInClass.isIncluded, isFalse);
-      expect(ext.isIncluded, isFalse);
-      expect(visited, isNot(contains(ext)));
-      expect(visited, isNot(contains(builtInFunc)));
-      expect(visited, isNot(contains(builtInVar)));
-      expect(visited, isNot(contains(builtInClass)));
+      expect(
+        result.whereType<ClassDeclaration>().map((c) => c.name),
+        equals(['UserClassWrapper']),
+      );
     });
   });
 }

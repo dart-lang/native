@@ -59,6 +59,10 @@ class ClassDeclaration extends AstNode
   // Whether this is a stub wrapper.
   bool isStub;
 
+  /// The original entity type that this class wraps, even when uninhabited
+  /// (e.g. a caseless enum with no [wrappedInstance]).
+  ReferredType? wrappedType;
+
   /// An instance of the original entity that this class is wraping
   PropertyDeclaration? wrappedInstance;
 
@@ -100,6 +104,7 @@ class ClassDeclaration extends AstNode
     this.superClass,
     this.isWrapper = false,
     this.isStub = false,
+    this.wrappedType,
     this.wrappedInstance,
     this.wrapperInitializer,
     this.wrappedTypeAliasName,
@@ -123,6 +128,7 @@ class ClassDeclaration extends AstNode
     visitor.visitAll(conformedProtocols);
     visitor.visitAll(typeParams);
     visitor.visit(superClass);
+    visitor.visit(wrappedType);
     visitor.visit(wrappedInstance);
     visitor.visit(wrapperInitializer);
     visitor.visitAll(initializers);

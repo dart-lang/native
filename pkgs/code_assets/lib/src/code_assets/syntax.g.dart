@@ -645,6 +645,228 @@ class DeveloperCommandPromptSyntax extends JsonObjectSyntax {
   String toString() => 'DeveloperCommandPromptSyntax($json)';
 }
 
+class DoctorCCompilerStatusSyntax {
+  final String name;
+
+  const DoctorCCompilerStatusSyntax._(this.name);
+
+  static const notProvided = DoctorCCompilerStatusSyntax._('not_provided');
+
+  static const provided = DoctorCCompilerStatusSyntax._('provided');
+
+  static const providedAtBuild = DoctorCCompilerStatusSyntax._(
+    'provided_at_build',
+  );
+
+  static const List<DoctorCCompilerStatusSyntax> values = [
+    notProvided,
+    provided,
+    providedAtBuild,
+  ];
+
+  static final Map<String, DoctorCCompilerStatusSyntax> _byName = {
+    for (final value in values) value.name: value,
+  };
+
+  DoctorCCompilerStatusSyntax.unknown(this.name)
+    : assert(!_byName.keys.contains(name));
+
+  factory DoctorCCompilerStatusSyntax.fromJson(
+    String name, {
+    List<Object> path = const [],
+  }) {
+    final knownValue = _byName[name];
+    if (knownValue != null) {
+      return knownValue;
+    }
+    return DoctorCCompilerStatusSyntax.unknown(name);
+  }
+
+  bool get isKnown => _byName[name] != null;
+
+  @override
+  String toString() => name;
+}
+
+class DoctorCodeConfigSyntax extends CodeConfigBaseSyntax {
+  DoctorCodeConfigSyntax.fromJson(super.json, {super.path}) : super.fromJson();
+
+  DoctorCodeConfigSyntax({
+    required super.cCompiler,
+    required DoctorCCompilerStatusSyntax cCompilerStatus,
+    required DoctorIOSCodeConfigSyntax? iOS,
+    required super.targetArchitecture,
+    required super.targetOs,
+    super.path = const [],
+  }) : super(iOS: iOS) {
+    _cCompilerStatus = cCompilerStatus;
+    json.sortOnKey();
+  }
+
+  /// Setup all fields for [DoctorCodeConfigSyntax] that are not in
+  /// [CodeConfigBaseSyntax].
+  void setup({required DoctorCCompilerStatusSyntax cCompilerStatus}) {
+    _cCompilerStatus = cCompilerStatus;
+    json.sortOnKey();
+  }
+
+  DoctorCCompilerStatusSyntax get cCompilerStatus {
+    final jsonValue = _reader.get<String>('c_compiler_status');
+    return DoctorCCompilerStatusSyntax.fromJson(
+      jsonValue,
+      path: [...path, 'c_compiler_status'],
+    );
+  }
+
+  set _cCompilerStatus(DoctorCCompilerStatusSyntax value) {
+    json['c_compiler_status'] = value.name;
+  }
+
+  List<String> _validateCCompilerStatus() =>
+      _reader.validate<String>('c_compiler_status');
+
+  @override
+  DoctorIOSCodeConfigSyntax? get iOS {
+    final jsonValue = _reader.optionalMap('ios');
+    if (jsonValue == null) return null;
+    return DoctorIOSCodeConfigSyntax.fromJson(
+      jsonValue,
+      path: [...path, 'ios'],
+    );
+  }
+
+  @override
+  List<String> validate() => [
+    ...super.validate(),
+    ..._validateCCompilerStatus(),
+    ..._validateExtraRulesDoctorCodeConfig(),
+  ];
+
+  List<String> _validateExtraRulesDoctorCodeConfig() {
+    final result = <String>[];
+    if (_reader.tryTraverse(['c_compiler_status']) == 'provided') {
+      result.addAll(_reader.validate<Object>('c_compiler'));
+    }
+    return result;
+  }
+
+  @override
+  String toString() => 'DoctorCodeConfigSyntax($json)';
+}
+
+class DoctorConfigSyntax extends JsonObjectSyntax {
+  DoctorConfigSyntax.fromJson(super.json, {super.path = const []})
+    : super.fromJson();
+
+  DoctorConfigSyntax({
+    required DoctorConfigExtensionsSyntax? extensions,
+    super.path = const [],
+  }) : super() {
+    this.extensions = extensions;
+    json.sortOnKey();
+  }
+
+  DoctorConfigExtensionsSyntax? get extensions {
+    final jsonValue = _reader.optionalMap('extensions');
+    if (jsonValue == null) return null;
+    return DoctorConfigExtensionsSyntax.fromJson(
+      jsonValue,
+      path: [...path, 'extensions'],
+    );
+  }
+
+  set extensions(DoctorConfigExtensionsSyntax? value) {
+    json.setOrRemove('extensions', value?.json);
+    json.sortOnKey();
+  }
+
+  List<String> _validateExtensions() {
+    final mapErrors = _reader.validate<Map<String, Object?>?>('extensions');
+    if (mapErrors.isNotEmpty) {
+      return mapErrors;
+    }
+    return extensions?.validate() ?? [];
+  }
+
+  @override
+  List<String> validate() => [...super.validate(), ..._validateExtensions()];
+
+  @override
+  String toString() => 'DoctorConfigSyntax($json)';
+}
+
+class DoctorConfigExtensionsSyntax extends JsonObjectSyntax {
+  DoctorConfigExtensionsSyntax.fromJson(super.json, {super.path = const []})
+    : super.fromJson();
+
+  DoctorConfigExtensionsSyntax({
+    required List<DoctorCodeConfigSyntax>? codeAssets,
+    super.path = const [],
+  }) : super() {
+    this.codeAssets = codeAssets;
+    json.sortOnKey();
+  }
+
+  List<DoctorCodeConfigSyntax>? get codeAssets {
+    final jsonValue = _reader.optionalList('code_assets', minItems: 1);
+    if (jsonValue == null) return null;
+    return [
+      for (final (index, element) in jsonValue.indexed)
+        DoctorCodeConfigSyntax.fromJson(
+          element as Map<String, Object?>,
+          path: [...path, 'code_assets', index],
+        ),
+    ];
+  }
+
+  set codeAssets(List<DoctorCodeConfigSyntax>? value) {
+    if (value != null && value.isEmpty) {
+      throw ArgumentError.value(value, 'codeAssets', 'Expected at least 1.');
+    }
+    if (value == null) {
+      json.remove('code_assets');
+    } else {
+      json['code_assets'] = [for (final item in value) item.json];
+    }
+    json.sortOnKey();
+  }
+
+  List<String> _validateCodeAssets() {
+    final listErrors = _reader.validateOptionalList<Map<String, Object?>>(
+      'code_assets',
+      minItems: 1,
+    );
+    if (listErrors.isNotEmpty) {
+      return listErrors;
+    }
+    final elements = codeAssets;
+    if (elements == null) {
+      return [];
+    }
+    return [for (final element in elements) ...element.validate()];
+  }
+
+  @override
+  List<String> validate() => [...super.validate(), ..._validateCodeAssets()];
+
+  @override
+  String toString() => 'DoctorConfigExtensionsSyntax($json)';
+}
+
+class DoctorIOSCodeConfigSyntax extends IOSCodeConfigBaseSyntax {
+  DoctorIOSCodeConfigSyntax.fromJson(super.json, {super.path})
+    : super.fromJson();
+
+  DoctorIOSCodeConfigSyntax({required super.targetSdk, super.path = const []})
+    : super();
+
+  @override
+  List<String> validate() => [...super.validate()];
+
+  @override
+  String toString() => 'DoctorIOSCodeConfigSyntax($json)';
+}
+
 class DynamicLoadingBundleLinkModeSyntax extends LinkModeSyntax {
   DynamicLoadingBundleLinkModeSyntax.fromJson(super.json, {super.path})
     : super._fromJson();

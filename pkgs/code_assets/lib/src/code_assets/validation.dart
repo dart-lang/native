@@ -40,6 +40,45 @@ Future<ValidationErrors> validateCodeAssetLinkInput(LinkInput input) async {
   ];
 }
 
+/// Validates the code asset specific parts of a [DoctorInput].
+@experimental
+Future<ValidationErrors> validateCodeAssetDoctorInput(
+  DoctorInput input,
+) async => _validateDoctorConfig('DoctorInput.config.code', input.config);
+
+@experimental
+ValidationErrors _validateDoctorConfig(String inputName, DoctorConfig config) {
+  final syntaxNode = DoctorConfigSyntax.fromJson(
+    config.json,
+    path: config.path,
+  );
+  final syntaxErrors = syntaxNode.validate();
+  if (syntaxErrors.isNotEmpty) {
+    return [
+      ...syntaxErrors,
+      _semanticValidationSkippedMessage(syntaxNode.path),
+    ];
+  }
+
+  final codeConfigs = config.code;
+  if (codeConfigs == null) {
+    return [];
+  }
+
+  final errors = <String>[];
+  for (final (i, code) in codeConfigs.indexed) {
+    if (code.cCompiler != null &&
+        code.cCompilerStatus != DoctorCCompilerStatus.provided) {
+      errors.add(
+        '$inputName[$i].cCompiler must be null when '
+        'cCompilerStatus is ${code.cCompilerStatus}.',
+      );
+    }
+    errors.addAll(_validateCodeConfigBase('$inputName[$i]', code));
+  }
+  return errors;
+}
+
 ValidationErrors _validateConfig(String inputName, HookConfig config) {
   final syntaxErrors = _validateConfigSyntax(config);
   if (syntaxErrors.isNotEmpty) {

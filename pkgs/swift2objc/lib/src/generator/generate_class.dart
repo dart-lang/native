@@ -24,10 +24,10 @@ List<String> generateClass(ClassDeclaration declaration) {
 }
 
 List<String> _generateStubComment(ClassDeclaration declaration) {
-  final wrappedType = declaration.wrappedInstance!.type.swiftType;
+  final wrappedType = declaration.wrappedType!.swiftType;
   return [
-    '// This wrapper is a stub. To generate the full wrapper, add $wrappedType',
-    "// to your config's include function.",
+    '// This wrapper is a stub. To generate the full wrapper, set',
+    "// isIncluded = true for $wrappedType in your config's visitors.",
   ];
 }
 
@@ -56,11 +56,11 @@ String _generateClassHeader(ClassDeclaration declaration) {
 
 String? _generateClassWrappedTypeAlias(ClassDeclaration declaration) {
   final aliasName = declaration.wrappedTypeAliasName;
-  final wrappedInstance = declaration.wrappedInstance;
+  final wrappedType = declaration.wrappedType;
 
-  if (aliasName == null || wrappedInstance == null) return null;
+  if (aliasName == null || wrappedType == null) return null;
 
-  return 'private typealias $aliasName = ${wrappedInstance.type.swiftType}\n';
+  return 'private typealias $aliasName = ${wrappedType.swiftType}\n';
 }
 
 String? _generateClassWrappedInstance(ClassDeclaration declaration) {

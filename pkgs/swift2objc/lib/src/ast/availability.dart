@@ -7,6 +7,11 @@ abstract interface class Availability {
   abstract final List<AvailabilityInfo> availability;
 }
 
+extension AvailabilityExtension on Availability {
+  bool get isUnconditionallyUnavailable =>
+      availability.any((a) => a.isUnconditionallyUnavailable);
+}
+
 /// The availability for a single domain.
 class AvailabilityInfo {
   String domain;
@@ -22,6 +27,8 @@ class AvailabilityInfo {
     required this.deprecated,
     required this.obsoleted,
   });
+
+  bool get isUnconditionallyUnavailable => domain == '*' && unavailable;
 
   bool get isEmpty =>
       domain == '*' &&

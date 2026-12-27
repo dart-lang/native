@@ -7,10 +7,14 @@ import 'package:swift2objc/src/ast/ast.dart';
 import 'package:swift2objc/src/config.dart';
 import 'package:swift2objc/src/context.dart';
 import 'package:swift2objc/src/transformer/transformer.dart';
+import 'package:swift2objc/swift2objc.dart' as public_ast;
 import 'package:test/test.dart';
 
 void main() {
   final context = Context(Logger.root);
+  final includeStructs = [
+    public_ast.Visitor(struct: (s) => s.isIncluded = true),
+  ];
 
   group('Implicit Initializer Generation', () {
     test('generates implicit init for struct with stored properties', () {
@@ -45,7 +49,7 @@ void main() {
       );
 
       final result =
-          transform(context, [struct], filter: (_) => true).single
+          transform(context, [struct], visitors: includeStructs).single
               as ClassDeclaration;
 
       expect(result.initializers.length, equals(1));
@@ -88,7 +92,7 @@ void main() {
       );
 
       final result =
-          transform(context, [struct], filter: (_) => true).single
+          transform(context, [struct], visitors: includeStructs).single
               as ClassDeclaration;
 
       expect(result.initializers.length, equals(1));
@@ -125,7 +129,7 @@ void main() {
       );
 
       final result =
-          transform(context, [struct], filter: (_) => true).single
+          transform(context, [struct], visitors: includeStructs).single
               as ClassDeclaration;
 
       expect(result.initializers.length, equals(1));
@@ -164,7 +168,7 @@ void main() {
       );
 
       final result =
-          transform(context, [struct], filter: (_) => true).single
+          transform(context, [struct], visitors: includeStructs).single
               as ClassDeclaration;
 
       expect(result.initializers.length, equals(1));
@@ -192,7 +196,7 @@ void main() {
       );
 
       final result =
-          transform(context, [struct], filter: (_) => true).single
+          transform(context, [struct], visitors: includeStructs).single
               as ClassDeclaration;
 
       expect(result.initializers.length, equals(1));
@@ -219,7 +223,7 @@ void main() {
         ],
       );
 
-      final result = transform(context, [struct], filter: (_) => true);
+      final result = transform(context, [struct], visitors: includeStructs);
 
       expect(result, isEmpty);
       expect(struct.initializers, isEmpty);
@@ -267,7 +271,7 @@ void main() {
       nestedStruct.nestingParent = outerStruct;
 
       final outerResult =
-          transform(context, [outerStruct], filter: (_) => true).single
+          transform(context, [outerStruct], visitors: includeStructs).single
               as ClassDeclaration;
 
       expect(outerResult.initializers.length, equals(1));
@@ -316,7 +320,7 @@ void main() {
         );
 
         final result =
-            transform(context, [struct], filter: (_) => true).single
+            transform(context, [struct], visitors: includeStructs).single
                 as ClassDeclaration;
 
         expect(result.initializers, isEmpty);

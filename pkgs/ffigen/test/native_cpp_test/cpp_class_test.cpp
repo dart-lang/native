@@ -93,6 +93,19 @@ CPP_TEST_EXPORT void applyTransform(void (*transform)(Animal *a, int value),
   transform(animal, value);
 }
 }
+
+Animal animalByValue(7);
+
+const Animal constAnimalByValue(8);
+
+AnimalAlias aliasedAnimalByValue(9);
+
+extern "C" {
+Animal cAnimalByValue(10);
+
+CPP_TEST_EXPORT int getAnimalByValueAge() { return animalByValue.age; }
+}
+
 Animal Animal::copyAndAddAge(Animal other) const {
   return Animal(age + other.age);
 }

@@ -12,19 +12,22 @@ import 'utils.dart';
 ClassDeclaration transformCompound(
   CompoundDeclaration originalCompound,
   UniqueNamer parentNamer,
-  TransformationState state,
-) {
+  TransformationState state, {
+  bool hasWrappedInstance = true,
+}) {
   final isStub = state.stubs.contains(originalCompound);
   final compoundNamer = UniqueNamer.inCompound(originalCompound);
-
   final wrappedType = originalCompound.asDeclaredType;
-  final wrappedCompoundInstance = PropertyDeclaration(
-    id: originalCompound.id.addIdSuffix('wrappedInstance'),
-    name: compoundNamer.makeUnique('wrappedInstance'),
-    source: originalCompound.source,
-    availability: const [],
-    type: wrappedType,
-  );
+
+  final wrappedCompoundInstance = hasWrappedInstance
+      ? PropertyDeclaration(
+          id: originalCompound.id.addIdSuffix('wrappedInstance'),
+          name: compoundNamer.makeUnique('wrappedInstance'),
+          source: originalCompound.source,
+          availability: const [],
+          type: wrappedType,
+        )
+      : null;
 
   // Backtick-escaped identifiers can be parsed as metatypes in expression
   // position, so refer to them through a private typealias instead.
@@ -43,9 +46,12 @@ ClassDeclaration transformCompound(
     superClass: objectType,
     isWrapper: true,
     isStub: isStub,
+    wrappedType: wrappedType,
     wrappedInstance: wrappedCompoundInstance,
-    wrapperInitializer: buildWrapperInitializer(wrappedCompoundInstance),
     wrappedTypeAliasName: wrappedTypeAliasName,
+    wrapperInitializer: wrappedCompoundInstance != null
+        ? buildWrapperInitializer(wrappedCompoundInstance)
+        : null,
   );
 
   state.map[originalCompound] = transformedCompound;
@@ -72,7 +78,7 @@ ClassDeclaration transformCompound(
       properties: originalCompound.properties,
       initializers: originalCompound.initializers,
       methods: originalCompound.methods,
-      wrappedInstance: wrappedCompoundInstance,
+      wrapper: transformedCompound,
       namer: parentNamer,
       state: state,
     );

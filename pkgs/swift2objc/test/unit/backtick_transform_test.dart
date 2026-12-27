@@ -17,6 +17,7 @@ void main() {
   test('uses a private typealias for static references to `Type` enum', () {
     final nestedEnum = makeEnum(
       r'`Type`',
+      isIncluded: true,
       properties: [
         makeProp('p:staticProperty', 'staticProperty', intType, isStatic: true),
       ],
@@ -48,13 +49,13 @@ void main() {
     );
     final outerClass = makeClass(
       'SKProductDiscount',
+      isIncluded: true,
       nestedDeclarations: [nestedEnum],
     );
     outerClass.nestedDeclarations.fillNestingParents(outerClass);
 
     final transformed =
-        transform(context, [outerClass], filter: (_) => true).single
-            as ClassDeclaration;
+        transform(context, [outerClass]).single as ClassDeclaration;
     final nestedWrapper =
         transformed.nestedDeclarations.single as ClassDeclaration;
     final generated = generate([transformed]);
@@ -81,9 +82,25 @@ void main() {
     expect(generated, isNot(contains('operatorOverload')));
   });
 
+  test('aliases escaped caseless enums without a wrapped instance', () {
+    final namespace = makeEnum(
+      r'`switch`',
+      isIncluded: true,
+      properties: [makeProp('p:value', 'value', intType, isStatic: true)],
+      methods: [makeMethod('m:read', 'read', intType, isStatic: true)],
+    );
+    final generated = generate(transform(context, [namespace]));
+
+    expect(generated, contains(r'private typealias _Wrapped = `switch`'));
+    expect(generated, contains('_Wrapped.value'));
+    expect(generated, contains('_Wrapped.read()'));
+    expect(generated, isNot(contains('wrappedInstance')));
+  });
+
   test('uniquifies wrapper typealias against escaped member names', () {
     final cls = makeClass(
       r'`repeat`',
+      isIncluded: true,
       properties: [makeProp('p:_Wrapped', r'`_Wrapped`', intType)],
       methods: [
         MethodDeclaration(
@@ -98,7 +115,7 @@ void main() {
       ],
     );
 
-    final generated = generate(transform(context, [cls], filter: (_) => true));
+    final generated = generate(transform(context, [cls]));
 
     expect(generated, contains(r'private typealias _Wrapped1 = `repeat`'));
     expect(generated, contains('_Wrapped1.make()'));
@@ -108,6 +125,7 @@ void main() {
   test('strips backticks from tuple class names but keeps tuple labels', () {
     final cls = makeClass(
       'TupleHolder',
+      isIncluded: true,
       methods: [
         makeMethod(
           'm:makeTuple',
@@ -120,7 +138,7 @@ void main() {
       ],
     );
 
-    final generated = generate(transform(context, [cls], filter: (_) => true));
+    final generated = generate(transform(context, [cls]));
 
     expect(
       generated,
@@ -136,9 +154,10 @@ void main() {
   });
 
   test('preserves escaped parameter references and unique local names', () {
-    final otherClass = makeClass('OtherClass');
+    final otherClass = makeClass('OtherClass', isIncluded: true);
     final function = GlobalFunctionDeclaration(
       id: 'gf:make',
+      isIncluded: true,
       name: 'make',
       source: null,
       availability: const [],
@@ -147,6 +166,7 @@ void main() {
     );
     final escapedParamFunction = GlobalFunctionDeclaration(
       id: 'gf:escaped',
+      isIncluded: true,
       name: 'escaped',
       source: null,
       availability: const [],
@@ -155,11 +175,7 @@ void main() {
     );
 
     final generated = generate(
-      transform(context, [
-        otherClass,
-        function,
-        escapedParamFunction,
-      ], filter: (_) => true),
+      transform(context, [otherClass, function, escapedParamFunction]),
     );
 
     expect(generated, contains(r'func escapedWrapper(_ `in`: Int) -> Int'));

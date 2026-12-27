@@ -1,5 +1,7 @@
 ## 24.0.0-wip
 
+- __Breaking change__: Make `FfiGenerator.visitors` required, and log a severe
+  error from `FfiGenerator.generate()` when `visitors` is empty.
 - __Breaking change__: Generate `Object?` instead of `Object` for `Dart_Handle`
   (`ffi.Handle`) (#3995).
 - Add `target`, `sdk`, and `enableModules` options to `ObjectiveC` for targeting
@@ -30,6 +32,11 @@
   which was emitted with an extra `*`.
 - Add code generator support for C++ class pointers in struct fields (generating
   wrapper getters/setters) and global variables.
+- Fix globals holding a C++ class by value to return a non-owning wrapper
+  without generating a setter.
+- Fix a bug where an included Objective-C category with class methods extending
+  a stubbed interface did not emit the parent class object, causing broken
+  generated bindings.
 
 ## 23.0.0
 

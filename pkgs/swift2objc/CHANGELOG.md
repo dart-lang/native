@@ -1,9 +1,16 @@
-## 0.3.2-wip
+## 0.4.0-wip
 
+- **Breaking**: Replace `Swift2ObjCGenerator.include` with opt-in `visitors`
+  using the new public AST and `Visitor` API, and remove the internal
+  `Declaration` export.
+- Return `Swift2ObjCResult` (with `includedInterfaces` and
+  `includedExtensionTargets`) from `Swift2ObjCGenerator.generate()`.
 - Fix wrapper generation for backtick-escaped Swift identifiers (for example,
   a nested enum named `` `Type` ``).
 - Fix a bug in primitive wrapper objects, where the value wasn't accessible
   from ObjC code.
+- Fix [a bug](https://github.com/dart-lang/native/issues/4028) where caseless
+  enums generated a `wrappedInstance` property and wrapper initializer.
 
 ## 0.3.1
 

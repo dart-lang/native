@@ -19,6 +19,7 @@ void symbolFilesExample(PackageConfig? packageConfig) {
     output: Output(
       dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
     ),
+    visitors: [Visitor(func: (node) => node.isIncluded = true)],
   );
   // snippet-end#import_from_symbol_files
 }
@@ -30,6 +31,7 @@ void symbolFileExample() {
     output: Output(
       dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
     ),
+    visitors: [Visitor(func: (node) => node.isIncluded = true)],
   );
   // snippet-end#import_from_symbol_file
 }
@@ -46,6 +48,7 @@ void importTypeExample() {
     output: Output(
       dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
     ),
+    visitors: [Visitor(func: (node) => node.isIncluded = true)],
     importType: (declaration) {
       if (declaration.originalName == 'time_t') {
         return ImportedType(ffiImport, 'Int64', 'int', 'time_t');

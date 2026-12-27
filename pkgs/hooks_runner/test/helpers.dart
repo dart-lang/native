@@ -109,6 +109,7 @@ Future<run_process.RunProcessResult> runProcess({
   bool captureOutput = true,
   int expectedExitCode = 0,
   bool throwOnUnexpectedExitCode = false,
+  Duration? timeout,
 }) => run_process.runProcess(
   filesystem: const LocalFileSystem(),
   executable: executable,
@@ -119,6 +120,7 @@ Future<run_process.RunProcessResult> runProcess({
   captureOutput: captureOutput,
   expectedExitCode: expectedExitCode,
   throwOnUnexpectedExitCode: throwOnUnexpectedExitCode,
+  timeout: timeout,
 );
 
 final pkgNativeAssetsBuilderUri = findPackageRoot('hooks_runner');

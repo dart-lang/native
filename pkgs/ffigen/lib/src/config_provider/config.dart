@@ -120,6 +120,7 @@ final class FfiGenerator {
   ///   output: Output(
   ///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
   ///   ),
+  ///   visitors: [Visitor(func: (node) => node.isIncluded = true)],
   ///   importType: (declaration) {
   ///     if (declaration.originalName == 'time_t') {
   ///       return ImportedType(ffiImport, 'Int64', 'int', 'time_t');
@@ -152,7 +153,7 @@ final class FfiGenerator {
     this.cpp,
     this.objectiveC,
     required this.output,
-    this.visitors = const [],
+    required this.visitors,
     this.importType = _defaultImportType,
     @Deprecated('Only visible for YamlConfig plumbing.') this.libclangDylib,
   }) : assert(

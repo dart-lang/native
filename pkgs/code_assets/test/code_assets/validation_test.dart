@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// ignore_for_file: experimental_member_use
+
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -519,6 +521,197 @@ void main() {
         linkOutputBuilder.build(),
       );
       expect(linkOutputErrors, isEmpty);
+
+      final doctorInputBuilder = DoctorInputBuilder()
+        ..setupDoctor(
+          packageName: packageName,
+          packageRoot: tempUri,
+          outputFile: tempUri.resolve('output.json'),
+        );
+      final doctorInput = DoctorInput(doctorInputBuilder.json);
+      expect(doctorInput.config.code, isNull);
+      final doctorErrors = await validateCodeAssetDoctorInput(doctorInput);
+      expect(doctorErrors, isEmpty);
+    });
+
+    test('DoctorInput.config.code validation', () async {
+      final nonExistent = outDirUri.resolve('foo baz');
+      final builder = DoctorInputBuilder()
+        ..setupDoctor(
+          packageName: packageName,
+          packageRoot: tempUri,
+          outputFile: tempUri.resolve('output.json'),
+        )
+        ..addExtension(
+          DoctorCodeAssetExtension(
+            configs: [
+              DoctorCodeConfig(
+                targetOS: OS.windows,
+                targetArchitecture: Architecture.x64,
+                cCompiler: CCompilerConfig(
+                  compiler: nonExistent,
+                  linker: nonExistent,
+                  archiver: nonExistent,
+                  windows: WindowsCCompilerConfig(
+                    developerCommandPrompt: DeveloperCommandPrompt(
+                      script: nonExistent,
+                      arguments: [],
+                    ),
+                  ),
+                ),
+              ),
+              DoctorCodeConfig(
+                targetOS: OS.iOS,
+                targetArchitecture: Architecture.arm64,
+                iOS: DoctorIOSCodeConfig(targetSdk: IOSSdk.iPhoneOS),
+              ),
+            ],
+          ),
+        );
+      final errors = await validateCodeAssetDoctorInput(
+        DoctorInput(builder.json),
+      );
+
+      bool matches(String error, String field) => RegExp(
+        r'DoctorInput\.config\.code\[0\]\.cCompiler\.'
+        '$field (.*foo baz).* does not exist.',
+      ).hasMatch(error);
+
+      expect(errors.any((e) => matches(e, 'compiler')), true);
+      expect(errors.any((e) => matches(e, 'linker')), true);
+      expect(errors.any((e) => matches(e, 'archiver')), true);
+      expect(
+        errors.any((e) => matches(e, 'windows.developerCommandPrompt.script')),
+        true,
+      );
+
+      traverseJson<Map<String, Object?>>(builder.json, [
+        'config',
+        'extensions',
+        'code_assets',
+        1,
+      ]).remove('ios');
+      expect(
+        await validateCodeAssetDoctorInput(DoctorInput(builder.json)),
+        contains(
+          contains(
+            "No value was provided for 'config.extensions.code_assets"
+            ".1.ios'.",
+          ),
+        ),
+      );
+
+      // c_compiler present when c_compiler_status is provided_at_build fails
+      // semantic validation.
+      final mismatchedJson = DoctorInputBuilder()
+        ..setupDoctor(
+          packageName: packageName,
+          packageRoot: tempUri,
+          outputFile: tempUri.resolve('output.json'),
+        )
+        ..addExtension(
+          DoctorCodeAssetExtension(
+            configs: [
+              DoctorCodeConfig(
+                targetOS: OS.linux,
+                targetArchitecture: Architecture.x64,
+                cCompiler: CCompilerConfig(
+                  compiler: nonExistent,
+                  linker: nonExistent,
+                  archiver: nonExistent,
+                ),
+              ),
+            ],
+          ),
+        );
+      traverseJson<Map<String, Object?>>(mismatchedJson.json, [
+        'config',
+        'extensions',
+        'code_assets',
+        0,
+      ])['c_compiler_status'] = 'provided_at_build';
+      expect(
+        await validateCodeAssetDoctorInput(DoctorInput(mismatchedJson.json)),
+        contains(
+          'DoctorInput.config.code[0].cCompiler must be null when '
+          'cCompilerStatus is provided_at_build.',
+        ),
+      );
+
+      // c_compiler missing when c_compiler_status is provided fails syntax
+      // validation.
+      traverseJson<Map<String, Object?>>(mismatchedJson.json, [
+          'config',
+          'extensions',
+          'code_assets',
+          0,
+        ])
+        ..['c_compiler_status'] = 'provided'
+        ..remove('c_compiler');
+      expect(
+        await validateCodeAssetDoctorInput(DoctorInput(mismatchedJson.json)),
+        contains(
+          contains(
+            "No value was provided for 'config.extensions.code_assets"
+            ".0.c_compiler'.",
+          ),
+        ),
+      );
+
+      // Unknown c_compiler_status values from newer SDKs pass validation and
+      // fall back in the semantic API.
+      final existingTool = File.fromUri(tempUri.resolve('fake_tool'))
+        ..createSync();
+      final unknownStatusInput = DoctorInput({
+        'config': {
+          'extensions': {
+            'code_assets': [
+              {
+                'c_compiler_status': 'future_status',
+                'target_architecture': 'x64',
+                'target_os': 'linux',
+              },
+              {
+                'c_compiler': {
+                  'ar': existingTool.path,
+                  'cc': existingTool.path,
+                  'ld': existingTool.path,
+                },
+                'c_compiler_status': 'future_provided_status',
+                'target_architecture': 'arm64',
+                'target_os': 'macos',
+              },
+            ],
+          },
+        },
+        'out_file': tempUri.resolve('output.json').toFilePath(),
+        'package_name': 'my_package',
+        'package_root': tempUri.toFilePath(),
+      });
+      expect(await validateCodeAssetDoctorInput(unknownStatusInput), isEmpty);
+      expect(
+        unknownStatusInput.config.code![0].cCompilerStatus,
+        DoctorCCompilerStatus.notProvided,
+      );
+      expect(
+        unknownStatusInput.config.code![1].cCompilerStatus,
+        DoctorCCompilerStatus.provided,
+      );
+
+      // Empty code_assets list fails syntax validation instead of throwing.
+      traverseJson<Map<String, Object?>>(mismatchedJson.json, [
+        'config',
+        'extensions',
+      ])['code_assets'] = <Object?>[];
+      expect(
+        await validateCodeAssetDoctorInput(DoctorInput(mismatchedJson.json)),
+        contains(
+          contains(
+            "Unexpected length 0 for 'config.extensions.code_assets'."
+            ' Expected at least 1.',
+          ),
+        ),
+      );
     });
   });
 }
