@@ -29,9 +29,17 @@ ClassDeclaration transformCompound(
         )
       : null;
 
+  // Backtick-escaped identifiers can be parsed as metatypes in expression
+  // position, so refer to them through a private typealias instead.
+  final wrappedTypeAliasName = wrappedType.swiftType.contains('`')
+      ? compoundNamer.makeUnique('_Wrapped')
+      : null;
+
   final transformedCompound = ClassDeclaration(
     id: originalCompound.id.addIdSuffix('wrapper'),
-    name: parentNamer.makeUnique('${originalCompound.name}Wrapper'),
+    name: parentNamer.makeUnique(
+      '${stripBackticks(originalCompound.name)}Wrapper',
+    ),
     source: originalCompound.source,
     availability: originalCompound.availability,
     hasObjCAnnotation: true,
@@ -40,6 +48,7 @@ ClassDeclaration transformCompound(
     isStub: isStub,
     wrappedType: wrappedType,
     wrappedInstance: wrappedCompoundInstance,
+    wrappedTypeAliasName: wrappedTypeAliasName,
     wrapperInitializer: wrappedCompoundInstance != null
         ? buildWrapperInitializer(wrappedCompoundInstance)
         : null,

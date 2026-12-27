@@ -45,5 +45,20 @@ void main() {
       expect(namer.makeUnique('set+value'), equals('operatorOverload'));
       expect(namer.makeUnique('get-item'), equals('operatorOverload1'));
     });
+
+    test('normalizes backtick-escaped used names for collisions', () {
+      final used = UniqueNamer([r'`foo`']);
+      expect(used.makeUnique('foo'), equals('foo1'));
+    });
+
+    test('preserves backtick-escaped identifiers when making unique', () {
+      expect(namer.makeUnique(r'`in`'), equals(r'`in`'));
+      expect(namer.makeUnique(r'`in`'), equals(r'`in1`'));
+    });
+
+    test('reserve normalizes escaped identifiers', () {
+      namer.reserve(r'`instance`');
+      expect(namer.makeUnique('instance'), equals('instance1'));
+    });
   });
 }

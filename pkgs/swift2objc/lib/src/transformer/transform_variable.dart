@@ -29,7 +29,7 @@ Declaration? transformProperty(
   assert(wrappedClassInstance != null || originalProperty.isStatic);
 
   final propertySource = originalProperty.isStatic
-      ? wrapper.wrappedType!.swiftType
+      ? wrapper.wrappedTypeAliasName ?? wrapper.wrappedType!.swiftType
       : wrappedClassInstance!.name;
 
   return _transformVariable(
@@ -52,7 +52,7 @@ Declaration transformGlobalVariable(
     globalNamer,
     state,
     wrapperPropertyName: globalNamer.makeUnique(
-      '${globalVariable.name}Wrapper',
+      '${stripBackticks(globalVariable.name)}Wrapper',
     ),
     variableReferenceExpression: globalVariable.name,
   );

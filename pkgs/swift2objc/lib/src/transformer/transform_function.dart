@@ -46,7 +46,7 @@ MethodDeclaration? transformMethod(
     wrapperMethodName: wrapperMethodName,
     originalCallStatementGenerator: (arguments) {
       final methodSource = originalMethod.isStatic
-          ? wrapper.wrappedType!.swiftType
+          ? wrapper.wrappedTypeAliasName ?? wrapper.wrappedType!.swiftType
           : wrappedClassInstance!.name;
 
       if (originalMethod.isOperator) {
@@ -70,7 +70,9 @@ MethodDeclaration transformGlobalFunction(
     globalFunction,
     globalNamer,
     state,
-    wrapperMethodName: globalNamer.makeUnique('${globalFunction.name}Wrapper'),
+    wrapperMethodName: globalNamer.makeUnique(
+      '${stripBackticks(globalFunction.name)}Wrapper',
+    ),
     originalCallStatementGenerator: (arguments) =>
         '${globalFunction.name}($arguments)',
   );
@@ -106,6 +108,9 @@ MethodDeclaration _transformFunction(
   ];
 
   final localNamer = UniqueNamer();
+  for (final param in transformedParams) {
+    localNamer.reserve(param.internalName ?? param.name);
+  }
   final resultName = localNamer.makeUnique('result');
 
   final (wrapperResult, type) = maybeWrapValue(
@@ -157,9 +162,9 @@ String generateInvocationParams(
     final originalParam = originalParams[i];
     final transformedParam = transformedParams[i];
 
-    final transformedParamName = localNamer.makeUnique(
-      transformedParam.internalName ?? transformedParam.name,
-    );
+    final transformedParamName =
+        transformedParam.internalName ?? transformedParam.name;
+    localNamer.reserve(transformedParamName);
 
     final (unwrappedParamValue, unwrappedType) = maybeUnwrapValue(
       transformedParam.type,
