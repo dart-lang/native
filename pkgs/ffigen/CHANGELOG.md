@@ -37,6 +37,8 @@
 - Fix a bug where an included Objective-C category with class methods extending
   a stubbed interface did not emit the parent class object, causing broken
   generated bindings.
+- Delete the temp directory created by `FfiGenerator.generate` and
+  `FfiGenerator.dumpApi` (#3934).
 
 ## 23.0.0
 

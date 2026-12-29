@@ -16,9 +16,23 @@ import 'util.dart';
 extension SwiftGenGenerator on SwiftGenerator {
   Future<void> generate({required Logger? logger, Uri? tempDirectory}) async {
     logger ??= Logger.detached('dev/null')..level = Level.OFF;
-    tempDirectory ??= createTempDirectory();
+    if (tempDirectory != null) {
+      return _generate(logger, tempDirectory);
+    }
+    final tempDir = createTempDirectory();
+    try {
+      await _generate(logger, tempDir);
+    } finally {
+      Directory.fromUri(tempDir).deleteSync(recursive: true);
+    }
+  }
+
+  Future<void> _generate(Logger logger, Uri tempDirectory) async {
     final absTempDir = p.absolute(tempDirectory.toFilePath());
-    final objcHeader = p.join(absTempDir, '${output.module}.h');
+    final objcHeaderUri =
+        output.objectiveCHeaderFile ??
+        output.objectiveCFile.resolve('${output.module}.h');
+    final objcHeader = p.absolute(objcHeaderUri.toFilePath());
     Directory(absTempDir).createSync(recursive: true);
     final swift2objcConfigs = inputs
         .map((input) => input.swift2ObjCConfig)
@@ -47,8 +61,13 @@ extension SwiftGenGenerator on SwiftGenerator {
         'that sets `isIncluded = true` to include declarations.',
       );
     }
+    File(objcHeader).parent.createSync(recursive: true);
     await _generateObjCFile(objcHeader, absTempDir, output.swiftWrapperFile);
     await _generateDartFile(logger, objcHeader, swift2objcResult);
+    // FFIgen only writes the ObjC file if the bindings need it.
+    if (!File.fromUri(output.objectiveCFile).existsSync()) {
+      File(objcHeader).deleteSync();
+    }
   }
 
   Future<swift2objc.Swift2ObjCResult> _generateObjCSwiftFile(

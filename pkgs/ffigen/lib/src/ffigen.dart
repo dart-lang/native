@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:cli_util/cli_logging.dart' show Ansi;
 import 'package:logging/logging.dart';
 
+import 'code_generator.dart' show Library;
 import 'config_provider/api_dumper.dart';
 import 'config_provider/config.dart';
 import 'context.dart';
@@ -14,6 +15,16 @@ import 'header_parser.dart' show parse;
 import 'logger.dart';
 
 final _ansi = Ansi(Ansi.terminalSupportsAnsi);
+
+/// Parses the headers, then deletes the temp directory created by [context],
+/// which is only needed during parsing.
+Library _parse(Context context) {
+  try {
+    return parse(context);
+  } finally {
+    Directory(context.tmpDir).deleteSync(recursive: true);
+  }
+}
 
 extension FfiGenGenerator on FfiGenerator {
   /// Parses the headers according to this config and dumps all user-visible
@@ -35,7 +46,7 @@ extension FfiGenGenerator on FfiGenerator {
       libclangDylib: libclangDylib,
     );
     final context = Context(logger, dumperConfig, libclangDylib: libclangDylib);
-    parse(context);
+    _parse(context);
 
     return buffer.toString();
   }
@@ -56,7 +67,7 @@ extension FfiGenGenerator on FfiGenerator {
     final context = Context(logger, this, libclangDylib: libclangDylib);
 
     // Parse the bindings according to config object provided.
-    final library = parse(context);
+    final library = _parse(context);
 
     // Generate files for the parsed bindings.
     final gen = File(output.dart.path.toFilePath());

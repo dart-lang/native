@@ -86,6 +86,17 @@ class Output {
   /// The output Objective-C file for the generated Objective-C bindings.
   final Uri objectiveCFile;
 
+  /// The output Objective-C header for the Swift module.
+  ///
+  /// Defaults to `<module>.h` in the same directory as [objectiveCFile]. If
+  /// several generators share a [module] and directory, set this to a different
+  /// path for each of them.
+  ///
+  /// [objectiveCFile] imports this header using a relative path, so keep them
+  /// together. If the bindings don't need [objectiveCFile], neither file
+  /// is generated, and any existing file at this path is deleted.
+  final Uri? objectiveCHeaderFile;
+
   /// Extra code inserted at the top of the generated Dart bindings.
   final String? preamble;
 
@@ -99,6 +110,7 @@ class Output {
     required this.module,
     required this.dartFile,
     required this.objectiveCFile,
+    this.objectiveCHeaderFile,
     this.preamble,
     this.assetId,
   });
