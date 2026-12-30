@@ -11,12 +11,12 @@ pkgs/ffi                    @dart-lang/interop-team @dart-lang/dart-native-runti
 pkgs/ffigen                 @liamappelbe @dart-lang/interop-team
 pkgs/hooks                  @dart-lang/interop-team
 pkgs/hooks_runner           @dart-lang/interop-team
-pkgs/jni                    @dart-lang/interop-team @liamappelbe
-pkgs/jni_flutter            @dart-lang/interop-team @liamappelbe
-pkgs/jni_util               @dart-lang/interop-team @liamappelbe
+pkgs/jni                    @liamappelbe @dart-lang/interop-team
+pkgs/jni_flutter            @liamappelbe @dart-lang/interop-team
+pkgs/jni_util               @liamappelbe @dart-lang/interop-team
 pkgs/jnigen                 @dart-lang/interop-team
 pkgs/native_toolchain_c     @dcharkes @dart-lang/interop-team
-pkgs/objective_c            @dart-lang/interop-team @liamappelbe
+pkgs/objective_c            @liamappelbe @dart-lang/interop-team
 pkgs/record_use             @mosuem @dart-lang/dart-ecosystem-team
 pkgs/swift2objc             @liamappelbe @dart-lang/interop-team
 pkgs/swiftgen               @liamappelbe @dart-lang/interop-team
