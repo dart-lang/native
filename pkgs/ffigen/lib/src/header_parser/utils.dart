@@ -43,8 +43,8 @@ void logTuDiagnostics(
   );
   for (var i = 0; i < total; i++) {
     final diag = clang.clang_getDiagnostic(tu, i);
-    if (clang.clang_getDiagnosticSeverity(diag) >=
-        clang_types.CXDiagnosticSeverity.CXDiagnostic_Warning) {
+    final severity = clang.clang_getDiagnosticSeverity(diag);
+    if (severity >= clang_types.CXDiagnosticSeverity.CXDiagnostic_Warning) {
       context.hasSourceErrors = true;
     }
     final cxstring = clang.clang_formatDiagnostic(
@@ -57,7 +57,13 @@ void logTuDiagnostics(
               .CXDiagnosticDisplayOptions
               .CXDiagnostic_DisplayCategoryName,
     );
-    context.logger.log(logLevel, '    ${cxstring.toStringAndDispose()}');
+    final message = cxstring.toStringAndDispose();
+    // Other errors can also be fatal, such as "too many errors emitted".
+    if (severity == clang_types.CXDiagnosticSeverity.CXDiagnostic_Fatal &&
+        message.contains('file not found')) {
+      context.hasMissingHeaders = true;
+    }
+    context.logger.log(logLevel, '    $message');
     clang.clang_disposeDiagnostic(diag);
   }
 }

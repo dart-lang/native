@@ -25,6 +25,7 @@ class Context {
   final unnamedEnumConstants = <UnnamedEnumConstant>[];
   late final ObjCBuiltInFunctions objCBuiltInFunctions;
   bool hasSourceErrors = false;
+  bool hasMissingHeaders = false;
   final reportedCommentRanges = <((String, int), (String, int))>{};
   final libs = LibraryImports();
   late final List<String> compilerOpts;

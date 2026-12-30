@@ -35,6 +35,11 @@ Input(
 
 **Warning: This will likely lead to incorrect bindings!**
 
+This does not apply to [missing headers](#missing-headers), except when
+generating Objective-C bindings. Clang replaces the types declared in a missing
+header with `int`, so FFIgen throws a `HeaderParserException` instead of
+generating bindings that have the wrong ABI.
+
 ## Errors in Objective-C bindings
 
 ### Method not defined

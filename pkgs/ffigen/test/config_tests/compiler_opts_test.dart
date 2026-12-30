@@ -100,13 +100,15 @@ ${strings.compilerOptsAuto}:
       );
       expect(appendOpts, [...defaultOpts, '-DFOO']);
 
-      // Uses defaults when compilerOptions is null even if
-      // appendCompilerOptions is true.
-      final nullAppendOpts = computeCompilerOpts(
-        config: testGen(input: const Input(appendCompilerOptions: true)),
-        logger: logger,
+      // Throws when appendCompilerOptions is true but there are no
+      // compilerOptions to append.
+      expect(
+        () => computeCompilerOpts(
+          config: testGen(input: const Input(appendCompilerOptions: true)),
+          logger: logger,
+        ),
+        throwsArgumentError,
       );
-      expect(nullAppendOpts, defaultOpts);
 
       // Appends to C++ defaults when C++ is enabled.
       final defaultCppOpts = defaultCompilerOpts(logger, cpp: true);

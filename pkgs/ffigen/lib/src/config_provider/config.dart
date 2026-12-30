@@ -201,9 +201,13 @@ final class Input {
 
   /// Whether [compilerOptions] should be appended to the default compiler
   /// options, instead of replacing them.
+  ///
+  /// If this is true, [compilerOptions] must be set.
   final bool appendCompilerOptions;
 
   /// Whether to ignore compiler warnings/errors in source header files.
+  ///
+  /// Headers that can't be found are not ignored, except in Objective-C mode.
   final bool ignoreSourceErrors;
 
   const Input({
@@ -350,6 +354,8 @@ sealed class BindingStyle {}
 /// Generate bindings with [Native] external functions.
 final class NativeExternalBindings implements BindingStyle {
   /// The asset id to use for the [Native] annotations.
+  ///
+  /// Must be a `package:<package_name>/<asset_name>` URI.
   ///
   /// If omitted, it will not be generated.
   final String? assetId;

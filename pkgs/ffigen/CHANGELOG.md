@@ -4,6 +4,16 @@
   error from `FfiGenerator.generate()` when `visitors` is empty.
 - __Breaking change__: Generate `Object?` instead of `Object` for `Dart_Handle`
   (`ffi.Handle`) (#3995).
+- __Breaking change__: Fail on inputs that used to silently generate missing or
+  broken bindings:
+  - Throw an `ArgumentError` if `NativeExternalBindings.assetId` isn't a
+    `package:<package_name>/<asset_name>` URI.
+  - Throw an `ArgumentError` if `Input.appendCompilerOptions` is true, but
+    `Input.compilerOptions` is null.
+  - Throw a `HeaderParserException` if a header can't be found, even if
+    `Input.ignoreSourceErrors` is true. Objective-C bindings are not affected.
+  - Throw a `HeaderParserException` if one of the `Input.entryPoints` can't be
+    parsed, instead of skipping it.
 - Add `target`, `sdk`, and `enableModules` options to `ObjectiveC` for targeting
   non-host Apple SDKs and Clang modules (`enableModules` disables macro
   extraction to work around an LLVM 23 hang/OOM on Apple SDK frameworks), and
