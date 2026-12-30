@@ -87,7 +87,10 @@ void main(List<String> args) async {
       final objcTestDir = input.packageRoot.resolve('test/native_objc_test/');
       const swiftModule = 'swift_class_test';
       final swiftFile = objcTestDir.resolve('swift_class_test.swift');
-      final swiftHeader = objcTestDir.resolve('swift_class_test-Swift.h');
+      // The copy of this header in objcTestDir is checked in, and is an input
+      // of this build, so don't write to it. If the ObjC API of swiftFile
+      // changes, update the checked in copy from this one.
+      final swiftHeader = input.outputDirectory.resolve('$swiftModule-Swift.h');
       final swiftLib = input.outputDirectory.resolve('$swiftModule.dylib');
 
       final swiftBindingM = objcTestDir.resolve('swift_class_test_bindings.m');
