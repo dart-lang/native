@@ -1,0 +1,23 @@
+# Below are suggested reviewers for PRs to packages in this repository.
+#
+# These are suggestions; it is fine to have your changes reviewed by someone
+# else.
+
+*                           @dart-lang/interop-team
+
+pkgs/code_assets            @dart-lang/interop-team
+pkgs/data_assets            @dcharkes
+pkgs/ffi                    @dart-lang/interop-team @dart-lang/dart-native-runtime-team
+pkgs/ffigen                 @liamappelbe @dart-lang/interop-team
+pkgs/hooks                  @dart-lang/interop-team
+pkgs/hooks_runner           @dart-lang/interop-team
+pkgs/jni                    @dart-lang/interop-team @liamappelbe
+pkgs/jni_flutter            @dart-lang/interop-team @liamappelbe
+pkgs/jni_util               @dart-lang/interop-team @liamappelbe
+pkgs/jnigen                 @dart-lang/interop-team
+pkgs/native_toolchain_c     @dcharkes @dart-lang/interop-team
+pkgs/objective_c            @dart-lang/interop-team @liamappelbe
+pkgs/record_use             @mosuem @dart-lang/dart-ecosystem-team
+pkgs/swift2objc             @liamappelbe @dart-lang/interop-team
+pkgs/swiftgen               @liamappelbe @dart-lang/interop-team
+pkgs/web_assets             @dcharkes @dart-lang/interop-team
