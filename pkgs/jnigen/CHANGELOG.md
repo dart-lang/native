@@ -2,6 +2,8 @@
 
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
+- Expose editable documentation on the visitor API for classes, methods,
+  fields, and parameters.
 
 ## 1.1.2
 
