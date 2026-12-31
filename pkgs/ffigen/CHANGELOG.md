@@ -37,6 +37,10 @@
 - Fix a bug where an included Objective-C category with class methods extending
   a stubbed interface did not emit the parent class object, causing broken
   generated bindings.
+- Propagate API availability across nested types (`Type.computeAvailability`)
+  and emit Clang `__attribute__((availability(...)))`,
+  `__attribute__((deprecated))`, and `__attribute__((unavailable))` annotations
+  on generated Objective-C block arg classes, typedefs, and trampolines (#2942).
 
 ## 23.0.0
 

@@ -221,6 +221,59 @@ class ApiAvailability {
     return "$checkOsVersion('$apiName', $args);";
   }
 
+  ApiAvailability merge(ApiAvailability other, Context context) {
+    if (this == all) return other;
+    if (other == all) return this;
+
+    final mergedMessage = deprecationMessage.isEmpty
+        ? other.deprecationMessage
+        : (other.deprecationMessage.isEmpty ||
+              deprecationMessage == other.deprecationMessage)
+        ? deprecationMessage
+        : '$deprecationMessage; ${other.deprecationMessage}';
+
+    return ApiAvailability(
+      alwaysDeprecated: alwaysDeprecated || other.alwaysDeprecated,
+      alwaysUnavailable: alwaysUnavailable || other.alwaysUnavailable,
+      deprecationMessage: mergedMessage,
+      ios: PlatformAvailability.merge(ios, other.ios),
+      macos: PlatformAvailability.merge(macos, other.macos),
+      externalVersions: context.config.objectiveC?.externalVersions,
+    );
+  }
+
+  /// Returns Clang availability attributes for use in generated Objective-C
+  /// code, or `null` if there are no availability constraints.
+  String? get objcAvailabilityAttribute {
+    final attributes = <String>[];
+    if (alwaysUnavailable) {
+      attributes.add('__attribute__((unavailable))');
+    } else if (alwaysDeprecated) {
+      attributes.add('__attribute__((deprecated))');
+    }
+    for (final platform in _platforms) {
+      final platName = platform.name?.toLowerCase();
+      if (platName == null) continue;
+      if (platform.unavailable) {
+        attributes.add('__attribute__((availability($platName, unavailable)))');
+      } else {
+        final platformAttrs = <String>[
+          if (platform.introduced != null) 'introduced=${platform.introduced}',
+          if (platform.deprecated != null) 'deprecated=${platform.deprecated}',
+          if (platform.obsoleted != null) 'obsoleted=${platform.obsoleted}',
+        ];
+        if (platformAttrs.isNotEmpty) {
+          attributes.add(
+            '__attribute__((availability($platName, '
+            '${platformAttrs.join(', ')})))',
+          );
+        }
+      }
+    }
+    if (attributes.isEmpty) return null;
+    return attributes.join(' ');
+  }
+
   @override
   String toString() =>
       '''Availability {
@@ -247,6 +300,42 @@ class PlatformAvailability {
     this.unavailable = false,
     this.message = '',
   });
+
+  static PlatformAvailability? merge(
+    PlatformAvailability? a,
+    PlatformAvailability? b,
+  ) {
+    if (a == null) return b;
+    if (b == null) return a;
+    assert(a.name == b.name);
+
+    final newMessage = a.message.isEmpty
+        ? b.message
+        : (b.message.isEmpty || a.message == b.message)
+        ? a.message
+        : '${a.message}; ${b.message}';
+
+    return PlatformAvailability(
+      name: a.name ?? b.name,
+      introduced: _maxVersion(a.introduced, b.introduced),
+      deprecated: _minVersion(a.deprecated, b.deprecated),
+      obsoleted: _minVersion(a.obsoleted, b.obsoleted),
+      unavailable: a.unavailable || b.unavailable,
+      message: newMessage,
+    );
+  }
+
+  static Version? _maxVersion(Version? a, Version? b) {
+    if (a == null) return b;
+    if (b == null) return a;
+    return a > b ? a : b;
+  }
+
+  static Version? _minVersion(Version? a, Version? b) {
+    if (a == null) return b;
+    if (b == null) return a;
+    return a < b ? a : b;
+  }
 
   @visibleForTesting
   Version? get deprecatedOrObsoleted {

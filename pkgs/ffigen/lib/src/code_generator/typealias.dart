@@ -6,6 +6,7 @@ import '../code_generator.dart';
 import '../config_provider/config_types.dart';
 import '../config_provider/public_ast.dart' as public_ast;
 import '../context.dart';
+import '../header_parser/sub_parsers/api_availability.dart';
 import '../strings.dart' as strings;
 import '../visitor/ast.dart';
 import 'binding_string.dart';
@@ -146,6 +147,13 @@ class Typealias extends BindingType {
 
   @override
   bool get isIncompleteCompound => type.isIncompleteCompound;
+
+  @override
+  ApiAvailability computeAvailability(Context context, [Set<Type>? visited]) {
+    visited ??= {};
+    if (!visited.add(this)) return ApiAvailability.all;
+    return type.computeAvailability(context, visited);
+  }
 
   @override
   String getCType(Context context) =>

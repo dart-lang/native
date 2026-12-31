@@ -255,6 +255,20 @@ $depth}
   bool get isIncompleteCompound => isIncomplete;
 
   @override
+  ApiAvailability computeAvailability(Context context, [Set<Type>? visited]) {
+    visited ??= {};
+    if (!visited.add(this)) return ApiAvailability.all;
+    var avail = apiAvailability ?? ApiAvailability.all;
+    for (final member in members) {
+      avail = avail.merge(
+        member.type.computeAvailability(context, visited),
+        context,
+      );
+    }
+    return avail;
+  }
+
+  @override
   String getCType(Context context) {
     final builtInName = context.objCBuiltInFunctions.getBuiltInCompoundName(
       originalName,

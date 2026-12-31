@@ -4,6 +4,7 @@
 
 import '../code_generator.dart';
 import '../context.dart';
+import '../header_parser/sub_parsers/api_availability.dart';
 import '../strings.dart' as strings;
 import '../visitor/ast.dart';
 import 'binding_string.dart';
@@ -183,6 +184,20 @@ class ObjCBlock extends BindingType with HasLocalScope {
       }
     }
     return true;
+  }
+
+  @override
+  ApiAvailability computeAvailability(Context context, [Set<Type>? visited]) {
+    visited ??= {};
+    if (!visited.add(this)) return ApiAvailability.all;
+    var avail = returnType.computeAvailability(context, visited);
+    for (final param in params) {
+      avail = avail.merge(
+        param.type.computeAvailability(context, visited),
+        context,
+      );
+    }
+    return avail;
   }
 
   String _blockType(Context context) {
@@ -475,10 +490,12 @@ ref.pointer.ref.invoke.cast<${_helper.trampNatFnCType}>()
     final blockingName = Namer.cSafeName(
       context.rootObjCScope.addPrivate('_BlockingTrampoline'),
     );
+    final availStr = computeAvailability(context).objcAvailabilityAttribute;
+    final avail = availStr == null ? '' : '$availStr\n';
 
     return '''
 
-__attribute__((visibility("default")))
+${avail}__attribute__((visibility("default")))
 @interface $argClassName : NSObject
 @property (copy) id block;
 $argDeclStr
@@ -486,8 +503,8 @@ $argDeclStr
 @implementation $argClassName
 @end
 
-typedef ${returnType.getNativeType(context)} (^$listenerName)($declArgStr);
-__attribute__((visibility("default"))) __attribute__((used))
+${avail}typedef ${returnType.getNativeType(context)} (^$listenerName)($declArgStr);
+${avail}__attribute__((visibility("default"))) __attribute__((used))
 $listenerName $listenerWrapper(
     int64_t port, DOBJC_Context* ctx) NS_RETURNS_RETAINED {
   __block __weak $listenerName weakSelfBlock = nil;
@@ -503,8 +520,8 @@ $listenerName $listenerWrapper(
   return strongSelfBlock;
 }
 
-typedef ${returnType.getNativeType(context)} (^$blockingName)($blockingArgStr);
-__attribute__((visibility("default"))) __attribute__((used))
+${avail}typedef ${returnType.getNativeType(context)} (^$blockingName)($blockingArgStr);
+${avail}__attribute__((visibility("default"))) __attribute__((used))
 $listenerName $blockingWrapper(int64_t port, DOBJC_Context* ctx,
     void (*directInvoke)(void*)) NS_RETURNS_RETAINED {
   BLOCKING_BLOCK_IMPL(ctx, $listenerName, ^void($argStr), {
@@ -549,11 +566,13 @@ $listenerName $blockingWrapper(int64_t port, DOBJC_Context* ctx,
     final msgSend = '((id (*)(id, SEL, SEL))objc_msgSend)';
     final getterSel = '@selector(getDOBJCDartProtocolMethodForSelector:)';
     final blkGetter = '(($block)$msgSend(target, $getterSel, sel))';
+    final availStr = computeAvailability(context).objcAvailabilityAttribute;
+    final avail = availStr == null ? '' : '$availStr\n';
 
     return '''
 
-typedef $ret (^$block)($argRecv);
-__attribute__((visibility("default"))) __attribute__((used))
+${avail}typedef $ret (^$block)($argRecv);
+${avail}__attribute__((visibility("default"))) __attribute__((used))
 $ret $fnName(id target, $argRecv) {
   return $blkGetter($argPass);
 }

@@ -4,6 +4,7 @@
 
 import '../code_generator.dart';
 import '../context.dart';
+import '../header_parser/sub_parsers/api_availability.dart';
 import '../visitor/ast.dart';
 import 'scope.dart';
 
@@ -102,6 +103,26 @@ class FunctionType extends Type with HasLocalScope {
       dartTypeParameters.every((p) => p.type.sameDartAndFfiDartType);
 
   @override
+  ApiAvailability computeAvailability(Context context, [Set<Type>? visited]) {
+    visited ??= {};
+    if (!visited.add(this)) return ApiAvailability.all;
+    var avail = returnType.computeAvailability(context, visited);
+    for (final param in parameters) {
+      avail = avail.merge(
+        param.type.computeAvailability(context, visited),
+        context,
+      );
+    }
+    for (final param in varArgParameters) {
+      avail = avail.merge(
+        param.type.computeAvailability(context, visited),
+        context,
+      );
+    }
+    return avail;
+  }
+
+  @override
   String toString() => _getTypeImpl(false, (Type t) => t.toString());
 
   @override
@@ -186,6 +207,13 @@ class NativeFunc extends Type {
 
   @override
   bool get sameFfiDartAndCType => true;
+
+  @override
+  ApiAvailability computeAvailability(Context context, [Set<Type>? visited]) {
+    visited ??= {};
+    if (!visited.add(this)) return ApiAvailability.all;
+    return _type.computeAvailability(context, visited);
+  }
 
   @override
   String toString() => 'NativeFunction<${_type.toString()}>';
