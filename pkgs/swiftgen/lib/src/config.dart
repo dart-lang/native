@@ -27,23 +27,38 @@ class SwiftGenerator {
   /// The input Swift APIs.
   final List<SwiftGenInput> inputs;
 
-  /// Determines whether a Swift API included in the generated bindings.
-  final bool Function(swift2objc.Declaration declaration) include;
+  /// AST visitors used to filter which Swift APIs are included in the
+  /// generated Objective-C compatibility wrapper.
+  ///
+  /// Visitors are run in order against the parsed Swift declarations. Top-level
+  /// and nested declarations default to `isIncluded = false` (set
+  /// `isIncluded = true` to include them), while members of an included type
+  /// default to `isIncluded = true` (set `isIncluded = false` to exclude them).
+  ///
+  /// If all your inputs are [ObjCCompatibleSwiftFileInput], this field is
+  /// ignored. Otherwise, when using [SwiftFileInput] or [SwiftModuleInput],
+  /// this list must include at least one visitor that sets `isIncluded = true`
+  /// on the declarations to include.
+  final List<swift2objc.Visitor> visitors;
 
   /// Configuration for the output files.
   final Output output;
 
   /// Configuration for the FFIgen pass.
+  ///
+  /// Any `swift2objc`-generated wrappers are automatically included before
+  /// [FfiGeneratorOptions.visitors] runs, so custom visitors can still
+  /// override or customize them. Declarations from
+  /// [ObjCCompatibleSwiftFileInput] are not automatically included; include
+  /// them explicitly via [FfiGeneratorOptions.visitors].
   final FfiGeneratorOptions ffigen;
-
-  static bool _defaultInclude(swift2objc.Declaration _) => true;
 
   const SwiftGenerator({
     required this.target,
     required this.inputs,
-    this.include = _defaultInclude,
+    this.visitors = const [],
     required this.output,
-    required this.ffigen,
+    this.ffigen = const FfiGeneratorOptions(),
   });
 }
 
@@ -216,14 +231,14 @@ class SwiftModuleInput implements SwiftGenInput {
 
 /// Selected options from [ffigen.FfiGenerator].
 class FfiGeneratorOptions {
-  /// [ffigen.FfiGenerator.objectiveC]
-  final ffigen.ObjectiveC objectiveC;
+  /// [ffigen.ObjectiveC.externalVersions]
+  final ffigen.ExternalVersions externalVersions;
 
   /// [ffigen.FfiGenerator.visitors]
   final List<ffigen.Visitor> visitors;
 
   const FfiGeneratorOptions({
-    this.objectiveC = const ffigen.ObjectiveC(),
+    this.externalVersions = const ffigen.ExternalVersions(),
     this.visitors = const [],
   });
 }

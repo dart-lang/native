@@ -12,9 +12,13 @@ import com.github.dart_lang.jnigen.apisummarizer.util.CoreClassFinder;
 import com.github.dart_lang.jnigen.apisummarizer.util.JsonWriter;
 import com.github.dart_lang.jnigen.apisummarizer.util.StreamUtil;
 import java.io.*;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.util.*;
 import javax.tools.DocumentationTool;
 import javax.tools.JavaFileObject;
+import javax.tools.StandardJavaFileManager;
+import javax.tools.StandardLocation;
 import javax.tools.ToolProvider;
 import jdk.javadoc.doclet.Doclet;
 
@@ -30,14 +34,72 @@ public class Main {
 
   static SummarizerOptions options;
 
+  /**
+   * Wraps a {@link StandardJavaFileManager} to hide {@code module-info.java} files on the source
+   * path when running in unnamed-module mode ({@code !options.useModules}). Without this, a {@code
+   * module-info.java} inside any dependency's {@code -sources.jar} causes javadoc to switch into
+   * modular mode and fail when module dependencies are only on the classpath.
+   *
+   * <p>Uses a {@link Proxy} implementing {@link StandardJavaFileManager} so that {@code instanceof
+   * StandardJavaFileManager} remains true and all methods across JDK versions delegate cleanly.
+   */
+  static StandardJavaFileManager ignoreModuleInfoFileManager(StandardJavaFileManager delegate) {
+    return (StandardJavaFileManager)
+        Proxy.newProxyInstance(
+            StandardJavaFileManager.class.getClassLoader(),
+            new Class<?>[] {StandardJavaFileManager.class},
+            (proxy, method, args) -> {
+              if (method.getName().equals("getJavaFileForInput")
+                  && args != null
+                  && args.length == 3
+                  && args[0] == StandardLocation.SOURCE_PATH
+                  && args[2] == JavaFileObject.Kind.SOURCE
+                  && "module-info".equals(args[1])) {
+                return null;
+              }
+              try {
+                return method.invoke(delegate, args);
+              } catch (InvocationTargetException e) {
+                throw e.getCause();
+              }
+            });
+  }
+
+  /**
+   * Applies file-manager CLI options directly to {@code fileManager}.
+   *
+   * <p>On JDK 17 (prior to JDK-8276892), {@code jdk.javadoc.internal.tool.Start} only forwards
+   * file-manager options such as {@code --source-path}, {@code --class-path}, and {@code -encoding}
+   * when the file manager is an instance of the internal {@code BaseFileManager} class.
+   * Pre-applying them ensures wrapped file managers receive those options on JDK 17 as well as
+   * newer JDKs.
+   */
+  static void applyFileManagerOptions(StandardJavaFileManager fileManager, List<String> cli) {
+    var it = cli.iterator();
+    while (it.hasNext()) {
+      var arg = it.next();
+      int eq = arg.startsWith("--") ? arg.indexOf('=') : -1;
+      if (eq != -1) {
+        var name = arg.substring(0, eq);
+        var value = arg.substring(eq + 1);
+        if (fileManager.isSupportedOption(name) == 1) {
+          fileManager.handleOption(name, List.of(value).iterator());
+        }
+      } else {
+        fileManager.handleOption(arg, it);
+      }
+    }
+  }
+
   public static Map<String, ClassDecl> runDocletWithClass(
       DocumentationTool javaDoc,
       Class<? extends Doclet> docletClass,
       List<JavaFileObject> fileObjects,
       SummarizerOptions options) {
-    var fileManager = javaDoc.getStandardFileManager(null, null, null);
     var cli = new ArrayList<String>();
-    cli.add((options.useModules ? "--module-" : "--") + "source-path=" + options.sourcePath);
+    if (options.sourcePath != null) {
+      cli.add((options.useModules ? "--module-" : "--") + "source-path=" + options.sourcePath);
+    }
     if (options.classPath != null) {
       cli.add("--class-path=" + options.classPath);
     }
@@ -45,6 +107,15 @@ public class Main {
 
     if (options.toolArgs != null) {
       cli.addAll(List.of(options.toolArgs.split(" ")));
+    }
+
+    var standardFileManager = javaDoc.getStandardFileManager(null, null, null);
+    StandardJavaFileManager fileManager;
+    if (options.useModules) {
+      fileManager = standardFileManager;
+    } else {
+      applyFileManagerOptions(standardFileManager, cli);
+      fileManager = ignoreModuleInfoFileManager(standardFileManager);
     }
 
     javaDoc.getTask(null, fileManager, System.err::println, docletClass, cli, fileObjects).call();

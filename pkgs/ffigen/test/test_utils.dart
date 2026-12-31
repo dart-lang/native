@@ -33,6 +33,7 @@ Context testContext([FfiGenerator? generator]) {
     generator ??
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('unused'))),
+          visitors: const [],
         ),
     tmpDir: tmpDir.path,
   );
@@ -81,6 +82,7 @@ extension LibraryTestExt on Library {
     context.libs.forceFillForTesting();
     context.rootScope.fillNames();
     context.rootObjCScope.fillNames();
+    context.rootCppScope.fillNames();
   }
 }
 
@@ -340,10 +342,6 @@ If the diffs are expected, rerun with UPDATE=true
 
 void expectNoAnalysisErrors(String file) {
   if (!file.endsWith('.dart')) return;
-  Process.runSync(dartExecutable, [
-    'pub',
-    'get',
-  ], workingDirectory: path.dirname(file));
   final result = Process.runSync(dartExecutable, [
     'analyze',
     file,

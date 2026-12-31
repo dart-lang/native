@@ -1,3 +1,30 @@
+## 1.3.1-wip
+
+## 1.3.0
+
+- Eagerly free references in conversion utils and add a `releaseOriginal` param.
+- Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
+  fix AGP 9.3 warnings.
+
+## 1.2.1
+
+- Add defensive null checks on method receiver objects and field targets to
+  prevent native segfaults in Java.
+
+## 1.1.2
+
+- Fix segfault when throwing `UseAfterReleaseError` or `DoubleReleaseError` in
+  release builds (without asserts enabled).
+
+## 1.1.1
+
+- Add ProGuard consumer rules for Kotlin classes used by suspend functions.
+
+## 1.1.0
+
+- Add deep conversion utilities for converting between Dart values and Java.
+- Documentation updates.
+
 ## 1.0.3
 
 - Fix JNI build errors on Linux arm64.

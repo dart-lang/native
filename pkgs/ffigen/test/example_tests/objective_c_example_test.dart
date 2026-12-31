@@ -7,21 +7,29 @@
 library;
 
 import 'package:ffigen/src/header_parser.dart';
+import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
-import '../../example/objective_c/generate_code.dart' show config;
+import '../../example/objective_c/tool/ffigen.dart' as objective_c_example;
 import '../test_utils.dart';
 
 void main() {
   group('objective_c_example_test', () {
     test('objective_c', () async {
-      final context = testContext(config);
+      final packageRoot = path.join(
+        packagePathForTests,
+        'example',
+        'objective_c/',
+      );
+      final context = testContext(
+        objective_c_example.getConfig(Uri.file(packageRoot)),
+      );
 
       await matchLibraryWithExpected(
         context,
         parse(context),
         'objective_c_example.dart',
-        ['example', 'objective_c', 'avf_audio_bindings.dart'],
+        ['example', 'objective_c', 'avf_audio_bindings.g.dart'],
         verify: (expected, actual) {
           // Verify that the output contains all the methods and classes that
           // the example app uses.

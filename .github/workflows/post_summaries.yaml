@@ -6,13 +6,12 @@ on:
   workflow_run:
     workflows:
       - Health
-      - Publish
     types:
       - completed  # zizmor: ignore[dangerous-triggers]
 
 jobs:
   upload:
-    uses: dart-lang/ecosystem/.github/workflows/post_summaries.yaml@ed9c592c1d35106c0a8a52044426515017a60646
+    uses: dart-lang/ecosystem/.github/workflows/post_summaries.yaml@1d2b5ff862c6b93cd86dd06eadac4c9f4d5d6c20
     permissions:
       actions: read
       contents: read

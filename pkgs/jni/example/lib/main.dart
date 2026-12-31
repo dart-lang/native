@@ -5,7 +5,7 @@
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:jni/jni.dart';
 import 'package:jni_flutter/jni_flutter.dart';
 
@@ -67,9 +67,11 @@ void showToast(String text) {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // snippet-start#spawn
   if (!Platform.isAndroid) {
     Jni.spawn();
   }
+  // snippet-end#spawn
   final examples = [
     Example("Math.random()", () => randomDouble(), runInitially: false),
     if (Platform.isAndroid) ...[

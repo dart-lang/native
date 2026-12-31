@@ -10,7 +10,7 @@ import '../context.dart';
 import '../visitor/ast.dart';
 
 import 'binding_string.dart';
-import 'objc_built_in_types.dart';
+import 'objc_built_in_types.g.dart';
 import 'scope.dart';
 import 'utils.dart';
 import 'writer.dart';
@@ -40,7 +40,6 @@ class ObjCBuiltInFunctions {
     'getProtocolMethodSignature',
   );
   static const getProtocol = ObjCImport('getProtocol');
-  static const objectRelease = ObjCImport('objectRelease');
   static const signalWaiter = ObjCImport('signalWaiter');
   static const objCContext = ObjCImport('objCContext');
   static const objectBase = ObjCImport('ObjCObject');

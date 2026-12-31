@@ -8,4 +8,4 @@ a legal notice, here is a blessing:
     May you share freely, never taking more than you give.
 
 Files generated from sqlite source code are
-- test/large_integration_tests/_expected_sqlite_bindings.dart
+- test/large_integration_tests/_expected_sqlite_bindings.g.dart

@@ -49,9 +49,9 @@ ${strings.functions}:
         ),
       );
     });
-    test('Expected Bindings', () {
+    test('Expected Bindings', () async {
       final context = testContext();
-      matchLibraryWithExpected(
+      await matchLibraryWithExpected(
         context,
         actual,
         'header_parser_varargs_test_output.dart',
@@ -59,12 +59,12 @@ ${strings.functions}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_varargs_bindings.dart',
+          '_expected_varargs_bindings.g.dart',
         ],
       );
     });
 
-    test('Programmatic Visitor manipulation of Func.varArgs', () {
+    test('Programmatic Visitor manipulation of Func.varArgs', () async {
       final config = YamlConfig.fromYaml(
         yaml.loadYaml('''
 ${strings.name}: 'NativeLibrary'
@@ -105,7 +105,7 @@ ${strings.headers}:
       expect(myfuncSuffix.functionType.varArgParameters[0].type, intType);
       expect(myfuncSuffix.functionType.varArgParameters[1].type, doubleType);
 
-      matchLibraryWithExpected(
+      await matchLibraryWithExpected(
         context,
         lib,
         'header_parser_varargs_visitor_test_output.dart',
@@ -113,7 +113,7 @@ ${strings.headers}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_varargs_visitor_bindings.dart',
+          '_expected_varargs_visitor_bindings.g.dart',
         ],
       );
     });

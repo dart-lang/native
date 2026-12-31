@@ -32,8 +32,13 @@ class PointerType extends Type {
       '${context.libs.prefix(ffiImport)}.Pointer<${child.getCType(context)}>';
 
   @override
-  String getNativeType(Context context, {String varName = ''}) =>
-      '${child.getNativeType(context)}* $varName';
+  String getNativeType(Context context, {String varName = ''}) {
+    // A function type is already spelled as a pointer: `int (*cb)(int)`.
+    if (child.typealiasType is NativeFunc) {
+      return child.getNativeType(context, varName: varName);
+    }
+    return '${child.getNativeType(context)}* $varName';
+  }
 
   // Both the C type and the FFI Dart type are 'Pointer<$cType>'.
   @override
@@ -165,6 +170,10 @@ class ObjCObjectPointer extends PointerType {
   @override
   String? generateRetain(String value) =>
       '(__bridge id)(__bridge_retained void*)($value)';
+
+  @override
+  String? generateRelease(Context context, String value) =>
+      '$value.ref.release()';
 
   @override
   bool isSupertypeOf(Type other) {
@@ -336,6 +345,17 @@ class CppUniquePtrType extends CppClassPointerType {
     required bool objCRetain,
     String? objCEnclosingClass,
   }) => '${cppClass.name}.fromPointer($value, takeOwnership: true)';
+
+  @override
+  bool get sameNativeAndExternCType => false;
+
+  @override
+  String convertExternCTypeToNativeType(Context context, String value) =>
+      'std::unique_ptr<${cppClass.originalName}>($value)';
+
+  @override
+  String convertNativeTypeToExternCType(Context context, String value) =>
+      '$value.release()';
 
   @override
   String toString() => 'unique_ptr<${cppClass.name}>';

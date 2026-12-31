@@ -31,10 +31,9 @@ class Recordings {
   /// The collected [CallReference]s for each [DefinitionWithStaticCalls].
   ///
   /// Recorded when `@RecordUse()` is placed on a statically resolved function
-  /// or member (such as a top-level function, static method, non-redirecting
-  /// factory constructor, getter, setter, operator, extension method, or
-  /// extension type method) in any container (library, class, mixin, enum,
-  /// extension, or extension type).
+  /// or member (such as a top-level function, static method, getter, setter,
+  /// operator, extension method, or extension type method) in any container
+  /// (library, class, mixin, enum, extension, or extension type).
   ///
   /// For example, to record calls to a static method:
   ///

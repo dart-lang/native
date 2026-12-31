@@ -43,9 +43,9 @@ void main() {
         ),
       );
     });
-    test('Expected Bindings', () {
+    test('Expected Bindings', () async {
       final context = testContext();
-      matchLibraryWithExpected(
+      await matchLibraryWithExpected(
         context,
         actual,
         'header_parser_sort_test_output.dart',
@@ -53,7 +53,7 @@ void main() {
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_sort_bindings.dart',
+          '_expected_sort_bindings.g.dart',
         ],
       );
     });

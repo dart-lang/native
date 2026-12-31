@@ -2,11 +2,15 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:io';
+
 import 'package:process/process.dart';
 
 /// Extracts the environment variables set by [batchFile].
 ///
 /// If provided, passes [arguments] to the batch file invocation.
+///
+/// Throws a [ProcessException] if running [batchFile] fails.
 ///
 /// The batch file is run through [processManager], which allows the process
 /// invocation to be mocked out in tests.
@@ -24,11 +28,44 @@ Future<Map<String, String>> environmentFromBatchFile(
   final processResult = await processManager.run(
     // [ProcessManager.run] takes the executable and its arguments as a single
     // list, with the first element treated as the executable.
-    ['set && echo $separator && $fileName ${arguments.join(' ')} > nul && set'],
-    runInShell: true,
+    //
+    // Invoke `cmd.exe` directly with `runInShell: false` and pass each shell
+    // token as a separate argument: Dart 3.15+ (dart-lang/sdk#65014) rejects
+    // passing a full shell command line as `executable` with `runInShell: true`
+    // and escapes shell metacharacters like `&&` and `>` when `runInShell` is
+    // `true`.
+    //
+    // Run the batch file as `.\$fileName`: cmd.exe doesn't search the working
+    // directory for a bare command name if `NoDefaultCurrentDirectoryInExePath`
+    // is set.
+    [
+      _cmdExecutable(),
+      '/d',
+      '/c',
+      'set',
+      '&&',
+      'echo',
+      separator,
+      '&&',
+      '.\\$fileName',
+      ...arguments,
+      '>',
+      'nul',
+      '&&',
+      'set',
+    ],
     workingDirectory: dir.toFilePath(),
   );
-  assert(processResult.exitCode == 0);
+  if (processResult.exitCode != 0) {
+    throw ProcessException(
+      batchFile.toFilePath(),
+      arguments,
+      'Failed to extract the environment from the batch file.\n'
+      "Exit code: '${processResult.exitCode}'.\n"
+      "stderr: '${(processResult.stderr as String).trim()}'.",
+      processResult.exitCode,
+    );
+  }
   final resultSplit = (processResult.stdout as String).split(separator);
   assert(resultSplit.length == 2);
   final unmodifiedParsed = _parseDefines(resultSplit.first.trim());
@@ -42,6 +79,21 @@ Future<Map<String, String>> environmentFromBatchFile(
     }
   }
   return result;
+}
+
+/// Returns the path to `cmd.exe`, matching `dart:io`'s
+/// `%WINDIR%\System32\cmd.exe` lookup when `WINDIR` or `SystemRoot` is set
+/// (both are preserved in filtered hook environments), and falling back to
+/// `cmd.exe`.
+String _cmdExecutable() {
+  for (final key in const ['WINDIR', 'SystemRoot']) {
+    final value = Platform.environment[key];
+    if (value != null && value.isNotEmpty) {
+      final trailing = value.endsWith(r'\') || value.endsWith('/') ? '' : r'\';
+      return '$value${trailing}System32\\cmd.exe';
+    }
+  }
+  return 'cmd.exe';
 }
 
 /// Parses a string of defines.

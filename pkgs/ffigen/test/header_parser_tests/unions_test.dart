@@ -28,9 +28,9 @@ ${strings.ignoreSourceErrors}: true
       );
     });
 
-    test('Expected bindings', () {
+    test('Expected bindings', () async {
       final context = testContext();
-      matchLibraryWithExpected(
+      await matchLibraryWithExpected(
         context,
         actual,
         'header_parser_unions_test_output.dart',
@@ -38,7 +38,7 @@ ${strings.ignoreSourceErrors}: true
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_unions_bindings.dart',
+          '_expected_unions_bindings.g.dart',
         ],
       );
     });

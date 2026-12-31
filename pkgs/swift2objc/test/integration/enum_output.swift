@@ -127,6 +127,26 @@ import Foundation
 
 }
 
+@objc public class EmptyNamespaceWrapper: NSObject {
+}
+
+@objc public class NamespaceConsumerWrapper: NSObject {
+  var wrappedInstance: NamespaceConsumer
+
+  init(_ wrappedInstance: NamespaceConsumer) {
+    self.wrappedInstance = wrappedInstance
+  }
+
+  @objc override public init() {
+    wrappedInstance = NamespaceConsumer()
+  }
+
+  @objc public func ping() -> Int {
+    return wrappedInstance.ping()
+  }
+
+}
+
 @objc public class ArithmeticExpressionWrapper: NSObject {
   var wrappedInstance: ArithmeticExpression
 
@@ -281,6 +301,88 @@ import Foundation
     } else {
       return nil
     }
+  }
+
+}
+
+@objc public class NamespaceWrapper: NSObject {
+  @objc static public var mutableValue: Int {
+    get {
+      Namespace.mutableValue
+    }
+    set {
+      Namespace.mutableValue = newValue
+    }
+  }
+
+  @objc static public var constantValue: Int {
+    get {
+      Namespace.constantValue
+    }
+  }
+
+  @objc static public func greet(name: String) -> String {
+    return Namespace.greet(name: name)
+  }
+
+  @objc public class NestedEnumWrapper: NSObject {
+    var wrappedInstance: Namespace.NestedEnum
+
+    @objc static public var first: NamespaceWrapper.NestedEnumWrapper {
+      get {
+        NestedEnumWrapper(Namespace.NestedEnum.first)
+      }
+    }
+
+    @objc static public var second: NamespaceWrapper.NestedEnumWrapper {
+      get {
+        NestedEnumWrapper(Namespace.NestedEnum.second)
+      }
+    }
+
+    init(_ wrappedInstance: Namespace.NestedEnum) {
+      self.wrappedInstance = wrappedInstance
+    }
+
+  }
+
+  @objc public class NestedClassWrapper: NSObject {
+    var wrappedInstance: Namespace.NestedClass
+
+    init(_ wrappedInstance: Namespace.NestedClass) {
+      self.wrappedInstance = wrappedInstance
+    }
+
+    @objc override public init() {
+      wrappedInstance = Namespace.NestedClass()
+    }
+
+    @objc public func ping() -> Int {
+      return wrappedInstance.ping()
+    }
+
+  }
+
+  @objc public class NestedStructWrapper: NSObject {
+    var wrappedInstance: Namespace.NestedStruct
+
+    @objc public var value: Int {
+      get {
+        wrappedInstance.value
+      }
+      set {
+        wrappedInstance.value = newValue
+      }
+    }
+
+    init(_ wrappedInstance: Namespace.NestedStruct) {
+      self.wrappedInstance = wrappedInstance
+    }
+
+    @objc public init(value: Int) {
+      wrappedInstance = Namespace.NestedStruct(value: value)
+    }
+
   }
 
 }

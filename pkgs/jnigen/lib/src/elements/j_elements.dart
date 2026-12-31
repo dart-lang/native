@@ -195,9 +195,10 @@ class Param implements _Element {
   /// The original name of the parameter in Java.
   String get originalName => _param.name;
 
-  /// Documentation that appears in the generated Dart.
+  /// Documentation of this parameter.
   ///
-  /// Starts as the original Javadoc, if any. Assign an empty string to omit it.
+  /// Starts as the original Javadoc, if any. It isn't written to the generated
+  /// Dart.
   String get documentation => _param.javadoc?.comment ?? '';
   set documentation(String value) {
     _param.javadoc ??= ast.JavaDocComment();

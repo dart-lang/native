@@ -35,7 +35,7 @@
 /// final cLibrary = CLibrary(
 ///   name: 'sqlite3',
 ///   assetName: 'src/third_party/sqlite3.g.dart',
-///   sources: ['third_party/sqlite/sqlite3.c'],
+///   sources: ['third_party/sqlite/sqlite3.c', 'third_party/sqlite/sqlite3.h'],
 /// );
 /// ```
 ///
@@ -72,7 +72,7 @@
 /// import 'package:native_toolchain_c/native_toolchain_c.dart';
 /// import 'package:record_use/record_use.dart';
 /// import 'package:sqlite/src/c_library.dart';
-/// import 'package:sqlite/src/third_party/record_use_mapping.dart';
+/// import 'package:sqlite/src/third_party/record_use_mapping.g.dart';
 ///
 /// void main(List<String> arguments) async {
 ///   await link(arguments, (input, output) async {
@@ -158,7 +158,7 @@
 /// All other environment variables are stripped.
 library;
 
-export 'src/api/build_and_link.dart' show build, link;
+export 'src/api/build_and_link.dart' show build, doctor, link;
 export 'src/api/builder.dart' show Builder;
 export 'src/api/linker.dart' show Linker;
 export 'src/config.dart'
@@ -178,6 +178,16 @@ export 'src/config.dart'
         BuildOutputFailure,
         BuildOutputMaybeFailure,
         BuildOutputMetadataBuilder,
+        DoctorConfig,
+        DoctorConfigBuilder,
+        DoctorInput,
+        DoctorInputBuilder,
+        DoctorOutput,
+        DoctorOutputBuilder,
+        DoctorValidationMessage,
+        DoctorValidationMessageType,
+        DoctorValidationResult,
+        DoctorValidationType,
         FailureType,
         HookConfig,
         HookConfigBuilder,

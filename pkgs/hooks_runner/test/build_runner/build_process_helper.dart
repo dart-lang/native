@@ -17,18 +17,18 @@ import '../helpers.dart';
 void main(List<String> args) async {
   final packageUri = Uri.directory(args[0]);
   final packageName = packageUri.pathSegments.lastWhere((e) => e.isNotEmpty);
-  final target = Target.fromString(args[1]);
+  final targetOS = args.length > 1 ? OS.fromString(args[1]) : OS.current;
+  final targetArchitecture = args.length > 2
+      ? Architecture.fromString(args[2])
+      : Architecture.current;
 
   final logger = Logger('')
     ..level = .ALL
     ..onRecord.listen((event) => print(event.message));
 
-  final targetOS = target.os;
   final packageLayout = await PackageLayout.fromWorkingDirectory(
     const LocalFileSystem(),
     packageUri,
-    packageName,
-    includeDevDependencies: false,
   );
   final result =
       await NativeAssetsBuildRunner(
@@ -41,10 +41,12 @@ void main(List<String> args) async {
         // in different directories.
         extensions: [
           CodeAssetExtension(
-            targetArchitecture: target.architecture,
+            targetArchitecture: targetArchitecture,
             targetOS: targetOS,
             macOS: targetOS == .macOS
-                ? MacOSCodeConfig(targetVersion: defaultMacOSVersion)
+                ? MacOSCodeConfig(
+                    deploymentVersion: AppleVersion(defaultMacOSVersion),
+                  )
                 : null,
             android: targetOS == .android
                 ? AndroidCodeConfig(targetNdkApi: 30)
@@ -54,6 +56,8 @@ void main(List<String> args) async {
           DataAssetsExtension(),
         ],
         linkingEnabled: false,
+        runPackageName: packageName,
+        includeDevDependencies: false,
       );
   if (result.isFailure) {
     throw Error();

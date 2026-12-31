@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import '../clang_bindings/clang_bindings.dart';
+import '../clang_bindings/clang_bindings.g.dart';
 import '../utils.dart';
 
 /// This type holds the list of `ParmDecl` nodes of a function type declaration.

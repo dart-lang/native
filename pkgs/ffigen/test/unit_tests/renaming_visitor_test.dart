@@ -86,6 +86,7 @@ void main() {
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
 
@@ -183,6 +184,7 @@ void main() {
         final context = testContext(
           FfiGenerator(
             output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+            visitors: const [],
           ),
         );
 
@@ -329,6 +331,7 @@ objc-interfaces:
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
 
@@ -453,6 +456,7 @@ objc-interfaces:
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
 
@@ -523,6 +527,7 @@ objc-interfaces:
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
 
@@ -643,6 +648,7 @@ objc-interfaces:
 
       final cgCppMethod = CppMethod(
         name: Symbol('cppFunc', SymbolKind.method),
+        cBindingSymbol: Symbol('CppClass_cppFunc', SymbolKind.method),
         originalName: 'cppFunc',
         returnType: voidType,
         parameters: [Parameter(name: 'cppArg', type: intType)],
@@ -667,6 +673,7 @@ objc-interfaces:
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
 
@@ -758,6 +765,7 @@ enums:
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
 
@@ -897,6 +905,7 @@ functions:
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
       final cgStruct = Struct(
@@ -1069,6 +1078,7 @@ globals:
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
       final cgInterface = ObjCInterface(
@@ -1095,6 +1105,7 @@ globals:
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
       final cgProtocol = ObjCProtocol(
@@ -1188,6 +1199,7 @@ objc-protocols:
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
       final cgStruct = Struct(
@@ -1213,6 +1225,7 @@ objc-protocols:
       final context = testContext(
         FfiGenerator(
           output: Output(dart: DartOutput(path: Uri.file('out.dart'))),
+          visitors: const [],
         ),
       );
       final cgUnion = Union(

@@ -2,11 +2,17 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
+
 import 'package:meta/meta.dart' show internal;
 
 import 'jni.dart';
 import 'jobject.dart';
 import 'types.dart';
+
+// Any Kotlin classes, methods, or fields looked up by name in this file must
+// also be kept in `pkgs/jni/android/consumer-rules.pro` so they are not
+// renamed or stripped by R8/ProGuard in minified Android release builds.
 
 @internal
 final coroutineSingletonsClass = JClass.forName(
@@ -70,7 +76,7 @@ class KotlinContinuation extends JObject {
   }
 
   JObject resumeWithFuture(Future<JObject?> future) {
-    future.then(resumeWith, onError: resumeWithException);
+    unawaited(future.then(resumeWith, onError: resumeWithException));
     return _coroutineSuspended;
   }
 

@@ -8,17 +8,16 @@ import 'package:ffigen/ffigen.dart';
 
 Future<void> main() async {
   final packageRoot = Platform.script.resolve('../');
-  final visitors = [
-    Visitor(func: (node) => node.isIncluded = node.name == 'gethostname'),
-  ];
   final FfiGenerator generator;
   if (Platform.isWindows) {
     generator = FfiGenerator(
       input: Input(entryPoints: [packageRoot.resolve('src/windows.h')]),
-      visitors: visitors,
+      visitors: [
+        Visitor(func: (node) => node.isIncluded = node.name == 'gethostname'),
+      ],
       output: Output(
         dart: DartOutput(
-          path: packageRoot.resolve('lib/src/third_party/windows.dart'),
+          path: packageRoot.resolve('lib/src/third_party/windows.g.dart'),
         ),
         preamble: '''
 // This file includes parts which are Copyright (c) 1982-1986 Regents
@@ -31,10 +30,12 @@ Future<void> main() async {
   } else {
     generator = FfiGenerator(
       input: Input(entryPoints: [packageRoot.resolve('src/unix.h')]),
-      visitors: visitors,
+      visitors: [
+        Visitor(func: (node) => node.isIncluded = node.name == 'gethostname'),
+      ],
       output: Output(
         dart: DartOutput(
-          path: packageRoot.resolve('lib/src/third_party/unix.dart'),
+          path: packageRoot.resolve('lib/src/third_party/unix.g.dart'),
         ),
         preamble: '''
 // Copyright (C) 1991-2022 Free Software Foundation, Inc.

@@ -12,7 +12,7 @@ import 'package:objective_c/objective_c.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 import '../test_utils.dart';
-import 'enum_test_bindings.dart';
+import 'enum_test_bindings.g.dart';
 import 'util.dart';
 
 void main() {
@@ -37,13 +37,13 @@ void main() {
           packagePathForTests,
           'test',
           'native_objc_test',
-          'enum_test_bindings.dart',
+          'enum_test_bindings.g.dart',
         ),
       ).readAsStringSync();
 
       expect(bindings, isNot(contains('UnnamedEnumValue\$1')));
       expect(bindings, isNot(contains('SOME_MACRO\$1')));
-    });
+    }, skip: !Platform.isMacOS);
 
     test('Imported enum', () {
       // Regression test for https://github.com/dart-lang/native/issues/2761

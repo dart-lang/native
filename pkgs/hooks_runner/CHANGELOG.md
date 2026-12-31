@@ -1,6 +1,50 @@
-## 1.6.4-wip
+## 3.0.0-wip
+
+- **Breaking change**: Move `runPackageName` and `includeDevDependencies` from
+  `PackageLayout` to `NativeAssetsBuildRunner.build`,
+  `NativeAssetsBuildRunner.link`,
+  `NativeAssetsBuildRunner.packagesWithBuildHooks`, and
+  `NativeAssetsBuildRunner.packagesWithLinkHooks`
+  ([#3748](https://github.com/dart-lang/native/issues/3748)).
+- Add `NativeAssetsBuildRunner.packagesWithLinkHooks` to allow callers to query
+  transitive dependencies that define a `hook/link.dart` (including link-only
+  packages without a `hook/build.dart`).
+- Add `DEVELOPER_DIR`, `SDKROOT`, and `JAVA_HOME` to the environment variables
+  allowlist.
+- Add `PUB_HOSTED_URL` and `PUB_CACHE` to the environment variables allowlist.
+- Include the path of the modified file in the "File modified during build"
+  error ([#3852](https://github.com/dart-lang/native/issues/3852)).
+- Return `HooksRunnerFailure.infra` instead of throwing an unhandled
+  `TimeoutException` or `FileSystemException` when directory locking fails.
+- Close child process `stdin` immediately in `runProcess` so hooks and child
+  processes reading `stdin` receive EOF instead of hanging
+  ([#3974](https://github.com/dart-lang/native/issues/3974)).
+- Verify a matching `pubspec.yaml` workspace root in
+  `PackageLayout.findPackageConfig` following pub's workspace resolution rules,
+  avoiding stray ancestor `.dart_tool/` directories and unresolved nested
+  projects ([#3973](https://github.com/dart-lang/native/issues/3973)).
+- Read `package_config.json` through the provided `FileSystem` in
+  `PackageLayout.fromWorkingDirectory`, and throw a `StateError` when
+  `package_config.json` or a sibling `package_graph.json` is missing.
+
+## 2.0.0
+
+- Decode hook stdout and stderr as streaming UTF-8, fixing garbled non-ASCII
+  output on Windows and characters split across process output chunks.
+- **Breaking change**: Remove `KernelAssets` (and related `KernelAsset*`
+  classes) and `Target`.
+- Drop regular dependency on `package:code_assets`.
+- Track header dependencies in C build test projects.
+- Fail eagerly instead of waiting for timeout when running on a file system that
+  does not support process locks.
+- Add `PKG_CONFIG_PATH` to the environment variables allowlist.
+- Fix a race condition in `NativeAssetsBuildRunner.link` by writing
+  `recorded_uses.json` under the directory lock.
+
+## 1.6.4
 
 - Use the path separator of the target platform in native_assets.yaml.
+- Bump `package:code_assets` dependency to `^2.1.0`.
 
 ## 1.6.3
 

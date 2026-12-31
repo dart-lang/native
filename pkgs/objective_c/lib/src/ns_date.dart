@@ -2,10 +2,10 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'objective_c_bindings_generated.dart';
+import 'objective_c_bindings.g.dart';
 
 extension DateTimeToNSDate on DateTime {
-  NSDate toNSDate() => NSDate.dateWithTimeIntervalSince1970(
+  NSDate toNSDate() => NSDate.alloc().initWithTimeIntervalSince1970(
     millisecondsSinceEpoch / Duration.millisecondsPerSecond,
   );
 }

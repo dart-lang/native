@@ -40,22 +40,24 @@ Future<void> bindingsTestSetup() async {
   await compileJavaFiles(Directory(stubTestJava), tempClassDir);
   await runCommand(dartExecutable, [
     'run',
-    'jnigen:download_maven_jars',
-    '--config',
-    join(jacksonCoreTest, 'jnigen.yaml')
+    join(jacksonCoreTest, 'generate.dart'),
   ]);
 
   final jacksonJars = await getJarPaths(join(jacksonCoreTest, 'third_party'));
 
+  final kotlinTargetSubdir = join('target', 'runtime_test');
   await runCommand(
     'mvn',
-    ['package'],
+    ['package', '-Dbuild.dir=$kotlinTargetSubdir'],
     workingDirectory: kotlinTestKotlin,
     runInShell: true,
   );
   // Jar including Kotlin runtime and dependencies.
-  final kotlinTestJar =
-      join(kotlinTestKotlin, 'target', 'kotlin_test-jar-with-dependencies.jar');
+  final kotlinTestJar = join(
+    kotlinTestKotlin,
+    kotlinTargetSubdir,
+    'kotlin_test-jar-with-dependencies.jar',
+  );
 
   if (!Platform.isAndroid) {
     Jni.spawnIfNotExists(
@@ -68,6 +70,10 @@ Future<void> bindingsTestSetup() async {
       ],
       jvmOptions: [
         '-Xcheck:jni',
+        // Disable HotSpot PerfData to avoid its process-wide fchdir() to
+        // /tmp/hsperfdata_* during JNI_CreateJavaVM racing with concurrent
+        // Dart test isolates resolving relative paths.
+        '-XX:-UsePerfData',
       ],
     );
   }

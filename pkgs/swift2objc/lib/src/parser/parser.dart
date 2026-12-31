@@ -3,14 +3,14 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import '../config.dart';
-import '_core/json.dart';
-import '_core/parsed_symbolgraph.dart';
-import 'parsers/parse_relations_map.dart';
-import 'parsers/parse_symbols_map.dart';
+import 'json.dart';
+import 'parse_relations_map.dart';
+import 'parse_symbols_map.dart';
+import 'parsed_symbolgraph.dart';
 
-export '_core/parsed_symbolgraph.dart';
-export '_core/utils.dart';
-export 'parsers/parse_declarations.dart';
+export 'parse_declarations.dart';
+export 'parsed_symbolgraph.dart';
+export 'utils.dart';
 
 ParsedSymbolgraph parseSymbolgraph(InputConfig source, Json symbolgraphJson) =>
     ParsedSymbolgraph(

@@ -1,4 +1,81 @@
-## 22.0.0-wip
+## 24.0.0-wip
+
+- __Breaking change__: Make `FfiGenerator.visitors` required, and log a severe
+  error from `FfiGenerator.generate()` when `visitors` is empty.
+- __Breaking change__: Generate `Object?` instead of `Object` for `Dart_Handle`
+  (`ffi.Handle`) (#3995).
+- Add `target`, `sdk`, and `enableModules` options to `ObjectiveC` for targeting
+  non-host Apple SDKs and Clang modules (`enableModules` disables macro
+  extraction to work around an LLVM 23 hang/OOM on Apple SDK frameworks), and
+  omit host macOS stdlib `-I` defaults when `ObjectiveC` mode is enabled
+  (#3932).
+- Remove dependency on `package:quiver` (#3996).
+- Handle C++ diamond inheritance by qualifying inherited member calls with direct
+  base class names (#3544).
+- Add `ffigen` to `executables` in `pubspec.yaml` and support running `ffigen`
+  as a standalone AOT-compiled executable (`dart install` / `dart run ffigen@`).
+- When generating typedefs for `NativeFunction<Function>`, also generate a
+  companion typedef for the `Function` (fixes #944).
+- Add `dumpApi` utility and `ApiDumperVisitor` to dump entire parsed AST.
+- Use minor and patch versions of Apple deployment targets from
+  `package:code_assets` 2.2.0 when compiling native test utilities.
+- Generate a [non-throwing `fromValueOrNull`](https://github.com/dart-lang/native/issues/3712)
+  method on Dart enums, which returns `null` for unknown values. `fromValue`
+  now delegates to it, and still throws an `ArgumentError`.
+- Fix a bug where a C++ free function or global variable declared outside any
+  `extern "C"` block was looked up by its unmangled name, which fails at
+  runtime because the exported symbol is mangled. With C++ support enabled,
+  ffigen now emits an `extern "C"` wrapper for such declarations into the
+  generated C++ file and binds to that instead. Without C++ support a warning
+  is logged for every such declaration.
+- Fix the C++ spelling of function pointer parameters in generated wrappers,
+  which was emitted with an extra `*`.
+- Add code generator support for C++ class pointers in struct fields (generating
+  wrapper getters/setters) and global variables.
+- Fix globals holding a C++ class by value to return a non-owning wrapper
+  without generating a setter.
+- Fix a bug where an included Objective-C category with class methods extending
+  a stubbed interface did not emit the parent class object, causing broken
+  generated bindings.
+
+## 23.0.0
+
+- The YAML configuration format is deprecated and will be removed in a future
+  release.
+- Added `Input.appendCompilerOptions` to allow appending custom compiler
+  options to default options instead of replacing them. Removed
+  `defaultCompilerOpts` from the public API, since it is now redundant and was
+  always a hack.
+- Remove internal details from the public API of `ImportedType`.
+- Default to C++17 compiler options when C++ bindings are enabled.
+- Preserve documentation comments on same-name typedefs when generating the
+  underlying type binding.
+- Fix [a bug](https://github.com/dart-lang/native/issues/3592) where functions
+  using pointers to a C++ class were skipped unless C++ support was configured:
+  `class` declarations are now treated like structs, and with C++ support on,
+  the C++ class wrapper vs. plain struct decision is made by POD-ness rather
+  than by the `class`/`struct` keyword.
+- Fix a bug where a C++ type named through a using-declaration (e.g.
+  `std::uint16_t`) was left unresolved, which dropped every function that
+  mentioned it from the bindings. Such types now resolve through their
+  canonical type.
+- Generate bindings for declarations inside C++ `extern "C" { ... }`
+  blocks, which were previously skipped entirely.
+- Generate bindings for C++ enums declared inside a namespace or a record.
+  Their Dart name is the scope path flattened with `$`, e.g.
+  `outer::inner::Color` becomes `outer$inner$Color`, and `originalName` is
+  the qualified C++ name, so a `Visitor` or `importType` can filter or rename
+  by it.
+- Generate bindings for C++ structs, classes and unions declared inside a
+  namespace or a record, named the same way. Scoped records are not yet
+  surfaced when C++ class support is enabled.
+- Allow `package:cli_util` versions `0.5.x` and `0.6.x`.
+- Fix a crash during code generation when a typedef refers to a function
+  pointer with an unsupported parameter type (e.g. a C++ reference). Such
+  typedefs are now skipped like other unsupported typedefs, so struct members
+  and functions using them are dropped instead of crashing the writer.
+
+## 22.0.0
 
 - __Breaking change__: Major overhaul of Dart config API:
   - Replace various callback based config elements with a `Visitor` pattern.
@@ -21,6 +98,9 @@
       `TypealiasInclude` enum (`never`, `ifUsed`, `always`).
   - Consolidate `imported` fields and `importedTypesByUsr` into
     `FfiGenerator.importType`, switching it to a callback pattern
+  - Add `importFromSymbolFile` and `importFromSymbolFiles` utils, which load
+    symbol YAML files, and return functions that can be passed directly to
+    `FfiGenerator.importType`.
   - Replace `Output.dartFile` with `DartOutput`, to prepare for upcoming
     [multi-file output format](https://github.com/dart-lang/native/issues/2683).
   - Deleted many now empty sub-config classes

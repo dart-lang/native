@@ -18,7 +18,7 @@ import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
-import 'block_test_bindings.dart';
+import 'block_test_bindings.g.dart';
 import 'util.dart';
 
 typedef IntBlock = ObjCBlock_Int32_Int32;
@@ -1016,7 +1016,7 @@ void main() {
       // Other types, like structs, are still there.
       expect(objCBindings, contains('Vec2'));
       expect(objCBindings, contains('Vec4'));
-    });
+    }, skip: !Platform.isMacOS);
 
     @pragma('vm:never-inline')
     Future<(BlockTester, ReferenceTracker, ReferenceTracker)> regress1571Inner(

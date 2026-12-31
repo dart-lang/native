@@ -13,11 +13,12 @@ Future<void> main() async {
     visitors: [
       Visitor(
         func: (node) {
-          node.isIncluded = {
+          const include = {
             'ma_engine_init',
             'ma_engine_play_sound',
             'ma_engine_uninit',
-          }.contains(node.name);
+          };
+          node.isIncluded = include.contains(node.name);
           node.recordUse = true;
         },
         struct: (node) => node.isIncluded = node.name == 'ma_engine',
@@ -32,7 +33,7 @@ Future<void> main() async {
         path: packageRoot.resolve('lib/src/third_party/miniaudio.g.dart'),
       ),
       recordUseMapping: packageRoot.resolve(
-        'lib/src/third_party/record_use_mapping.dart',
+        'lib/src/third_party/record_use_mapping.g.dart',
       ),
       preamble: '''
 // This is free and unencumbered software released into the public domain.

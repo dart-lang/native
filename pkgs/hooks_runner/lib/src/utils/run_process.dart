@@ -3,9 +3,10 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io'
-    show Platform, Process, ProcessException, ProcessResult, systemEncoding;
+    show Platform, Process, ProcessException, ProcessResult, ProcessSignal;
 
 import 'package:file/file.dart';
 import 'package:logging/logging.dart';
@@ -19,9 +20,15 @@ import 'package:logging/logging.dart';
 /// Supports [executable] paths and [arguments] that contain spaces. Never runs
 /// through a shell, so Windows `cmd.exe` quote-stripping does not apply.
 ///
+/// Closes the child process's `stdin` immediately so subprocesses that read
+/// from `stdin` receive EOF instead of hanging.
+///
 /// If [logger] is provided, stream stdout and stderr to it.
 ///
 /// If [captureOutput], captures stdout and stderr.
+///
+/// If [timeout] is provided and the process does not complete within [timeout],
+/// the process is killed and a [TimeoutException] is thrown.
 Future<RunProcessResult> runProcess({
   required FileSystem filesystem,
   required Uri executable,
@@ -33,6 +40,7 @@ Future<RunProcessResult> runProcess({
   bool captureOutput = true,
   int expectedExitCode = 0,
   bool throwOnUnexpectedExitCode = false,
+  Duration? timeout,
   TimelineTask? task,
 }) async {
   _validateExecutable(executable);
@@ -59,6 +67,12 @@ Future<RunProcessResult> runProcess({
     },
   );
   try {
+    if (timeout != null && timeout <= Duration.zero) {
+      throw TimeoutException(
+        "Process timed out before starting: '$commandString'.",
+        timeout,
+      );
+    }
     final stdoutBuffer = StringBuffer();
     final stderrBuffer = StringBuffer();
     final process = await Process.start(
@@ -74,36 +88,82 @@ Future<RunProcessResult> runProcess({
       // and arguments contain spaces.
     );
 
-    final stdoutSub = process.stdout.listen((List<int> data) {
-      try {
-        final decoded = systemEncoding.decode(data);
-        logger?.fine(decoded);
-        if (captureOutput) {
-          stdoutBuffer.write(decoded);
-        }
-      } catch (e) {
-        logger?.warning('Failed to decode stdout: $e');
-        stdoutBuffer.write('Failed to decode stdout: $e');
+    // Close stdin immediately so hooks and child processes that attempt to
+    // read from stdin receive EOF instead of hanging indefinitely. Ignore
+    // errors (for example, broken pipe) if the process has already exited.
+    final stdinClosed = process.stdin.close().catchError((Object _) {});
+
+    // Dart subprocesses write UTF-8 to pipes, also on Windows. Decode the
+    // stream rather than individual chunks, which can split a character.
+    final stdoutSub = process.stdout.transform(utf8.decoder).listen((decoded) {
+      logger?.fine(decoded);
+      if (captureOutput) {
+        stdoutBuffer.write(decoded);
       }
     });
-    final stderrSub = process.stderr.listen((List<int> data) {
-      try {
-        final decoded = systemEncoding.decode(data);
-        logger?.severe(decoded);
-        if (captureOutput) {
-          stderrBuffer.write(decoded);
-        }
-      } catch (e) {
-        logger?.severe('Failed to decode stderr: $e');
-        stderrBuffer.write('Failed to decode stderr: $e');
+    final stderrSub = process.stderr.transform(utf8.decoder).listen((decoded) {
+      logger?.severe(decoded);
+      if (captureOutput) {
+        stderrBuffer.write(decoded);
       }
     });
 
-    final (exitCode, _, _) = await (
+    final processDone = (
       process.exitCode,
       stdoutSub.asFuture<void>(),
       stderrSub.asFuture<void>(),
+      stdinClosed,
     ).wait;
+
+    final int exitCode;
+    if (timeout == null) {
+      (exitCode, _, _, _) = await processDone;
+    } else {
+      final resultCompleter = Completer<int?>();
+      unawaited(
+        processDone.then(
+          (result) {
+            if (!resultCompleter.isCompleted) {
+              resultCompleter.complete(result.$1);
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            if (!resultCompleter.isCompleted) {
+              resultCompleter.completeError(error, stackTrace);
+            }
+          },
+        ),
+      );
+      final timer = Timer(timeout, () {
+        if (!resultCompleter.isCompleted) {
+          process.kill();
+          unawaited(stdoutSub.cancel().catchError((Object _) {}));
+          unawaited(stderrSub.cancel().catchError((Object _) {}));
+          resultCompleter.complete(null);
+        }
+      });
+      final int? maybeExitCode;
+      try {
+        maybeExitCode = await resultCompleter.future;
+      } finally {
+        timer.cancel();
+      }
+      if (maybeExitCode == null) {
+        // Wait briefly for the killed process to terminate so file handles are
+        // released (important on Windows), escalating to SIGKILL if needed.
+        try {
+          await process.exitCode.timeout(const Duration(seconds: 1));
+        } on TimeoutException {
+          process.kill(ProcessSignal.sigkill);
+          unawaited(process.exitCode.catchError((Object _) => -1));
+        }
+        throw TimeoutException(
+          "Process timed out after $timeout: '$commandString'.",
+          timeout,
+        );
+      }
+      exitCode = maybeExitCode;
+    }
     final result = RunProcessResult(
       pid: process.pid,
       command: commandString,
@@ -173,10 +233,12 @@ class RunProcessResult {
     required this.stdout,
   });
 
+  // coverage:ignore-start
   @override
   String toString() =>
       '''command: $command
 exitCode: $exitCode
 stdout: $stdout
 stderr: $stderr''';
+  // coverage:ignore-end
 }

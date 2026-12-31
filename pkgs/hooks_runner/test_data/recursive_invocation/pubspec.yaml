@@ -22,5 +22,5 @@ dependencies:
   native_toolchain_c: any
 
 dev_dependencies:
-  ffigen: ^20.0.0-dev.1
+  ffigen: any
   test: ^1.25.15

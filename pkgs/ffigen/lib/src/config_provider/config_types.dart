@@ -9,18 +9,22 @@ import 'dart:io';
 
 import 'package:logging/logging.dart';
 import 'package:pub_semver/pub_semver.dart';
-import 'package:quiver/pattern.dart' as quiver;
 
 import '../code_generator.dart';
 import 'config.dart';
 import 'path_finder.dart';
+import 'utils.dart';
 
 export 'package:pub_semver/pub_semver.dart' show Version;
 
 enum Language { c, objc }
 
+/// Configuration for generated comments.
 class CommentType {
+  /// The style of comments to parse.
   final CommentStyle style;
+
+  /// The length of comments to generate.
   final CommentLength length;
 
   const CommentType(this.style, this.length);
@@ -37,11 +41,35 @@ class CommentType {
       length = CommentLength.none;
 }
 
-enum CommentStyle { doxygen, any }
+/// The style of comments to parse from headers.
+enum CommentStyle {
+  /// Parse Doxygen-style comments.
+  doxygen,
 
-enum CommentLength { none, brief, full }
+  /// Match any comments.
+  any,
+}
 
-enum CompoundDependencies { full, opaque }
+/// The length of comments to generate.
+enum CommentLength {
+  /// Do not generate comments.
+  none,
+
+  /// Generate brief comments.
+  brief,
+
+  /// Generate full comments.
+  full,
+}
+
+/// How dependent structs or unions are generated.
+enum CompoundDependencies {
+  /// Generate the full definition.
+  full,
+
+  /// Generate as an opaque struct or union.
+  opaque,
+}
 
 /// Controls whether and how a `Typealias` (typedef) is included in generated
 /// code.
@@ -72,7 +100,7 @@ class StructPackingOverride {
   /// Returns pack value for [name].
   PackingValue? getOverridenPackValue(String name) {
     for (final (regex, value) in _matchers) {
-      if (quiver.matchesFull(regex, name)) {
+      if (matchesFull(regex, name)) {
         return PackingValue(value);
       }
     }
@@ -100,21 +128,21 @@ abstract class HeaderIncludeFilter {
 }
 
 class GlobHeaderFilter extends HeaderIncludeFilter {
-  List<quiver.Glob>? includeGlobs = [];
+  List<RegExp> includeGlobs;
 
-  GlobHeaderFilter({this.includeGlobs});
+  GlobHeaderFilter({this.includeGlobs = const []});
 
   @override
   bool shouldInclude(Uri headerSourceFile) {
     // Return true if header was included.
-    for (final globPattern in includeGlobs!) {
-      if (quiver.matchesFull(globPattern, headerSourceFile.toFilePath())) {
+    for (final globPattern in includeGlobs) {
+      if (matchesFull(globPattern, headerSourceFile.toFilePath())) {
         return true;
       }
     }
 
     // If any includedInclusionHeaders is provided, return false.
-    if (includeGlobs!.isNotEmpty) {
+    if (includeGlobs.isNotEmpty) {
       return false;
     } else {
       return true;
@@ -178,7 +206,7 @@ class RegExpRenamer {
   RegExpRenamer(this.regExp, this.replacementPattern);
 
   /// Returns true if [str] has a full match with [regExp].
-  bool matches(String str) => quiver.matchesFull(regExp, str);
+  bool matches(String str) => matchesFull(regExp, str);
 
   /// Renames [str] according to [replacementPattern].
   ///
@@ -227,8 +255,7 @@ class YamlFilter {
   bool get isEmpty => _full.isEmpty && _matchers.isEmpty;
 
   bool matches(String name) =>
-      _full.contains(name) ||
-      _matchers.any((re) => quiver.matchesFull(re, name));
+      _full.contains(name) || _matchers.any((re) => matchesFull(re, name));
 }
 
 /// Handles `include/exclude` logic for a declaration.
@@ -304,7 +331,7 @@ class RegExpMemberRenamer {
 
   /// Returns true if [declaration] has a full match with [declarationRegExp].
   bool matchesDeclarationName(String declaration) =>
-      quiver.matchesFull(declarationRegExp, declaration);
+      matchesFull(declarationRegExp, declaration);
 
   @override
   String toString() {
@@ -369,7 +396,7 @@ class YamlMemberIncluder {
 
     // Check regex matchers.
     for (final (re, includer) in _memberIncluderMatchers) {
-      if (quiver.matchesFull(re, declaration)) {
+      if (matchesFull(re, declaration)) {
         return includer.shouldInclude(member);
       }
     }
@@ -382,11 +409,48 @@ class YamlMemberIncluder {
 List<String> defaultCompilerOpts(
   Logger logger, {
   bool macIncludeStdLib = true,
-}) => [
-  if (Platform.isMacOS && macIncludeStdLib)
-    ...getCStandardLibraryHeadersForMac(logger),
-  if (Platform.isMacOS) '-Wno-nullability-completeness',
-];
+  bool cpp = false,
+  String? libclangDylibPath,
+}) {
+  final resourceDir = libclangDylibPath != null
+      ? findClangResourceDir(logger, libclangDylibPath)
+      : null;
+  return [
+    if (resourceDir != null) ...['-resource-dir', resourceDir],
+    if (cpp) ...[
+      '-x',
+      'c++',
+      '-std=c++17',
+      if (Platform.isMacOS) ...['-isysroot', macSdkPath],
+    ] else ...[
+      if (Platform.isMacOS && macIncludeStdLib)
+        ...getCStandardLibraryHeadersForMac(logger),
+      if (Platform.isMacOS) '-Wno-nullability-completeness',
+    ],
+  ];
+}
+
+/// Computes compiler options based on [config] and [logger].
+List<String> computeCompilerOpts({
+  required FfiGenerator config,
+  required Logger logger,
+  String? libclangDylibPath,
+}) {
+  final userOpts = config.input.compilerOptions;
+  return [
+    if (config.input.appendCompilerOptions || userOpts == null)
+      ...defaultCompilerOpts(
+        logger,
+        // Objective-C mode always passes -isysroot in parser.dart, so clang
+        // already resolves <sdk>/usr/include from the target SDK and must not
+        // get host macOS stdlib -I flags.
+        macIncludeStdLib: config.objectiveC == null,
+        cpp: config.cpp != null,
+        libclangDylibPath: libclangDylibPath,
+      ),
+    ...?userOpts,
+  ];
+}
 
 /// Handles config for automatically added compiler options.
 class CompilerOptsAuto {
@@ -396,8 +460,12 @@ class CompilerOptsAuto {
     : macIncludeStdLib = macIncludeStdLib ?? true;
 
   /// Extracts compiler options based on OS and config.
-  List<String> extractCompilerOpts(Logger logger) {
-    return defaultCompilerOpts(logger, macIncludeStdLib: macIncludeStdLib);
+  List<String> extractCompilerOpts(Logger logger, {String? libclangDylibPath}) {
+    return defaultCompilerOpts(
+      logger,
+      macIncludeStdLib: macIncludeStdLib,
+      libclangDylibPath: libclangDylibPath,
+    );
   }
 }
 
@@ -422,7 +490,7 @@ class ObjCModules {
   /// Otherwise returns null.
   String? getModule(String className) {
     for (final entry in _prefixes) {
-      if (quiver.matchesFull(entry.pattern, className)) {
+      if (matchesFull(entry.pattern, className)) {
         return entry.moduleName;
       }
     }
@@ -437,8 +505,20 @@ class FfiNativeConfig {
   const FfiNativeConfig({required this.enabled, this.assetId});
 }
 
+/// Configuration for generating a symbol file.
+///
+/// Symbol files allow other FFIgen runs to import and reuse symbols defined in
+/// these bindings rather than regenerating them.
 class SymbolFile {
+  /// The package or file URI that other bindings will use to import the
+  /// generated Dart bindings for these symbols.
+  ///
+  /// Using a `package:...` URI is recommended for cross-package imports, so
+  /// that other packages can resolve the import regardless of directory
+  /// structure.
   final Uri importPath;
+
+  /// The file URI where YAML symbol file will be generated.
   final Uri output;
 
   SymbolFile(this.importPath, this.output);
@@ -478,7 +558,9 @@ class VarArgFunction {
   VarArgFunction({this.postfix = '', required this.types});
 }
 
+/// Struct byte alignment packing value override.
 class PackingValue {
+  /// The byte alignment packing value.
   int? value;
   PackingValue(this.value);
 }
@@ -503,14 +585,45 @@ class Declaration {
   Declaration({required this.usr, required this.originalName});
 }
 
+/// Target OS version constraints for external platform APIs (such as
+/// Objective-C APIs).
+///
+/// Interfaces, methods, and other API elements in headers may include
+/// platform availability annotations indicating when they were introduced,
+/// deprecated, or obsoleted. If an API element is present in all target
+/// versions, it is generated normally. If it's present in some target versions,
+/// a runtime version check is generated. If it's not present in any target
+/// versions, the API element is not generated at all.
+///
+/// If all fields are `null`, no version based filtering is applied. If some
+/// fields are non-`null`, filtering is based on the non-`null` fields.
 class ExternalVersions {
+  /// Target version range for iOS.
+  ///
+  /// If `null`, no version-based filtering is applied for iOS.
   final Versions? ios;
+
+  /// Target version range for macOS.
+  ///
+  /// If `null`, no version-based filtering is applied for macOS.
   final Versions? macos;
+
   const ExternalVersions({this.ios, this.macos});
 }
 
+/// Represents a version range constraint with an optional minimum and maximum
+/// version.
+///
+/// If [min] and [max] are both `null`, all versions are accepted.
 class Versions {
+  /// The minimum target OS version.
+  ///
+  /// If `null`, there is no minimum version floor.
   final Version? min;
+
+  /// The maximum target OS version.
+  ///
+  /// If `null`, there is no maximum version ceiling.
   final Version? max;
 
   const Versions({this.min, this.max});

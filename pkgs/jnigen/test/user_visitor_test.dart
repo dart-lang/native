@@ -470,4 +470,57 @@ void main() {
     expect(content, isNot(contains('Original field.')));
     expect(content, contains("Deprecated('Use other.')"));
   });
+
+  test('Clearing documentation also omits the link to the Java documentation',
+      () async {
+    final classes = ast.Classes({
+      'Foo': ast.ClassDecl(
+        binaryName: 'Foo',
+        declKind: ast.DeclKind.classKind,
+        superclass: ast.DeclaredType.object,
+        methods: [
+          for (final name in ['kept', 'cleared'])
+            ast.Method(
+              name: name,
+              returnType: ast.PrimitiveType.fromJson({'name': 'void'}),
+            ),
+        ],
+      ),
+    });
+
+    Classes(classes).accept(
+      Visitor(
+        method: (method) {
+          if (method.originalName == 'cleared') method.documentation = '';
+        },
+      ),
+    );
+
+    final tempDirectory = Directory.systemTemp.createTempSync(
+      'jnigen_docs_link_test_',
+    );
+    addTearDown(() => tempDirectory.deleteSync(recursive: true));
+
+    final output = tempDirectory.uri.resolve('bindings.dart');
+    final config = JniGenerator(
+      input: Input(
+        classes: [],
+        mavenDownloads: MavenDownloads(sourceDeps: ['com.example:foo:1.0.0']),
+      ),
+      output: Output(
+        dart: DartOutput(
+          path: output,
+          structure: OutputStructure.singleFile,
+        ),
+      ),
+    );
+
+    await classes.accept(Linker(config));
+    classes.accept(Renamer(config));
+    await classes.accept(DartGenerator(config));
+
+    final content = File.fromUri(output).readAsStringSync();
+    expect(content, contains('Foo.html#kept())'));
+    expect(content, isNot(contains('Foo.html#cleared())')));
+  });
 }

@@ -5,7 +5,7 @@
 import '../../code_generator.dart';
 import '../../config_provider/config_types.dart';
 import '../../context.dart';
-import '../clang_bindings/clang_bindings.dart' as clang_types;
+import '../clang_bindings/clang_bindings.g.dart' as clang_types;
 import '../utils.dart';
 import 'api_availability.dart';
 import 'objcprotocoldecl_parser.dart';
@@ -317,7 +317,8 @@ Parameter? _parseMethodParam(
 
   // Ignore methods with variadic args.
   // TODO(https://github.com/dart-lang/native/issues/1192): Remove this.
-  if (cursorType.kind == clang_types.CXTypeKind.CXType_Elaborated &&
+  if ((cursorType.kind == clang_types.CXTypeKind.CXType_Elaborated ||
+          cursorType.kind == clang_types.CXTypeKind.CXType_Typedef) &&
       cursorType.spelling() == 'va_list') {
     logger.warning(
       'Method "$methodName" in instance '

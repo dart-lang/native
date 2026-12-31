@@ -73,3 +73,39 @@ public extension OuterClass.InnerClass {
         return 0
     }
 }
+
+// Extension on caseless namespace enum
+public enum CaselessNamespace {
+    public static let baseValue: Int = 1
+}
+
+public extension CaselessNamespace {
+    static var extensionStaticProp: Int {
+        return 2
+    }
+
+    static func extensionStaticFunc() -> Int {
+        return 3
+    }
+
+    init?(unused: Int) {
+        return nil
+    }
+
+    var extensionInstanceProp: Int {
+        return 4
+    }
+
+    func extensionInstanceFunc() -> Int {
+        return 5
+    }
+}
+
+// Extension on separate caseless enum with only instance members (should be omitted)
+public enum CaselessInstanceOnlyNamespace {}
+
+public extension CaselessInstanceOnlyNamespace {
+    func onlyInstanceExtensionFunc() -> Int {
+        return 6
+    }
+}

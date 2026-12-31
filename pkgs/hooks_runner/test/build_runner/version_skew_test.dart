@@ -11,7 +11,7 @@ const Timeout longTimeout = Timeout(Duration(minutes: 5));
 
 void main() async {
   test(
-    'Test hook using an older version of native_assets_cli',
+    'Test hook using published versions of hooks and native_toolchain_c',
     timeout: longTimeout,
     () async {
       await inTempDir((tempUri) async {

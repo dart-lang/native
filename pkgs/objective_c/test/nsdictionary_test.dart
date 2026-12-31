@@ -152,6 +152,38 @@ void main() {
           expect(t.isAlive, false);
         }
       });
-    });
+    }, skip: !canDoGC);
+
+    test('`NSDictionary.of` garbage collected', () async {
+      await using((arena) async {
+        final tracker = ReferenceTracker(arena);
+        () {
+          tracker.track(NSDictionary.of({'key'.toNSString(): NSObject()}));
+        }();
+
+        doGC();
+        await Future<void>.delayed(Duration.zero);
+        doGC();
+        expect(tracker.isAlive, isFalse);
+      });
+    }, skip: !canDoGC);
+
+    test('`NSDictionary.fromEntries` garbage collected', () async {
+      await using((arena) async {
+        final tracker = ReferenceTracker(arena);
+        () {
+          tracker.track(
+            NSDictionary.fromEntries([
+              MapEntry('key'.toNSString(), NSObject()),
+            ]),
+          );
+        }();
+
+        doGC();
+        await Future<void>.delayed(Duration.zero);
+        doGC();
+        expect(tracker.isAlive, isFalse);
+      });
+    }, skip: !canDoGC);
   });
 }

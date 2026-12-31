@@ -7,7 +7,8 @@ import 'dart:io';
 import 'package:cli_util/cli_logging.dart' show Ansi;
 import 'package:logging/logging.dart';
 
-import 'config_provider.dart' show FfiGenerator;
+import 'config_provider/api_dumper.dart';
+import 'config_provider/config.dart';
 import 'context.dart';
 import 'header_parser.dart' show parse;
 import 'logger.dart';
@@ -15,12 +16,43 @@ import 'logger.dart';
 final _ansi = Ansi(Ansi.terminalSupportsAnsi);
 
 extension FfiGenGenerator on FfiGenerator {
+  /// Parses the headers according to this config and dumps all user-visible
+  /// AST nodes.
+  ///
+  /// Returns the formatted dump string.
+  Future<String> dumpApi({Logger? logger, Uri? libclangDylib}) async {
+    logger ??= createDefaultLogger();
+    final buffer = StringBuffer();
+    final dumper = ApiDumperVisitor(buffer);
+
+    final dumperConfig = FfiGenerator(
+      input: input,
+      cpp: cpp,
+      objectiveC: objectiveC,
+      output: output,
+      visitors: [dumper],
+      importType: importType,
+      libclangDylib: libclangDylib,
+    );
+    final context = Context(logger, dumperConfig, libclangDylib: libclangDylib);
+    parse(context);
+
+    return buffer.toString();
+  }
+
   /// Runs the entire generation pipeline for the given config.
   ///
   /// If provided, uses [logger] to output logs. Otherwise, uses a default
   /// logger that streams [Level.WARNING] to stdout and higher levels to stderr.
   Future<void> generate({Logger? logger, Uri? libclangDylib}) async {
     logger ??= createDefaultLogger();
+    if (visitors.isEmpty) {
+      logger.severe(
+        'No visitors were provided. Top-level declarations are excluded by '
+        'default, so no bindings will be generated. Provide at least one '
+        'Visitor that sets `isIncluded = true` to include declarations.',
+      );
+    }
     final context = Context(logger, this, libclangDylib: libclangDylib);
 
     // Parse the bindings according to config object provided.

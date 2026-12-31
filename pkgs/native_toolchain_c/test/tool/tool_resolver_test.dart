@@ -153,6 +153,98 @@ void main() {
     expect(resolved.single.uri, toolFile.uri);
   });
 
+  group('PathToolResolver with a symlink on the PATH', () {
+    // The symlinks are laid out in a POSIX memory file system; on Windows its
+    // paths would not round-trip through the host's `Uri.file`.
+    Future<Uri> resolveVia(String linkPath, String targetPath) async {
+      final fileSystem = MemoryFileSystem();
+      fileSystem.file(targetPath).createSync(recursive: true);
+      fileSystem.link(linkPath).createSync(targetPath, recursive: true);
+      final fakeProcessManager = FakeProcessManager([
+        FakeCommand(
+          command: [PathToolResolver.which.toFilePath(), 'clang'],
+          stdout: '$linkPath\n',
+        ),
+      ]);
+      final resolved =
+          await PathToolResolver(
+            toolName: 'Clang',
+            executableName: 'clang',
+          ).resolve(
+            ToolResolvingContext(
+              logger: logger,
+              processManager: fakeProcessManager,
+              fileSystem: fileSystem,
+            ),
+          );
+      expect(fakeProcessManager.allCommandsConsumed, true);
+      return resolved.single.uri;
+    }
+
+    test('that keeps the name is resolved', () async {
+      if (Platform.isWindows) return;
+      // Like Debian's `/usr/bin/clang`, so that `llvm-ar` and `ld.lld` are
+      // found next to the real compiler.
+      expect(
+        await resolveVia('/usr/bin/clang', '/usr/lib/llvm-19/bin/clang'),
+        Uri.file('/usr/lib/llvm-19/bin/clang'),
+      );
+    });
+
+    test('that renames to a compiler wrapper is kept', () async {
+      if (Platform.isWindows) return;
+      // ccache's masquerade directory, first on the PATH on Fedora: ccache
+      // runs the compiler named by `argv[0]`, and fails when called as
+      // `ccache` itself.
+      expect(
+        await resolveVia('/usr/lib64/ccache/clang', '/usr/bin/ccache'),
+        Uri.file('/usr/lib64/ccache/clang'),
+      );
+    });
+
+    test('that renames to a multi-call binary is kept', () async {
+      if (Platform.isWindows) return;
+      expect(
+        await resolveVia('/opt/llvm/bin/clang', '/opt/llvm/bin/llvm'),
+        Uri.file('/opt/llvm/bin/clang'),
+      );
+    });
+  });
+
+  test('RelativeToolResolver looks next to the file a tool links to', () async {
+    if (Platform.isWindows) return;
+    // The compiler is kept in ccache's masquerade directory, which holds no
+    // archiver; the one next to ccache itself is found.
+    final fileSystem = MemoryFileSystem();
+    fileSystem.file('/usr/bin/ccache').createSync(recursive: true);
+    fileSystem.file('/usr/bin/ar').createSync(recursive: true);
+    fileSystem
+        .link('/usr/lib64/ccache/clang')
+        .createSync('/usr/bin/ccache', recursive: true);
+    final fakeProcessManager = FakeProcessManager([
+      FakeCommand(
+        command: [PathToolResolver.which.toFilePath(), 'clang'],
+        stdout: '/usr/lib64/ccache/clang\n',
+      ),
+    ]);
+    final resolved =
+        await RelativeToolResolver(
+          toolName: 'ar',
+          wrappedResolver: PathToolResolver(
+            toolName: 'Clang',
+            executableName: 'clang',
+          ),
+          relativePath: Uri.file('ar'),
+        ).resolve(
+          ToolResolvingContext(
+            logger: logger,
+            processManager: fakeProcessManager,
+            fileSystem: fileSystem,
+          ),
+        );
+    expect(resolved.single.uri, Uri.file('/usr/bin/ar'));
+  });
+
   test('InstallLocationResolver with memory file system', () async {
     if (Platform.isWindows) {
       // A fake file system cannot be globbed on Windows: `package:glob`

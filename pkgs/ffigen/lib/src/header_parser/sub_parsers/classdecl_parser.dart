@@ -6,7 +6,7 @@ import '../../code_generator.dart';
 import '../../code_generator/scope.dart';
 import '../../config_provider/config_types.dart';
 import '../../context.dart';
-import '../clang_bindings/clang_bindings.dart' as clang_types;
+import '../clang_bindings/clang_bindings.g.dart' as clang_types;
 import '../utils.dart';
 import 'api_availability.dart';
 import 'functiondecl_parser.dart';
@@ -139,10 +139,26 @@ void _parseAnyMethod(
       kind == CppMethodKind.method &&
       clang.clang_CXXMethod_isConst(cursor) != 0;
 
-  final parameters = _parseParameters(context, cursor, classDecl);
-  if (parameters == null) {
+  final (:parameters, :hasIncompleteStruct, :hasUnimplementedType) =
+      parseParameters(context, cursor);
+  if (hasIncompleteStruct || hasUnimplementedType) {
     logger.fine(
       '  ---- Skipping method $methodName due to unsupported parameter type',
+    );
+    return;
+  }
+
+  final returnType = clang
+      .clang_getCursorResultType(cursor)
+      .toCodeGenType(context);
+  if (returnType.baseType is UnimplementedType) {
+    logger.fine(
+      '  ---- Skipping method $methodName due to unsupported return type',
+    );
+    return;
+  } else if (returnType.isIncompleteCompound) {
+    logger.fine(
+      '  ---- Skipping method $methodName, incomplete struct returned by value',
     );
     return;
   }
@@ -156,29 +172,14 @@ void _parseAnyMethod(
   logger.fine('  ++++ ${kind.name}: $methodName (const=$isConst)');
   methods.add(
     CppMethod(
-      name: Symbol(symbol, SymbolKind.method),
+      name: Symbol(methodName, SymbolKind.method),
+      cBindingSymbol: Symbol(symbol, SymbolKind.method),
       originalName: methodName,
-      returnType: clang
-          .clang_getCursorResultType(cursor)
-          .toCodeGenType(context),
+      returnType: returnType,
       parameters: parameters,
       isConstant: isConst,
       isStatic: isStatic,
       kind: kind,
     ),
   );
-}
-
-List<Parameter>? _parseParameters(
-  Context context,
-  clang_types.CXCursor cursor,
-  Declaration classDecl,
-) {
-  final logger = context.logger;
-  final parsed = parseParameters(context, cursor);
-  if (parsed.hasIncompleteStruct || parsed.hasUnimplementedType) {
-    logger.fine('  Unsupported parameter type');
-    return null;
-  }
-  return parsed.parameters;
 }

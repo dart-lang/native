@@ -2,8 +2,10 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:file/file.dart' as pkg_file;
 import 'package:file/local.dart';
 import 'package:hooks_runner/hooks_runner.dart';
 import 'package:test/test.dart';
@@ -121,26 +123,185 @@ dependency_overrides:
       'native_add',
       'native_subtract',
     ]);
+    final packageLayout = await PackageLayout.fromWorkingDirectory(
+      fileSystem,
+      packageUri,
+    );
+    final buildRunner = NativeAssetsBuildRunner(
+      logger: logger,
+      dartExecutable: dartExecutable,
+      fileSystem: fileSystem,
+      packageLayout: packageLayout,
+    );
     for (final (runPackageName, packagesWithBuildHooks) in [
       ('no_hook', <String>[]),
       ('dart_app', ['native_add', 'native_subtract']),
     ]) {
-      final packageLayoutNoHook = await PackageLayout.fromWorkingDirectory(
-        fileSystem,
-        packageUri,
-        runPackageName,
-        includeDevDependencies: false,
-      );
-      final builderNoHook = NativeAssetsBuildRunner(
-        logger: logger,
-        dartExecutable: dartExecutable,
-        fileSystem: fileSystem,
-        packageLayout: packageLayoutNoHook,
-      );
       expect(
-        await builderNoHook.packagesWithBuildHooks(),
+        await buildRunner.packagesWithBuildHooks(
+          runPackageName: runPackageName,
+          includeDevDependencies: false,
+        ),
         equals(packagesWithBuildHooks),
       );
     }
   });
+
+  test('packagesWithLinkHooks', timeout: longTimeout, () async {
+    const fileSystem = LocalFileSystem();
+    final packageUri = tempUri.resolve('no_hook/');
+    await makePubWorkspace([
+      // Some package that has no hooks and has no dependencies with hooks.
+      'no_hook',
+      // Packages with build hooks only.
+      'dart_app',
+      'native_add',
+      'native_subtract',
+      // A package with a link hook only (no build hook).
+      'no_asset_for_link',
+      // A link-only package depending on another link-only package.
+      'link_inverse_app',
+      'link_inverse_package',
+    ]);
+    final packageLayout = await PackageLayout.fromWorkingDirectory(
+      fileSystem,
+      packageUri,
+    );
+    final builder = NativeAssetsBuildRunner(
+      logger: logger,
+      dartExecutable: dartExecutable,
+      fileSystem: fileSystem,
+      packageLayout: packageLayout,
+    );
+    for (final (runPackageName, expectedBuildHooks, expectedLinkHooks) in [
+      ('no_hook', <String>[], <String>[]),
+      ('dart_app', ['native_add', 'native_subtract'], <String>[]),
+      ('no_asset_for_link', <String>[], ['no_asset_for_link']),
+      (
+        'link_inverse_app',
+        <String>[],
+        ['link_inverse_app', 'link_inverse_package'],
+      ),
+    ]) {
+      expect(
+        await builder.packagesWithBuildHooks(
+          runPackageName: runPackageName,
+          includeDevDependencies: false,
+        ),
+        equals(expectedBuildHooks),
+      );
+      expect(
+        await builder.packagesWithLinkHooks(
+          runPackageName: runPackageName,
+          includeDevDependencies: false,
+        ),
+        equals(expectedLinkHooks),
+      );
+    }
+  });
+
+  test(
+    'single runner shares workspace planner across '
+    '(runPackageName, includeDevDependencies)',
+    timeout: longTimeout,
+    () async {
+      final countingFs = _CountingFileSystem(const LocalFileSystem());
+      final packageUri = tempUri.resolve('dev_dependency_with_hook/');
+      await makePubWorkspace(['dev_dependency_with_hook', 'native_add']);
+      final packageLayout = await PackageLayout.fromWorkingDirectory(
+        const LocalFileSystem(),
+        packageUri,
+      );
+      final buildRunner = NativeAssetsBuildRunner(
+        logger: logger,
+        dartExecutable: dartExecutable,
+        fileSystem: countingFs,
+        packageLayout: packageLayout,
+      );
+      expect(
+        await buildRunner.packagesWithBuildHooks(
+          runPackageName: 'dev_dependency_with_hook',
+          includeDevDependencies: false,
+        ),
+        isEmpty,
+      );
+      expect(
+        await buildRunner.packagesWithBuildHooks(
+          runPackageName: 'dev_dependency_with_hook',
+          includeDevDependencies: true,
+        ),
+        equals(['native_add']),
+      );
+      expect(
+        await buildRunner.packagesWithBuildHooks(
+          runPackageName: 'native_add',
+          includeDevDependencies: false,
+        ),
+        equals(['native_add']),
+      );
+      expect(
+        await buildRunner.packagesWithBuildHooks(
+          runPackageName: 'dev_dependency_with_hook',
+          includeDevDependencies: true,
+        ),
+        equals(['native_add']),
+      );
+
+      final packageGraphPath = packageLayout.packageConfigUri
+          .resolve('package_graph.json')
+          .toFilePath();
+      expect(countingFs.readAsStringCounts[packageGraphPath], 1);
+      final hookExistsCounts = {
+        for (final entry in countingFs.existsCounts.entries)
+          if (entry.key.endsWith('hook${Platform.pathSeparator}build.dart'))
+            entry.key: entry.value,
+      };
+      expect(hookExistsCounts, isNotEmpty);
+      expect(hookExistsCounts.values, everyElement(1));
+    },
+  );
+}
+
+class _CountingFileSystem extends pkg_file.ForwardingFileSystem {
+  final readAsStringCounts = <String, int>{};
+  final existsCounts = <String, int>{};
+
+  _CountingFileSystem(super.delegate);
+
+  @override
+  pkg_file.File file(dynamic path) => _CountingFile(delegate.file(path), this);
+}
+
+class _CountingFile
+    extends pkg_file.ForwardingFileSystemEntity<pkg_file.File, File>
+    with pkg_file.ForwardingFile {
+  @override
+  final File delegate;
+
+  @override
+  final _CountingFileSystem fileSystem;
+
+  _CountingFile(this.delegate, this.fileSystem);
+
+  @override
+  pkg_file.Directory wrapDirectory(Directory delegate) =>
+      throw UnimplementedError();
+
+  @override
+  pkg_file.File wrapFile(File delegate) => _CountingFile(delegate, fileSystem);
+
+  @override
+  pkg_file.Link wrapLink(Link delegate) => throw UnimplementedError();
+
+  @override
+  Future<bool> exists() {
+    fileSystem.existsCounts.update(path, (v) => v + 1, ifAbsent: () => 1);
+    return delegate.exists();
+  }
+
+  @override
+  Future<String> readAsString({Encoding encoding = utf8}) {
+    fileSystem.readAsStringCounts.update(path, (v) => v + 1, ifAbsent: () => 1);
+    return delegate.readAsString(encoding: encoding);
+  }
 }

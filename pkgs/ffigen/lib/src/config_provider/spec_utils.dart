@@ -9,14 +9,15 @@ import 'package:glob/glob.dart';
 import 'package:logging/logging.dart';
 import 'package:package_config/package_config.dart';
 import 'package:path/path.dart' as p;
-import 'package:quiver/pattern.dart' as quiver;
 import 'package:yaml/yaml.dart';
 
 import '../code_generator.dart';
 import '../code_generator/scope.dart';
 import '../header_parser/type_extractor/cxtypekindmap.dart';
 import '../strings.dart' as strings;
+import 'config.dart';
 import 'config_types.dart';
+import 'public_ast.dart' as public_ast;
 import 'utils.dart';
 
 Map<String, LibraryImport> libraryImportsExtractor(
@@ -52,18 +53,6 @@ void loadImportedTypes(
   }
 }
 
-YamlMap loadSymbolFile(
-  String symbolFilePath,
-  String? configFileName,
-  PackageConfig? packageConfig,
-) {
-  final path = symbolFilePath.startsWith('package:')
-      ? packageConfig!.resolve(Uri.parse(symbolFilePath))!.toFilePath()
-      : normalizePath(symbolFilePath, configFileName);
-
-  return loadYaml(File(path).readAsStringSync()) as YamlMap;
-}
-
 Map<String, ImportedType> symbolFileImportExtractor(
   Logger logger,
   List<String> yamlConfig,
@@ -71,48 +60,161 @@ Map<String, ImportedType> symbolFileImportExtractor(
   String? configFileName,
   PackageConfig? packageConfig,
 ) {
-  final resultMap = <String, ImportedType>{};
-  for (final item in yamlConfig) {
-    String symbolFilePath;
-    symbolFilePath = item;
-    final symbolFile = loadSymbolFile(
-      symbolFilePath,
-      configFileName,
-      packageConfig,
-    );
-    final formatVersion = symbolFile[strings.formatVersion] as String;
-    if (formatVersion.split('.')[0] !=
-        strings.symbolFileFormatVersion.split('.')[0]) {
-      logger.severe(
-        'Incompatible format versions for file $symbolFilePath: '
+  final uris = yamlConfig.map((item) {
+    if (item.startsWith('package:')) {
+      return Uri.parse(item);
+    }
+    return Uri.file(normalizePath(item, configFileName));
+  });
+  try {
+    return _loadSymbolFiles(uris, packageConfig, libraryImports);
+  } on FormatException catch (e) {
+    logger.severe(e.message);
+    exit(1);
+  }
+}
+
+Map<String, ImportedType> _loadSymbolFiles(
+  Iterable<Uri> symbolFiles,
+  PackageConfig? packageConfig,
+  Map<String, LibraryImport> libraryImports,
+) {
+  final uniqueNamer = Namer({
+    ...libraryImports.keys,
+    strings.defaultSymbolFileImportPrefix,
+  });
+  for (final l in libraryImports.values) {
+    uniqueNamer.markUsed(l.name);
+  }
+  final usrTypeMappings = <String, ImportedType>{};
+
+  for (final uri in symbolFiles) {
+    final File file;
+    if (uri.isScheme('package')) {
+      if (packageConfig == null) {
+        throw ArgumentError(
+          'packageConfig is required to resolve package: URIs.',
+        );
+      }
+      final resolved = packageConfig.resolve(uri);
+      if (resolved == null) {
+        throw FormatException('Unable to resolve package URI: $uri');
+      }
+      file = File.fromUri(resolved);
+    } else if (uri.isScheme('file') || !uri.hasScheme) {
+      file = File.fromUri(uri);
+    } else {
+      throw FormatException('Unsupported URI scheme: ${uri.scheme}');
+    }
+
+    final yamlContent = file.readAsStringSync();
+    final Object? yamlMap;
+    try {
+      yamlMap = loadYaml(yamlContent);
+    } catch (e) {
+      throw FormatException('Failed to parse YAML file $uri: $e');
+    }
+    if (yamlMap is! YamlMap) {
+      throw FormatException('Symbol file $uri is not a valid YAML map.');
+    }
+
+    final formatVersion = yamlMap[strings.formatVersion];
+    if (formatVersion is! String ||
+        formatVersion.split('.')[0] !=
+            strings.symbolFileFormatVersion.split('.')[0]) {
+      throw FormatException(
+        'Incompatible format versions for file $uri: '
         '${strings.symbolFileFormatVersion}(ours), $formatVersion(theirs).',
       );
-      exit(1);
     }
-    final uniqueNamer = Namer({
-      ...libraryImports.keys,
-      strings.defaultSymbolFileImportPrefix,
-    });
-    final files = symbolFile[strings.files] as YamlMap;
-    for (final file in files.keys) {
-      final existingImports = libraryImports.values.where(
-        (element) => element.importPath(false) == file,
+
+    final files = yamlMap[strings.files];
+    if (files is! YamlMap) {
+      throw FormatException(
+        'Symbol file $uri "${strings.files}" is not a valid YAML map.',
       );
-      if (existingImports.isEmpty) {
+    }
+    for (final file in files.keys) {
+      var libraryImport = libraryImports.values
+          .where((element) => element.importPath(false) == file)
+          .firstOrNull;
+      if (libraryImport == null) {
         final name = uniqueNamer.add(
           strings.defaultSymbolFileImportPrefix,
           SymbolKind.lib,
         );
-        libraryImports[name] = LibraryImport(name, file as String);
+        libraryImport = LibraryImport(name, file as String);
+        libraryImports[name] = libraryImport;
       }
-      final libraryImport = libraryImports.values.firstWhere(
-        (element) => element.importPath(false) == file,
-      );
-      loadImportedTypes(files[file] as YamlMap, resultMap, libraryImport);
+      loadImportedTypes(files[file] as YamlMap, usrTypeMappings, libraryImport);
     }
   }
-  return resultMap;
+
+  return usrTypeMappings;
 }
+
+/// Returns a function suitable for use as [FfiGenerator.importType] that
+/// imports declarations defined in the given [symbolFiles].
+///
+/// The [symbolFiles] can be `file:` URIs or `package:` URIs. [packageConfig]
+/// must be provided if any of the [symbolFiles] are `package:` URIs.
+///
+/// If multiple files contain the same symbol, later elements of [symbolFiles]
+/// will take precedence.
+///
+/// Example:
+///
+/// <!-- file://./../../../tool/snippets/symbol_files_snippet.dart#import_from_symbol_files -->
+/// ```dart
+/// final config = FfiGenerator(
+///   importType: importFromSymbolFiles([
+///     Uri.file('path/to/symbols1.yaml'),
+///     Uri.parse('package:other_pkg/symbols2.yaml'),
+///   ], packageConfig: packageConfig),
+///   output: Output(
+///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+///   ),
+///   visitors: [Visitor(func: (node) => node.isIncluded = true)],
+/// );
+/// ```
+public_ast.ImportedType? Function(Declaration) importFromSymbolFiles(
+  Iterable<Uri> symbolFiles, {
+  PackageConfig? packageConfig,
+}) {
+  final typeMap = _loadSymbolFiles(symbolFiles, packageConfig, {});
+  return (Declaration decl) {
+    if (decl.usr.isNotEmpty) {
+      final internal = typeMap[decl.usr];
+      if (internal != null) {
+        return internal.toPublic;
+      }
+    }
+    return null;
+  };
+}
+
+/// Returns a function suitable for use as [FfiGenerator.importType] that
+/// imports declarations defined in the given [symbolFile].
+///
+/// The [symbolFile] can be a `file:` URI or `package:` URI. [packageConfig]
+/// must be provided if the [symbolFile] is a `package:` URI.
+///
+/// Example:
+///
+/// <!-- file://./../../../tool/snippets/symbol_files_snippet.dart#import_from_symbol_file -->
+/// ```dart
+/// final config = FfiGenerator(
+///   importType: importFromSymbolFile(Uri.file('path/to/symbols.yaml')),
+///   output: Output(
+///     dart: DartOutput(path: Uri.file('lib/bindings.g.dart')),
+///   ),
+///   visitors: [Visitor(func: (node) => node.isIncluded = true)],
+/// );
+/// ```
+public_ast.ImportedType? Function(Declaration) importFromSymbolFile(
+  Uri symbolFile, {
+  PackageConfig? packageConfig,
+}) => importFromSymbolFiles([symbolFile], packageConfig: packageConfig);
 
 Map<String, List<String>> typeMapExtractor(Map<dynamic, dynamic>? yamlConfig) {
   // Key - type_name, Value - [lib, cType, dartType].
@@ -184,7 +286,7 @@ String makePostfixFromRawVarArgType(List<String> rawVarArgType) {
 
 Type makeTypeFromRawVarArgType(
   String rawVarArgType,
-  ImportedType? Function(Declaration declaration) importType,
+  public_ast.ImportedType? Function(Declaration declaration) importType,
 ) {
   final trimmed = rawVarArgType.trim();
   if (trimmed.isEmpty) {
@@ -216,7 +318,7 @@ Type makeTypeFromRawVarArgType(
 
 Type makeBaseTypeFromRawVarArgType(
   String rawBaseType,
-  ImportedType? Function(Declaration declaration) importType,
+  public_ast.ImportedType? Function(Declaration declaration) importType,
 ) {
   final typeStringRegexp = RegExp(r'^[a-zA-Z0-9_ \.]+$');
   if (!typeStringRegexp.hasMatch(rawBaseType)) {
@@ -224,7 +326,7 @@ Type makeBaseTypeFromRawVarArgType(
   }
   if (importType.call(Declaration(usr: '', originalName: rawBaseType))
       case final imported?) {
-    return imported;
+    return ImportedType.fromPublic(imported);
   } else if (cxTypeKindToImportedTypes[rawBaseType] case final type?) {
     return type;
   } else if (supportedTypedefToImportedType[rawBaseType] case final type?) {
@@ -269,7 +371,7 @@ List<String> compilerOptsToList(String compilerOpts) {
   _cmdlineArgMatcher.allMatches(compilerOpts).forEach((element) {
     var match = element.group(0);
     if (match != null) {
-      if (quiver.matchesFull(_quoteMatcher, match)) {
+      if (matchesFull(_quoteMatcher, match)) {
         match = _quoteMatcher.allMatches(match).first.group(1)!;
       }
       list.add(match);
@@ -293,7 +395,7 @@ YamlHeaders headersExtractor(
   String? configFilename,
 ) {
   final entryPoints = <String>[];
-  final includeGlobs = <quiver.Glob>[];
+  final includeGlobs = <RegExp>[];
   for (final key in yamlConfig.keys) {
     if (key == strings.entryPoints) {
       for (final h in yamlConfig[key]!) {
@@ -319,7 +421,7 @@ YamlHeaders headersExtractor(
     if (key == strings.includeDirectives) {
       for (final h in yamlConfig[key]!) {
         final headerGlob = normalizePath(substituteVars(h), configFilename);
-        includeGlobs.add(quiver.Glob(headerGlob));
+        includeGlobs.add(globToRegExp(headerGlob));
       }
     }
   }
@@ -535,7 +637,7 @@ SymbolFile symbolFileOutputExtractor(
 ///
 /// E.g `abc` is a full name, `abc.*` is not.
 bool isFullDeclarationName(String str) =>
-    quiver.matchesFull(RegExp('[a-zA-Z_0-9]*'), str);
+    matchesFull(RegExp('[a-zA-Z_0-9]*'), str);
 
 YamlIncluder extractIncluderFromYaml(Map<dynamic, dynamic> yamlMap) {
   final includeMatchers = <RegExp>[],

@@ -13,6 +13,32 @@
         "target_ndk_api"
       ]
     },
+    "AppleVersion": {
+      "description": "An Apple deployment version with all three numeric components required, each between 0 and 2147483647. API defaults for minor and patch are serialized as zero.",
+      "type": "object",
+      "properties": {
+        "major": {
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": 0
+        },
+        "minor": {
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": 0
+        },
+        "patch": {
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "major",
+        "minor",
+        "patch"
+      ]
+    },
     "Architecture": {
       "type": "string",
       "anyOf": [
@@ -114,9 +140,6 @@
         "android": {
           "$ref": "#/definitions/AndroidCodeConfig"
         },
-        "c_compiler": {
-          "$ref": "#/definitions/CCompilerConfig"
-        },
         "ios": {
           "$ref": "#/definitions/IOSCodeConfig"
         },
@@ -128,20 +151,15 @@
         },
         "sanitizer": {
           "$ref": "#/definitions/Sanitizer"
-        },
-        "target_architecture": {
-          "$ref": "#/definitions/Architecture"
-        },
-        "target_os": {
-          "$ref": "#/definitions/OS"
         }
       },
       "required": [
-        "link_mode_preference",
-        "target_architecture",
-        "target_os"
+        "link_mode_preference"
       ],
       "allOf": [
+        {
+          "$ref": "#/definitions/CodeConfigBase"
+        },
         {
           "if": {
             "properties": {
@@ -160,20 +178,6 @@
           "if": {
             "properties": {
               "target_os": {
-                "const": "ios"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "ios"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "target_os": {
                 "const": "macos"
               }
             }
@@ -181,6 +185,43 @@
           "then": {
             "required": [
               "macos"
+            ]
+          }
+        }
+      ]
+    },
+    "CodeConfigBase": {
+      "type": "object",
+      "properties": {
+        "c_compiler": {
+          "$ref": "#/definitions/CCompilerConfig"
+        },
+        "ios": {
+          "$ref": "#/definitions/IOSCodeConfigBase"
+        },
+        "target_architecture": {
+          "$ref": "#/definitions/Architecture"
+        },
+        "target_os": {
+          "$ref": "#/definitions/OS"
+        }
+      },
+      "required": [
+        "target_architecture",
+        "target_os"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target_os": {
+                "const": "ios"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ios"
             ]
           }
         },
@@ -220,19 +261,113 @@
         }
       }
     },
+    "DoctorCCompilerStatus": {
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "not_provided",
+            "provided",
+            "provided_at_build"
+          ]
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "DoctorCodeConfig": {
+      "type": "object",
+      "properties": {
+        "c_compiler_status": {
+          "$ref": "#/definitions/DoctorCCompilerStatus"
+        },
+        "ios": {
+          "$ref": "#/definitions/DoctorIOSCodeConfig"
+        }
+      },
+      "required": [
+        "c_compiler_status"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/CodeConfigBase"
+        },
+        {
+          "if": {
+            "properties": {
+              "c_compiler_status": {
+                "const": "provided"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "c_compiler"
+            ]
+          }
+        }
+      ]
+    },
+    "DoctorConfig": {
+      "type": "object",
+      "properties": {
+        "extensions": {
+          "$ref": "#/definitions/DoctorConfigExtensions"
+        }
+      }
+    },
+    "DoctorConfigExtensions": {
+      "type": "object",
+      "properties": {
+        "code_assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorCodeConfig"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "DoctorIOSCodeConfig": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/IOSCodeConfigBase"
+        }
+      ]
+    },
     "IOSCodeConfig": {
+      "type": "object",
+      "properties": {
+        "deployment_version": {
+          "$ref": "#/definitions/AppleVersion",
+          "description": "The lowest compatible Apple deployment version. All three numeric components are required. This version takes precedence over target_version."
+        },
+        "target_version": {
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "target_version"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/definitions/IOSCodeConfigBase"
+        }
+      ]
+    },
+    "IOSCodeConfigBase": {
       "type": "object",
       "properties": {
         "target_sdk": {
           "type": "string"
-        },
-        "target_version": {
-          "type": "integer"
         }
       },
       "required": [
-        "target_sdk",
-        "target_version"
+        "target_sdk"
       ]
     },
     "LinkMode": {
@@ -282,8 +417,14 @@
     "MacOSCodeConfig": {
       "type": "object",
       "properties": {
+        "deployment_version": {
+          "$ref": "#/definitions/AppleVersion",
+          "description": "The lowest compatible Apple deployment version. All three numeric components are required. This version takes precedence over target_version."
+        },
         "target_version": {
-          "type": "integer"
+          "type": "integer",
+          "maximum": 2147483647,
+          "minimum": 0
         }
       },
       "required": [

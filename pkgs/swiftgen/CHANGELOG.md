@@ -1,3 +1,24 @@
+## 0.3.0-wip
+
+- **Breaking change**: Replaced `FfiGeneratorOptions.objectiveC` with
+  `FfiGeneratorOptions.externalVersions`.
+- **Breaking**: Replace `SwiftGenerator.include` with opt-in `visitors` and
+  re-export `swift2objc`'s public AST and `Visitor` API.
+- Automatically include `swift2objc`-generated wrappers in `ffigen` and make
+  `SwiftGenerator.ffigen` optional (defaulting to
+  `const FfiGeneratorOptions()`).
+- Fix `SwiftGenerator` to only apply `output.module` to module-owned Swift
+  interfaces and protocols, instead of stamping it onto imported Apple SDK
+  classes and protocols.
+- Fix `SwiftGenerator` to forward `target` (`target`, `sdk`, and
+  `enableModules: true`) to `ffigen`'s `ObjectiveC` configuration so non-macOS
+  targets (such as iOS frameworks like `UIKit`) work (#3932).
+- Bump `ffigen` dependency to `^24.0.0-wip`.
+
+## 0.2.0
+
+- Bump ffigen and swift2objc versions.
+
 ## 0.1.3
 
 - Bump ffigen, objective_c, and swift2objc versions.

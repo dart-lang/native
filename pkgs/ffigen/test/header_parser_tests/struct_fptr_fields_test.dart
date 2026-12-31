@@ -33,9 +33,9 @@ ${strings.headers}:
       );
     });
 
-    test('Expected bindings', () {
+    test('Expected bindings', () async {
       final context = testContext();
-      matchLibraryWithExpected(
+      await matchLibraryWithExpected(
         context,
         actual,
         'header_parser_struct_fptr_fields_output.dart',
@@ -43,7 +43,7 @@ ${strings.headers}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_struct_fptr_fields_bindings.dart',
+          '_expected_struct_fptr_fields_bindings.g.dart',
         ],
       );
     });

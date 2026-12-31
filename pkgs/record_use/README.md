@@ -1,3 +1,8 @@
+[![package:record_use](https://github.com/dart-lang/native/actions/workflows/native.yaml/badge.svg)](https://github.com/dart-lang/native/actions/workflows/native.yaml)
+[![Coverage Status](https://codecov.io/gh/dart-lang/native/branch/main/graph/badge.svg?component=record_use)](https://app.codecov.io/gh/dart-lang/native)
+[![pub package](https://img.shields.io/pub/v/record_use.svg)](https://pub.dev/packages/record_use)
+[![package publisher](https://img.shields.io/pub/publisher/record_use.svg)](https://pub.dev/packages/record_use/publisher)
+
 Dart API to access `@RecordUse()` recorded usages in link hooks.
 
 During compilation, usages of declarations annotated with `@RecordUse()` in
@@ -6,12 +11,11 @@ to post-compile steps (such as link hooks). Usages in unreachable code are not
 recorded.
 
 - If placed on a statically resolved function or member (such as a top-level
-  function, static method, non-redirecting factory constructor, getter,
-  setter, operator, extension method, or extension type method), all calls
-  to or tear-offs of that member in reachable code will be recorded, along
-  with arguments passed to the call as far as they can be evaluated as
-  constant expressions at compile time. Generative constructors and
-  redirecting factory constructors cannot be annotated directly.
+  function, static method, getter, setter, operator, extension method, or
+  extension type method), all calls to or tear-offs of that member in reachable
+  code will be recorded, along with arguments passed to the call as far as they
+  can be evaluated as constant expressions at compile time. Constructors (both
+  generative and factory) cannot be annotated directly.
 - If placed on a `final class` or `enum`:
   - For a `final class`: any constant instance of the class (including instances
     created via `const` redirecting factory constructors), any non-const

@@ -4,7 +4,7 @@
 
 import 'dart:ffi';
 
-import 'objective_c_bindings_generated.dart';
+import 'objective_c_bindings.g.dart';
 
 extension Observed on NSObject {
   /// Registers the [Observer] to receive KVO notifications for the key path
@@ -44,5 +44,7 @@ class Observation {
   /// Stops the [Observer] object from receiving change notifications.
   void remove() => _observation.remove();
 
+  /// The raw pointer to the underlying Objective-C observer object, for
+  /// debugging and testing.
   Pointer<Void> get debugObserver => _observation.debugObserver();
 }

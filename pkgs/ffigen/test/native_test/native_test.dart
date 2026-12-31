@@ -9,22 +9,22 @@ import 'package:ffigen/src/header_parser.dart' show parse;
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 import '../test_utils.dart';
-import '_expected_native_test_bindings.dart';
+import '_expected_native_test_bindings.g.dart';
+import 'native_test_config.dart' as native_test_config;
 
 void main() {
   group('native_test', () {
-    test('generate_bindings', () {
-      final context = testContext(
-        testConfigFromPath(
-          path.join(packagePathForTests, 'test', 'native_test', 'config.yaml'),
-        ),
+    test('generate_bindings', () async {
+      final config = native_test_config.getConfig(
+        Uri.file(path.join(packagePathForTests, '')),
       );
+      final context = testContext(config);
 
-      matchLibraryWithExpected(
+      await matchLibraryWithExpected(
         context,
         parse(context),
         'native_test_bindings.dart',
-        ['test', 'native_test', '_expected_native_test_bindings.dart'],
+        ['test', 'native_test', '_expected_native_test_bindings.g.dart'],
       );
     });
 
@@ -156,6 +156,13 @@ void main() {
       expect(enum1, isA<Enum1>());
       expect(enum1.value, isA<int>());
       expect(result, enum1);
+    });
+
+    test('Enum1 fromValue and fromValueOrNull', () {
+      expect(Enum1.fromValue(1), Enum1.enum1Value2);
+      expect(Enum1.fromValueOrNull(1), Enum1.enum1Value2);
+      expect(Enum1.fromValueOrNull(42), isNull);
+      expect(() => Enum1.fromValue(42), throwsArgumentError);
     });
 
     test('Enum2 is a Dart integer', () {

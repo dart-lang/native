@@ -7,7 +7,7 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 
 import 'internal.dart' as objc;
-import 'runtime_bindings_generated.dart' as r;
+import 'runtime_bindings.g.dart' as r;
 
 extension StringToSelector on String {
   /// Returns an Objective-C selector (aka `SEL`) for this [String].
@@ -20,7 +20,7 @@ extension StringToSelector on String {
 extension SelectorToString on Pointer<r.ObjCSelector> {
   /// Returns the string that this Objective-C selector represents.
   ///
-  /// This is equivalent to the Objective-C `NSSelectorFromString` function.
+  /// This is equivalent to the Objective-C `NSStringFromSelector` function.
   String toDartString() => r.getName(this).cast<Utf8>().toDartString();
 }
 

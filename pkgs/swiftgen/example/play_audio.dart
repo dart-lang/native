@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:objective_c/objective_c.dart';
 
-import 'avf_audio_bindings.dart';
+import 'avf_audio_bindings.g.dart';
 
 const _dylibPath =
     '/System/Library/Frameworks/AVFAudio.framework/Versions/Current/AVFAudio';

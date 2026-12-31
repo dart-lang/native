@@ -1,3 +1,19 @@
+## 1.1.2-wip
+
+## 1.1.1
+
+- Remove deprecated `package` attribute from Android `AndroidManifest.xml` to
+  fix AGP 9.3 warnings.
+
+## 1.1.0
+
+- Bump `package:jni` dependency to 1.2.1.
+
+## 1.0.4+1
+
+- Update Groovy Gradle property assignments to silence a warning.
+- Documentation updates.
+
 ## 1.0.3
 
 - Bump Kotlin version in examples.

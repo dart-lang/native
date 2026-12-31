@@ -5,7 +5,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:jni/jni.dart';
 import 'package:path/path.dart';
 import 'package:pdfbox_plugin/pdfbox_plugin.dart';
@@ -13,7 +13,7 @@ import 'package:pdfbox_plugin/pdfbox_plugin.dart';
 Stream<String> files(String dir) => Directory(dir).list().map((e) => e.path);
 
 const jarError = 'No JAR files were found.\n'
-    'Run `dart run jnigen:download_maven_jars --config jnigen.yaml` '
+    'Run `dart run tool/jnigen.dart` '
     'in plugin directory.\n'
     'Alternatively, regenerate JNI bindings in plugin directory, which will '
     'automatically download the JAR files.';

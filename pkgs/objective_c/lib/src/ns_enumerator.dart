@@ -3,7 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'internal.dart';
-import 'objective_c_bindings_generated.dart';
+import 'objective_c_bindings.g.dart';
 
 class _NSEnumeratorAdapter implements Iterator<ObjCObject> {
   final NSEnumerator enumerator;

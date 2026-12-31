@@ -30,9 +30,9 @@ ${strings.comments}:
       );
     });
 
-    test('Expected bindings', () {
+    test('Expected bindings', () async {
       final context = testContext();
-      matchLibraryWithExpected(
+      await matchLibraryWithExpected(
         context,
         actual,
         'header_parser_comment_markup_test_output.dart',
@@ -40,7 +40,7 @@ ${strings.comments}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_comment_markup_bindings.dart',
+          '_expected_comment_markup_bindings.g.dart',
         ],
       );
     });

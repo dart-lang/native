@@ -1,7 +1,35 @@
-## 1.0.0-wip
+## 1.1.3-wip
 
+- Pass a Gradle `--init-script` instead of temporarily modifying
+  `build.gradle`/`build.gradle.kts` (#684).
 - Expose editable documentation on the visitor API for classes, methods,
   fields, and parameters.
+
+## 1.1.2
+
+- Use the `flutter` associated with the `dart` that's invoking JNIgen.
+
+## 1.1.1
+
+- Bump `package:jni` version to `1.2.1`.
+
+## 1.1.0
+
+- Add `dumpApi` utility and `ApiDumperVisitor` to dump parsed Java AST.
+- Emit defensive null checks on instance method receiver objects before
+  crossing into JNI.
+- Bump required `package:jni` version to `1.2`.
+
+## 1.0.1
+
+- The YAML configuration format is deprecated and will be removed in a future release.
+- Report an empty entry under `classes` in the config file as a config error
+  instead of failing with a type error.
+- Generate links to method-specific Javadocs for Maven dependencies when
+  source Javadocs are unavailable.
+
+## 1.0.0
+
 - **Breaking Change**: Restructured Dart `Config` API to align with
   `package:ffigen`. The YAML format has not changed.
   - Rename `Config` class to `JniGenerator`, matching FFIgen's approach.

@@ -51,7 +51,7 @@ class TestGenerator {
     objWrapperFile = path.join(tempDir, '${name}_wrapper.o');
     objObjCFile = path.join(tempDir, '${name}_output_m.o');
     dylibFile = path.join(tempDir, '$name.dylib');
-    actualOutputFile = path.join(testDir, '${name}_bindings.dart');
+    actualOutputFile = path.join(testDir, '${name}_bindings.g.dart');
   }
 
   Future<void> generateBindings([Target? target]) async =>
@@ -64,6 +64,15 @@ class TestGenerator {
                   files: [Uri.file(inputFile)],
                   tempModuleName: name,
                 ),
+        ],
+        visitors: [
+          Visitor(
+            classDecl: (node) {
+              if (node.name.startsWith('Test')) {
+                node.isIncluded = true;
+              }
+            },
+          ),
         ],
         output: Output(
           swiftWrapperFile: isObjCCompatible
@@ -80,22 +89,24 @@ class TestGenerator {
 // coverage:ignore-file
 ''',
         ),
-        ffigen: FfiGeneratorOptions(
-          visitors: [
-            fg.Visitor(
-              objCInterface: (node) {
-                if (node.name.startsWith('Test')) {
-                  node.isIncluded = true;
-                }
-              },
-              objCProtocol: (node) {
-                if (node.name.startsWith('Test')) {
-                  node.isIncluded = true;
-                }
-              },
-            ),
-          ],
-        ),
+        ffigen: isObjCCompatible
+            ? FfiGeneratorOptions(
+                visitors: [
+                  fg.Visitor(
+                    objCInterface: (node) {
+                      if (node.name.startsWith('Test')) {
+                        node.isIncluded = true;
+                      }
+                    },
+                    objCProtocol: (node) {
+                      if (node.name.startsWith('Test')) {
+                        node.isIncluded = true;
+                      }
+                    },
+                  ),
+                ],
+              )
+            : const FfiGeneratorOptions(),
       ).generate(
         logger: Logger.root..level = Level.SEVERE,
         tempDirectory: Uri.directory(tempDir),

@@ -26,8 +26,6 @@ void main() async {
       final packageLayout = await PackageLayout.fromWorkingDirectory(
         const LocalFileSystem(),
         packageUri,
-        packageName,
-        includeDevDependencies: false,
       );
       final buildRunner = NativeAssetsBuildRunner(
         logger: logger,
@@ -42,13 +40,25 @@ void main() async {
         targetArchitecture: Architecture.current,
         targetOS: OS.current,
         macOS: targetOS == OS.macOS
-            ? MacOSCodeConfig(targetVersion: defaultMacOSVersion)
+            ? MacOSCodeConfig(
+                deploymentVersion: AppleVersion(defaultMacOSVersion),
+              )
             : null,
         linkModePreference: LinkModePreference.dynamic,
       );
 
-      await buildRunner.build(extensions: [extension], linkingEnabled: false);
-      await buildRunner.build(extensions: [extension], linkingEnabled: false);
+      await buildRunner.build(
+        extensions: [extension],
+        linkingEnabled: false,
+        runPackageName: packageName,
+        includeDevDependencies: false,
+      );
+      await buildRunner.build(
+        extensions: [extension],
+        linkingEnabled: false,
+        runPackageName: packageName,
+        includeDevDependencies: false,
+      );
     });
   });
 }

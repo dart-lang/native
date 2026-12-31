@@ -15,7 +15,7 @@ import 'package:objective_c/objective_c.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 import '../test_utils.dart';
-import 'isolate_test_bindings.dart';
+import 'isolate_test_bindings.g.dart';
 import 'util.dart';
 
 void main() {
@@ -198,7 +198,7 @@ void main() {
         doGC();
         expect(sendableTracker.isAlive, false);
       });
-    });
+    }, skip: !canDoGC);
 
     test('Use after release and double release', () async {
       final sendable = Sendable();

@@ -39,9 +39,9 @@ ${strings.functions}:
         ),
       );
     });
-    test('Expected Bindings', () {
+    test('Expected Bindings', () async {
       final context = testContext();
-      matchLibraryWithExpected(
+      await matchLibraryWithExpected(
         context,
         actual,
         'header_parser_functions_test_output.dart',
@@ -49,7 +49,7 @@ ${strings.functions}:
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_functions_bindings.dart',
+          '_expected_functions_bindings.g.dart',
         ],
       );
     });

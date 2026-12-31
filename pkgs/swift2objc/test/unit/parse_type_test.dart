@@ -5,15 +5,12 @@
 import 'dart:convert';
 
 import 'package:logging/logging.dart';
-import 'package:swift2objc/src/ast/_core/interfaces/declaration.dart';
-import 'package:swift2objc/src/ast/_core/shared/referred_type.dart';
-import 'package:swift2objc/src/ast/declarations/built_in/built_in_declaration.dart';
-import 'package:swift2objc/src/ast/declarations/compounds/class_declaration.dart';
+import 'package:swift2objc/src/ast/ast.dart';
 import 'package:swift2objc/src/context.dart';
-import 'package:swift2objc/src/parser/_core/json.dart';
-import 'package:swift2objc/src/parser/_core/parsed_symbolgraph.dart';
-import 'package:swift2objc/src/parser/_core/token_list.dart';
-import 'package:swift2objc/src/parser/parsers/parse_type.dart';
+import 'package:swift2objc/src/parser/json.dart';
+import 'package:swift2objc/src/parser/parse_type.dart';
+import 'package:swift2objc/src/parser/parsed_symbolgraph.dart';
+import 'package:swift2objc/src/parser/token_list.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -127,6 +124,138 @@ void main() {
 
     expect(type.sameAs(InoutType(classFoo.asDeclaredType)), isTrue);
     expect(remaining.length, 0);
+  });
+
+  test('Borrowing and consuming simple types', () {
+    for (final keyword in ['borrowing', 'consuming']) {
+      for (final (typeJson, expectedType) in [
+        (
+          '{"kind": "typeIdentifier", "spelling": "Int", '
+              '"preciseIdentifier": "s:Si"}',
+          intType,
+        ),
+        (
+          '{"kind": "typeIdentifier", "spelling": "Foo", '
+              '"preciseIdentifier": "Foo"}',
+          classFoo.asDeclaredType,
+        ),
+        ('{"kind": "typeIdentifier", "spelling": "Self"}', selfType),
+      ]) {
+        final fragments = Json(
+          jsonDecode('''
+          [
+            {"kind": "keyword", "spelling": "$keyword"},
+            {"kind": "text", "spelling": " "},
+            $typeJson
+          ]
+          '''),
+        );
+
+        final (type, remaining) = parseType(
+          context,
+          parsedSymbols,
+          TokenList(fragments),
+        );
+
+        expect(type.sameAs(expectedType), isTrue);
+        expect(remaining.length, 0);
+      }
+    }
+  });
+
+  test('Borrowing and consuming compound types', () {
+    final optionalFragments = Json(
+      jsonDecode('''
+      [
+        {"kind": "keyword", "spelling": "borrowing"},
+        {"kind": "text", "spelling": " "},
+        {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+        {"kind": "text", "spelling": "?"},
+        {"kind": "text", "spelling": ","}
+      ]
+      '''),
+    );
+
+    final (optionalType, optionalRemaining) = parseType(
+      context,
+      parsedSymbols,
+      TokenList(optionalFragments),
+    );
+    expect(optionalType.sameAs(OptionalType(classFoo.asDeclaredType)), isTrue);
+    expect(optionalRemaining.length, 1);
+
+    final tupleFragments = Json(
+      jsonDecode('''
+      [
+        {"kind": "keyword", "spelling": "consuming"},
+        {"kind": "text", "spelling": " "},
+        {"kind": "text", "spelling": "("},
+        {"kind": "typeIdentifier", "spelling": "Int", "preciseIdentifier": "s:Si"},
+        {"kind": "text", "spelling": ", "},
+        {"kind": "typeIdentifier", "spelling": "Foo", "preciseIdentifier": "Foo"},
+        {"kind": "text", "spelling": ")"}
+      ]
+      '''),
+    );
+
+    final (tupleType, tupleRemaining) = parseType(
+      context,
+      parsedSymbols,
+      TokenList(tupleFragments),
+    );
+    expect(
+      tupleType.sameAs(
+        TupleType([
+          TupleElement(type: intType),
+          TupleElement(type: classFoo.asDeclaredType),
+        ]),
+      ),
+      isTrue,
+    );
+    expect(tupleRemaining.length, 0);
+  });
+
+  test('Borrowing without separating space token', () {
+    final fragments = Json(
+      jsonDecode('''
+      [
+        {"kind": "keyword", "spelling": "borrowing"},
+        {"kind": "typeIdentifier", "spelling": "Int", "preciseIdentifier": "s:Si"}
+      ]
+      '''),
+    );
+
+    final (type, remaining) = parseType(
+      context,
+      parsedSymbols,
+      TokenList(fragments),
+    );
+
+    expect(type.sameAs(intType), isTrue);
+    expect(remaining.length, 0);
+  });
+
+  test('Malformed trailing modifier keyword throws Exception', () {
+    for (final keyword in ['inout', 'borrowing', 'consuming']) {
+      final noSpace = Json(
+        jsonDecode('[{"kind": "keyword", "spelling": "$keyword"}]'),
+      );
+      expect(
+        () => parseType(context, parsedSymbols, TokenList(noSpace)),
+        throwsA(isA<Exception>()),
+      );
+
+      final withSpace = Json(
+        jsonDecode(
+          '[{"kind": "keyword", "spelling": "$keyword"}, '
+          '{"kind": "text", "spelling": " "}]',
+        ),
+      );
+      expect(
+        () => parseType(context, parsedSymbols, TokenList(withSpace)),
+        throwsA(isA<Exception>()),
+      );
+    }
   });
 
   test('Empty tuple', () {

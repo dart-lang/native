@@ -5,7 +5,8 @@
 import 'config.dart';
 import 'hooks/syntax.g.dart';
 
-/// The user-defines for [HookInputBuilder.setupShared].
+/// The user-defines for [HookInputBuilder.setupShared] and
+/// [DoctorInputBuilder.setupDoctor].
 ///
 /// Currently only holds [workspacePubspec]. (In the future this class will also
 /// take command-line arguments and a working directory for the command-line
@@ -17,9 +18,11 @@ final class PackageUserDefines {
   /// Creates a [PackageUserDefines].
   PackageUserDefines({required this.workspacePubspec});
 
+  // coverage:ignore-start
   @override
   String toString() =>
       'PackageUserDefines(workspacePubspec: $workspacePubspec)';
+  // coverage:ignore-end
 }
 
 /// Extension methods for [PackageUserDefines] to convert to and from syntax
@@ -55,9 +58,11 @@ final class PackageUserDefinesSource {
   /// Creates a [PackageUserDefinesSource].
   PackageUserDefinesSource({required this.defines, required this.basePath});
 
+  // coverage:ignore-start
   @override
   String toString() =>
       'PackageUserDefinesSource(defines: $defines, basePath: $basePath)';
+  // coverage:ignore-end
 }
 
 /// Extension methods for [PackageUserDefinesSource] to convert to and from

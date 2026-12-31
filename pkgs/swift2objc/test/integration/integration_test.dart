@@ -12,6 +12,9 @@
 // dart test/integration/integration_test.dart --regen nested_types
 // dart test/integration/integration_test.dart nested_types structs_and_methods
 
+@TestOn('mac-os')
+library;
+
 import 'dart:io';
 
 import 'package:args/args.dart';
@@ -72,6 +75,15 @@ void main([List<String>? args]) {
           outputFile: Uri.file(actualOutputFile),
           tempDir: Directory(tempDir).uri,
           preamble: '// Test preamble text',
+          visitors: [
+            Visitor(
+              classDecl: (c) => c.isIncluded = true,
+              struct: (s) => s.isIncluded = true,
+              enumClass: (e) => e.isIncluded = true,
+              func: (f) => f.isIncluded = true,
+              global: (g) => g.isIncluded = true,
+            ),
+          ],
         ).generate(logger: Logger.root);
 
         final actualOutput = await File(actualOutputFile).readAsString();

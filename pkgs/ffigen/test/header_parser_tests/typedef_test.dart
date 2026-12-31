@@ -47,9 +47,9 @@ ${strings.preamble}: |
       );
     });
 
-    test('Expected Bindings', () {
+    test('Expected Bindings', () async {
       final context = testContext();
-      matchLibraryWithExpected(
+      await matchLibraryWithExpected(
         context,
         actual,
         'header_parser_typedef_test_output.dart',
@@ -57,7 +57,7 @@ ${strings.preamble}: |
           'test',
           'header_parser_tests',
           'expected_bindings',
-          '_expected_typedef_bindings.dart',
+          '_expected_typedef_bindings.g.dart',
         ],
       );
     });

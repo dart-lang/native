@@ -101,14 +101,17 @@ class PackageGraphFileSyntax extends JsonObjectSyntax {
     json.sortOnKey();
   }
 
-  int? get configVersion => _reader.get<int?>('configVersion');
+  int? get configVersion => _reader.number<int?>('configVersion', minimum: 1);
 
   set _configVersion(int? value) {
+    if (value != null && !(value >= 1)) {
+      throw ArgumentError.value(value, 'configVersion', 'Expected at least 1.');
+    }
     json.setOrRemove('configVersion', value);
   }
 
   List<String> _validateConfigVersion() =>
-      _reader.validate<int?>('configVersion');
+      _reader.validateNumber<int?>('configVersion', minimum: 1);
 
   List<GraphPackageSyntax> get packages {
     final jsonValue = _reader.list('packages');
@@ -195,24 +198,73 @@ class _JsonReader {
     ];
   }
 
-  List<T> list<T extends Object?>(String key) =>
-      _castList<T>(get<List<Object?>>(key), key);
+  T number<T extends num?>(String key, {num? minimum, num? maximum}) {
+    final value = get<T>(key);
+    final error = _numberError(value, key, minimum: minimum, maximum: maximum);
+    if (error != null) throw FormatException(error);
+    return value;
+  }
 
-  List<String> validateList<T extends Object?>(String key) {
+  List<String> validateNumber<T extends num?>(
+    String key, {
+    num? minimum,
+    num? maximum,
+  }) {
+    final errors = validate<T>(key);
+    if (errors.isNotEmpty) return errors;
+    final error = _numberError(
+      get<T>(key),
+      key,
+      minimum: minimum,
+      maximum: maximum,
+    );
+    return error == null ? [] : [error];
+  }
+
+  String? _numberError(num? value, String key, {num? minimum, num? maximum}) {
+    if (value == null ||
+        ((minimum == null || value >= minimum) &&
+            (maximum == null || value <= maximum))) {
+      return null;
+    }
+    final bounds = [
+      if (minimum != null) 'at least $minimum',
+      if (maximum != null) 'at most $maximum',
+    ].join(' and ');
+    return "Unexpected value '$value' for '${_jsonPathToString([key])}'."
+        ' Expected $bounds.';
+  }
+
+  List<T> list<T extends Object?>(String key, {int? minItems}) {
+    final value = _castList<T>(get<List<Object?>>(key), key);
+    final error = _listLengthError(value, key, minItems);
+    if (error != null) throw FormatException(error);
+    return value;
+  }
+
+  List<String> validateList<T extends Object?>(String key, {int? minItems}) {
     final listErrors = validate<List<Object?>>(key);
     if (listErrors.isNotEmpty) {
       return listErrors;
     }
-    return _validateListElements(get<List<Object?>>(key), key);
+    final list = get<List<Object?>>(key);
+    final lengthError = _listLengthError(list, key, minItems);
+    return [?lengthError, ..._validateListElements(list, key)];
   }
 
-  List<T>? optionalList<T extends Object?>(String key) =>
-      switch (get<List<Object?>?>(key)?.cast<T>()) {
-        null => null,
-        final l => _castList<T>(l, key),
-      };
+  List<T>? optionalList<T extends Object?>(String key, {int? minItems}) {
+    final rawList = get<List<Object?>?>(key);
+    if (rawList == null) return null;
+    final value = _castList<T>(rawList, key);
+    final error = _listLengthError(value, key, minItems);
+    if (error != null) throw FormatException(error);
+    return value;
+  }
 
-  List<String> validateOptionalList<T extends Object?>(String key) {
+  List<String> validateOptionalList<T extends Object?>(
+    String key, {
+    int? minItems,
+  }) {
     final listErrors = validate<List<Object?>?>(key);
     if (listErrors.isNotEmpty) {
       return listErrors;
@@ -221,7 +273,16 @@ class _JsonReader {
     if (list == null) {
       return [];
     }
-    return _validateListElements(list, key);
+    final lengthError = _listLengthError(list, key, minItems);
+    return [?lengthError, ..._validateListElements(list, key)];
+  }
+
+  String? _listLengthError(List<Object?> list, String key, int? minItems) {
+    if (minItems == null || list.length >= minItems) {
+      return null;
+    }
+    return "Unexpected length ${list.length} for '${_jsonPathToString([key])}'."
+        ' Expected at least $minItems.';
   }
 
   /// [List.cast] but with [FormatException]s.
@@ -424,14 +485,17 @@ class _JsonReader {
     return [];
   }
 
-  List<String>? optionalStringList(String key) => optionalList<String>(key);
+  List<String>? optionalStringList(String key, {int? minItems}) =>
+      optionalList<String>(key, minItems: minItems);
 
-  List<String> validateOptionalStringList(String key) =>
-      validateOptionalList<String>(key);
+  List<String> validateOptionalStringList(String key, {int? minItems}) =>
+      validateOptionalList<String>(key, minItems: minItems);
 
-  List<String> stringList(String key) => list<String>(key);
+  List<String> stringList(String key, {int? minItems}) =>
+      list<String>(key, minItems: minItems);
 
-  List<String> validateStringList(String key) => validateList<String>(key);
+  List<String> validateStringList(String key, {int? minItems}) =>
+      validateList<String>(key, minItems: minItems);
 
   Uri path$(String key) => _fileSystemPathToUri(get<String>(key));
 
@@ -445,16 +509,24 @@ class _JsonReader {
 
   List<String> validateOptionalPath(String key) => validate<String?>(key);
 
-  List<Uri>? optionalPathList(String key) {
-    final strings = optionalStringList(key);
+  List<Uri> pathList(String key, {int? minItems}) => [
+    for (final string in stringList(key, minItems: minItems))
+      _fileSystemPathToUri(string),
+  ];
+
+  List<String> validatePathList(String key, {int? minItems}) =>
+      validateStringList(key, minItems: minItems);
+
+  List<Uri>? optionalPathList(String key, {int? minItems}) {
+    final strings = optionalStringList(key, minItems: minItems);
     if (strings == null) {
       return null;
     }
     return [for (final string in strings) _fileSystemPathToUri(string)];
   }
 
-  List<String> validateOptionalPathList(String key) =>
-      validateOptionalStringList(key);
+  List<String> validateOptionalPathList(String key, {int? minItems}) =>
+      validateOptionalStringList(key, minItems: minItems);
 
   static Uri _fileSystemPathToUri(String path) {
     if (path.endsWith(Platform.pathSeparator)) {
@@ -550,8 +622,9 @@ void _checkArgumentMapKeys(Map<String, Object?>? map, {RegExp? keyPattern}) {
     if (!keyPattern.hasMatch(key)) {
       throw ArgumentError.value(
         map,
+        'map',
         "Unexpected key '$key'."
-        ' Expected a key satisfying ${keyPattern.pattern}.',
+            ' Expected a key satisfying ${keyPattern.pattern}.',
       );
     }
   }
@@ -609,8 +682,9 @@ void _checkArgumentMapStringElements(
     if (value != null && !valuePattern.hasMatch(value)) {
       throw ArgumentError.value(
         map,
+        'map',
         "Unexpected value '$value' under key '${entry.key}'."
-        ' Expected a value satisfying ${valuePattern.pattern}.',
+            ' Expected a value satisfying ${valuePattern.pattern}.',
       );
     }
   }

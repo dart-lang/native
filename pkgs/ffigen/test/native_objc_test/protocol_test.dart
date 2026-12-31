@@ -12,11 +12,12 @@ import 'dart:isolate';
 import 'package:ffi/ffi.dart';
 import 'package:objective_c/objective_c.dart' hide ObjCProtocolImpl, getClass;
 import 'package:objective_c/src/internal.dart' show getProtocol;
+import 'package:objective_c/src/runtime_bindings.g.dart' as r show getClass;
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
-import 'protocol_test_bindings.dart';
+import 'protocol_test_bindings.g.dart';
 import 'util.dart';
 
 typedef InstanceMethodBlock = ObjCBlock_NSString_ffiVoid_NSString_ffiDouble;
@@ -390,7 +391,7 @@ void main() {
           packagePathForTests,
           'test',
           'native_objc_test',
-          'protocol_test_bindings.dart',
+          'protocol_test_bindings.g.dart',
         ),
       ).readAsStringSync();
 
@@ -412,7 +413,7 @@ void main() {
 
       expect(bindings, isNot(contains('FilteredUnusedProtocol')));
       expect(bindings, isNot(contains('filteredUnusedProtocolMethod')));
-    });
+    }, skip: !Platform.isMacOS);
 
     test('Unused protocol', () {
       // Regression test for https://github.com/dart-lang/native/issues/1672.
@@ -470,7 +471,6 @@ void main() {
 
     @pragma('vm:never-inline')
     (NSObject, ReferenceTracker) blockRefCountTestInner(Arena arena) {
-      final pool = objc_autoreleasePoolPush();
       final protocolBuilder = ObjCProtocolBuilder();
 
       final block = InstanceMethodBlock.fromFunction(
@@ -484,7 +484,6 @@ void main() {
         block,
       );
       final protocol = protocolBuilder.build();
-      objc_autoreleasePoolPop(pool);
 
       // There are 2 references to the block. One owned by the Dart wrapper
       // object, and the other owned by the protocol.
@@ -589,54 +588,53 @@ void main() {
       receivePort.close();
     }, skip: !canDoGC);
 
+    Pointer<Void> getClassByName(String name) {
+      final cstr = name.toNativeUtf8();
+      final clazz = r.getClass(cstr.cast());
+      calloc.free(cstr);
+      return clazz.cast();
+    }
+
     test('class disposal, builder first', () {
-      final pool = objc_autoreleasePoolPush();
       ObjCProtocolBuilder? protocolBuilder = ObjCProtocolBuilder(
         debugName: 'Foo',
       );
 
       NSObject? protocol = protocolBuilder.build();
       final clazz = getClass(protocol);
-      expect(
-        getClassName(clazz).cast<Utf8>().toDartString(),
-        startsWith('Foo'),
-      );
-      expect(isValidClass(clazz), isTrue);
-      objc_autoreleasePoolPop(pool);
+      final className = getClassName(clazz).cast<Utf8>().toDartString();
+      expect(className, startsWith('Foo'));
+      expect(getClassByName(className), clazz);
 
       protocolBuilder = null;
       doGC();
-      expect(isValidClass(clazz), isTrue);
+      expect(getClassByName(className), clazz);
       expect(protocol, isNotNull);
 
       protocol = null;
       doGC();
-      expect(isValidClass(clazz), isFalse);
+      expect(getClassByName(className), nullptr);
     }, skip: !canDoGC);
 
     test('class disposal, instance first', () {
-      final pool = objc_autoreleasePoolPush();
       ObjCProtocolBuilder? protocolBuilder = ObjCProtocolBuilder(
         debugName: 'Foo',
       );
 
       NSObject? protocol = protocolBuilder.build();
       final clazz = getClass(protocol);
-      expect(
-        getClassName(clazz).cast<Utf8>().toDartString(),
-        startsWith('Foo'),
-      );
-      expect(isValidClass(clazz), isTrue);
-      objc_autoreleasePoolPop(pool);
+      final className = getClassName(clazz).cast<Utf8>().toDartString();
+      expect(className, startsWith('Foo'));
+      expect(getClassByName(className), clazz);
 
       protocolBuilder = null;
       doGC();
-      expect(isValidClass(clazz), isTrue);
+      expect(getClassByName(className), clazz);
       expect(protocol, isNotNull);
 
       protocol = null;
       doGC();
-      expect(isValidClass(clazz), isFalse);
+      expect(getClassByName(className), nullptr);
     }, skip: !canDoGC);
 
     test('adding more methods after build', () {

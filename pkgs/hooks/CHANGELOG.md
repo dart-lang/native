@@ -1,3 +1,12 @@
+## 2.3.0-wip
+
+- Add experimental support for `hook/doctor.dart` (`doctor`, `DoctorInput`,
+  `DoctorConfig`, `DoctorOutput`, `DoctorProtocolExtension`,
+  `DoctorValidationResult`, `DoctorValidationMessage`, `testDoctorHook`).
+- Avoid duplicate syntax validation errors for subclassed types.
+- Track header dependencies in the C build examples so header changes trigger
+  recompilation.
+
 ## 2.2.0
 
 - Add `ProtocolExtension.setupLogger`, which the hooks runner calls to provide

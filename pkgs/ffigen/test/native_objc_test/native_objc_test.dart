@@ -11,7 +11,7 @@ import 'package:objective_c/objective_c.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 import '../test_utils.dart';
-import 'native_objc_test_bindings.dart';
+import 'native_objc_test_bindings.g.dart';
 import 'util.dart';
 
 void main() {

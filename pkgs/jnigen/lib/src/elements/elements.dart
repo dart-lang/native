@@ -1000,12 +1000,11 @@ class JavaDocComment implements Element<JavaDocComment> {
   String get comment => userDefinedComment ?? originalComment;
 
   String? get deprecatedMessage =>
-      _deprecatedMessageFrom(comment) ??
-      (userDefinedComment != null
-          ? _deprecatedMessageFrom(originalComment)
-          : null);
+      _deprecatedMessageFrom(userDefinedComment) ??
+      _deprecatedMessageFrom(originalComment);
 
-  static String? _deprecatedMessageFrom(String text) {
+  static String? _deprecatedMessageFrom(String? text) {
+    if (text == null) return null;
     final lines = text.split('\n');
     final messageLines = <String>[];
     var readingDeprecatedTag = false;
