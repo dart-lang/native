@@ -437,6 +437,12 @@ List<String> computeCompilerOpts({
   String? libclangDylibPath,
 }) {
   final userOpts = config.input.compilerOptions;
+  if (config.input.appendCompilerOptions && userOpts == null) {
+    throw ArgumentError(
+      'Input.appendCompilerOptions is true, but there are no '
+      'Input.compilerOptions to append.',
+    );
+  }
   return [
     if (config.input.appendCompilerOptions || userOpts == null)
       ...defaultCompilerOpts(

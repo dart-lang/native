@@ -107,11 +107,9 @@ List<Binding> parseToBindings(Context context) {
       );
 
       if (tu == nullptr) {
-        context.logger.severe(
-          "Skipped header/file: $headerLocation, couldn't parse source.",
-        );
-        // Skip parsing this header.
-        continue;
+        final message = "Couldn't parse header/file: $headerLocation.";
+        context.logger.severe(message);
+        throw HeaderParserException(message);
       }
 
       logTuDiagnostics(tu, context, headerLocation);
@@ -123,7 +121,24 @@ List<Binding> parseToBindings(Context context) {
         'The compiler found warnings/errors in source files.',
       );
       context.logger.warning('This will likely generate invalid bindings.');
-      if (config.input.ignoreSourceErrors) {
+      if (config.input.ignoreSourceErrors &&
+          config.objectiveC == null &&
+          context.hasMissingHeaders) {
+        // Clang replaces the types declared in a missing header with `int`, so
+        // the bindings would have the wrong ABI.
+        final droppedDefaults =
+            config.input.compilerOptions != null &&
+            !config.input.appendCompilerOptions;
+        final message = [
+          'Some headers were not found. Missing headers are not ignored by '
+              'ignoreSourceErrors. Add their location to compilerOptions.',
+          if (droppedDefaults)
+            'compilerOptions replaces the default compiler options, set '
+                'appendCompilerOptions to true to keep them.',
+        ].join(' ');
+        context.logger.severe(message);
+        throw HeaderParserException(message);
+      } else if (config.input.ignoreSourceErrors) {
         context.logger.warning(
           'Ignored source errors. (User supplied --ignore-source-errors)',
         );

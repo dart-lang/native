@@ -46,6 +46,7 @@ extension FfiGenGenerator on FfiGenerator {
   /// logger that streams [Level.WARNING] to stdout and higher levels to stderr.
   Future<void> generate({Logger? logger, Uri? libclangDylib}) async {
     logger ??= createDefaultLogger();
+    _checkAssetId();
     if (visitors.isEmpty) {
       logger.severe(
         'No visitors were provided. Top-level declarations are excluded by '
@@ -112,6 +113,30 @@ extension FfiGenGenerator on FfiGenerator {
           'Finished, Symbol Output generated in '
           '${symbolFileGen.absolute.path}',
         ),
+      );
+    }
+  }
+
+  void _checkAssetId() {
+    final style = output.style;
+    if (style is! NativeExternalBindings) return;
+    final assetId = style.assetId;
+    if (assetId == null) return;
+    final uri = Uri.tryParse(assetId);
+    if (uri == null ||
+        uri.toString() != assetId ||
+        !uri.isScheme('package') ||
+        uri.hasAuthority ||
+        uri.hasAbsolutePath ||
+        uri.pathSegments.length < 2 ||
+        !RegExp(r'^[a-zA-Z_][a-zA-Z0-9_]*$').hasMatch(uri.pathSegments.first) ||
+        uri.pathSegments.contains('')) {
+      throw ArgumentError.value(
+        assetId,
+        'NativeExternalBindings.assetId',
+        'Must be a `package:<package_name>/<asset_name>` URI. Note that '
+            '`CBuilder.library` prepends `package:<package_name>/` to its '
+            '`assetName`',
       );
     }
   }

@@ -43,8 +43,8 @@ void logTuDiagnostics(
   );
   for (var i = 0; i < total; i++) {
     final diag = clang.clang_getDiagnostic(tu, i);
-    if (clang.clang_getDiagnosticSeverity(diag) >=
-        clang_types.CXDiagnosticSeverity.CXDiagnostic_Warning) {
+    final severity = clang.clang_getDiagnosticSeverity(diag);
+    if (severity >= clang_types.CXDiagnosticSeverity.CXDiagnostic_Warning) {
       context.hasSourceErrors = true;
     }
     final cxstring = clang.clang_formatDiagnostic(
@@ -57,7 +57,13 @@ void logTuDiagnostics(
               .CXDiagnosticDisplayOptions
               .CXDiagnostic_DisplayCategoryName,
     );
-    context.logger.log(logLevel, '    ${cxstring.toStringAndDispose()}');
+    final message = cxstring.toStringAndDispose();
+    // Match the suffix and category to exclude paths and #error text.
+    if (severity == clang_types.CXDiagnosticSeverity.CXDiagnostic_Fatal &&
+        message.endsWith("' file not found [Lexical or Preprocessor Issue]")) {
+      context.hasMissingHeaders = true;
+    }
+    context.logger.log(logLevel, '    $message');
     clang.clang_disposeDiagnostic(diag);
   }
 }
