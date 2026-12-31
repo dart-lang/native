@@ -7,6 +7,12 @@
   construct a listener or blocking block (eg failing to resolve a block
   trampoline) leaked the underlying `RawReceivePort` and `NativeCallable`,
   preventing the isolate from exiting.
+- Improve error messages when loading an Objective-C class, protocol, or block
+  trampoline fails: `FailedToLoadClassException` and
+  `FailedToLoadProtocolException` now tell users to check that the defining
+  library or framework is linked into their app, and `newBlockPort` /
+  `newBlockingBlockPort` now throw `FailedToLoadBlockTrampolineException` with
+  guidance to compile and include the generated `.m` file.
 
 ## 9.6.4
 

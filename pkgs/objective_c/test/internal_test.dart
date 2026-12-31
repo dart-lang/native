@@ -19,6 +19,7 @@ import 'package:objective_c/src/internal.dart'
         ContextPtr,
         ObjectPtr,
         getClass,
+        getProtocol,
         isValidBlock,
         isValidObject,
         newBlockPort,
@@ -53,13 +54,15 @@ external BlockPtr _missingBlockingBlockTrampoline(
   BlockCallbackPointer direct,
 );
 
-void _runInIsolateAndReportArgumentError((SendPort, void Function()) args) {
+void _runInIsolateAndReportTrampolineException(
+  (SendPort, void Function()) args,
+) {
   final (resultPort, action) = args;
   try {
     action();
     resultPort.send(false);
   } on Object catch (e) {
-    resultPort.send(e is ArgumentError);
+    resultPort.send(e is FailedToLoadBlockTrampolineException);
   }
 }
 
@@ -73,7 +76,7 @@ Future<void> _expectIsolateExitsAfterThrowing(void Function() action) async {
     exitPort.close();
   });
 
-  isolate = await Isolate.spawn(_runInIsolateAndReportArgumentError, (
+  isolate = await Isolate.spawn(_runInIsolateAndReportTrampolineException, (
     resultPort.sendPort,
     action,
   ), onExit: exitPort.sendPort);
@@ -98,7 +101,10 @@ WeakReference<Object> _createLeakedCallbackWeakRef(
 ) {
   final sentinel = Object();
   final weakRef = WeakReference(sentinel);
-  expect(() => callNewPort((_) => sentinel), throwsArgumentError);
+  expect(
+    () => callNewPort((_) => sentinel),
+    throwsA(isA<FailedToLoadBlockTrampolineException>()),
+  );
   return weakRef;
 }
 
@@ -109,6 +115,40 @@ void main() {
       // symbols, and only fall back to objc_getClass if the lookup throws.
       final clazz = Native.addressOf<Pointer<Void>>(_nsArrayClassSymbol);
       expect(clazz.address, getClass('NSArray').address);
+    });
+
+    test('missing class throws actionable error message', () {
+      expect(
+        () => getClass('NonExistentClassForTesting'),
+        throwsA(
+          isA<FailedToLoadClassException>().having(
+            (e) => e.toString(),
+            'toString',
+            allOf(
+              contains('NonExistentClassForTesting'),
+              contains('linked into your app'),
+            ),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('getProtocol', () {
+    test('missing protocol throws actionable error message', () {
+      expect(
+        () => getProtocol('NonExistentProtocolForTesting'),
+        throwsA(
+          isA<FailedToLoadProtocolException>().having(
+            (e) => e.toString(),
+            'toString',
+            allOf(
+              contains('NonExistentProtocolForTesting'),
+              contains('linked into your app'),
+            ),
+          ),
+        ),
+      );
     });
   });
 
@@ -250,6 +290,24 @@ void main() {
   });
 
   group('newBlockPort', () {
+    test('throws actionable error when trampoline fails to load', () {
+      expect(
+        _callNewBlockPortWithMissingTrampoline,
+        throwsA(
+          isA<FailedToLoadBlockTrampolineException>()
+              .having((e) => e.cause, 'cause', isA<ArgumentError>())
+              .having(
+                (e) => e.toString(),
+                'toString',
+                allOf(
+                  contains('.m file'),
+                  contains('_missing_block_trampoline_3841'),
+                ),
+              ),
+        ),
+      );
+    });
+
     test('closes port when maker throws so isolate can exit', () async {
       await _expectIsolateExitsAfterThrowing(
         _callNewBlockPortWithMissingTrampoline,
@@ -266,6 +324,24 @@ void main() {
   });
 
   group('newBlockingBlockPort', () {
+    test('throws actionable error when trampoline fails to load', () {
+      expect(
+        _callNewBlockingBlockPortWithMissingTrampoline,
+        throwsA(
+          isA<FailedToLoadBlockTrampolineException>()
+              .having((e) => e.cause, 'cause', isA<ArgumentError>())
+              .having(
+                (e) => e.toString(),
+                'toString',
+                allOf(
+                  contains('.m file'),
+                  contains('_missing_blocking_block_trampoline_3841'),
+                ),
+              ),
+        ),
+      );
+    });
+
     test('closes port when maker throws so isolate can exit', () async {
       await _expectIsolateExitsAfterThrowing(
         _callNewBlockingBlockPortWithMissingTrampoline,
