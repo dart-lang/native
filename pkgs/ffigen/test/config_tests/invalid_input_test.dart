@@ -62,6 +62,12 @@ void main() {
       'package:',
       'package:my_package',
       'package:my_package/',
+      'package:my_package/foo.g.dart ',
+      'package:my-package/foo.g.dart',
+      'package:1package/foo.g.dart',
+      r'package:my_package\bindings.g.dart',
+      'package:/my_package/foo.g.dart',
+      'package://host/my_package/foo.g.dart',
       'file:///my_package/foo.g.dart',
     ]) {
       test('"$assetId" throws', () async {
@@ -133,6 +139,19 @@ ${List.generate(100, (i) => 'unknown$i bar$i();').join('\n')}
         await generate(Input(entryPoints: [header], ignoreSourceErrors: true)),
         contains('external int foo('),
       );
+    });
+
+    test('a fatal #error mentioning file not found is ignored', () async {
+      final header = writeHeader('''
+int foo(int a);
+#error file not found in configuration
+''');
+      final input = Input(
+        entryPoints: [header],
+        compilerOptions: ['-Wfatal-errors'],
+        ignoreSourceErrors: true,
+      );
+      expect(await generate(input), contains('external int foo('));
     });
 
     test('entry point that does not exist throws', () async {

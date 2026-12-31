@@ -58,9 +58,9 @@ void logTuDiagnostics(
               .CXDiagnostic_DisplayCategoryName,
     );
     final message = cxstring.toStringAndDispose();
-    // Other errors can also be fatal, such as "too many errors emitted".
+    // Match the suffix and category to exclude paths and #error text.
     if (severity == clang_types.CXDiagnosticSeverity.CXDiagnostic_Fatal &&
-        message.contains('file not found')) {
+        message.endsWith("' file not found [Lexical or Preprocessor Issue]")) {
       context.hasMissingHeaders = true;
     }
     context.logger.log(logLevel, '    $message');

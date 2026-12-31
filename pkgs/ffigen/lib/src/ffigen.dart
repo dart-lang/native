@@ -124,8 +124,12 @@ extension FfiGenGenerator on FfiGenerator {
     if (assetId == null) return;
     final uri = Uri.tryParse(assetId);
     if (uri == null ||
+        uri.toString() != assetId ||
         !uri.isScheme('package') ||
+        uri.hasAuthority ||
+        uri.hasAbsolutePath ||
         uri.pathSegments.length < 2 ||
+        !RegExp(r'^[a-zA-Z_][a-zA-Z0-9_]*$').hasMatch(uri.pathSegments.first) ||
         uri.pathSegments.contains('')) {
       throw ArgumentError.value(
         assetId,
