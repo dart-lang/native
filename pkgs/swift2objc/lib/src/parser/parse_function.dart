@@ -5,6 +5,7 @@
 import '../ast/ast.dart';
 import '../context.dart';
 import 'json.dart';
+import 'parse_declarations.dart';
 import 'parse_type.dart';
 import 'parsed_symbolgraph.dart';
 import 'token_list.dart';
@@ -109,6 +110,7 @@ ParsedFunctionInfo parseFunctionInfo(
   }
 
   final prefixAnnotations = <String>{};
+  String? declarationName;
 
   while (true) {
     final keyword = maybeConsume('keyword');
@@ -122,6 +124,9 @@ ParsedFunctionInfo parseFunctionInfo(
           if (ws1 == null || op == null || ws2 == null) {
             throw malformedInitializerException;
           }
+          declarationName = op;
+        } else {
+          declarationName = keyword;
         }
         break;
       } else {
@@ -136,6 +141,14 @@ ParsedFunctionInfo parseFunctionInfo(
 
   final openParen = tokens.indexWhere((tok) => matchFragment(tok, 'text', '('));
   if (openParen != -1) {
+    if (declarationName == 'func') {
+      final nameIdx = tokens
+          .slice(0, openParen)
+          .indexWhere((tok) => tok['kind'].get<String?>() == 'identifier');
+      if (nameIdx != -1) {
+        declarationName = tokens[nameIdx]['spelling'].get<String?>();
+      }
+    }
     tokens = tokens.slice(openParen + 1);
 
     // Parse parameters until we find a ')'.
@@ -174,6 +187,27 @@ ParsedFunctionInfo parseFunctionInfo(
         final (type, remainingTokens) = parseType(context, symbolgraph, tokens);
         tokens = remainingTokens;
 
+        final end = maybeConsume('text');
+        if (end == '...') {
+          final afterVariadic = maybeConsume('text');
+          if (afterVariadic != ')' && afterVariadic != ',') {
+            throw malformedInitializerException;
+          }
+          final paramLabel =
+              internalParam ?? (externalParam == '_' ? null : externalParam);
+          final declLabel = declarationName ?? 'declaration';
+          final paramSuffix = (paramLabel == null || paramLabel.isEmpty)
+              ? ''
+              : " '$paramLabel'";
+          throw UnsupportedSymbolException(
+            'Skipping $declLabel: variadic parameter$paramSuffix '
+            '(${type.swiftType}...) is not supported yet. Swift cannot '
+            'forward an array to a variadic parameter, and @objc does not '
+            'allow variadic parameters.',
+            isWarning: true,
+          );
+        }
+
         parameters.add(
           Parameter(
             name: isOperator ? (internalParam ?? '') : (externalParam ?? ''),
@@ -182,7 +216,6 @@ ParsedFunctionInfo parseFunctionInfo(
           ),
         );
 
-        final end = maybeConsume('text');
         if (end == ')') break;
         if (end != ',') {
           throw malformedInitializerException;
