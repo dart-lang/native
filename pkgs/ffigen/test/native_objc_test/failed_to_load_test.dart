@@ -4,6 +4,7 @@
 
 // Objective C support is only available on mac.
 @TestOn('mac-os')
+import 'package:objective_c/objective_c.dart' show FailedToLoadClassException;
 import 'package:test/test.dart';
 import '../test_utils.dart';
 import 'failed_to_load_test_bindings.g.dart';
@@ -18,7 +19,14 @@ void main() {
       expect(
         () => ClassThatWillFailToLoad(),
         throwsA(
-          predicate((e) => e.toString().contains('ClassThatWillFailToLoad')),
+          isA<FailedToLoadClassException>().having(
+            (e) => e.toString(),
+            'toString',
+            allOf(
+              contains('ClassThatWillFailToLoad'),
+              contains('linked into your app'),
+            ),
+          ),
         ),
       );
     });
