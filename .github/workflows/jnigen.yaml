@@ -173,7 +173,7 @@ jobs:
         run: dart pub global run coverage:test_with_coverage -- -x bindings
       - name: Upload coverage
         if: ${{ matrix.sdk == 'stable' && matrix.java-version == 'none' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: ./pkgs/jnigen/coverage/lcov.info
           flags: jnigen
@@ -372,7 +372,7 @@ jobs:
         run: dart pub global run coverage:test_with_coverage
       - name: Upload coverage
         if: ${{ matrix.java-version == 'none' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: ./pkgs/jni/coverage/lcov.info
           flags: jni
@@ -597,7 +597,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup clang
-        uses: egor-tensin/setup-clang@1a9382e1bb82834d70c537b7129e76637bb0cdc5
+        uses: egor-tensin/setup-clang@16bb02842b571e98dd0beb6a49e11bb5cc5fb882
         with:
           version: latest
           platform: x64
