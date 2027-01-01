@@ -2,9 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:ffigen/src/code_generator.dart';
 import 'package:ffigen/src/config_provider/config_types.dart';
 import 'package:ffigen/src/header_parser/sub_parsers/api_availability.dart';
 import 'package:test/test.dart';
+
+import '../test_utils.dart';
 
 void main() {
   test('PlatformAvailability.deprecatedOrObsoleted', () {
@@ -411,5 +414,290 @@ macOS: deprecated 10.11.12''',
       ).dartDoc,
       isNull,
     );
+  });
+
+  group('PlatformAvailability.merge', () {
+    test('handles nulls', () {
+      final a = PlatformAvailability(
+        name: 'macOS',
+        introduced: Version(12, 0, 0),
+      );
+      expect(PlatformAvailability.merge(null, null), isNull);
+      expect(PlatformAvailability.merge(a, null), same(a));
+      expect(PlatformAvailability.merge(null, a), same(a));
+    });
+
+    test('takes strictest bounds and ORs unavailable', () {
+      final merged = PlatformAvailability.merge(
+        PlatformAvailability(
+          name: 'macOS',
+          introduced: Version(11, 0, 0),
+          deprecated: Version(14, 0, 0),
+          obsoleted: Version(15, 0, 0),
+          message: 'old',
+        ),
+        PlatformAvailability(
+          name: 'macOS',
+          introduced: Version(13, 0, 0),
+          deprecated: Version(13, 5, 0),
+          obsoleted: Version(16, 0, 0),
+          unavailable: true,
+          message: 'newer',
+        ),
+      )!;
+      expect(merged.name, 'macOS');
+      expect(merged.introduced, Version(13, 0, 0));
+      expect(merged.deprecated, Version(13, 5, 0));
+      expect(merged.obsoleted, Version(15, 0, 0));
+      expect(merged.unavailable, isTrue);
+      expect(merged.message, 'old; newer');
+    });
+
+    test('asserts matching platform names', () {
+      expect(
+        () => PlatformAvailability.merge(
+          PlatformAvailability(name: 'iOS'),
+          PlatformAvailability(name: 'macOS'),
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+  });
+
+  group('ApiAvailability.merge', () {
+    test('short-circuits on ApiAvailability.all', () {
+      final context = testContext();
+      final restricted = ApiAvailability(
+        macos: PlatformAvailability(
+          name: 'macOS',
+          introduced: Version(13, 0, 0),
+        ),
+        externalVersions: null,
+      );
+      expect(ApiAvailability.all.merge(restricted, context), same(restricted));
+      expect(restricted.merge(ApiAvailability.all, context), same(restricted));
+    });
+
+    test('merges platforms, flags, and messages', () {
+      final context = testContext();
+      final a = ApiAvailability(
+        ios: PlatformAvailability(name: 'iOS', introduced: Version(15, 0, 0)),
+        macos: PlatformAvailability(
+          name: 'macOS',
+          introduced: Version(12, 0, 0),
+        ),
+        alwaysDeprecated: true,
+        deprecationMessage: 'dep A',
+        externalVersions: null,
+      );
+      final b = ApiAvailability(
+        macos: PlatformAvailability(
+          name: 'macOS',
+          introduced: Version(14, 0, 0),
+        ),
+        alwaysUnavailable: true,
+        deprecationMessage: 'dep B',
+        externalVersions: null,
+      );
+      final merged = a.merge(b, context);
+      expect(merged.ios?.introduced, Version(15, 0, 0));
+      expect(merged.macos?.introduced, Version(14, 0, 0));
+      expect(merged.alwaysDeprecated, isTrue);
+      expect(merged.alwaysUnavailable, isTrue);
+      expect(merged.deprecationMessage, 'dep A; dep B');
+      expect(merged.availability, Availability.none);
+    });
+  });
+
+  group('ApiAvailability.objcAvailabilityAttribute', () {
+    test('returns null when unconstrained', () {
+      expect(ApiAvailability.all.objcAvailabilityAttribute, isNull);
+      expect(
+        ApiAvailability(
+          macos: PlatformAvailability(name: 'macOS'),
+          externalVersions: null,
+        ).objcAvailabilityAttribute,
+        isNull,
+      );
+    });
+
+    test('formats introduced, deprecated, obsoleted, and unavailable', () {
+      expect(
+        ApiAvailability(
+          ios: PlatformAvailability(name: 'iOS', unavailable: true),
+          macos: PlatformAvailability(
+            name: 'macOS',
+            introduced: Version(12, 0, 0),
+            deprecated: Version(13, 0, 0),
+            obsoleted: Version(14, 0, 0),
+          ),
+          externalVersions: null,
+        ).objcAvailabilityAttribute,
+        '__attribute__((availability(ios, unavailable))) '
+        '__attribute__((availability(macos, '
+        'introduced=12.0.0, deprecated=13.0.0, obsoleted=14.0.0)))',
+      );
+    });
+
+    test('combines alwaysDeprecated with platform constraints', () {
+      expect(
+        ApiAvailability(
+          alwaysDeprecated: true,
+          macos: PlatformAvailability(
+            name: 'macOS',
+            introduced: Version(14, 0, 0),
+          ),
+          externalVersions: null,
+        ).objcAvailabilityAttribute,
+        '__attribute__((deprecated)) '
+        '__attribute__((availability(macos, introduced=14.0.0)))',
+      );
+    });
+
+    test('formats alwaysUnavailable', () {
+      expect(
+        ApiAvailability(
+          alwaysUnavailable: true,
+          externalVersions: null,
+        ).objcAvailabilityAttribute,
+        '__attribute__((unavailable))',
+      );
+    });
+  });
+
+  group('Type.computeAvailability', () {
+    ApiAvailability macosAvail(int major) => ApiAvailability(
+      macos: PlatformAvailability(
+        name: 'macOS',
+        introduced: Version(major, 0, 0),
+      ),
+      externalVersions: null,
+    );
+
+    test('propagates through all type wrappers and avoids cycles', () {
+      final context = testContext();
+      expect(intType.computeAvailability(context), same(ApiAvailability.all));
+
+      final itf = ObjCInterface(
+        context: context,
+        originalName: 'AvailItf',
+        apiAvailability: macosAvail(12),
+      );
+      expect(
+        itf.computeAvailability(context).macos?.introduced,
+        Version(12, 0, 0),
+      );
+
+      final proto = ObjCProtocol(
+        context: context,
+        originalName: 'AvailProto',
+        apiAvailability: macosAvail(13),
+      );
+      expect(
+        proto.computeAvailability(context).macos?.introduced,
+        Version(13, 0, 0),
+      );
+      expect(
+        ObjCObjectPointerWithProtocols([
+          proto,
+        ]).computeAvailability(context).macos?.introduced,
+        Version(13, 0, 0),
+      );
+
+      final nullable = ObjCNullable(itf);
+      expect(
+        nullable.computeAvailability(context).macos?.introduced,
+        Version(12, 0, 0),
+      );
+
+      final enumType = EnumClass(
+        context: context,
+        name: 'AvailEnum',
+        apiAvailability: macosAvail(14),
+      );
+      expect(
+        enumType.computeAvailability(context).macos?.introduced,
+        Version(14, 0, 0),
+      );
+
+      final structWithOwn = Struct(
+        context: context,
+        name: 'AvailStruct',
+        apiAvailability: macosAvail(11),
+        members: [CompoundMember(name: 'field', type: enumType)],
+      );
+      expect(
+        structWithOwn.computeAvailability(context).macos?.introduced,
+        Version(14, 0, 0),
+      );
+
+      final ptr = PointerType(structWithOwn);
+      expect(
+        ptr.computeAvailability(context).macos?.introduced,
+        Version(14, 0, 0),
+      );
+
+      final alias = Typealias(name: 'AliasStruct', type: ptr);
+      expect(
+        alias.computeAvailability(context).macos?.introduced,
+        Version(14, 0, 0),
+      );
+
+      final fnType = FunctionType(
+        returnType: voidType,
+        parameters: [Parameter(name: 'a', type: itf, objCConsumed: false)],
+        varArgParameters: [
+          Parameter(name: 'b', type: enumType, objCConsumed: false),
+        ],
+      );
+      expect(
+        fnType.computeAvailability(context).macos?.introduced,
+        Version(14, 0, 0),
+      );
+      expect(
+        NativeFunc(fnType).computeAvailability(context).macos?.introduced,
+        Version(14, 0, 0),
+      );
+
+      final block = ObjCBlock(
+        context,
+        returnType: itf,
+        params: [Parameter(name: 'p', type: proto, objCConsumed: false)],
+        returnsRetained: false,
+      );
+      expect(
+        block.computeAvailability(context).macos?.introduced,
+        Version(13, 0, 0),
+      );
+
+      // Cyclic struct referencing itself through a pointer.
+      final recStruct = Struct(
+        context: context,
+        name: 'RecStruct',
+        apiAvailability: ApiAvailability.all,
+      );
+      recStruct.members.addAll([
+        CompoundMember(name: 'next', type: PointerType(recStruct)),
+        CompoundMember(name: 'val', type: enumType),
+      ]);
+      expect(
+        recStruct.computeAvailability(context).macos?.introduced,
+        Version(14, 0, 0),
+      );
+
+      // Diamond DAG reusing the same struct twice.
+      final outer = Struct(
+        context: context,
+        name: 'Outer',
+        members: [
+          CompoundMember(name: 'first', type: recStruct),
+          CompoundMember(name: 'second', type: recStruct),
+        ],
+      );
+      expect(
+        outer.computeAvailability(context).macos?.introduced,
+        Version(14, 0, 0),
+      );
+    });
   });
 }

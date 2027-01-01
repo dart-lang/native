@@ -4,6 +4,7 @@
 
 import '../code_generator.dart';
 import '../context.dart';
+import '../header_parser/sub_parsers/api_availability.dart';
 import '../visitor/ast.dart';
 import 'local_variables.dart';
 
@@ -26,6 +27,13 @@ class PointerType extends Type {
 
   @override
   Type get baseType => child.baseType;
+
+  @override
+  ApiAvailability computeAvailability(Context context, [Set<Type>? visited]) {
+    visited ??= {};
+    if (!visited.add(this)) return ApiAvailability.all;
+    return child.computeAvailability(context, visited);
+  }
 
   @override
   String getCType(Context context) =>
@@ -222,6 +230,20 @@ class ObjCObjectPointerWithProtocols extends ObjCObjectPointer {
 
   @override
   String getDartType(Context context) => protocols.first.getDartType(context);
+
+  @override
+  ApiAvailability computeAvailability(Context context, [Set<Type>? visited]) {
+    visited ??= {};
+    if (!visited.add(this)) return ApiAvailability.all;
+    var avail = ApiAvailability.all;
+    for (final protocol in protocols) {
+      avail = avail.merge(
+        protocol.computeAvailability(context, visited),
+        context,
+      );
+    }
+    return avail;
+  }
 
   @override
   bool isSupertypeOf(Type other) {

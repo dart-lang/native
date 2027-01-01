@@ -120,6 +120,10 @@ class ObjCInterface extends BindingType with ObjCMethods, HasLocalScope {
   bool get unavailable => apiAvailability.availability == Availability.none;
 
   @override
+  ApiAvailability computeAvailability(Context context, [Set<Type>? visited]) =>
+      apiAvailability;
+
+  @override
   public_ast.AstNode? toPublicAstNode() => public_ast.ObjCInterface(this);
 
   @override

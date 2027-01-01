@@ -284,6 +284,10 @@ $memberString    _ => null,
   String? getDefaultValue(Context context) => '0';
 
   @override
+  ApiAvailability computeAvailability(Context context, [Set<Type>? visited]) =>
+      apiAvailability ?? ApiAvailability.all;
+
+  @override
   String convertDartTypeToFfiDartType(
     Context context,
     String value, {
